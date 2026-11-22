@@ -105,6 +105,22 @@ class NewsroomTest(unittest.TestCase):
         self.assertEqual(len(queue), 0)
         self.assertEqual(report["dropped"]["invalid_link"], 1)
 
+    def test_selection_rotates_across_all_available_categories(self):
+        from newsroom import TOPICS, MAX_SELECTION
+        words = ("falcone", "girasole", "tartaruga", "coccodrillo", "lampone")
+        sources = []
+        for category in TOPICS:
+            source = {"name": "Test " + category, "site_host": "example.com",
+                      "default_category": category, "max_items": 30}
+            entries = [{"title": category + " approfondimento " + words[i],
+                        "url": f"https://example.com/{len(sources)}/{i}",
+                        "date": "Sun, 22 Nov 2026 10:00:00 GMT"}
+                       for i in range(5)]
+            sources.append((source, entries))
+        queue, _, _ = compile_queue(sources, at=AT)
+        self.assertEqual(len(queue), MAX_SELECTION)
+        self.assertEqual({item["category"] for item in queue}, set(TOPICS))
+
     def test_no_source_does_not_crash(self):
         queue, _, report = compile_queue([], at=AT)
         self.assertEqual(queue, [])
