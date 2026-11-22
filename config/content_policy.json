@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "min_words_news": 260,
+  "min_words_evergreen": 340,
+  "requires": [
+    "id",
+    "type",
+    "category",
+    "headline",
+    "seo_title",
+    "excerpt",
+    "body",
+    "sources",
+    "photo",
+    "publication",
+    "headline_alternatives"
+  ],
+  "review_states": [
+    "draft",
+    "in_review",
+    "approved"
+  ],
+  "headline_rules": {
+    "at_least_alternatives": 2,
+    "no_unverified_exclusives": true,
+    "no_question_unanswered": true
+  },
+  "source_policy": "News: fonti primarie nominate e URL pubblici con verifica umana. Evergreen: no fatti inventati, dati confermati per affermazioni specifiche.",
+  "approval_policy": "Un contenuto APPROVED richiede review.facts_checked=true, review.originality_checked=true, review.rights_checked=true, review.title_checked=true e review.editor_approved=true; una foto scelta deve avere photo.status='cleared'.",
+  "daily_policy": "Solo gli articoli approvati possono essere candidati pubblicabili, gli altri sono proposte da revisionare.",
+  "google_signin": {
+    "status": "planned_not_activated",
+    "goal": "Accesso facoltativo Google senza obbligo di login per leggere",
+    "privacy": "Audit privacy/minori prima dell'attivazione"
+  }
+}

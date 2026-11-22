@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "rules": [
+    "Usare fotografie reali quando esistono diritti idonei per il riutilizzo editoriale/commerciale.",
+    "Salvare URL pagina originale, autore, licenza e attribuzione richiesta; non fidarsi del solo titolo/licenza della piattaforma.",
+    "Non scaricare né incorporare immagini di altre testate senza permesso o specifica eccezione valutata.",
+    "Per video, Reel e interviste usare player ufficiali dopo click esplicito dell'utente, oppure link esterno.",
+    "Gli audio privati/esclusivi non possono essere scaricati e ripubblicati."
+  ],
+  "allowed_media_types": [
+    "licensed_photo",
+    "authorized_press_photo",
+    "creator_permission",
+    "official_embed",
+    "external_link"
+  ],
+  "statuses": [
+    "candidate",
+    "review_needed",
+    "cleared",
+    "rejected"
+  ],
+  "license_examples": [
+    "CC BY 4.0",
+    "CC BY-SA 4.0",
+    "Pexels License",
+    "Unsplash License",
+    "official press permission"
+  ],
+  "license_checklist": [
+    "Autore e fonte",
+    "Licenza e versione",
+    "Attribuzione corretta",
+    "Eventuali restrizioni persone/marchi",
+    "Permesso per uso editoriale/commerciale",
+    "Rispetto delle condizioni di adattamento"
+  ],
+  "photo_examples": [
+    {
+      "article": "sanremo-giovani-sei-finalisti-2026",
+      "photo_page": "https://commons.wikimedia.org/wiki/File:Teatro_Ariston_Sanremo.jpg",
+      "source": "Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "status": "review_needed",
+      "notes": "Foto del teatro, non ritratto dei sei finalisti. Verificare autore, attribuzione e condizioni share-alike sul file prima dell'uso."
+    }
+  ],
+  "providers": {
+    "youtube": "Plugin/tema: iframe youtube-nocookie dopo click, solo video ufficiali.",
+    "spotify": "Embed pubblico solo episode/show e podcast; non riprodurre audio copiato.",
+    "soundcloud": "Player ufficiale dopo click; verificare embeddability.",
+    "tiktok": "Official player se consentito; privacy gate.",
+    "instagram": "Per ora link al post/Reel ufficiale, no scraping o player non autorizzato."
+  }
+}

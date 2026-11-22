@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "site": "Gen-Zone",
+  "time_zone": "Europe/Rome",
+  "goal": "Ogni giorno una nuova selezione editoriale; non riciclare notizie già pubblicate e non eliminare l'archivio.",
+  "audience": "Indicativamente 14-24, da aggiornare in base a interessi reali; nessuno stereotipo.",
+  "daily_slots": [
+    {
+      "key": "gossip",
+      "label": "Gossip, VIP, coppie, reality e TV",
+      "categories": [
+        "People & Gossip"
+      ],
+      "priority": 1,
+      "required_for_issue": true
+    },
+    {
+      "key": "pop",
+      "label": "Musica, cinema, serie, creator",
+      "categories": [
+        "Musica",
+        "Cinema & TV",
+        "Trend & Viral"
+      ],
+      "priority": 2,
+      "required_for_issue": false
+    },
+    {
+      "key": "lifestyle",
+      "label": "Guide, curiosità, moda e gaming",
+      "categories": [
+        "Lifestyle",
+        "Game & Tech",
+        "Moda",
+        "Beauty",
+        "Manga & Libri",
+        "Quiz & Curiosità"
+      ],
+      "priority": 3,
+      "required_for_issue": false
+    },
+    {
+      "key": "amore",
+      "label": "Amore & Vita / Posta del Cuore",
+      "categories": [
+        "Amore & Vita"
+      ],
+      "priority": 4,
+      "required_for_issue": false
+    }
+  ],
+  "backup_rules": {
+    "minimum_alternatives_per_slot": 2,
+    "do_not_publish_unapproved": true,
+    "prefer_verified_evergreen_over_unverified_gossip": true,
+    "no_fake_freshness": true,
+    "no_fabricated_love_letters": true,
+    "no_exclusive_without_evidence": true,
+    "archive_keeps_existing_urls": true
+  },
+  "publication": {
+    "mode": "OFF",
+    "localwp_unreachable": true,
+    "publish_only_after_manual_approval": true,
+    "must_have_verified_primary_sources": true,
+    "must_have_licensed_media_or_no_media": true,
+    "adsense_approval_not_guaranteed": true
+  },
+  "media": {
+    "image_license_audit_required": true,
+    "official_embeds_only": true,
+    "third_party_players_load_after_click": true,
+    "audio_interviews_official_embeds_or_links": true
+  }
+}
