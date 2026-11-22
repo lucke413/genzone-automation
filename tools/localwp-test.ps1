@@ -14,14 +14,15 @@ try {
     }
     # On Windows, Python zoneinfo needs IANA data provided by tzdata.
     # Check before requesting credentials, so a missing dependency cannot interrupt a sync.
-    & $python @prefix "-c" "from zoneinfo import ZoneInfo; ZoneInfo('Europe/Rome')" 2>$null
+    $tzCheck = "from zoneinfo import ZoneInfo`ntry:`n    ZoneInfo('Europe/Rome')`nexcept Exception:`n    raise SystemExit(1)"
+    & $python @prefix "-c" $tzCheck
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Installazione requisito fuso orario per Windows (tzdata)..." -ForegroundColor Yellow
         & $python @prefix "-m" "pip" "install" "--disable-pip-version-check" "tzdata"
         if ($LASTEXITCODE -ne 0) {
             throw "Installazione tzdata non riuscita. Esegui: py -3 -m pip install tzdata, poi riavvia il test."
         }
-        & $python @prefix "-c" "from zoneinfo import ZoneInfo; ZoneInfo('Europe/Rome')"
+        & $python @prefix "-c" $tzCheck
         if ($LASTEXITCODE -ne 0) { throw "Impossibile caricare Europe/Rome anche dopo l'installazione di tzdata." }
     }
     Write-Host ""
