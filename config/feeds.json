@@ -1,5 +1,5 @@
 {
-  "policy": "Monitoraggio interno di soli titoli, URL e date. Vietata la ripubblicazione dei feed come articoli, testi, immagini o estratti. Ogni segnalazione richiede verifica delle fonti e dei diritti prima della stesura.",
+  "policy": "Monitoraggio interno di soli titoli, URL e date. Vietata la ripubblicazione dei feed come articoli, testi, immagini o estratti. Ogni segnalazione richiede verifica delle fonti e dei diritti prima della stesura. Nuovi feed: controllare per ogni esecuzione la validità XML e le eventuali restrizioni dei publisher. Non usare indiscrezioni come prova.",
   "feeds": [
     {
       "name": "RaiNews — Tutte le notizie",
@@ -48,6 +48,66 @@
       "default_category": "Cinema & TV",
       "country": "IT",
       "max_items": 35
+    },
+    {
+      "name": "Webboh — Gen Z e creator",
+      "url": "https://www.webboh.it/feed/",
+      "site_host": "webboh.it",
+      "default_category": null,
+      "country": "IT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "RSS content-type endpoint observed; runtime validation required"
+    },
+    {
+      "name": "Biccy — Gossip e TV",
+      "url": "https://www.biccy.it/feed/",
+      "site_host": "biccy.it",
+      "default_category": "People & Gossip",
+      "country": "IT",
+      "max_items": 35,
+      "scope": "metadata_only",
+      "verification": "RSS content-type endpoint observed; runtime validation required"
+    },
+    {
+      "name": "Isa e Chia — Reality e gossip",
+      "url": "https://www.isaechia.it/feed/",
+      "site_host": "isaechia.it",
+      "default_category": "People & Gossip",
+      "country": "IT",
+      "max_items": 35,
+      "scope": "metadata_only",
+      "verification": "RSS content-type endpoint observed; runtime validation required"
+    },
+    {
+      "name": "Ginger Generation — Teen & pop",
+      "url": "https://www.gingergeneration.it/feed/",
+      "site_host": "gingergeneration.it",
+      "default_category": null,
+      "country": "IT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "RSS content-type endpoint observed; runtime validation required"
+    },
+    {
+      "name": "Fanpage — Gossip",
+      "url": "https://www.fanpage.it/spettacolo/gossip/feed/",
+      "site_host": "fanpage.it",
+      "default_category": "People & Gossip",
+      "country": "IT",
+      "max_items": 35,
+      "scope": "metadata_only",
+      "verification": "RSS content-type endpoint observed; runtime validation required"
+    },
+    {
+      "name": "Multiplayer.it — News gaming",
+      "url": "https://multiplayer.it/feed/rss/news/",
+      "site_host": "multiplayer.it",
+      "default_category": "Game & Tech",
+      "country": "IT",
+      "max_items": 35,
+      "scope": "metadata_only",
+      "verification": "RSS content-type endpoint observed; runtime validation required"
     }
   ]
 }
