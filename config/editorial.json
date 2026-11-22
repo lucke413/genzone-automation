@@ -1,0 +1,15 @@
+{
+  "brand": "Gen-Zone Stories",
+  "panels_per_episode": 6,
+  "characters": ["Mia", "Leo", "Zoe"],
+  "maximum_balloon_characters": 90,
+  "max_balloons_per_panel": 3,
+  "allowed_statuses": ["draft", "in_review", "approved"],
+  "publication_policy": "never_publish_without_human_approval",
+  "visual_policy": "balloons_embedded_in_final_images",
+  "final_layout": {
+    "desktop_columns": 3,
+    "tablet_columns": 2,
+    "smartphone_columns": 1
+  }
+}

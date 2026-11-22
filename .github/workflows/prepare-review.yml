@@ -1,0 +1,26 @@
+name: Prepara bozza Gen-Zone Stories (manuale)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Valida bozza
+        run: python scripts/check_story.py examples/episode-001.json
+      - name: Crea dossier per revisione, senza chiamate API
+        run: python scripts/prepare_draft.py examples/episode-001.json --output build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bozza-stories-non-pubblicata
+          path: build/episode-001.md
+          retention-days: 7

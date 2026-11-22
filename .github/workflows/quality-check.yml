@@ -1,0 +1,31 @@
+name: Verifica editoriale Gen-Zone (offline)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Controlla sceneggiatura e test
+        run: |
+          python -m unittest discover -s tests -v
+          python scripts/check_story.py examples/episode-001.json
+      - name: Prepara solo il dossier offline
+        run: python scripts/prepare_draft.py examples/episode-001.json --output build
+      - name: Carica dossier in artefatti GitHub, senza pubblicare
+        uses: actions/upload-artifact@v4
+        with:
+          name: genzone-dossier-revisione
+          path: build/episode-001.md
+          retention-days: 7

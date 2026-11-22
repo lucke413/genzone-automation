@@ -1,0 +1,24 @@
+{
+  "id": "episode-001",
+  "title": "Presentazione a sorpresa",
+  "status": "draft",
+  "synopsis": "Una chat di classe manda in crisi Leo; Mia e Zoe lo aiutano a improvvisare senza perdere l'ironia.",
+  "artwork": {
+    "state": "to_be_reviewed_in_wordpress",
+    "balloons_embedded_in_image": true,
+    "note": "Storyboard editoriale dell'episodio visivo già approvato; questo file non pubblica immagini."
+  },
+  "panels": [
+    {"scene": "I tre amici nel corridoio della scuola", "balloons": [{"speaker": "Mia", "text": "Raga, oggi look top o flop?"}]},
+    {"scene": "Zoe legge la chat di classe", "balloons": [{"speaker": "Zoe", "text": "Top. Ma la chat di classe è in panico."}]},
+    {"scene": "Leo scopre la presentazione anticipata", "balloons": [{"speaker": "Leo", "text": "No, questo è drama puro."}]},
+    {"scene": "Leo in difficoltà con libri e fogli", "balloons": [{"speaker": "Leo", "text": "Io non ero pronto emotivamente."}]},
+    {"scene": "Mia e Zoe rassicurano Leo", "balloons": [
+      {"speaker": "Mia", "text": "Respira. Si improvvisa con stile."},
+      {"speaker": "Zoe", "text": "E zero cringe."}]},
+    {"scene": "Foto di gruppo divertita", "balloons": [
+      {"speaker": "Mia", "text": "Figura salvata."},
+      {"speaker": "Leo", "text": "Più o meno."},
+      {"speaker": "Zoe", "text": "Iconici, comunque."}]}
+  ]
+}
