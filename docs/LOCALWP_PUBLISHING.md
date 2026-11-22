@@ -12,6 +12,13 @@
 - Foto: non vengono copiate né caricate da siti terzi. I video/reel restano soggetti a verifica e incorporamento consentito.
 - **Nessuna approvazione automatica:** il modulo di fact checking / revisione umana è ancora necessario. Non impostare a true le conferme senza aver effettuato la verifica.
 
+## Python su Windows: tzdata
+Python 3.15 e altre installazioni Python su Windows possono non avere i dati dei fusi orari IANA. Se compare `ZoneInfoNotFoundError: No time zone found with key Europe/Rome`, aprire PowerShell e usare lo **stesso interprete** del launcher:
+```powershell
+py -3 -m pip install tzdata
+```
+In alternativa, dalla versione aggiornata del file `tools/localwp-test.ps1` il launcher controlla `Europe/Rome` **prima di chiedere le credenziali** e prova a installare `tzdata` solo se manca. Non è necessario riscaricare il repository se il comando PowerShell manuale risolve il problema: ripetere il test dal file CMD già estratto. Nessuna password applicativa va condivisa.
+
 ## Sul PC Windows
 1. Accendere LocalWP e avviare il sito `genzone-test.local`.
 2. In WordPress: Utenti → Profilo → Password per le applicazioni (se abilitato) → crearne una dedicata a GENZONE. Se la funzione manca, verificare HTTPS, supporto Application Password e permessi dell'utente; non usare la password di accesso WordPress.
