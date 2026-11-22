@@ -24,8 +24,8 @@ def site_root(raw):
         raise ValueError("Set WP_URL to the site origin, without paths or credentials")
     if p.scheme not in ("https", "http") or not p.hostname:
         raise ValueError("Invalid WP_URL")
-    if p.scheme == "http" and not (p.hostname == "localhost" or p.hostname == "127.0.0.1" or p.hostname.endswith(".local")):
-        raise ValueError("HTTP allowed only for local development sites")
+    if not (p.hostname == "localhost" or p.hostname == "127.0.0.1" or p.hostname.endswith(".local")):
+        raise ValueError("Only LocalWP development sites are allowed")
     return raw.rstrip("/")
 
 def slugify(text):
@@ -147,7 +147,6 @@ def run(args):
     wp = WordPress(args.url, args.username, args.password)
     today = datetime.now(ROME).date()
     # Count ALL posts published today, including manually published posts.
-    start = today.isoformat() + "T00:00:00"
     after = (datetime.combine(today, datetime.min.time(), ROME)).isoformat()
     before = (datetime.combine(today, datetime.max.time(), ROME)).isoformat()
     posts = wp.all_posts({"status": "publish", "after": after, "before": before})
