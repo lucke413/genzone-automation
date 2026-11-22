@@ -6,7 +6,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from localwp_publish import site_root, slugify, publish_one, eligible, run
+from localwp_publish import site_root, slugify, publish_one, eligible, run, WordPress
 
 class LocalWPBridgeTests(unittest.TestCase):
     def test_local_only(self):
@@ -29,6 +29,48 @@ class LocalWPBridgeTests(unittest.TestCase):
             rules = json.loads((root / "config/content_policy.json").read_text(encoding="utf-8"))
             self.assertEqual(len(list(eligible(temp, rules, "draft"))), 1)
             self.assertEqual(len(list(eligible(temp, rules, "publish"))), 0)
+
+    def test_category_matching_decodes_html_entities_and_slugs(self):
+        wp = WordPress("https://genzone-test.local", "test", "test")
+        wp._cached_categories = [
+            {"id": 11, "name": "People &amp; Gossip", "slug": "people-gossip"},
+            {"id": 12, "name": "Amore e Vita", "slug": "amore-vita"},
+        ]
+        wp.prepare_categories(["People & Gossip", "Amore & Vita"])
+        self.assertEqual(wp.category_id("People & Gossip"), 11)
+        self.assertEqual(wp.category_id("Amore & Vita"), 12)
+
+    def test_missing_category_without_consent_fails_before_posts(self):
+        wp = WordPress("https://genzone-test.local", "test", "test")
+        wp._cached_categories = [{"id": 1, "name": "Generale", "slug": "generale"}]
+        with self.assertRaisesRegex(RuntimeError, "Categorie non trovate"):
+            wp.prepare_categories(["People & Gossip"], offer_create=False)
+
+    def test_explicit_consent_creates_missing_category_only(self):
+        wp = WordPress("https://genzone-test.local", "test", "test")
+        wp._cached_categories = [{"id": 8, "name": "Musica", "slug": "musica"}]
+        posts = []
+        def fake_request(route, params=None, payload=None):
+            posts.append((route, payload))
+            self.assertEqual(route, "categories")
+            self.assertEqual(payload, {"name": "People & Gossip", "slug": "people-gossip"})
+            return {"id": 29, "slug": "people-gossip"}, {}
+        wp.request = fake_request
+        with patch("builtins.input", return_value="s"):
+            wp.prepare_categories(["Musica", "People & Gossip"], offer_create=True)
+        self.assertEqual(len(posts), 1)
+        self.assertEqual(wp.category_id("Musica"), 8)
+        self.assertEqual(wp.category_id("People & Gossip"), 29)
+
+    def test_declined_category_creation_does_not_write(self):
+        wp = WordPress("https://genzone-test.local", "test", "test")
+        wp._cached_categories = []
+        def fail_request(*args, **kwargs):
+            raise AssertionError("Cannot write categories if user declines")
+        wp.request = fail_request
+        with patch("builtins.input", return_value="n"):
+            with self.assertRaisesRegex(RuntimeError, "non autorizzata"):
+                wp.prepare_categories(["People & Gossip"], offer_create=True)
 
     def test_daily_cap_does_not_write(self):
         class MockWP:
@@ -63,6 +105,8 @@ class LocalWPBridgeTests(unittest.TestCase):
             def __init__(self, *args): self.calls = []
             def confirm_identity(self):
                 self.calls.append("authenticated")
+            def prepare_categories(self, names, offer_create=False):
+                self.calls.append(("categories", tuple(names), offer_create))
             def all_posts(self, params):
                 self.calls.append(params)
                 if "after" in params: raise AssertionError("Draft mode must not query publication count")
