@@ -1,9 +1,12 @@
 import sys
 import unittest
+from types import SimpleNamespace
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from localwp_publish import site_root, slugify, publish_one, eligible
+from localwp_publish import site_root, slugify, publish_one, eligible, run
 
 class LocalWPBridgeTests(unittest.TestCase):
     def test_local_only(self):
@@ -39,6 +42,41 @@ class LocalWPBridgeTests(unittest.TestCase):
                    "body":"body", "excerpt":"excerpt", "sources":[]}
         result = publish_one(MockWP(), article, "2026-11-22", 6, 6, "publish")
         self.assertEqual(result, 6)
+
+    def test_duplicate_check_uses_valid_rest_query(self):
+        class MockWP:
+            def all_posts(self, params):
+                self.params = params
+                return [{"id": 8}]
+            def request(self, *args, **kwargs):
+                raise AssertionError("POST must not be called")
+        wp = MockWP()
+        self.assertEqual(publish_one(wp, {"id": "example"}, None, 0, 6, "draft"), 0)
+        self.assertEqual(wp.params["status"], "any")
+        self.assertEqual(wp.params["context"], "edit")
+        self.assertEqual(wp.params["slug"], "example")
+
+    def test_draft_sync_skips_publication_count(self):
+        root = Path(__file__).resolve().parents[1]
+        article = root / "content/drafts/sanremo-giovani-2026-finalisti.json"
+        class MockWP:
+            def __init__(self, *args): self.calls = []
+            def all_posts(self, params):
+                self.calls.append(params)
+                if "after" in params: raise AssertionError("Draft mode must not query publication count")
+                return []
+            def category_id(self, name): return 1
+            def request(self, route, params=None, payload=None):
+                self.calls.append(payload)
+                if payload["status"] != "draft": raise AssertionError("Draft mode cannot publish")
+                return {"id": 99, "status": "draft", "link": "http://genzone-test.local/?p=99"}, {}
+        with TemporaryDirectory() as temp:
+            import shutil
+            shutil.copy(article, Path(temp) / article.name)
+            args = SimpleNamespace(drafts=temp, mode="draft", url="http://genzone-test.local",
+                                   username="test", password="test", confirm_live=False)
+            with patch("localwp_publish.WordPress", MockWP):
+                run(args)
 
     def test_duplicate_does_not_write(self):
         class MockWP:
