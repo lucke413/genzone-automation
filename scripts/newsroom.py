@@ -253,18 +253,29 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
                                  "Controllare privacy, minori, tono e accuratezza"]
             })
     uniques = deduplicate(candidates, set())
+    # Distribuzione a turni: prima una segnalazione per ogni rubrica disponibile,
+    # poi il secondo giro, ecc. Non inventare una notizia per riempire categorie vuote.
+    buckets: dict[str, list[dict]] = {category: [] for category in TOPICS}
+    for item in uniques:
+        buckets[item["category"]].append(item)
     queue: list[dict] = []
     per_category: dict[str, int] = {}
-    for item in uniques:
-        if len(queue) >= MAX_SELECTION:
+    for _ in range(MAX_PER_CATEGORY):
+        # Manteniamo la pertinenza: nel singolo giro i migliori score prima.
+        available = sorted(
+            [(category, items[0]["score"]) for category, items in buckets.items() if items],
+            key=lambda pair: (-pair[1], pair[0]),
+        )
+        for category, _score in available:
+            if len(queue) >= MAX_SELECTION:
+                break
+            item = buckets[category].pop(0)
+            per_category[category] = per_category.get(category, 0) + 1
+            item.pop("url_key")
+            queue.append(item)
+            active[item["id"]] = at.isoformat()
+        if len(queue) >= MAX_SELECTION or not available:
             break
-        count = per_category.get(item["category"], 0)
-        if count >= MAX_PER_CATEGORY:
-            continue
-        per_category[item["category"]] = count + 1
-        item.pop("url_key")
-        queue.append(item)
-        active[item["id"]] = at.isoformat()
     # Tratta ID storici come un insieme persistente, con pruning temporale.
     active = dict(sorted(active.items(), key=lambda pair: pair[1], reverse=True)[:MAX_HISTORY])
     report = {"generated_at": at.isoformat(), "fetched_sources": len(sources),
