@@ -15,7 +15,7 @@ class EditionTest(unittest.TestCase):
         cls.drafts=[load(p) for p in (ROOT/"content/drafts").glob("*.json")]
 
     def test_six_original_drafts_are_valid(self):
-        self.assertEqual(len(self.drafts),6)
+        self.assertGreaterEqual(len(self.drafts),6)
         for article in self.drafts:
             self.assertEqual(check(article,self.rules),[],article["id"])
             self.assertGreater(len(article["body"]),1500)

@@ -4,13 +4,13 @@ Una proposta quotidiana è prodotta automaticamente alle **15:53 UTC**. Non vien
 
 ### Piano editoriale
 
-Ogni numero include quattro spazi: gossip VIP/reality/relazioni, musica e serie TV, lifestyle/guide, Amore & Vita/Posta del Cuore. Il piano usa le sei bozze già nel repository, recupera soltanto le piste del monitoraggio RSS più recente e mostra quali articoli aspettano ancora un'approvazione.
+Ogni numero include quattro spazi: gossip VIP/reality/relazioni, musica e serie TV, lifestyle/guide, Amore & Vita/Posta del Cuore. Il piano usa le sette bozze già nel repository, recupera soltanto le piste del monitoraggio RSS più recente e mostra quali articoli aspettano ancora un'approvazione.
 
 Le **riserve** sono bozze evergreen e non sostituiscono una notizia scartata finché non vengono verificate. Se manca un articolo approvato, lo spazio resta esplicitamente vuoto. Non bisogna inventare un gossip per riempirlo.
 
 ### Stato attuale
 
-- Sei articoli originali in content/drafts, due di attualità verificate su Rai e Netflix, quattro di approfondimento/consigli.
+- Sette articoli originali in content/drafts, tre di attualità verificate su Rai e Netflix, quattro di approfondimento/consigli.
 - Registro delle fonti, foto da verificare e titoli alternativi per ogni articolo.
 - Un dossier quotidiano scaricabile in GitHub Actions → «Prepara edizione quotidiana Gen-Zone».
 - Lettori 14–24 anni come fascia indicativa, con interessi da aggiornare, non stereotipi.
