@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -128,7 +129,7 @@ def main():
     p.add_argument("--drafts", default="content/drafts")
     p.add_argument("--queue", default="input/newsroom/queue.json")
     p.add_argument("--output", default="build/edition")
-    p.add_argument("--date", default=datetime.today().strftime("%Y-%m-%d"))
+    p.add_argument("--date", default=datetime.now(ZoneInfo("Europe/Rome")).date().isoformat())
     a = p.parse_args()
     cfg = load(ROOT/"config/editions.json")
     rules = load(ROOT/"config/content_policy.json")
