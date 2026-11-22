@@ -1,6 +1,11 @@
 name: Raccolta editoriale Gen-Zone (solo dossier)
 
 on:
+  push:
+    paths:
+      - 'scripts/newsroom.py'
+      - 'config/feeds.json'
+      - '.github/workflows/newsroom-collect.yml'
   workflow_dispatch:
   schedule:
     - cron: '19 7,14 * * *' # UTC, orario locale varia con ora legale
