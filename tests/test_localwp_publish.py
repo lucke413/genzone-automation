@@ -1,18 +1,17 @@
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from localwp_publish import safe_base, slugify, publish_one
+from localwp_publish import site_root, slugify, publish_one
 
 class LocalWPBridgeTests(unittest.TestCase):
     def test_local_only(self):
-        self.assertEqual(safe_base("http://genzone-test.local"), "http://genzone-test.local")
-        self.assertEqual(safe_base("http://localhost:10001"), "http://localhost:10001")
+        self.assertEqual(site_root("http://genzone-test.local"), "http://genzone-test.local")
+        self.assertEqual(site_root("http://localhost:10001"), "http://localhost:10001")
         for url in ("https://example.com", "http://example.com", "http://user:pass@genzone-test.local"):
             with self.subTest(url=url), self.assertRaises(ValueError):
-                safe_base(url)
+                site_root(url)
 
     def test_slug(self):
         self.assertEqual(slugify("Amore & Vita 2026"), "amore-vita-2026")
