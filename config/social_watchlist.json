@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "purpose": "Radar quotidiano di fonti ufficiali: le URL sono da visitare o integrare con API/embedded ufficiali, non istruzioni per scraping.",
+  "personaggi_e_reality": [
+    {
+      "name": "Verissimo — programma ufficiale",
+      "url": "https://mediasetinfinity.mediaset.it/programmi-tv/verissimo",
+      "topics": [
+        "interviste",
+        "coppie VIP",
+        "famiglie",
+        "personaggi"
+      ],
+      "access": "manual"
+    },
+    {
+      "name": "Verissimo — video e interviste",
+      "url": "https://mediasetinfinity.mediaset.it/programmi-tv/verissimo/video",
+      "topics": [
+        "video interviste",
+        "ospiti"
+      ],
+      "access": "manual"
+    },
+    {
+      "name": "Verissimo — Instagram ufficiale",
+      "url": "https://www.instagram.com/verissimotv/",
+      "topics": [
+        "Stories",
+        "interviste",
+        "post ufficiali"
+      ],
+      "access": "manual_or_authorized_api"
+    },
+    {
+      "name": "Mediaset Infinity Magazine",
+      "url": "https://mediasetinfinity.mediaset.it/magazine",
+      "topics": [
+        "reality",
+        "personaggi",
+        "TV",
+        "amore VIP"
+      ],
+      "access": "manual"
+    },
+    {
+      "name": "Fanpage — personaggi",
+      "url": "https://www.fanpage.it/spettacolo/personaggi/",
+      "topics": [
+        "gossip",
+        "VIP",
+        "relazioni pubbliche"
+      ],
+      "access": "rss_monitor"
+    },
+    {
+      "name": "Fanpage — TV",
+      "url": "https://www.fanpage.it/spettacolo/programmi-tv/",
+      "topics": [
+        "reality",
+        "talent",
+        "programma TV"
+      ],
+      "access": "rss_monitor"
+    },
+    {
+      "name": "ComingSoon — gossip",
+      "url": "https://www.comingsoon.it/tv/gossip/",
+      "topics": [
+        "flirt VIP",
+        "reality",
+        "serie e TV"
+      ],
+      "access": "manual"
+    }
+  ],
+  "trend_e_intrattenimento": [
+    {
+      "name": "TikTok Creative Center Italia",
+      "url": "https://ads.tiktok.com/creative/creativeCenter/trends?countryCode=IT&period=7",
+      "topics": [
+        "hashtag",
+        "trend",
+        "musiche virali"
+      ],
+      "access": "manual"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/",
+      "topics": [
+        "interviste ufficiali",
+        "Shorts",
+        "podcast",
+        "creator"
+      ],
+      "access": "official_channel_feed_or_manual"
+    },
+    {
+      "name": "Rockol — RSS",
+      "url": "https://www.rockol.it/seguici/rss",
+      "topics": [
+        "cantanti",
+        "nuove uscite",
+        "festival"
+      ],
+      "access": "official_feed_candidate"
+    },
+    {
+      "name": "Netflix Tudum",
+      "url": "https://www.netflix.com/tudum/top10/italy/tv",
+      "topics": [
+        "serie TV",
+        "classifiche"
+      ],
+      "access": "official_website"
+    }
+  ],
+  "policy": {
+    "cadence": "quotidiano per gossip e notizie, settimanale per slang, mensile per temi e stili di vita",
+    "labels": [
+      "confirmato da dichiarazione originale",
+      "notizia riportata da testata",
+      "trend social non verificato",
+      "ipotesi/rumor da non pubblicare"
+    ],
+    "no_scraping_without_permission": true,
+    "never_fabricate_relationships": true,
+    "minors_privacy": true,
+    "source_evidence_required": true,
+    "license_required_for_media": true,
+    "homepage_rotation_only_after_approval": true
+  }
+}
