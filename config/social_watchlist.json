@@ -129,6 +129,195 @@
     "minors_privacy": true,
     "source_evidence_required": true,
     "license_required_for_media": true,
-    "homepage_rotation_only_after_approval": true
+    "homepage_rotation_only_after_approval": true,
+    "auto_publication_restrictions": {
+      "anonymous_tips": "never",
+      "unconfirmed_relationships": "never",
+      "minors_private_life": "never",
+      "embeds": "official_public_posts_only_after_permission_and_privacy_gate",
+      "media": "no reupload_without_rights",
+      "source_claims": "must_be_corrobated_by_primary_source_for_sensitive_claims"
+    }
+  },
+  "gen_z_editorial_channels": [
+    {
+      "name": "Webboh Instagram",
+      "platform": "Instagram",
+      "handle": "@webboh.it",
+      "url": "https://www.instagram.com/webboh.it/",
+      "topics": [
+        "Trend & Viral",
+        "People & Gossip",
+        "Musica"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "publisher_contact_page",
+      "confidence_role": "secondary_editorial",
+      "notes": "Post e Reel, non prova primaria di fatti personali"
+    },
+    {
+      "name": "Webboh TikTok",
+      "platform": "TikTok",
+      "handle": "@webbohit",
+      "url": "https://www.tiktok.com/@webbohit",
+      "topics": [
+        "Trend & Viral",
+        "People & Gossip",
+        "Musica"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "publisher_contact_page",
+      "confidence_role": "secondary_editorial",
+      "notes": "Il sito Webboh indica @webbohit; altri URL usano @webboh.it, confermare prima di connettere automaticamente"
+    },
+    {
+      "name": "nss G-Club Instagram",
+      "platform": "Instagram",
+      "handle": "@nssgclub",
+      "url": "https://www.instagram.com/nssgclub/",
+      "topics": [
+        "Moda",
+        "Beauty",
+        "Trend & Viral"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "public_magazine_reference",
+      "confidence_role": "trend_scouting",
+      "notes": "Microtrend estetici e cultura pop"
+    },
+    {
+      "name": "Cosmopolitan Italia Instagram",
+      "platform": "Instagram",
+      "handle": "@cosmopolitan_it",
+      "url": "https://www.instagram.com/cosmopolitan_it/",
+      "topics": [
+        "Amore & Vita",
+        "Moda",
+        "Beauty",
+        "Lifestyle"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "public_reference",
+      "confidence_role": "trend_scouting",
+      "notes": "Relazioni e moda; consigli psicologici richiedono fonti adeguate"
+    },
+    {
+      "name": "Freeda Instagram",
+      "platform": "Instagram",
+      "handle": "@freeda",
+      "url": "https://www.instagram.com/freeda/",
+      "topics": [
+        "Amore & Vita",
+        "Lifestyle",
+        "Trend & Viral"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "user_supplied_pending_account_check",
+      "confidence_role": "trend_scouting",
+      "notes": "Canali riattivati nel 2026: verificare profilo attivo e identità prima dell'automazione"
+    },
+    {
+      "name": "Deianira Marzano",
+      "platform": "Instagram",
+      "handle": "@deianiramarzanofficial",
+      "url": "https://www.instagram.com/deianiramarzanofficial/",
+      "topics": [
+        "People & Gossip",
+        "Cinema & TV"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "public_reference",
+      "confidence_role": "unverified_gossip",
+      "notes": "Segnalazioni anonime e Stories non sono evidenza sufficiente: revisione umana obbligatoria"
+    },
+    {
+      "name": "Amedeo Venza",
+      "platform": "Instagram",
+      "handle": null,
+      "url": null,
+      "topics": [
+        "People & Gossip",
+        "Cinema & TV"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "pending_handle_confirmation",
+      "confidence_role": "unverified_gossip",
+      "notes": "L'handle suggerito @amedeovenza potrebbe differire dall'attuale; non indovinare l'URL, verificare"
+    },
+    {
+      "name": "Gossip TikTok Italia",
+      "platform": "TikTok",
+      "handle": "@_gossiptiktokitalia",
+      "url": "https://www.tiktok.com/@_gossiptiktokitalia",
+      "topics": [
+        "Trend & Viral",
+        "People & Gossip"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "user_supplied_pending_account_check",
+      "confidence_role": "unverified_gossip",
+      "notes": "Montaggi e clip tagliate non sono prova; verificare integrità e origine"
+    },
+    {
+      "name": "Oroscopo Disagiato",
+      "platform": "Instagram",
+      "handle": "@oroscopodisagiato",
+      "url": "https://www.instagram.com/oroscopodisagiato/",
+      "topics": [
+        "Amore & Vita",
+        "Quiz & Curiosità",
+        "Lifestyle"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "user_supplied_pending_account_check",
+      "confidence_role": "entertainment_ideas",
+      "notes": "Astrologia come intrattenimento; non fare affermazioni scientifiche"
+    },
+    {
+      "name": "Lumpa",
+      "platform": "Instagram",
+      "handle": "@lumpastro",
+      "url": "https://www.instagram.com/lumpastro/",
+      "topics": [
+        "Amore & Vita",
+        "Lifestyle"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "user_supplied_pending_account_check",
+      "confidence_role": "entertainment_ideas",
+      "notes": "Astrologia narrativa, non fonte clinica o scientifica"
+    },
+    {
+      "name": "Miss Webboh",
+      "platform": "Instagram",
+      "handle": "@misswebboh",
+      "url": "https://www.instagram.com/misswebboh/",
+      "topics": [
+        "Amore & Vita",
+        "Quiz & Curiosità",
+        "Lifestyle"
+      ],
+      "access": "manual_or_authorized_api",
+      "verification": "user_supplied_pending_account_check",
+      "confidence_role": "entertainment_ideas",
+      "notes": "Oroscopo pop come ispirazione, contenuti nuovi e originali"
+    }
+  ],
+  "topic_queries": {
+    "TikTok": [
+      "#gossipitalia",
+      "#teatok",
+      "trend TikTok Italia",
+      "creator italiani",
+      "nuova coppia",
+      "trend virali"
+    ],
+    "Instagram": [
+      "post ufficiali dei creator",
+      "comunicati talent e reality",
+      "interviste",
+      "relazioni VIP dichiarate"
+    ],
+    "editorial": "Usare solo ricerca manuale o API autorizzate; nessuna lettura automatica non autorizzata di Stories, contenuti privati o rimossi."
   }
 }
