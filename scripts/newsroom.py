@@ -28,17 +28,17 @@ MAX_HISTORY = 900
 
 # Le keywords classificano *argomenti*, non verificano fatti.
 TOPICS = {
-    "Trend & Viral": ["virale", "tiktok", "trend", "creator", "influencer", "meme", "social"],
-    "People & Gossip": ["gossip", "vip", "fidanzat", "coppia", "separazione", "celebrit"],
-    "Musica": ["musica", "concerto", "cantante", "album", "brano", "sanremo", "rapper", "festival musicale", "canzone", "spotify", "singolo musicale"],
-    "Cinema & TV": ["film", "cinema", "serie tv", "netflix", "attrice", "attore", "televisione", "fiction", "streaming", "regista"],
-    "Moda": ["moda", "sfilata", "streetwear", "sneaker", "fashion", "outfit", "stilista", "collezione moda"],
-    "Beauty": ["makeup", "trucco", "beauty", "skincare", "capelli", "cosmetici"],
-    "Lifestyle": ["design", "benessere", "viaggio", "ricetta", "cucina", "lifestyle"],
-    "Amore & Vita": ["cyberbullismo", "bullismo", "amicizia", "scuola", "adolescent", "student", "relazione"],
-    "Game & Tech": ["videogioc", "gaming", "console", "nintendo", "playstation", "intelligenza artificiale", "smartphone", "tecnologia", "videogame", "app"],
-    "Manga & Libri": ["fumetto", "fumetti", "manga", "anime", "libro", "libri", "romanzo", "graphic novel"],
-    "Quiz & Curiosità": ["quiz", "curiosita", "record insolito", "indovinello"],
+    "Trend & Viral": ["virale", "tiktok", "trend", "creator", "influencer", "meme", "social", "challenge", "viral", "hashtag", "shorts"],
+    "People & Gossip": ["gossip", "vip", "fidanzat", "coppia", "separazione", "celebrit", "uomini e donne", "grande fratello", "reality", "tronista", "frecciatine", "flirt", "temptation island"],
+    "Musica": ["musica", "concerto", "cantante", "album", "brano", "sanremo", "rapper", "festival musicale", "canzone", "spotify", "singolo musicale", "x factor", "tour", "singolo", "esibizione"],
+    "Cinema & TV": ["film", "cinema", "serie tv", "netflix", "attrice", "attore", "televisione", "fiction", "streaming", "regista", "prime video", "episodio", "puntata", "cast"],
+    "Moda": ["moda", "sfilata", "streetwear", "sneaker", "fashion", "outfit", "stilista", "collezione moda", "abbigliamento", "fashion week", "jeans", "maternitywear", "look"],
+    "Beauty": ["makeup", "make up", "trucco occhi", "trucco viso", "trucco labbra", "beauty", "skincare", "capelli", "cosmetici", "mascara", "manicure", "unghie", "profumo", "profumi"],
+    "Lifestyle": ["design", "benessere", "viaggio", "viaggi", "ricetta", "cucina", "lifestyle", "arredamento", "interior designer", "tavolino", "universita", "psicologia", "studio", "casa"],
+    "Amore & Vita": ["cyberbullismo", "bullismo", "amicizia", "scuola", "adolescent", "student", "relazione", "relazioni", "amore", "crush", "dating", "ghosting", "red flag", "appuntamento", "partner", "consenso", "oroscopo", "zodiaco"],
+    "Game & Tech": ["videogioc", "gaming", "console", "nintendo", "playstation", "intelligenza artificiale", "smartphone", "tecnologia", "videogame", "app", "gioco", "giochi", "giocabile", "steam", "xbox", "gta"],
+    "Manga & Libri": ["fumetto", "fumetti", "manga", "anime", "libro", "libri", "romanzo", "graphic novel", "cosplay", "light novel", "otaku"],
+    "Quiz & Curiosità": ["quiz", "curiosita", "record insolito", "indovinello", "test di personalita", "lo sapevi", "scoperta scientifica", "rompicapo"],
 }
 
 
