@@ -77,7 +77,10 @@ class WordPress:
                 detail = json.loads(exc.read(4096).decode("utf-8", errors="replace"))
                 code = str(detail.get("code", "unknown"))[:80]
                 message = str(detail.get("message", ""))[:200]
-            except (ValueError, AttributeError):
+                params = detail.get("data", {}).get("params", {})
+                if isinstance(params, dict) and params.get("status"):
+                    message += " (status: " + str(params["status"])[:120] + ")"
+            except (ValueError, AttributeError, TypeError):
                 code, message = "unknown", ""
             raise RuntimeError(f"WordPress HTTP {exc.code} at {route}: {code} {message}".strip()) from exc
         except URLError as exc:
@@ -96,6 +99,13 @@ class WordPress:
             if page >= pages:
                 return found
         raise RuntimeError("Incomplete WordPress pagination")
+
+    def confirm_identity(self):
+        # Public post lists do not prove that the Application Password is working.
+        user, _ = self.request("users/me", {"context": "edit"})
+        if not isinstance(user, dict) or not isinstance(user.get("id"), int):
+            raise RuntimeError("WordPress Application Password authentication was not confirmed")
+        print("WordPress REST authenticated: account ID", user["id"])
 
     def category_id(self, name):
         data, _ = self.request("categories", {"search": name, "per_page": 100})
@@ -123,7 +133,13 @@ def publish_one(wp, article, day, daily_count, limit, mode):
     slug = slugify(article["id"])
     if not slug:
         raise RuntimeError("Missing slug")
-    duplicates = wp.all_posts({"slug": slug, "status": "any", "context": "edit"})
+    # Some WordPress installations reject status=any or mixed status filters.
+    # Check each supported status separately; fail closed on any API error.
+    duplicates = []
+    for status in ("publish", "draft", "pending", "future", "private"):
+        duplicates = wp.all_posts({"slug": slug, "status": status})
+        if duplicates:
+            break
     if duplicates:
         print("SKIP already exists:", slug)
         return daily_count
@@ -168,6 +184,8 @@ def run(args):
     if not args.url or not args.username or not args.password:
         raise RuntimeError("WP_URL, WP_USER, WP_APP_PASSWORD must be set for WordPress operations")
     wp = WordPress(args.url, args.username, args.password)
+    if selected:
+        wp.confirm_identity()
     today = datetime.now(ROME).date()
     # Count ALL posts published today, including manually published posts.
     after = (datetime.combine(today, datetime.min.time(), ROME)).isoformat()
