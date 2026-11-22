@@ -4,7 +4,7 @@ Repository **privato**, separato da AI Vision. Il sito WordPress locale è genzo
 
 ## Due moduli operativi, nessuna pubblicazione
 1. **Gen-Zone Stories:** controlli della sceneggiatura di sei vignette e dossier per revisione, nessuna generazione di immagini.
-2. **Raccolta editoriale:** legge alcuni feed RSS, rileva duplicati, classifica notizie e prepara segnalazioni con link alla fonte originale, senza riutilizzare il testo degli articoli.
+2. **Raccolta editoriale:** interroga feed RSS di portali Gen Z, gossip, musica, lifestyle e gaming, rileva duplicati, classifica notizie e prepara segnalazioni con link alla fonte originale, senza riutilizzare il testo degli articoli.
 
 ## Stato dei workflow
 - **Verifica editoriale Gen-Zone (offline):** testa il codice al push e alle pull request.
@@ -31,3 +31,6 @@ L'ultima istruzione, solo se eseguita, accede ai feed RSS pubblici. I test autom
 - Nessuna fotografia o video senza licenze idonee.
 - Nessuna pubblicazione WordPress prima di collaudo e autorizzazione specifica.
 - Nessuna chiave API o password nel repository.
+
+## Radar fonti allargato (22/11/2026)
+Monitoraggio e catalogo di fonti: Webboh, Cosmopolitan, nss G-Club, Freeda, Vanity Fair, Grazia, Elle, Ginger Generation, Fanpage Gossip, Biccy, Isa e Chia, Multiplayer.it, AnimeClick, Focus, Rockol, Billboard e social rilevanti. I feed RSS vengono testati separatamente: le fonti senza feed rimangono una lista da consultare manualmente o tramite API autorizzate. Social e rumor non sono verifiche di fatti. Vedi [RADAR_FONTI_360.md](docs/RADAR_FONTI_360.md). La classificazione in sottocategorie WordPress richiede la verifica degli ID reali in LocalWP. **Nessuna pubblicazione automatica proveniente dai feed.**
