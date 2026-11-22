@@ -48,7 +48,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Controllo bozze fallito. Nessun contenuto e' stato sincronizzato." }
     Write-Host ""
     Write-Host "2/2 - Creo solo bozze nel WordPress locale..." -ForegroundColor Cyan
-    & $python @prefix "scripts/localwp_publish.py" "--mode" "draft"
+    & $python @prefix "scripts/localwp_publish.py" "--mode" "draft" "--offer-create-categories"
     if ($LASTEXITCODE -ne 0) { throw "Sincronizzazione incompleta. Leggi l'errore qui sopra." }
     Write-Host ""
     Write-Host "TEST COMPLETATO. Apri WordPress > Articoli > Bozze." -ForegroundColor Green
