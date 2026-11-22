@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from localwp_publish import site_root, slugify, publish_one
+from localwp_publish import site_root, slugify, publish_one, eligible
 
 class LocalWPBridgeTests(unittest.TestCase):
     def test_local_only(self):
@@ -15,6 +15,17 @@ class LocalWPBridgeTests(unittest.TestCase):
 
     def test_slug(self):
         self.assertEqual(slugify("Amore & Vita 2026"), "amore-vita-2026")
+
+    def test_structurally_valid_unapproved_article_can_be_previewed(self):
+        root = Path(__file__).resolve().parents[1]
+        import json
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as temp:
+            article = json.loads((root / "content/drafts/sanremo-giovani-2026-finalisti.json").read_text(encoding="utf-8"))
+            Path(temp, "news.json").write_text(json.dumps(article), encoding="utf-8")
+            rules = json.loads((root / "config/content_policy.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(list(eligible(temp, rules, "draft"))), 1)
+            self.assertEqual(len(list(eligible(temp, rules, "publish"))), 0)
 
     def test_daily_cap_does_not_write(self):
         class MockWP:
