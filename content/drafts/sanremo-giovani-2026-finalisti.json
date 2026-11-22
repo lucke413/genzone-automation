@@ -1,0 +1,48 @@
+{
+  "id": "sanremo-giovani-2026-finalisti",
+  "type": "news",
+  "category": "Musica",
+  "slot": "pop",
+  "backup": false,
+  "headline": "Sanremo Giovani, sei finalisti e un solo posto: chi salirà tra i Campioni?",
+  "headline_alternatives": [
+    "Sanremo Giovani 2026: ecco chi si gioca la finale dell’11 dicembre",
+    "Petit e Santamarea tra i finalisti: cosa succede ora a Sanremo Giovani?"
+  ],
+  "seo_title": "Sanremo Giovani 2026, i sei finalisti e la finale dell'11 dicembre",
+  "excerpt": "La selezione è finita, ma la sfida è appena iniziata: nomi, provenienza e prossima tappa della gara.",
+  "sources": [
+    {
+      "name": "Rai Ufficio Stampa",
+      "url": "https://www.rai.it/ufficiostampa/assets/template/us-articolo.html?ssiPath=%2Farticoli%2F2026%2F11%2FSanremo-Giovani-2026-Scelti-i-sei-finalisti-di-Sara-Sanremo-4d8807fd-d5dc-4a9d-9faa-4a155485ab50-ssi.html",
+      "role": "primary"
+    },
+    {
+      "name": "RaiNews",
+      "url": "https://www.rainews.it/articoli/2026/11/sanremo-giovani-ecco-i-sei-finalisti-da-petit-ai-santamarea-chi-sogna-il-palco-dellariston-af8280cf-3a5c-4eb7-a5fb-9668d673f34f.html",
+      "role": "secondary"
+    }
+  ],
+  "photo": {
+    "status": "review_needed",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Teatro_Ariston_Sanremo.jpg",
+    "licence": "CC BY-SA 4.0",
+    "credit": "Autore da verificare nella pagina Commons; attribuzione completa obbligatoria",
+    "note": "Immagine del luogo, NON una fotografia dei finalisti. Nessun download automatico."
+  },
+  "body": "# Sanremo Giovani: sei finalisti e una sfida che vale il Festival\n\nPer chi segue i talent e le nuove voci della musica italiana, Sanremo Giovani sta entrando nella fase in cui ogni esibizione conta davvero. La selezione del 2026 ha individuato sei artisti per la serata decisiva di **Sarà Sanremo**, in programma l'11 dicembre su Rai 1. In palio c'è un posto tra i Campioni del Festival 2027: un'occasione importante, ma anche una competizione con un solo vincitore.\n\n## Chi sono i sei nomi in corsa?\n\nLa comunicazione ufficiale della Rai indica **Florinda, Petit e Santamarea** tra i finalisti provenienti da Sanremo Giovani. Dal percorso di Area Sanremo arrivano invece **Lens, Nausica e l'Inganno e Primogenito**. Due percorsi di selezione diversi, un'unica serata finale.\n\nIl nome di Petit sarà familiare a chi segue Amici, mentre gli altri progetti musicali rappresentano sensibilità differenti. Non avrebbe senso assegnare adesso una classifica basandosi sulla popolarità social: la sfida riguarda le esibizioni e le valutazioni della commissione musicale, non soltanto i numeri dei follower.\n\n## Che cosa succede l'11 dicembre?\n\nI sei candidati torneranno sul palco per la puntata speciale di Sarà Sanremo, dal Teatro del Casinò di Sanremo. Sarà il momento in cui il pubblico potrà osservare dal vivo artisti che fino a ieri aveva magari incontrato soltanto in un video, in una playlist o in un talent.\n\nPer chi vuole seguire la serata senza perdersi, il consiglio è semplice: ascoltare almeno un brano di ciascun finalista prima della puntata. È un modo per costruirsi un'opinione personale, invece di affidarsi esclusivamente ai nomi che circolano di più online.\n\n## Un solo posto, ma sei possibilità da scoprire\n\nQuesta è la parte più interessante della gara: partecipare non garantisce il passaggio tra i Campioni, e la curiosità non dovrebbe esaurirsi in chi vincerà. Seguire la finale può diventare l'occasione per scoprire un artista che poi entrerà nelle proprie playlist, indipendentemente dal verdetto.\n\nNoi di Gen-Zone seguiremo le comunicazioni ufficiali della Rai prima di aggiornare l'elenco dei risultati. Eviteremo di rilanciare presunti esiti o indiscrezioni senza conferme, soprattutto quando la gara non si è ancora svolta.\n\n**In sintesi:** sei finalisti, una puntata decisiva l'11 dicembre e un posto tra i Campioni del 2027. Il resto lo dirà la musica, non una voce sui social.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-22",
+  "notes": "Bozza originale per revisione umana; non è stata pubblicata su WordPress."
+}

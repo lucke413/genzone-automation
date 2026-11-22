@@ -1,0 +1,43 @@
+{
+  "id": "playlist-concerto-preparazione",
+  "type": "evergreen",
+  "category": "Lifestyle",
+  "slot": "lifestyle",
+  "backup": true,
+  "headline": "Concerto in arrivo? La playlist che ti salva dal «questa non la so!»",
+  "headline_alternatives": [
+    "Prima del concerto: come prepararti senza ascoltare cento canzoni",
+    "Vai al live del tuo artista preferito? La mini-guida senza spoiler"
+  ],
+  "seo_title": "Come preparare una playlist prima di un concerto: consigli pratici",
+  "excerpt": "Setlist, brani nuovi e playlist con gli amici: prepararsi a un concerto può far parte del divertimento.",
+  "sources": [
+    {
+      "name": "Gen-Zone – guida editoriale originale",
+      "url": "",
+      "role": "original_advice"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "source_page": "",
+    "licence": "",
+    "credit": "",
+    "note": "Fotografia live solo con diritti verificati o illustrazione originale."
+  },
+  "body": "# Concerto in arrivo? La playlist perfetta inizia prima del biglietto\n\nHai finalmente preso il biglietto per il concerto che aspettavi e adesso arriva una domanda: conoscerai tutte le canzoni? Non serve trasformare le settimane prima dell'evento in un esame. Una playlist preparata bene può rendere l'attesa più divertente, soprattutto se andrai con gli amici.\n\n## Inizia dai brani che conosci già\n\nApri la tua libreria musicale e raccogli le canzoni che ti hanno fatto innamorare dell'artista. Non importa se sono singoli famosi o pezzi meno ascoltati: la playlist deve prima di tutto rappresentare il tuo gusto.\n\nAggiungi poi qualche traccia che senti nominare spesso ma non hai mai ascoltato fino in fondo. È un buon modo per scoprire nuove sfumature senza dover recuperare tutta la discografia in un pomeriggio.\n\n## Vuoi vedere la scaletta? Decidi prima\n\nOnline circolano setlist e video dei concerti precedenti. Possono essere utili per avere un'idea del repertorio, ma ricordati che la scaletta può cambiare da una data all'altra. Inoltre non tutti vogliono sapere in anticipo il momento della canzone preferita.\n\nSe ami le sorprese, evita i video spoiler e limita la ricerca ai brani più rappresentativi. Se invece la tua idea di divertimento è cantare ogni strofa, una scaletta indicativa può aiutarti a scegliere cosa ascoltare.\n\n## Crea una playlist di gruppo\n\nInvita gli amici ad aggiungere due brani a testa, magari con una breve spiegazione. Chi conosce già l'artista può proporre una traccia meno ovvia; chi lo sta scoprendo può indicare il ritornello che non riesce a togliersi dalla testa.\n\nIl risultato sarà diverso da una classifica impersonale e diventerà un ricordo condiviso. Evita però di inviare link sospetti o versioni non autorizzate dei concerti: usa le piattaforme che già frequenti.\n\n## Non pensare soltanto alle canzoni\n\nUn live si vive meglio quando ti organizzi anche per il resto. Controlla sui canali ufficiali luogo, orari, regolamento sulle borse, età minima e modalità di ingresso. Prendi accordi per il ritorno e, se sei minorenne, parla con un adulto delle modalità di accompagnamento.\n\nPorta ciò che ti serve senza appesantirti e tieni il telefono carico, ma non sentirti obbligato a registrare ogni secondo. A volte il video più bello del concerto è un ricordo che non hai filmato.\n\n## La playlist finale\n\nProva tre sezioni: cinque brani irrinunciabili, cinque scoperte e tre sorprese scelte dagli amici. Non è una formula magica, ma una base semplice da personalizzare.\n\n**Il risultato migliore** non è sapere tutto a memoria. È arrivare al concerto con voglia di ascoltare e lasciare spazio alla sorpresa, che è una parte enorme di ciò che rende speciale un live.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-22",
+  "notes": "Bozza originale per revisione umana; non è stata pubblicata su WordPress."
+}

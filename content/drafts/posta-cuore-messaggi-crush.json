@@ -1,0 +1,43 @@
+{
+  "id": "posta-cuore-messaggi-crush",
+  "type": "evergreen",
+  "category": "Amore & Vita",
+  "slot": "amore",
+  "backup": true,
+  "headline": "Il tuo crush visualizza e non risponde? Prima di farti mille film leggi qui",
+  "headline_alternatives": [
+    "Visualizzato senza risposta: cosa fare senza inseguire ogni notifica",
+    "Ti piace una persona che risponde poco? Come capirsi senza indovinare"
+  ],
+  "seo_title": "Crush non risponde ai messaggi: consigli per gestire il visualizzato",
+  "excerpt": "Un messaggio lasciato in sospeso può far venire dubbi, ma non è una sentenza sui sentimenti.",
+  "sources": [
+    {
+      "name": "Gen-Zone – articolo originale di orientamento relazionale",
+      "url": "",
+      "role": "original_advice"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "source_page": "",
+    "licence": "",
+    "credit": "",
+    "note": "Illustrazione originale, non usare foto di persone reali senza consenso."
+  },
+  "body": "# Visualizzato e silenzio: perché un messaggio non racconta tutta una relazione\n\nHai scritto a una persona che ti piace, hai visto la notifica di lettura e poi niente. Passano dieci minuti, un'ora, magari una serata. La tentazione di rileggere la chat e cercare un significato in ogni emoji diventa fortissima. Eppure un singolo visualizzato, da solo, dice pochissimo.\n\n## Prima domanda: cosa sai davvero?\n\nSai che il messaggio è stato aperto. Non sai per forza che cosa stesse succedendo dall'altra parte: un impegno, una distrazione, la voglia di rispondere con calma, oppure anche un interesse diverso dal tuo. Indovinare i pensieri degli altri attraverso le notifiche non funziona bene.\n\nProva a distinguere i fatti dalle interpretazioni. «Non mi ha risposto da due ore» è un fatto; «quindi mi detesta» è un'ipotesi, spesso molto severa verso se stessi.\n\n## Quante volte scrivere?\n\nUn secondo messaggio non è automaticamente sbagliato. Potresti voler aggiungere qualcosa o fare una domanda più chiara. Il problema nasce se ti senti obbligato a inviare dieci messaggi per ottenere una risposta o se la chat comincia a occupare tutta la giornata.\n\nUn'alternativa è esprimersi in modo semplice e rispettoso: «Quando hai tempo, mi farebbe piacere parlare». Poi lascia spazio anche alla libertà dell'altra persona.\n\n## E se questa situazione si ripete?\n\nUn singolo ritardo conta meno di un comportamento costante. Se ti senti sempre in attesa, puoi chiedere che cosa cerca l'altra persona nella vostra relazione e dire che cosa desideri tu. Non servono test, gelosie artificiali o strategie per farla ingelosire.\n\nUna conversazione chiara può portare a una risposta che non speravi, ma è più rispettosa di settimane passate a interpretare indizi.\n\n## Non misurare il tuo valore dai messaggi\n\nUna persona può non ricambiare un interesse senza che questo dica nulla sul valore di chi ha scritto. Vale anche quando tutti gli amici sembrano avere una storia perfetta da mostrare nelle Stories. Le relazioni reali non funzionano come un cronometro.\n\nSe l'ansia della chat diventa pesante, può aiutare parlarne con un amico fidato o con un adulto di riferimento, soprattutto se sei molto giovane.\n\n## La mini-regola della Posta del Cuore\n\n**Scrivi con sincerità, ascolta la risposta, rispetta i tempi e proteggi il tuo equilibrio.** Non puoi controllare quanto e quando gli altri rispondono; puoi scegliere come trattare te stesso e quali situazioni ti fanno stare bene.\n\nHai una domanda per la Posta del Cuore? Racconta soltanto ciò che è necessario, senza nomi, numeri, screenshot privati o informazioni che identifichino altre persone.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-22",
+  "notes": "Bozza originale per revisione umana; non è stata pubblicata su WordPress."
+}

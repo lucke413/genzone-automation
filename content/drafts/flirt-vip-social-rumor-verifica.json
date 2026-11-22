@@ -1,0 +1,43 @@
+{
+  "id": "flirt-vip-social-rumor-verifica",
+  "type": "evergreen",
+  "category": "People & Gossip",
+  "slot": "gossip",
+  "backup": true,
+  "headline": "Due VIP si mettono like: stanno insieme davvero? La guida anti-rumor",
+  "headline_alternatives": [
+    "Flirt tra creator o solo amicizia? I segnali social non bastano",
+    "Storia d'amore virale: come distinguere una conferma da un gossip"
+  ],
+  "seo_title": "Flirt tra VIP sui social: come capire se una notizia è confermata",
+  "excerpt": "Stories, foto di gruppo e commenti con cuori possono far nascere teorie: ecco quando una relazione è confermata.",
+  "sources": [
+    {
+      "name": "Gen-Zone – guida originale di alfabetizzazione ai media",
+      "url": "https://www.webboh.it/",
+      "role": "context_only"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "source_page": "",
+    "licence": "",
+    "credit": "",
+    "note": "Nessuna fotografia di persone specifiche necessaria."
+  },
+  "body": "# Due cuori sotto una foto bastano per annunciare una nuova coppia VIP?\n\nUn commento con una fiamma, due creator nello stesso locale e una Story condivisa a pochi minuti di distanza. Su internet può bastare pochissimo perché parta una teoria: «Si stanno frequentando?». Il gossip fa parte del divertimento, ma raccontarlo bene significa sapere dove finisce il gioco e dove iniziano i fatti.\n\n## Che cos'è una conferma?\n\nUna relazione è confermata quando le persone direttamente coinvolte hanno scelto di renderla pubblica in modo chiaro, oppure quando esistono dichiarazioni verificabili e pertinenti. Non basta vedere due persone vicine in una foto, e nemmeno una frase ambigua che potrebbe riferirsi a tutt'altro.\n\nIl lavoro di una redazione è non trasformare il desiderio dei fan in una certezza. Anche una storia che sembra ovvia può avere spiegazioni completamente diverse.\n\n## Quattro segnali da leggere con prudenza\n\n**Primo:** i like. Mettere un cuore può significare stima, amicizia o semplice apprezzamento per un contenuto. **Secondo:** le foto di gruppo. Essere nello stesso evento non prova una relazione sentimentale. **Terzo:** gli audio virali. Un video montato può cambiare il significato di parole pronunciate in un contesto diverso. **Quarto:** le fonti anonime. Una voce ripetuta da molti account non diventa automaticamente attendibile.\n\nA volte le persone scherzano sul proprio stato sentimentale; altre volte preferiscono non parlarne. Entrambe le scelte meritano rispetto.\n\n## Quando il gossip diventa invasivo\n\nC'è una differenza tra commentare una dichiarazione pubblica e cercare dettagli privati su qualcuno. Indovinare un indirizzo, analizzare spostamenti o prendere di mira amici e familiari supera quel confine. Per chi è minorenne, la prudenza deve essere ancora maggiore.\n\nAnche commenti apparentemente ironici possono moltiplicarsi fino a diventare pressione. Se due persone vogliono raccontare la loro storia, potranno farlo alle condizioni che scelgono.\n\n## Il gossip può essere leggero e intelligente\n\nA Gen-Zone parleremo di coppie, flirt e dichiarazioni dei personaggi che i lettori seguono. Lo faremo con titoli interessanti, ma non con «scoop» inventati: una domanda aperta resta una domanda, non una conferma mascherata.\n\nUn consiglio pratico: prima di condividere una notizia su una coppia, cerca la dichiarazione originale. Se non esiste, scrivi «si parla di», non «sono fidanzati». Meglio una curiosità raccontata bene che un rumor trasformato in certezza.\n\n**La regola d'oro:** i social possono suggerire una storia; per raccontarla come notizia servono prove.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-22",
+  "notes": "Bozza originale per revisione umana; non è stata pubblicata su WordPress."
+}

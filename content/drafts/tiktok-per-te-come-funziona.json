@@ -1,0 +1,48 @@
+{
+  "id": "tiktok-per-te-come-funziona",
+  "type": "evergreen",
+  "category": "Trend & Viral",
+  "slot": "lifestyle",
+  "backup": true,
+  "headline": "TikTok decide cosa vedi? Ecco come riprenderti la pagina Per Te",
+  "headline_alternatives": [
+    "Perché TikTok continua a mostrarti gli stessi video? I controlli da provare",
+    "Pagina Per Te piena di cose che non ti piacciono? Le opzioni ufficiali"
+  ],
+  "seo_title": "TikTok pagina Per Te: come funzionano i suggerimenti e come modificarli",
+  "excerpt": "Non sei obbligato a guardare gli stessi trend: ecco cosa puoi modificare nelle raccomandazioni di TikTok.",
+  "sources": [
+    {
+      "name": "TikTok Help Center",
+      "url": "https://support.tiktok.com/en/using-tiktok/exploring-videos/how-tiktok-recommends-content",
+      "role": "primary"
+    },
+    {
+      "name": "TikTok Help Center – For You",
+      "url": "https://support.tiktok.com/en/getting-started/for-you/test-for-you",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "source_page": "",
+    "licence": "",
+    "credit": "",
+    "note": "Preferire grafica originale della guida o screenshot con verifica dei diritti."
+  },
+  "body": "# TikTok ti propone sempre gli stessi video? Puoi cambiare qualcosa\n\nApri l'app per cinque minuti, scorri due video musicali e all'improvviso la tua pagina Per Te sembra conoscere una sola canzone. È una sensazione comune, ma non significa che il feed sia immutabile o che dietro ogni suggerimento ci sia una decisione misteriosa.\n\nTikTok spiega che le raccomandazioni dipendono da più segnali, tra cui le interazioni, il tempo passato sui contenuti e le informazioni sui video. Non tutti i segnali hanno lo stesso peso e il risultato può cambiare da persona a persona.\n\n## Primo trucco: usare davvero «Non mi interessa»\n\nQuando un video non fa per te, cercare l'opzione «Non mi interessa» e usarla è più utile che guardarlo fino alla fine soltanto per lamentarsi. La piattaforma considera anche il feedback esplicito per modificare i suggerimenti futuri.\n\nNon aspettarti un risultato perfetto dopo un solo tocco: è un'indicazione che contribuisce alle raccomandazioni, non un telecomando che garantisce l'assenza totale di un argomento.\n\n## Secondo: controllare gli argomenti e le parole\n\nNelle preferenze dei contenuti sono disponibili, a seconda della versione dell'app e del Paese, strumenti per gestire gli argomenti e filtrare parole chiave. Possono essere utili se un particolare tipo di video ti annoia o non vuoi incontrarlo spesso.\n\nPrima di impostare filtri molto ampi, pensa anche a ciò che perderesti: una parola può comparire in contenuti diversi, perfino in uno che stava criticando proprio il fenomeno che volevi evitare.\n\n## Terzo: rinnovare il feed\n\nTikTok descrive anche una funzione per aggiornare la pagina Per Te. È una scelta più drastica rispetto al semplice «Non mi interessa» e può essere utile quando l'intero insieme di proposte non ti rispecchia più.\n\nPrima di usarla, verifica cosa comporta nella versione dell'app installata. Le opzioni e i nomi dei menu possono evolvere; la guida ufficiale TikTok resta il riferimento più affidabile.\n\n## Quarto: non alimentare i contenuti che vuoi evitare\n\nSe un video ti irrita ma continui a guardarlo, rivederlo o interagire, stai comunque passando tempo su quel contenuto. Vale la pena chiedersi se la propria attenzione corrisponda davvero ai propri gusti.\n\nPuò aiutare cercare volontariamente creator che parlano di musica, moda, gaming, libri o altro che ti interessa. La scoperta non dipende soltanto dalle scelte della piattaforma: anche le tue azioni contano.\n\n## Una pagina più tua, non una pagina perfetta\n\nNessun feed ti conoscerà al cento per cento, e non c'è una ricetta universale per «sbloccare l'algoritmo». L'obiettivo è ottenere più varietà e meno contenuti indesiderati, senza passare tutto il tempo a regolare l'app.\n\n**Mini-checklist Gen-Zone:** segnala ciò che non ti piace, valuta i filtri disponibili, cerca nuovi interessi e ricorda che non devi consumare ogni trend solo perché è virale.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-22",
+  "notes": "Bozza originale per revisione umana; non è stata pubblicata su WordPress."
+}
