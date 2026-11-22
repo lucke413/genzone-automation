@@ -12,6 +12,18 @@ try {
     } else {
         throw "Python 3 non trovato. Installa Python 3.10 o successivo, poi riavvia questo file."
     }
+    # On Windows, Python zoneinfo needs IANA data provided by tzdata.
+    # Check before requesting credentials, so a missing dependency cannot interrupt a sync.
+    & $python @prefix "-c" "from zoneinfo import ZoneInfo; ZoneInfo('Europe/Rome')" 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Installazione requisito fuso orario per Windows (tzdata)..." -ForegroundColor Yellow
+        & $python @prefix "-m" "pip" "install" "--disable-pip-version-check" "tzdata"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Installazione tzdata non riuscita. Esegui: py -3 -m pip install tzdata, poi riavvia il test."
+        }
+        & $python @prefix "-c" "from zoneinfo import ZoneInfo; ZoneInfo('Europe/Rome')"
+        if ($LASTEXITCODE -ne 0) { throw "Impossibile caricare Europe/Rome anche dopo l'installazione di tzdata." }
+    }
     Write-Host ""
     Write-Host "GENZONE - TEST LOCALWP: SOLO BOZZE" -ForegroundColor Cyan
     Write-Host "Avvia prima il sito Gen-Zone da LocalWP."
