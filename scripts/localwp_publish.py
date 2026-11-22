@@ -107,12 +107,80 @@ class WordPress:
             raise RuntimeError("WordPress Application Password authentication was not confirmed")
         print("WordPress REST authenticated: account ID", user["id"])
 
+    def all_categories(self):
+        if hasattr(self, "_cached_categories"):
+            return self._cached_categories
+        collected = []
+        for page in range(1, MAX_PAGES + 1):
+            terms, headers = self.request(
+                "categories", {"page": page, "per_page": 100, "hide_empty": "false"})
+            if not isinstance(terms, list):
+                raise RuntimeError("Unexpected WordPress category response")
+            collected.extend(terms)
+            pages = int(headers.get("X-WP-TotalPages", "1"))
+            if pages > MAX_PAGES:
+                raise RuntimeError("Too many WordPress category pages")
+            if page >= pages:
+                self._cached_categories = collected
+                return collected
+        raise RuntimeError("Incomplete WordPress category list")
+
+    @staticmethod
+    def category_name_key(name):
+        # REST category names may contain &amp;, smart quotes or extra spaces.
+        return " ".join(html.unescape(html.unescape(str(name))).split()).casefold()
+
+    def prepare_categories(self, names, offer_create=False):
+        categories = self.all_categories()
+        resolved = {}
+        missing = []
+        for name in sorted(set(names)):
+            wanted_slug = slugify(name)
+            matches = [c for c in categories if
+                       self.category_name_key(c.get("name", "")) == self.category_name_key(name)
+                       or c.get("slug", "").casefold() == wanted_slug]
+            ids = {c.get("id") for c in matches}
+            if len(ids) > 1:
+                raise RuntimeError("Ambiguous WordPress category: " + name +
+                                   " -> " + str(sorted(ids)))
+            if len(ids) == 1:
+                resolved[name] = next(iter(ids))
+            else:
+                missing.append(name)
+        if missing:
+            catalog = ", ".join(
+                html.unescape(str(c.get("name", ""))) + " [" + str(c.get("slug", "")) + "]"
+                for c in categories[:35])
+            print("Categorie WordPress disponibili:", catalog or "(nessuna)")
+            print("Categorie GENZONE mancanti:", ", ".join(missing))
+            if not offer_create:
+                raise RuntimeError(
+                    "Categorie non trovate; nessun articolo creato. "
+                    "Verificare la tassonomia prima di creare o mappare categorie.")
+            print("Solo su LocalWP, posso creare queste categorie senza modificare quelle esistenti.")
+            response = input("Creare le categorie mancanti in WordPress? [s/N]: ").strip().lower()
+            if response not in ("s", "si", "sì"):
+                raise RuntimeError("Creazione categorie non autorizzata; nessun articolo creato.")
+            for name in missing:
+                expected_slug = slugify(name)
+                if not expected_slug:
+                    raise RuntimeError("Invalid category slug: " + name)
+                created, _ = self.request(
+                    "categories", payload={"name": name, "slug": expected_slug})
+                if (not isinstance(created, dict) or
+                    not isinstance(created.get("id"), int) or
+                    created.get("slug") != expected_slug):
+                    raise RuntimeError("WordPress did not confirm category: " + name)
+                resolved[name] = created["id"]
+                print("CREATED CATEGORY", name, "ID", created["id"])
+        self._category_ids = resolved
+        for name in sorted(resolved):
+            print("CATEGORY", name, "ID", resolved[name])
+
     def category_id(self, name):
-        data, _ = self.request("categories", {"search": name, "per_page": 100})
-        matches = [c for c in data if c.get("name", "").casefold() == name.casefold()]
-        if len(matches) != 1:
-            raise RuntimeError("Category missing or ambiguous: " + name)
-        return matches[0]["id"]
+        if name not in getattr(self, "_category_ids", {}):
+            self.prepare_categories([name], offer_create=False)
+        return self._category_ids[name]
 
 def eligible(directory, rules, mode):
     """Draft sync accepts structurally valid, unapproved texts; publishing never does."""
@@ -186,6 +254,9 @@ def run(args):
     wp = WordPress(args.url, args.username, args.password)
     if selected:
         wp.confirm_identity()
+        wp.prepare_categories(
+            [article["category"] for article in selected],
+            offer_create=args.mode == "draft" and getattr(args, "offer_create_categories", False))
     today = datetime.now(ROME).date()
     # Count ALL posts published today, including manually published posts.
     after = (datetime.combine(today, datetime.min.time(), ROME)).isoformat()
@@ -210,6 +281,8 @@ def main():
     parser.add_argument("--drafts", default=str(ROOT / "content/drafts"))
     parser.add_argument("--mode", choices=["check", "draft", "publish"], default="check")
     parser.add_argument("--confirm-live", action="store_true")
+    parser.add_argument("--offer-create-categories", action="store_true",
+                        help="Ask before creating missing categories on LocalWP, only in draft mode")
     parser.add_argument("--url", default=os.getenv("WP_URL"))
     parser.add_argument("--username", default=os.getenv("WP_USER"))
     parser.add_argument("--password", default=os.getenv("WP_APP_PASSWORD"))
