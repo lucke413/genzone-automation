@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""LocalWP publisher. Safe by default: --mode check never writes to WordPress."""
+import argparse
+import base64
+import html
+import json
+import os
+import re
+from datetime import datetime
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+from daily_issue import ROOT, approval, load
+
+ROME = ZoneInfo("Europe/Rome")
+MAX_PAGES = 50
+
+def site_root(raw):
+    p = urlsplit(raw)
+    if p.username or p.password or p.query or p.fragment or p.path.rstrip("/"):
+        raise ValueError("Set WP_URL to the site origin, without paths or credentials")
+    if p.scheme not in ("https", "http") or not p.hostname:
+        raise ValueError("Invalid WP_URL")
+    if p.scheme == "http" and not (p.hostname == "localhost" or p.hostname == "127.0.0.1" or p.hostname.endswith(".local")):
+        raise ValueError("HTTP allowed only for local development sites")
+    return raw.rstrip("/")
+
+def slugify(text):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", text)
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:150]
+
+def render(text):
+    # No arbitrary HTML from source data; render headings and paragraphs safely.
+    blocks = []
+    for paragraph in re.split(r"\n\s*\n", text.strip()):
+        s = paragraph.strip()
+        if not s:
+            continue
+        level = len(s) - len(s.lstrip("#"))
+        if level in (1, 2, 3) and s[level:level+1] == " ":
+            blocks.append(f"<h{level}>{html.escape(s[level+1:])}</h{level}>")
+        else:
+            blocks.append("<p>" + html.escape(s).replace("\n", "<br>") + "</p>")
+    return "\n".join(blocks)
+
+class WordPress:
+    def __init__(self, root, username, password):
+        self.root = site_root(root) + "/wp-json/wp/v2"
+        self.auth = "Basic " + base64.b64encode((username + ":" + password).encode()).decode()
+
+    def request(self, route, params=None, payload=None):
+        url = self.root + "/" + route
+        if params:
+            url += "?" + urlencode(params)
+        headers = {"Authorization": self.auth, "Accept": "application/json"}
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+        body = json.dumps(payload).encode() if payload is not None else None
+        try:
+            with urlopen(Request(url, data=body, headers=headers, method="POST" if body is not None else "GET"), timeout=20) as response:
+                return json.load(response), response.headers
+        except HTTPError as exc:
+            raise RuntimeError(f"WordPress HTTP {exc.code} at {route}") from exc
+        except URLError as exc:
+            raise RuntimeError(f"Cannot connect to LocalWP: {exc.reason}") from exc
+
+    def all_posts(self, params):
+        found = []
+        for page in range(1, MAX_PAGES + 1):
+            data, headers = self.request("posts", {**params, "per_page": 100, "page": page})
+            if not isinstance(data, list):
+                raise RuntimeError("Unexpected WordPress post response")
+            found.extend(data)
+            pages = int(headers.get("X-WP-TotalPages", "1"))
+            if pages > MAX_PAGES:
+                raise RuntimeError("Too many pages to audit safely")
+            if page >= pages:
+                return found
+        raise RuntimeError("Incomplete WordPress pagination")
+
+    def category_id(self, name):
+        data, _ = self.request("categories", {"search": name, "per_page": 100})
+        matches = [c for c in data if c.get("name", "").casefold() == name.casefold()]
+        if len(matches) != 1:
+            raise RuntimeError("Category missing or ambiguous: " + name)
+        return matches[0]["id"]
+
+def eligible(directory, rules):
+    for path in sorted(Path(directory).glob("*.json")):
+        article = load(path)
+        ok, errors = approval(article, rules)
+        if ok:
+            yield article
+        else:
+            print("SKIP", path.name, "; ".join(errors))
+
+def publish_one(wp, article, day, daily_count, limit, mode):
+    slug = slugify(article["id"])
+    if not slug:
+        raise RuntimeError("Missing slug")
+    duplicates = wp.all_posts({"slug": slug, "status": "publish,draft,pending,future,private"})
+    if duplicates:
+        print("SKIP already exists:", slug)
+        return daily_count
+    if mode == "publish" and daily_count >= limit:
+        print("Daily limit reached:", limit)
+        return daily_count
+    category_id = wp.category_id(article["category"])
+    data = {"title": article["headline"], "slug": slug, "content": render(article["body"]),
+            "excerpt": article["excerpt"], "categories": [category_id],
+            "status": "draft" if mode == "draft" else "publish"}
+    # Deliberately do not download or attach third-party photos.
+    # Keep original source citations visible to readers.
+    links = []
+    for s in article["sources"]:
+        if s.get("url"):
+            u = urlsplit(s["url"])
+            if u.scheme != "https" or not u.hostname:
+                raise RuntimeError("Invalid source link")
+            links.append(f'<li><a href="{html.escape(s["url"], quote=True)}" rel="noopener noreferrer">{html.escape(s["name"])}</a></li>')
+    if links:
+        data["content"] += "\n<h2>Fonti</h2><ul>" + "".join(links) + "</ul>"
+    result, _ = wp.request("posts", payload=data)
+    if not result.get("id") or result.get("status") != data["status"]:
+        raise RuntimeError("WordPress did not confirm requested status")
+    print("CREATED", result["id"], result.get("link", ""), result["status"])
+    return daily_count + (1 if mode == "publish" else 0)
+
+def run(args):
+    cfg = load(ROOT / "config/editions.json")
+    rules = load(ROOT / "config/content_policy.json")
+    policy = cfg["publication"]
+    limit = policy["max_articles_per_day"]
+    if limit != 6:
+        raise RuntimeError("Expected editorial limit: 6")
+    selected = list(eligible(args.drafts, rules))
+    if args.mode == "check":
+        print(f"CHECK ONLY: {len(selected)} approved articles. No WordPress connection or write.")
+        return
+    if not args.url or not args.username or not args.password:
+        raise RuntimeError("WP_URL, WP_USER, WP_APP_PASSWORD must be set for WordPress operations")
+    wp = WordPress(args.url, args.username, args.password)
+    today = datetime.now(ROME).date()
+    # Count ALL posts published today, including manually published posts.
+    start = today.isoformat() + "T00:00:00"
+    after = (datetime.combine(today, datetime.min.time(), ROME)).isoformat()
+    before = (datetime.combine(today, datetime.max.time(), ROME)).isoformat()
+    posts = wp.all_posts({"status": "publish", "after": after, "before": before})
+    count = len(posts)
+    print("Published today:", count, "of", limit)
+    if args.mode == "publish" and not args.confirm_live:
+        raise RuntimeError("Publishing requires --confirm-live")
+    for article in selected:
+        count = publish_one(wp, article, today, count, limit, args.mode)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--drafts", default=str(ROOT / "content/drafts"))
+    parser.add_argument("--mode", choices=["check", "draft", "publish"], default="check")
+    parser.add_argument("--confirm-live", action="store_true")
+    parser.add_argument("--url", default=os.getenv("WP_URL"))
+    parser.add_argument("--username", default=os.getenv("WP_USER"))
+    parser.add_argument("--password", default=os.getenv("WP_APP_PASSWORD"))
+    args = parser.parse_args()
+    run(args)
+
+if __name__ == "__main__":
+    main()
