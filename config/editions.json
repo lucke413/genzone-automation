@@ -59,12 +59,24 @@
     "archive_keeps_existing_urls": true
   },
   "publication": {
-    "mode": "OFF",
+    "mode": "CONTROLLED_AUTOMATIC_PREPARATION",
     "localwp_unreachable": true,
     "publish_only_after_manual_approval": true,
     "must_have_verified_primary_sources": true,
     "must_have_licensed_media_or_no_media": true,
-    "adsense_approval_not_guaranteed": true
+    "adsense_approval_not_guaranteed": true,
+    "max_articles_per_day": 6,
+    "timezone": "Europe/Rome",
+    "daily_limit_scope": "wordpress_site_all_published_posts",
+    "require_explicit_transport_enable": true,
+    "duplicate_policy": "fail_closed_on_slug_or_id_collision",
+    "require_verified_sources": true,
+    "require_rights_clearance": true,
+    "require_original_content": true,
+    "require_editor_approval": true,
+    "media_without_clearance": "block",
+    "pending_review_behavior": "never_publish",
+    "status": "NOT_CONNECTED_TO_WORDPRESS"
   },
   "media": {
     "image_license_audit_required": true,
