@@ -108,6 +108,46 @@
       "max_items": 35,
       "scope": "metadata_only",
       "verification": "RSS content-type endpoint observed; runtime validation required"
+    },
+    {
+      "name": "Cosmopolitan Italia — RSS",
+      "url": "https://www.cosmopolitan.com/it/rss/all.xml",
+      "site_host": "cosmopolitan.com",
+      "default_category": null,
+      "country": "IT",
+      "max_items": 40,
+      "scope": "metadata_only",
+      "verification": "RSS/XML endpoint response observed; pending full workflow fetch and format check"
+    },
+    {
+      "name": "Elle Italia — RSS",
+      "url": "https://www.elle.com/it/rss/all.xml",
+      "site_host": "elle.com",
+      "default_category": null,
+      "country": "IT",
+      "max_items": 40,
+      "scope": "metadata_only",
+      "verification": "RSS/XML endpoint response observed; pending full workflow fetch and format check"
+    },
+    {
+      "name": "Grazia — RSS",
+      "url": "https://www.grazia.it/feed/",
+      "site_host": "grazia.it",
+      "default_category": null,
+      "country": "IT",
+      "max_items": 35,
+      "scope": "metadata_only",
+      "verification": "RSS/XML endpoint response observed; pending full workflow fetch and format check"
+    },
+    {
+      "name": "AnimeClick — RSS",
+      "url": "https://www.animeclick.it/rss",
+      "site_host": "animeclick.it",
+      "default_category": "Manga & Libri",
+      "country": "IT",
+      "max_items": 35,
+      "scope": "metadata_only",
+      "verification": "RSS/XML endpoint response observed; pending full workflow fetch and format check"
     }
   ]
 }
