@@ -13,7 +13,7 @@ Monitorare tutte le 11 rubriche e relativi temi: Trend & Viral, People & Gossip,
 - **Curiosità:** Focus; per quiz e oroscopo i testi GENZONE devono essere originali e dichiarare la natura ludica del contenuto.
 
 Gli indirizzi, le rubriche, i metodi di accesso e il livello di rischio sono in `config/source_catalog.json`.
-Sono stati aggiunti **sei endpoint RSS** candidati alla raccolta di metadati: Webboh, Biccy, Isa e Chia, Ginger Generation, Fanpage Gossip e Multiplayer.it, oltre ai sei già presenti. Il tipo RSS è stato individuato via HTTP, **ma non abbiamo ancora verificato l'esecuzione completa di ciascun feed nel workflow**. I feed che falliscono dovranno risultare in `report.json.source_errors`. Alcuni siti possono vietare riusi commerciali: la raccolta è limitata a titoli, URL e date per uso editoriale interno, non ripubblicazione.
+Sono stati aggiunti **dieci endpoint RSS** candidati alla raccolta di metadati: Webboh, Biccy, Isa e Chia, Ginger Generation, Fanpage Gossip, Multiplayer.it, Cosmopolitan Italia, Elle Italia, Grazia e AnimeClick, oltre ai sei già presenti. I primi sei sono stati provati con successo nel workflow del 22/11/2026 (12 feed letti, nessun errore; 23 segnalazioni selezionate). Per i quattro più recenti il tipo XML/RSS è stato individuato via HTTP, ma occorre controllare l'esito del workflow prima di considerarli funzionanti. I feed che falliscono dovranno risultare in `report.json.source_errors`. Alcuni siti possono vietare riusi commerciali: la raccolta è limitata a titoli, URL e date per uso editoriale interno, non ripubblicazione.
 
 ## Social e influencer
 La `config/social_watchlist.json` ora include:
