@@ -65,6 +65,18 @@ class NewsroomTest(unittest.TestCase):
         self.assertEqual(category_for("Un videogioco su console", None)[0], "Game & Tech")
         self.assertEqual(category_for("I due fidanzati nella stessa classe", None)[0], "People & Gossip")
 
+    def test_magazine_topic_classification(self):
+        self.assertEqual(category_for(
+            "Il trucco degli interior designer per arredare il soggiorno", None)[0], "Lifestyle")
+        self.assertEqual(category_for(
+            "Intergalactic è giocabile: il nuovo gioco su console", None)[0], "Game & Tech")
+        self.assertEqual(category_for(
+            "Ghosting e dating: come affrontare un primo appuntamento", None)[0], "Amore & Vita")
+        self.assertEqual(category_for(
+            "Nuovi profumi e manicure di stagione", None)[0], "Beauty")
+        self.assertEqual(category_for(
+            "Nuovo quiz di curiosità e indovinelli", None)[0], "Quiz & Curiosità")
+
     def test_generic_program_segments_not_selected(self):
         source = {**SOURCE, "site_host": "rainews.it", "default_category": None}
         queue, _, report = compile_queue([(source, [
