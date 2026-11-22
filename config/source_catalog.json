@@ -70,5 +70,257 @@
       "platform": "Spotify",
       "status": "episodi di podcast e interviste tramite player ufficiale"
     }
+  ],
+  "version": 2,
+  "monitoring_policy": {
+    "goal": "Radar editoriale multidominio per tutte le 11 categorie, non copiare articoli o contenuti multimediali.",
+    "access": "Lettura tramite feed pubblici, siti visitabili o API autorizzate; non effettuare scraping social non autorizzato.",
+    "source_priority": "Preferire dichiarazione diretta, post originale dell'interessato, comunicato stampa o fonte primaria per fatti sensibili.",
+    "risk_levels": {
+      "standard": "segnalazione editoriale, richiede verifica prima dell'articolo",
+      "social_trend": "segnale di tendenza, non conferma dei fatti",
+      "unverified_gossip": "rumor e Stories anonime: escluso da pubblicazione automatica finché mancano conferme documentate"
+    },
+    "requires": {
+      "originality": true,
+      "fact_check": true,
+      "rights_review": true,
+      "freshness_check": true,
+      "cross_source_deduplication": true,
+      "attribution": true
+    },
+    "do_not_assume_two_secondary_sites_are_independent": true
+  },
+  "monitoring_sources": [
+    {
+      "name": "Webboh",
+      "site": "https://www.webboh.it/",
+      "categories": [
+        "Trend & Viral",
+        "People & Gossip",
+        "Musica",
+        "Beauty",
+        "Quiz & Curiosità",
+        "Cinema & TV"
+      ],
+      "risk": "standard",
+      "access": "rss_metadata_candidate",
+      "note": "Creator e TikTok, flash, viral video, quiz. Verificare sempre news su persone.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Cosmopolitan Italia",
+      "site": "https://www.cosmopolitan.com/it/",
+      "categories": [
+        "Amore & Vita",
+        "Moda",
+        "Beauty",
+        "Lifestyle",
+        "People & Gossip"
+      ],
+      "risk": "standard",
+      "access": "manual_or_licensed_feed",
+      "note": "Relazioni, dating, moda, astrologia come intrattenimento.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "nss G-Club",
+      "site": "https://www.nssgclub.com/it",
+      "categories": [
+        "Moda",
+        "Beauty",
+        "Lifestyle",
+        "Trend & Viral"
+      ],
+      "risk": "standard",
+      "access": "manual_or_licensed_feed",
+      "note": "Streetwear, microtrend, cultura pop, fashion e beauty.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Freeda",
+      "site": "https://getfreeda.com/",
+      "categories": [
+        "Amore & Vita",
+        "Lifestyle",
+        "Moda",
+        "Trend & Viral"
+      ],
+      "risk": "social_trend",
+      "access": "official_social_or_manual",
+      "note": "Editore social-first. Il sito corporate non è un feed di notizie; monitorare canali ufficiali consentiti.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Vanity Fair Italia",
+      "site": "https://www.vanityfair.it/",
+      "categories": [
+        "People & Gossip",
+        "Moda",
+        "Beauty",
+        "Amore & Vita",
+        "Lifestyle"
+      ],
+      "risk": "standard",
+      "access": "manual_or_licensed_feed",
+      "note": "Interviste, celebrities, moda, cultura pop, lifestyle.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Grazia",
+      "site": "https://www.grazia.it/",
+      "categories": [
+        "Moda",
+        "Beauty",
+        "Lifestyle",
+        "Amore & Vita",
+        "People & Gossip"
+      ],
+      "risk": "standard",
+      "access": "manual_or_licensed_feed",
+      "note": "Trend moda, beauty e astrologia come contenuto di intrattenimento.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Elle Italia",
+      "site": "https://www.elle.com/it/",
+      "categories": [
+        "Moda",
+        "Beauty",
+        "Lifestyle",
+        "People & Gossip",
+        "Amore & Vita"
+      ],
+      "risk": "standard",
+      "access": "manual_or_licensed_feed",
+      "note": "Moda, beauty, intrattenimento e cultura.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Ginger Generation",
+      "site": "https://www.gingergeneration.it/",
+      "categories": [
+        "Musica",
+        "Cinema & TV",
+        "People & Gossip",
+        "Manga & Libri"
+      ],
+      "risk": "standard",
+      "access": "rss_metadata_candidate",
+      "note": "Pop, talent, serie TV e gossip teen.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Fanpage Gossip",
+      "site": "https://www.fanpage.it/spettacolo/gossip/",
+      "categories": [
+        "People & Gossip",
+        "Cinema & TV"
+      ],
+      "risk": "standard",
+      "access": "rss_metadata_candidate",
+      "note": "Reality, interviste e gossip; verificare conferme dirette.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Biccy",
+      "site": "https://www.biccy.it/",
+      "categories": [
+        "People & Gossip",
+        "Cinema & TV",
+        "Musica",
+        "Trend & Viral"
+      ],
+      "risk": "standard",
+      "access": "rss_metadata_candidate",
+      "note": "Gossip TV, pop e influencer; evitare indiscrezioni prive di riscontri.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Isa e Chia",
+      "site": "https://www.isaechia.it/",
+      "categories": [
+        "People & Gossip",
+        "Cinema & TV"
+      ],
+      "risk": "standard",
+      "access": "rss_metadata_candidate",
+      "note": "Uomini e Donne, Grande Fratello, talent e reality.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Multiplayer.it",
+      "site": "https://multiplayer.it/",
+      "categories": [
+        "Game & Tech",
+        "Manga & Libri"
+      ],
+      "risk": "standard",
+      "access": "official_rss_metadata",
+      "note": "Gaming, nuove uscite e trend videogiochi.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "AnimeClick",
+      "site": "https://www.animeclick.it/",
+      "categories": [
+        "Manga & Libri",
+        "Game & Tech",
+        "Cinema & TV"
+      ],
+      "risk": "standard",
+      "access": "manual_or_licensed_feed",
+      "note": "Manga, anime, romanzi, editoria e gaming.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Focus",
+      "site": "https://www.focus.it/",
+      "categories": [
+        "Quiz & Curiosità",
+        "Lifestyle",
+        "Game & Tech"
+      ],
+      "risk": "standard",
+      "access": "manual_or_licensed_feed",
+      "note": "Spunti per curiosità e spiegazioni da verificare su fonti primarie.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Rockol",
+      "site": "https://www.rockol.it/",
+      "categories": [
+        "Musica"
+      ],
+      "risk": "standard",
+      "access": "official_feed_candidate",
+      "note": "Uscite, festival, concerti; verificare su artista/etichetta per annunci.",
+      "publication_use": "research_only_until_verified"
+    },
+    {
+      "name": "Billboard Italia",
+      "site": "https://billboard.it/",
+      "categories": [
+        "Musica",
+        "Trend & Viral"
+      ],
+      "risk": "standard",
+      "access": "manual_or_licensed_feed",
+      "note": "Classifiche, musica pop/urban e industria musicale.",
+      "publication_use": "research_only_until_verified"
+    }
+  ],
+  "coverage_goal": [
+    "Trend & Viral",
+    "People & Gossip",
+    "Musica",
+    "Cinema & TV",
+    "Moda",
+    "Beauty",
+    "Lifestyle",
+    "Amore & Vita",
+    "Game & Tech",
+    "Manga & Libri",
+    "Quiz & Curiosità"
   ]
 }
