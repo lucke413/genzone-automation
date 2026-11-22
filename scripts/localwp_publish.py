@@ -13,7 +13,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-from daily_issue import ROOT, approval, load
+from daily_issue import ROOT, approval, check, load
 
 ROME = ZoneInfo("Europe/Rome")
 MAX_PAGES = 50
@@ -90,14 +90,20 @@ class WordPress:
             raise RuntimeError("Category missing or ambiguous: " + name)
         return matches[0]["id"]
 
-def eligible(directory, rules):
+def eligible(directory, rules, mode):
+    """Draft sync accepts structurally valid, unapproved texts; publishing never does."""
     for path in sorted(Path(directory).glob("*.json")):
         article = load(path)
-        ok, errors = approval(article, rules)
-        if ok:
-            yield article
-        else:
-            print("SKIP", path.name, "; ".join(errors))
+        errors = check(article, rules)
+        if errors:
+            print("SKIP invalid", path.name, "; ".join(errors))
+            continue
+        if mode == "publish":
+            ok, errors = approval(article, rules)
+            if not ok:
+                print("SKIP not approved", path.name, "; ".join(errors))
+                continue
+        yield article
 
 def publish_one(wp, article, day, daily_count, limit, mode):
     slug = slugify(article["id"])
@@ -138,10 +144,13 @@ def run(args):
     limit = policy["max_articles_per_day"]
     if limit != 6:
         raise RuntimeError("Expected editorial limit: 6")
-    selected = list(eligible(args.drafts, rules))
+    preview = list(eligible(args.drafts, rules, "draft"))
+    approved = list(eligible(args.drafts, rules, "publish"))
     if args.mode == "check":
-        print(f"CHECK ONLY: {len(selected)} approved articles. No WordPress connection or write.")
+        print(f"CHECK ONLY: {len(preview)} valid draft candidates, {len(approved)} fully approved.")
+        print("No WordPress connection or write.")
         return
+    selected = preview if args.mode == "draft" else approved
     if not args.url or not args.username or not args.password:
         raise RuntimeError("WP_URL, WP_USER, WP_APP_PASSWORD must be set for WordPress operations")
     wp = WordPress(args.url, args.username, args.password)
