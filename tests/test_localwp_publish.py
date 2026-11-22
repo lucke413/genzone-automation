@@ -52,8 +52,8 @@ class LocalWPBridgeTests(unittest.TestCase):
                 raise AssertionError("POST must not be called")
         wp = MockWP()
         self.assertEqual(publish_one(wp, {"id": "example"}, None, 0, 6, "draft"), 0)
-        self.assertEqual(wp.params["status"], "any")
-        self.assertEqual(wp.params["context"], "edit")
+        self.assertEqual(wp.params["status"], "publish")
+        self.assertNotIn("context", wp.params)
         self.assertEqual(wp.params["slug"], "example")
 
     def test_draft_sync_skips_publication_count(self):
@@ -61,6 +61,8 @@ class LocalWPBridgeTests(unittest.TestCase):
         article = root / "content/drafts/sanremo-giovani-2026-finalisti.json"
         class MockWP:
             def __init__(self, *args): self.calls = []
+            def confirm_identity(self):
+                self.calls.append("authenticated")
             def all_posts(self, params):
                 self.calls.append(params)
                 if "after" in params: raise AssertionError("Draft mode must not query publication count")
@@ -77,6 +79,27 @@ class LocalWPBridgeTests(unittest.TestCase):
                                    username="test", password="test", confirm_live=False)
             with patch("localwp_publish.WordPress", MockWP):
                 run(args)
+
+    def test_status_queries_are_separate_and_stop_at_existing_draft(self):
+        class MockWP:
+            def __init__(self): self.queries = []
+            def all_posts(self, params):
+                self.queries.append(params)
+                return [{"id": 13}] if params["status"] == "draft" else []
+            def request(self, *args, **kwargs):
+                raise AssertionError("Duplicate should not create a new post")
+        wp = MockWP()
+        self.assertEqual(publish_one(wp, {"id": "same"}, None, 0, 6, "draft"), 0)
+        self.assertEqual([q["status"] for q in wp.queries], ["publish", "draft"])
+
+    def test_duplicate_lookup_errors_fail_closed(self):
+        class MockWP:
+            def all_posts(self, params):
+                raise RuntimeError("WordPress HTTP 400 rest_invalid_param")
+            def request(self, *args, **kwargs):
+                raise AssertionError("Must not POST if duplicate lookup fails")
+        with self.assertRaisesRegex(RuntimeError, "HTTP 400"):
+            publish_one(MockWP(), {"id": "test"}, None, 0, 6, "draft")
 
     def test_duplicate_does_not_write(self):
         class MockWP:
