@@ -1,0 +1,51 @@
+name: Prepara edizione quotidiana Gen-Zone (bozze e riserve)
+
+on:
+  push:
+    paths:
+      - 'scripts/daily_issue.py'
+      - 'tests/test_daily_issue.py'
+      - 'config/editions.json'
+      - 'config/content_policy.json'
+      - 'content/drafts/**'
+      - '.github/workflows/daily-edition.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '53 15 * * *' # UTC
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: genzone-daily-issue
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test editoriali offline
+        run: python -m unittest discover -s tests -v
+      - name: Scarica segnalazioni RSS recenti, se disponibili
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input/newsroom
+          prev_run=$(gh run list --workflow newsroom-collect.yml --status success --limit 5 --json databaseId -q '.[0].databaseId' || true)
+          if [ -n "$prev_run" ]; then
+            gh run download "$prev_run" --name genzone-segnalazioni-da-revisionare --dir input/newsroom || true
+          fi
+      - name: Produci edizione e riserve soltanto in dossier privato
+        run: python scripts/daily_issue.py --output build/edition
+      - uses: actions/upload-artifact@v4
+        with:
+          name: genzone-edizione-non-pubblicata
+          path: build/edition/
+          retention-days: 7
