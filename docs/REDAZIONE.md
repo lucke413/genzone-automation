@@ -9,7 +9,7 @@
 - Senza chiamate AI, senza accesso WordPress, senza segreti, senza pubblicazione.
 
 ## Fonti iniziali
-Sono selezionati feed RSS di RaiNews e Artribune. La presenza in un feed NON conferisce licenza a riprodurre articoli, immagini, estratti, marchi o fotografie. Si salvano solo metadati essenziali e collegamenti **all'interno degli artefatti privati GitHub**, per uso di ricerca editoriale.
+I feed iniziali di RaiNews, Artribune e Fanpage sono stati ampliati con portali Gen Z, gossip, gaming, moda e manga. La lista operativa è in `config/feeds.json`; il catalogo web/social (che include anche fonti solo manuali) è in `config/source_catalog.json` e `config/social_watchlist.json`. Il primo test con 12 feed ha dato 0 errori e 23 segnalazioni selezionate; altri quattro feed sono in verifica. Per la mappa completa vedere `docs/RADAR_FONTI_360.md`. La presenza in un feed NON conferisce licenza a riprodurre articoli, immagini, estratti, marchi o fotografie. Si salvano solo metadati essenziali e collegamenti **all'interno degli artefatti privati GitHub**, per uso di ricerca editoriale.
 
 I feed possono cambiare indirizzo, smettere di funzionare o imporre condizioni differenti: verificare periodicamente licenze e risposte. Non usare ANSA RSS nel programma senza autorizzazione espressa per l'uso commerciale.
 
@@ -26,7 +26,7 @@ GitHub → Actions → «Raccolta editoriale Gen-Zone» → ultima esecuzione �
 
 ## Passi futuri
 1. Audit della precisione delle categorie e dell'affidabilità delle fonti.
-2. Aggiungere fonti italiane di musica, gossip, lifestyle con feed e licenze verificabili.
+2. Validare ogni nuovo feed RSS, ampliare progressivamente la copertura di tutte le rubriche e attivare soltanto integrazioni social ufficiali/autorizzate.
 3. Modulo di stesura originale opzionale, con cap giornaliero rigido e blocco totale su quota esaurita; richiede approvazione dell'utente prima di configurare API.
 4. Integrazione a WordPress solo quando il sito ha un endpoint HTTPS raggiungibile, usando Application Password in GitHub Secrets e creazione solo di bozze.
 5. Fotografie solo con diritti validi, zero riciclo arbitrario di immagini.
