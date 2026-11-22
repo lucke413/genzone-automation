@@ -167,7 +167,7 @@ def is_generic_program_title(title: str) -> bool:
     """Scarta titoli generici di programmi TV privi di notizia specifica."""
     clean = normalized(title)
     return bool(re.fullmatch(
-        r"(?:tg1|tg2|tg3) (?:libri|cultura|motori|storie|persone) del \\d{1,2} \\d{1,2} \\d{4}",
+        r"(?:tg1|tg2|tg3) (?:libri|cultura|motori|storie|persone) del \d{1,2} \d{1,2} \d{4}",
         clean,
     ))
 
