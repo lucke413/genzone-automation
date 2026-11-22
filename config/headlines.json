@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "goal": "Alzare la curiosità in maniera onesta: i titoli devono corrispondere alla promessa del testo.",
+  "patterns": {
+    "question": "Una domanda alla quale l'articolo risponde in modo esplicito",
+    "turning_point": "Un evento confermato e una svolta specifica",
+    "explanation": "Una domanda o un mito da chiarire con dati",
+    "surprising_detail": "Dettaglio interessante ma verificato, non ingigantito",
+    "guide": "Un beneficio pratico concreto, senza promesse impossibili",
+    "exclusive": "Solo intervista o documentazione originale effettivamente ottenuta dalla redazione"
+  },
+  "prohibited": [
+    "Rumour privati presentati come fatti",
+    "ESCLUSIVA senza evidenza esclusiva documentabile",
+    "SHOCK, BOMBA, CLAMOROSO come esca senza evento veramente straordinario",
+    "Ecco il video / ecco la foto se il media non è disponibile legalmente",
+    "Domanda che non trova risposta nel corpo del testo",
+    "Promesse di fare soldi / diventare virali garantite"
+  ],
+  "hard_rules": {
+    "recommended_max_chars": 105,
+    "minimum_words": 5,
+    "question_max": 1,
+    "require_alternative_titles": 2,
+    "require_answer_proof": true,
+    "publication_requires_editor_approval": true
+  },
+  "styles": [
+    "question",
+    "turning_point",
+    "explanation",
+    "surprising_detail",
+    "guide",
+    "exclusive"
+  ],
+  "editorial_review": [
+    "La fonte primaria conferma il fatto sotteso al titolo?",
+    "La risposta promessa è nel testo?",
+    "Il titolo funziona senza maiuscole allarmistiche?",
+    "È differente da quelli già in homepage?",
+    "È chiaro su schermo piccolo?",
+    "La foto/video promessa è incorporabile e autorizzata?"
+  ]
+}

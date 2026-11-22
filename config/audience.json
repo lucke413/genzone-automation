@@ -1,0 +1,31 @@
+{
+  "site": "Gen-Zone",
+  "locale": "it-IT",
+  "reader_profile": "Adolescenti e giovani adulti, indicativamente 14-24 anni; gusti differenti, nessuno stereotipo generazionale.",
+  "interests": [
+    "trend social e linguaggi contemporanei",
+    "creator, musica pop e urban",
+    "serie TV, cinema, anime e manga",
+    "gossip verificato",
+    "moda, beauty e streetwear",
+    "gaming e nuove tecnologie",
+    "amicizie, relazioni e benessere",
+    "quiz e lifestyle",
+    "scuola e life hacks"
+  ],
+  "style": {
+    "voice": "colloquiale, fresco ma non artificioso",
+    "mobile_first": true,
+    "original_value_required": true,
+    "short_paragraphs": true,
+    "no_misleading_clickbait": true
+  },
+  "review_cycle": {
+    "trend_monitoring": "quotidiano, solo segnale e non prova di fatti",
+    "social_review": "settimanale, fonti ufficiali o link pubblici autorizzati",
+    "slang_review": "settimanale con contesto e significato",
+    "interests_review": "mensile",
+    "generations_review": "trimestrale"
+  },
+  "adsense_readiness": "Contenuti di qualità, diritti dei media e sito nel suo insieme. Nessuna garanzia di approvazione."
+}

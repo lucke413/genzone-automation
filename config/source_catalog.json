@@ -1,0 +1,74 @@
+{
+  "policy": "Elenco di fonti per ricerca editoriale, non autorizza scraping o riproduzione di contenuti. Social solo con accessi consentiti dalle piattaforme.",
+  "primary": [
+    {
+      "name": "Rai Ufficio Stampa",
+      "site": "https://www.rai.it/ufficiostampa/",
+      "role": [
+        "Musica",
+        "Cinema & TV"
+      ],
+      "access": "lettura manuale"
+    },
+    {
+      "name": "Netflix Tudum / Top 10",
+      "site": "https://www.netflix.com/tudum/top10",
+      "role": [
+        "Cinema & TV"
+      ],
+      "access": "lettura manuale"
+    },
+    {
+      "name": "TikTok Newsroom",
+      "site": "https://newsroom.tiktok.com/",
+      "role": [
+        "Trend & Viral"
+      ],
+      "access": "lettura manuale"
+    },
+    {
+      "name": "Google Trends Italia",
+      "site": "https://trends.google.com/trending?geo=IT",
+      "role": [
+        "Trend & Viral"
+      ],
+      "access": "monitorare tendenze, non verificare notizie"
+    },
+    {
+      "name": "Canali YouTube ufficiali",
+      "site": "https://www.youtube.com/",
+      "role": [
+        "Musica",
+        "Trend & Viral",
+        "Game & Tech"
+      ],
+      "access": "feed ufficiali dei canali selezionati, soggetti a policy"
+    }
+  ],
+  "secondary_candidates": [
+    "https://www.webboh.it/",
+    "https://www.rockol.it/",
+    "https://billboard.it/",
+    "https://www.rollingstone.it/",
+    "https://www.comingsoon.it/",
+    "https://www.sorrisi.com/"
+  ],
+  "social_sources": [
+    {
+      "platform": "Instagram",
+      "status": "ricerca di post e Reel ufficiali, manuale o tramite API autorizzate"
+    },
+    {
+      "platform": "TikTok",
+      "status": "ricerca di video pubblici, embed solo se autorizzato; niente scraping non autorizzato"
+    },
+    {
+      "platform": "YouTube",
+      "status": "video ufficiali e feed di canale pubblico"
+    },
+    {
+      "platform": "Spotify",
+      "status": "episodi di podcast e interviste tramite player ufficiale"
+    }
+  ]
+}
