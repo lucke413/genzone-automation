@@ -142,11 +142,41 @@ def fetch_feed(source: dict, *, timeout: int = 15) -> bytes:
     return data
 
 
+# Soltanto questi prefissi sono intenzionalmente usati come radici di parola.
+# Es. "videogioc" corrisponde a "videogiochi", ma "app" NON deve
+# corrispondere a "mappamondi" o "aggrappava".
+STEM_KEYWORDS = {"fidanzat", "celebrit", "videogioc", "adolescent", "student"}
+
+
+def matches_keyword(normalized_title: str, keyword: str) -> bool:
+    """Match su parole intere/frasi o radici dichiarate, mai sottostringhe casuali."""
+    title_words = normalized_title.split()
+    phrase = normalized(keyword).split()
+    if not title_words or not phrase:
+        return False
+    if len(phrase) > 1:
+        return any(title_words[i:i + len(phrase)] == phrase
+                   for i in range(len(title_words) - len(phrase) + 1))
+    word = phrase[0]
+    if word in STEM_KEYWORDS:
+        return any(token.startswith(word) for token in title_words)
+    return word in title_words
+
+
+def is_generic_program_title(title: str) -> bool:
+    """Scarta titoli generici di programmi TV privi di notizia specifica."""
+    clean = normalized(title)
+    return bool(re.fullmatch(
+        r"(?:tg1|tg2|tg3) (?:libri|cultura|motori|storie|persone) del \\d{1,2} \\d{1,2} \\d{4}",
+        clean,
+    ))
+
+
 def category_for(title: str, default: str | None) -> tuple[str | None, int]:
     words = normalized(title)
     best, count = None, 0
     for category, keywords in TOPICS.items():
-        matches = sum(1 for word in keywords if normalized(word) in words)
+        matches = sum(1 for word in keywords if matches_keyword(words, word))
         if matches > count:
             best, count = category, matches
     if count:
@@ -186,7 +216,8 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
         if dt and dt >= cutoff:
             active[key] = dt.isoformat()
     candidates = []
-    dropped = {"old_or_undated": 0, "off_topic": 0, "invalid_link": 0, "already_seen": 0}
+    dropped = {"old_or_undated": 0, "off_topic": 0, "generic_program": 0,
+               "invalid_link": 0, "already_seen": 0}
     for src, entries in sources:
         for entry in entries:
             title = " ".join(html.unescape(entry.get("title", "")).split())[:240]
@@ -197,6 +228,9 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
             date = stamp(entry.get("date"))
             if not date or date > at + timedelta(hours=3) or date < at - timedelta(hours=MAX_AGE_HOURS):
                 dropped["old_or_undated"] += 1
+                continue
+            if is_generic_program_title(title):
+                dropped["generic_program"] += 1
                 continue
             category, score = category_for(title, src.get("default_category"))
             if not category:

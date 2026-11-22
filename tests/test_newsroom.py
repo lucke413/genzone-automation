@@ -52,6 +52,29 @@ class NewsroomTest(unittest.TestCase):
         self.assertEqual(category_for("Nuovo romanzo a fumetti", None)[0], "Manga & Libri")
         self.assertEqual(category_for("Nessuna parola pertinente", None)[0], None)
 
+    def test_regression_false_positive_game_tech(self):
+        # In v0.2 "app" matched MappaMondi e "aggrappava".
+        self.assertEqual(category_for(
+            "La guerra ibrida, come si combatte senza sparare un colpo. L'approfondimento a MappaMondi", None)[0], None)
+        self.assertEqual(category_for(
+            'Bimba di due anni scompare nel deserto in Arizona, anziano la trova: "Si aggrappava a me fortissimo"', None)[0], None)
+        self.assertEqual(category_for("Sanremo Giovani, ecco i sei finalisti", None)[0], "Musica")
+
+    def test_real_tech_story_and_word_roots(self):
+        self.assertEqual(category_for("Nuova app per smartphone", None)[0], "Game & Tech")
+        self.assertEqual(category_for("Un videogioco su console", None)[0], "Game & Tech")
+        self.assertEqual(category_for("I due fidanzati nella stessa classe", None)[0], "People & Gossip")
+
+    def test_generic_program_segments_not_selected(self):
+        source = {**SOURCE, "site_host": "rainews.it", "default_category": None}
+        queue, _, report = compile_queue([(source, [
+            {"title": "TG1 Libri del 22/11/2026",
+             "url": "https://www.rainews.it/rubriche/tg1libri/video/2026/11/abc.html",
+             "date": "Sun, 22 Nov 2026 10:00:00 GMT"}
+        ])], at=AT)
+        self.assertEqual(len(queue), 0)
+        self.assertEqual(report["dropped"]["generic_program"], 1)
+
     def test_dedupe_and_history(self):
         parsed = parse_rss(RSS, SOURCE)
         queue, state, report = compile_queue([(SOURCE, parsed)], at=AT)

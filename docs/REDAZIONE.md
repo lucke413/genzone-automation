@@ -30,3 +30,10 @@ GitHub → Actions → «Raccolta editoriale Gen-Zone» → ultima esecuzione �
 3. Modulo di stesura originale opzionale, con cap giornaliero rigido e blocco totale su quota esaurita; richiede approvazione dell'utente prima di configurare API.
 4. Integrazione a WordPress solo quando il sito ha un endpoint HTTPS raggiungibile, usando Application Password in GitHub Secrets e creazione solo di bozze.
 5. Fotografie solo con diritti validi, zero riciclo arbitrario di immagini.
+
+## Correzione qualità (22/11/2026)
+- Il primo dossier mostrava notizie estranee a Game & Tech: `MappaMondi` e `aggrappava` contenevano casualmente la sequenza `app`.
+- Le parole chiave ora vengono riconosciute come parole complete o radici esplicitamente autorizzate.
+- Titoli generici di rubriche TV, ad esempio `TG1 Libri del 22/11/2026`, sono esclusi se non indicano un fatto specifico.
+- Test di regressione aggiunti: non scartare una notizia pertinente a causa di una regola troppo generica.
+- Il filtro resta preliminare: nessun contenuto diventa automaticamente verificato o pubblicabile.
