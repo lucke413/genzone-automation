@@ -9,8 +9,9 @@ import re
 from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, build_opener
 from urllib.parse import urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request
 from zoneinfo import ZoneInfo
 
 from daily_issue import ROOT, approval, check, load
@@ -24,8 +25,8 @@ def site_root(raw):
         raise ValueError("Set WP_URL to the site origin, without paths or credentials")
     if p.scheme not in ("https", "http") or not p.hostname:
         raise ValueError("Invalid WP_URL")
-    if not (p.hostname == "localhost" or p.hostname == "127.0.0.1" or p.hostname.endswith(".local")):
-        raise ValueError("Only LocalWP development sites are allowed")
+    if p.hostname not in ("localhost", "127.0.0.1", "genzone-test.local"):
+        raise ValueError("Only genzone-test.local or localhost development sites are allowed")
     return raw.rstrip("/")
 
 def slugify(text):
@@ -48,10 +49,15 @@ def render(text):
             blocks.append("<p>" + html.escape(s).replace("\n", "<br>") + "</p>")
     return "\n".join(blocks)
 
+class RefuseRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RuntimeError("WordPress redirect refused; use the canonical LocalWP URL")
+
 class WordPress:
     def __init__(self, root, username, password):
         self.root = site_root(root) + "/wp-json/wp/v2"
         self.auth = "Basic " + base64.b64encode((username + ":" + password).encode()).decode()
+        self.opener = build_opener(RefuseRedirect())
 
     def request(self, route, params=None, payload=None):
         url = self.root + "/" + route
@@ -62,7 +68,7 @@ class WordPress:
             headers["Content-Type"] = "application/json"
         body = json.dumps(payload).encode() if payload is not None else None
         try:
-            with urlopen(Request(url, data=body, headers=headers, method="POST" if body is not None else "GET"), timeout=20) as response:
+            with self.opener.open(Request(url, data=body, headers=headers, method="POST" if body is not None else "GET"), timeout=20) as response:
                 return json.load(response), response.headers
         except HTTPError as exc:
             raise RuntimeError(f"WordPress HTTP {exc.code} at {route}") from exc
