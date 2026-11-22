@@ -1,0 +1,80 @@
+"""Test offline della pipeline RSS Gen-Zone: non usa Internet né WordPress."""
+import copy
+import sys
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from newsroom import (parse_rss, canonical_url, category_for, compile_queue,
+                      deduplicate, safe_http_url)
+
+
+SOURCE = {"name": "Artribune — Musica", "url": "https://www.artribune.com/tag/lamusica/feed",
+          "site_host": "artribune.com", "default_category": "Musica",
+          "country": "IT", "max_items": 20}
+AT = datetime(2026, 11, 22, 12, 0, tzinfo=timezone.utc)
+RSS = b"""<?xml version="1.0"?>
+<rss version="2.0"><channel><title>Test</title>
+<item><title>Nuovo album musicale di un artista</title><link>https://www.artribune.com/2026/11/disco/?utm_source=x</link><pubDate>Sun, 22 Nov 2026 10:00:00 GMT</pubDate><description>Testo che non deve essere usato</description></item>
+<item><title>Nuovo album musicale di un artista</title><link>https://www.artribune.com/2026/11/disco/?utm_source=y</link><pubDate>Sun, 22 Nov 2026 10:00:00 GMT</pubDate></item>
+<item><title>Album storico di 20 anni fa</title><link>https://www.artribune.com/vecchio</link><pubDate>Sun, 08 Nov 2026 10:00:00 GMT</pubDate></item>
+</channel></rss>"""
+ATOM = b"""<feed xmlns="http://www.w3.org/2005/Atom">
+<entry><title>Nuovo film italiano</title><link rel="alternate" href="https://www.rainews.it/film" /><updated>2026-11-22T11:00:00Z</updated></entry>
+</feed>"""
+
+
+class NewsroomTest(unittest.TestCase):
+    def test_rss_extracts_only_safe_metadata(self):
+        entries = parse_rss(RSS, SOURCE)
+        self.assertEqual(len(entries), 3)
+        self.assertNotIn("description", entries[0])
+
+    def test_atom_feed(self):
+        rows = parse_rss(ATOM, {**SOURCE, "max_items": 10})
+        self.assertEqual(rows[0]["url"], "https://www.rainews.it/film")
+
+    def test_safe_url_rejects_bad_hosts_and_schemes(self):
+        self.assertFalse(safe_http_url("http://www.artribune.com/a", "artribune.com"))
+        self.assertFalse(safe_http_url("https://artribune.com.evil.test", "artribune.com"))
+        self.assertTrue(safe_http_url("https://www.artribune.com/a", "artribune.com"))
+
+    def test_canonical_removes_tracking(self):
+        a = canonical_url("https://www.artribune.com/a/?utm_source=x&fbclid=1")
+        b = canonical_url("https://artribune.com/a")
+        self.assertEqual(a, b)
+
+    def test_classify(self):
+        self.assertEqual(category_for("Nuovo album e tour", None)[0], "Musica")
+        self.assertEqual(category_for("Nuovo romanzo a fumetti", None)[0], "Manga & Libri")
+        self.assertEqual(category_for("Nessuna parola pertinente", None)[0], None)
+
+    def test_dedupe_and_history(self):
+        parsed = parse_rss(RSS, SOURCE)
+        queue, state, report = compile_queue([(SOURCE, parsed)], at=AT)
+        self.assertEqual(len(queue), 1)
+        self.assertEqual(report["selected"], 1)
+        self.assertNotIn("body", queue[0])
+        self.assertEqual(queue[0]["editorial_status"], "requires_human_review")
+        second, _, rep2 = compile_queue([(SOURCE, parsed)], state, at=AT)
+        self.assertEqual(second, [])
+        self.assertEqual(rep2["dropped"]["already_seen"], 2)
+
+    def test_cross_domain_entry_dropped(self):
+        entries = [{"title": "Nuovo album", "url": "https://evil.example/album",
+                    "date": "Sun, 22 Nov 2026 10:00:00 GMT"}]
+        queue, _, report = compile_queue([(SOURCE, entries)], at=AT)
+        self.assertEqual(len(queue), 0)
+        self.assertEqual(report["dropped"]["invalid_link"], 1)
+
+    def test_no_source_does_not_crash(self):
+        queue, _, report = compile_queue([], at=AT)
+        self.assertEqual(queue, [])
+        self.assertEqual(report["fetched_sources"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

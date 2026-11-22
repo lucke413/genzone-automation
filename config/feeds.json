@@ -1,0 +1,37 @@
+{
+  "policy": "Monitoraggio interno di soli titoli, URL e date. Vietata la ripubblicazione dei feed come articoli, testi, immagini o estratti. Ogni segnalazione richiede verifica delle fonti e dei diritti prima della stesura.",
+  "feeds": [
+    {
+      "name": "RaiNews — Tutte le notizie",
+      "url": "https://www.rainews.it/rss/tutti",
+      "site_host": "rainews.it",
+      "default_category": null,
+      "country": "IT",
+      "max_items": 40
+    },
+    {
+      "name": "Artribune — Musica",
+      "url": "https://www.artribune.com/tag/lamusica/feed",
+      "site_host": "artribune.com",
+      "default_category": "Musica",
+      "country": "IT",
+      "max_items": 30
+    },
+    {
+      "name": "Artribune — Cinema",
+      "url": "https://www.artribune.com/tag/ilcinema/feed",
+      "site_host": "artribune.com",
+      "default_category": "Cinema & TV",
+      "country": "IT",
+      "max_items": 30
+    },
+    {
+      "name": "Artribune — Fumetti",
+      "url": "https://www.artribune.com/tag/fumetti/feed/",
+      "site_host": "artribune.com",
+      "default_category": "Manga & Libri",
+      "country": "IT",
+      "max_items": 30
+    }
+  ]
+}

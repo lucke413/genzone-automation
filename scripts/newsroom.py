@@ -1,0 +1,299 @@
+"""Gen-Zone: raccolta RSS di sole segnalazioni editoriali, senza AI né WordPress.
+
+Non salva corpi degli articoli, immagini o descrizioni dei feed. Le notizie
+devono essere verificate e riscritte in modo originale prima della pubblicazione.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import re
+import sys
+import unicodedata
+from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+from urllib.request import Request, urlopen
+import xml.etree.ElementTree as ET
+
+MAX_FEED_BYTES = 2_000_000
+MAX_AGE_HOURS = 96
+MAX_SELECTION = 24
+MAX_PER_CATEGORY = 5
+MAX_HISTORY = 900
+
+# Le keywords classificano *argomenti*, non verificano fatti.
+TOPICS = {
+    "Trend & Viral": ["virale", "tiktok", "trend", "creator", "influencer", "meme", "social"],
+    "People & Gossip": ["gossip", "vip", "fidanzat", "coppia", "separazione", "celebrit"],
+    "Musica": ["musica", "concerto", "cantante", "album", "brano", "sanremo", "rapper", "festival musicale", "canzone", "spotify", "singolo musicale"],
+    "Cinema & TV": ["film", "cinema", "serie tv", "netflix", "attrice", "attore", "televisione", "fiction", "streaming", "regista"],
+    "Moda": ["moda", "sfilata", "streetwear", "sneaker", "fashion", "outfit", "stilista", "collezione moda"],
+    "Beauty": ["makeup", "trucco", "beauty", "skincare", "capelli", "cosmetici"],
+    "Lifestyle": ["design", "benessere", "viaggio", "ricetta", "cucina", "lifestyle"],
+    "Amore & Vita": ["cyberbullismo", "bullismo", "amicizia", "scuola", "adolescent", "student", "relazione"],
+    "Game & Tech": ["videogioc", "gaming", "console", "nintendo", "playstation", "intelligenza artificiale", "smartphone", "tecnologia", "videogame", "app"],
+    "Manga & Libri": ["fumetto", "fumetti", "manga", "anime", "libro", "libri", "romanzo", "graphic novel"],
+    "Quiz & Curiosità": ["quiz", "curiosita", "record insolito", "indovinello"],
+}
+
+
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def normalized(text: str) -> str:
+    text = unicodedata.normalize("NFKD", html.unescape(text or "").casefold())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+def host_allowed(host: str, expected: str) -> bool:
+    return host == expected or host == "www." + expected
+
+
+def safe_http_url(url: str, expected_host: str | None = None) -> bool:
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        return False
+    if expected_host and not host_allowed(parsed.hostname.casefold(), expected_host.casefold()):
+        return False
+    return True
+
+
+def canonical_url(url: str) -> str:
+    parsed = urlparse(url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return ""
+    query = [(k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+             if not (k.casefold().startswith("utm_") or k.casefold() in
+                     {"fbclid", "gclid", "mc_cid", "mc_eid"})]
+    host = parsed.hostname.casefold()
+    if host.startswith("www."):
+        host = host[4:]
+    return urlunparse(("https", host, parsed.path.rstrip("/") or "/",
+                       "", urlencode(query), ""))
+
+
+def stamp(raw: str | None) -> datetime | None:
+    if not raw:
+        return None
+    try:
+        dt = parsedate_to_datetime(raw)
+    except (ValueError, TypeError, IndexError):
+        try:
+            dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+
+
+def child_text(node: ET.Element, name: str) -> str:
+    elem = node.find(name)
+    return (elem.text or "").strip() if elem is not None else ""
+
+
+def parse_rss(content: bytes, source: dict) -> list[dict]:
+    if len(content) > MAX_FEED_BYTES:
+        raise ValueError("RSS troppo grande")
+    root = ET.fromstring(content)
+    result: list[dict] = []
+    if root.tag == "rss" or root.tag.endswith("}RDF"):
+        entries = root.findall("./channel/item")
+        if not entries:
+            entries = root.findall(".//{http://purl.org/rss/1.0/}item")
+        for item in entries[:source.get("max_items", 30)]:
+            title = child_text(item, "title") or child_text(item, "{http://purl.org/rss/1.0/}title")
+            link = child_text(item, "link") or child_text(item, "{http://purl.org/rss/1.0/}link")
+            published = (child_text(item, "pubDate") or
+                         child_text(item, "{http://purl.org/dc/elements/1.1/}date"))
+            if title and link:
+                result.append({"title": html.unescape(title), "url": link, "date": published})
+    elif root.tag in ("{http://www.w3.org/2005/Atom}feed", "feed"):
+        ns = "{http://www.w3.org/2005/Atom}" if root.tag.startswith("{") else ""
+        for item in root.findall(f"{ns}entry")[:source.get("max_items", 30)]:
+            title = child_text(item, f"{ns}title")
+            links = item.findall(f"{ns}link")
+            link = next((e.attrib.get("href", "") for e in links if e.attrib.get("rel", "alternate") == "alternate"), "")
+            published = child_text(item, f"{ns}published") or child_text(item, f"{ns}updated")
+            if title and link:
+                result.append({"title": html.unescape(title), "url": link, "date": published})
+    else:
+        raise ValueError("Feed XML non riconosciuto")
+    return result
+
+
+def fetch_feed(source: dict, *, timeout: int = 15) -> bytes:
+    url = source["url"]
+    if not safe_http_url(url, source["site_host"]):
+        raise ValueError("URL feed non autorizzato")
+    req = Request(url, headers={"User-Agent": "GenZoneEditorialMonitor/0.1 (internal research; metadata only)",
+                                "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"})
+    with urlopen(req, timeout=timeout) as response:
+        if not safe_http_url(response.geturl(), source["site_host"]):
+            raise ValueError("Redirect feed verso dominio non autorizzato")
+        data = response.read(MAX_FEED_BYTES + 1)
+    if len(data) > MAX_FEED_BYTES:
+        raise ValueError("Feed oltre il limite di 2 MB")
+    return data
+
+
+def category_for(title: str, default: str | None) -> tuple[str | None, int]:
+    words = normalized(title)
+    best, count = None, 0
+    for category, keywords in TOPICS.items():
+        matches = sum(1 for word in keywords if normalized(word) in words)
+        if matches > count:
+            best, count = category, matches
+    if count:
+        return best, count
+    return (default, 1) if default in TOPICS else (None, 0)
+
+
+def make_id(canonical: str) -> str:
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:20]
+
+
+def deduplicate(items: list[dict], previous_ids: set[str]) -> list[dict]:
+    selected: list[dict] = []
+    for item in sorted(items, key=lambda row: (-row["score"], row["id"])):
+        if item["id"] in previous_ids:
+            continue
+        title = normalized(item["source_title"])
+        if any(item["url_key"] == existing["url_key"] or
+               (title and SequenceMatcher(None, title, normalized(existing["source_title"])).ratio() >= 0.91)
+               for existing in selected):
+            continue
+        selected.append(item)
+    return selected
+
+
+def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None = None,
+                  *, at: datetime | None = None) -> tuple[list[dict], dict, dict]:
+    at = at or now_utc()
+    previous = previous if isinstance(previous, dict) else {}
+    history = previous.get("seen", {})
+    if not isinstance(history, dict):
+        history = {}
+    cutoff = at - timedelta(days=14)
+    active: dict[str, str] = {}
+    for key, dttext in history.items():
+        dt = stamp(dttext) if isinstance(dttext, str) else None
+        if dt and dt >= cutoff:
+            active[key] = dt.isoformat()
+    candidates = []
+    dropped = {"old_or_undated": 0, "off_topic": 0, "invalid_link": 0, "already_seen": 0}
+    for src, entries in sources:
+        for entry in entries:
+            title = " ".join(html.unescape(entry.get("title", "")).split())[:240]
+            link = entry.get("url", "").strip()
+            if not safe_http_url(link, src["site_host"]):
+                dropped["invalid_link"] += 1
+                continue
+            date = stamp(entry.get("date"))
+            if not date or date > at + timedelta(hours=3) or date < at - timedelta(hours=MAX_AGE_HOURS):
+                dropped["old_or_undated"] += 1
+                continue
+            category, score = category_for(title, src.get("default_category"))
+            if not category:
+                dropped["off_topic"] += 1
+                continue
+            canon = canonical_url(link)
+            id_ = make_id(canon)
+            if id_ in active:
+                dropped["already_seen"] += 1
+                continue
+            candidates.append({
+                "id": id_, "source_title": title, "source_name": src["name"],
+                "source_url": link, "url_key": canon, "published_at": date.isoformat(),
+                "category": category, "score": score + max(0, int(72 - (at - date).total_seconds() / 3600) // 12),
+                "editorial_status": "requires_human_review",
+                "verification": ["Controllare la notizia sulla fonte originale",
+                                 "Cercare conferma indipendente quando pertinente",
+                                 "Verificare diritti e licenze di foto e video",
+                                 "Scrivere testo originale, senza copiare la fonte",
+                                 "Controllare privacy, minori, tono e accuratezza"]
+            })
+    uniques = deduplicate(candidates, set())
+    queue: list[dict] = []
+    per_category: dict[str, int] = {}
+    for item in uniques:
+        if len(queue) >= MAX_SELECTION:
+            break
+        count = per_category.get(item["category"], 0)
+        if count >= MAX_PER_CATEGORY:
+            continue
+        per_category[item["category"]] = count + 1
+        item.pop("url_key")
+        queue.append(item)
+        active[item["id"]] = at.isoformat()
+    # Tratta ID storici come un insieme persistente, con pruning temporale.
+    active = dict(sorted(active.items(), key=lambda pair: pair[1], reverse=True)[:MAX_HISTORY])
+    report = {"generated_at": at.isoformat(), "fetched_sources": len(sources),
+              "candidates": len(candidates), "selected": len(queue),
+              "categories": per_category, "dropped": dropped,
+              "publishing": "DISABLED", "ai_calls": 0,
+              "rights": "Solo metadati per ricerca interna; non ripubblicare fonti."}
+    return queue, {"seen": active, "updated_at": at.isoformat()}, report
+
+
+def markdown_report(queue: list[dict], report: dict) -> str:
+    lines = ["# Gen-Zone — Segnalazioni da revisionare", "",
+             "**Non sono articoli pronti alla pubblicazione.**",
+             "Nessuna generazione AI e nessun invio a WordPress.", "",
+             f"Raccolte: {report['selected']} segnalazioni.", ""]
+    for item in queue:
+        lines += [f"## [{item['category']}] {item['source_title']}",
+                  f"- Fonte: {item['source_name']}",
+                  f"- URL: {item['source_url']}",
+                  f"- Data fonte: {item['published_at']}",
+                  "- Da fare: verifica della notizia, dei diritti, dell'originalità e della rilevanza.",
+                  ""]
+    if not queue:
+        lines.append("Nessuna segnalazione selezionata: controllare feed, date e criteri.")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Raccoglie RSS in dossier privati, senza pubblicare")
+    parser.add_argument("--feeds", type=Path, default=Path("config/feeds.json"))
+    parser.add_argument("--previous", type=Path, default=Path("previous/history.json"))
+    parser.add_argument("--output", type=Path, default=Path("build/newsroom"))
+    args = parser.parse_args()
+    cfg = json.loads(args.feeds.read_text(encoding="utf-8"))
+    if not cfg.get("feeds"):
+        raise SystemExit("Configurare almeno un feed.")
+    sources, errors = [], []
+    for source in cfg["feeds"]:
+        try:
+            data = fetch_feed(source)
+            parsed = parse_rss(data, source)
+            sources.append((source, parsed))
+            print(f"[OK] {source['name']}: {len(parsed)} segnalazioni nel feed")
+        except Exception as exc:
+            # Ogni sorgente è indipendente; una non blocca le altre.
+            errors.append({"source": source["name"], "error": str(exc)[:220]})
+            print(f"[AVVISO] {source['name']}: {type(exc).__name__}: {str(exc)[:100]}", file=sys.stderr)
+    previous = {}
+    if args.previous.is_file():
+        try:
+            previous = json.loads(args.previous.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            print(f"[AVVISO] Storico precedente non leggibile: {exc}", file=sys.stderr)
+    queue, history, report = compile_queue(sources, previous)
+    report["source_errors"] = errors
+    report["status"] = "ok" if sources else "no_feeds_available"
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "queue.json").write_text(json.dumps(queue, ensure_ascii=False, indent=2), encoding="utf-8")
+    (args.output / "history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+    (args.output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (args.output / "da_revisionare.md").write_text(markdown_report(queue, report), encoding="utf-8")
+    print(f"Selezionate {len(queue)} segnalazioni. Pubblicazione DISATTIVATA. Errori feed: {len(errors)}.")
+
+
+if __name__ == "__main__":
+    main()

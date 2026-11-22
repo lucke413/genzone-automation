@@ -1,0 +1,55 @@
+name: Raccolta editoriale Gen-Zone (solo dossier)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 7,14 * * *' # UTC, orario locale varia con ora legale
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: genzone-newsroom
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test offline delle regole editoriali
+        run: python -m unittest discover -s tests -v
+      - name: Recupera l'ultimo storico di raccolta se presente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p previous
+          previous_run=$(gh run list --workflow newsroom-collect.yml --status success \
+            --limit 10 --json databaseId -q '.[0].databaseId' || true)
+          if [ -n "$previous_run" ]; then
+            gh run download "$previous_run" --name genzone-newsroom-state --dir previous \
+              || echo 'Nessuno storico precedente: inizio a vuoto.'
+          fi
+      - name: Raccogli RSS e prepara segnalazioni interne
+        run: python scripts/newsroom.py --feeds config/feeds.json --previous previous/history.json --output build/newsroom
+      - name: Pubblica artefatti privati per revisione (NON su WordPress)
+        uses: actions/upload-artifact@v4
+        with:
+          name: genzone-segnalazioni-da-revisionare
+          path: |
+            build/newsroom/queue.json
+            build/newsroom/da_revisionare.md
+            build/newsroom/report.json
+          retention-days: 7
+      - name: Salva solo storico deduplica per il prossimo run
+        uses: actions/upload-artifact@v4
+        with:
+          name: genzone-newsroom-state
+          path: build/newsroom/history.json
+          retention-days: 7
