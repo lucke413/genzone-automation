@@ -148,6 +148,16 @@
       "max_items": 35,
       "scope": "metadata_only",
       "verification": "RSS/XML endpoint response observed; pending full workflow fetch and format check"
+    },
+    {
+      "name": "Focus — Scienza e curiosità",
+      "url": "https://www.focus.it/rss",
+      "site_host": "focus.it",
+      "default_category": null,
+      "country": "IT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "XML endpoint observed; full workflow parsing to be checked"
     }
   ]
 }
