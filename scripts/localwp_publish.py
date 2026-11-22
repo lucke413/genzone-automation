@@ -71,7 +71,15 @@ class WordPress:
             with self.opener.open(Request(url, data=body, headers=headers, method="POST" if body is not None else "GET"), timeout=20) as response:
                 return json.load(response), response.headers
         except HTTPError as exc:
-            raise RuntimeError(f"WordPress HTTP {exc.code} at {route}") from exc
+            # REST errors contain helpful codes, e.g. rest_invalid_param/status.
+            # Read only a bounded response and never print credentials or Authorization.
+            try:
+                detail = json.loads(exc.read(4096).decode("utf-8", errors="replace"))
+                code = str(detail.get("code", "unknown"))[:80]
+                message = str(detail.get("message", ""))[:200]
+            except (ValueError, AttributeError):
+                code, message = "unknown", ""
+            raise RuntimeError(f"WordPress HTTP {exc.code} at {route}: {code} {message}".strip()) from exc
         except URLError as exc:
             raise RuntimeError(f"Cannot connect to LocalWP: {exc.reason}") from exc
 
@@ -115,7 +123,7 @@ def publish_one(wp, article, day, daily_count, limit, mode):
     slug = slugify(article["id"])
     if not slug:
         raise RuntimeError("Missing slug")
-    duplicates = wp.all_posts({"slug": slug, "status": "publish,draft,pending,future,private"})
+    duplicates = wp.all_posts({"slug": slug, "status": "any", "context": "edit"})
     if duplicates:
         print("SKIP already exists:", slug)
         return daily_count
@@ -164,11 +172,18 @@ def run(args):
     # Count ALL posts published today, including manually published posts.
     after = (datetime.combine(today, datetime.min.time(), ROME)).isoformat()
     before = (datetime.combine(today, datetime.max.time(), ROME)).isoformat()
-    posts = wp.all_posts({"status": "publish", "after": after, "before": before})
-    count = len(posts)
-    print("Published today:", count, "of", limit)
-    if args.mode == "publish" and not args.confirm_live:
-        raise RuntimeError("Publishing requires --confirm-live")
+    count = 0
+    if args.mode == "publish":
+        if not args.confirm_live:
+            raise RuntimeError("Publishing requires --confirm-live")
+        posts = wp.all_posts({"status": "publish", "after": after, "before": before})
+        count = len(posts)
+        print("Published today on the entire WordPress site:", count, "of", limit)
+        if count >= limit:
+            print("Publication cap already reached; no new articles can be published today.")
+            return
+    else:
+        print("DRAFT MODE: daily publication cap does not restrict private previews.")
     for article in selected:
         count = publish_one(wp, article, today, count, limit, args.mode)
 
