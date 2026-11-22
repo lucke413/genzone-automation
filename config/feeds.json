@@ -32,6 +32,22 @@
       "default_category": "Manga & Libri",
       "country": "IT",
       "max_items": 30
+    },
+    {
+      "name": "Fanpage Spettacolo — Personaggi",
+      "url": "https://www.fanpage.it/spettacolo/personaggi/feed/",
+      "site_host": "fanpage.it",
+      "default_category": "People & Gossip",
+      "country": "IT",
+      "max_items": 35
+    },
+    {
+      "name": "Fanpage Spettacolo — Programmi TV",
+      "url": "https://www.fanpage.it/spettacolo/programmi-tv/feed/",
+      "site_host": "fanpage.it",
+      "default_category": "Cinema & TV",
+      "country": "IT",
+      "max_items": 35
     }
   ]
 }
