@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "purpose": "Radar di temi da cercare, non tassonomia WordPress verificata. Mappare a category_id e sotto-category_id reali solo dopo lettura del sito LocalWP.",
+  "subcategories_verified_on_wordpress": false,
+  "route_rule": "Una categoria primaria e, se esistente, la sottocategoria WordPress verificata. Tag aggiuntivi; non duplicare lo stesso articolo.",
+  "watch": [
+    {
+      "category": "Trend & Viral",
+      "topics": [
+        "trend TikTok Italia",
+        "meme e challenge",
+        "creator",
+        "video virali",
+        "social drama"
+      ]
+    },
+    {
+      "category": "People & Gossip",
+      "topics": [
+        "creator e influencer",
+        "flirt e coppie VIP confermate",
+        "reality TV",
+        "Uomini e Donne",
+        "Grande Fratello",
+        "Temptation Island",
+        "interviste ai personaggi"
+      ]
+    },
+    {
+      "category": "Musica",
+      "topics": [
+        "nuove uscite",
+        "Sanremo e talent",
+        "concerti",
+        "cantanti pop e urban",
+        "hit virali",
+        "podcast e interviste"
+      ]
+    },
+    {
+      "category": "Cinema & TV",
+      "topics": [
+        "film",
+        "serie TV e streaming",
+        "Amici e X Factor",
+        "programmi e reality",
+        "cast e trailer ufficiali"
+      ]
+    },
+    {
+      "category": "Moda",
+      "topics": [
+        "streetwear",
+        "micro-estetiche",
+        "outfit",
+        "sneakers",
+        "fashion week",
+        "celeb style"
+      ]
+    },
+    {
+      "category": "Beauty",
+      "topics": [
+        "skincare",
+        "trucco e makeup",
+        "capelli",
+        "nail art",
+        "prodotti e trend beauty"
+      ]
+    },
+    {
+      "category": "Lifestyle",
+      "topics": [
+        "scuola e università",
+        "amicizia",
+        "viaggi",
+        "benessere",
+        "consigli pratici",
+        "cultura social"
+      ]
+    },
+    {
+      "category": "Amore & Vita",
+      "topics": [
+        "crush e primi appuntamenti",
+        "relazioni",
+        "posta del cuore autentica",
+        "amicizie",
+        "confini e consenso",
+        "astrologia pop chiaramente etichettata intrattenimento"
+      ]
+    },
+    {
+      "category": "Game & Tech",
+      "topics": [
+        "videogiochi",
+        "console",
+        "smartphone e app",
+        "nuove uscite gaming",
+        "AI e creator tools",
+        "e-sport"
+      ]
+    },
+    {
+      "category": "Manga & Libri",
+      "topics": [
+        "manga",
+        "anime",
+        "fumetti",
+        "romanzi young adult",
+        "uscite editoriali",
+        "adattamenti"
+      ]
+    },
+    {
+      "category": "Quiz & Curiosità",
+      "topics": [
+        "quiz originali",
+        "curiosità verificate",
+        "test di personalità presentati come gioco",
+        "sfide e indovinelli",
+        "spiegazioni scientifiche"
+      ]
+    }
+  ],
+  "balance_policy": {
+    "daily_max_total": 6,
+    "all_categories_eligible": true,
+    "avoid_monoculture": true,
+    "never_fill_quota_with_unverified_or_stale_items": true,
+    "gossip_daily_priority": "include only when verified and eligible",
+    "subcategories_require_real_wordpress_ids": true
+  }
+}
