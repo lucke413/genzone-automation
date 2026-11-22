@@ -4,8 +4,8 @@
 
 ## Impostazione
 - Modalità editoriale: automatica controllata, massimo **6 articoli pubblicati al giorno** (Europe/Rome).
-- L'inserimento WordPress è bloccato finché il controllo del singolo articolo non rileva stato `approved` e tutte le conferme editoriali: fatti, originalità, diritti, titolo, approvazione redazionale.
-- Le segnalazioni RSS e gli articoli in `draft` / `in_review` **non** vengono pubblicati.
+- L'inserimento in **Bozze WordPress** accetta testi editoriali strutturalmente validi anche quando devono ancora essere approvati: così è possibile collaudare visivamente il sito. Una bozza **non** è pubblicata.\n- Il comando di pubblicazione è bloccato per ciascun articolo finché lo stato non è `approved` e non sono presenti tutte le conferme editoriali: fatti, originalità, diritti, titolo, approvazione redazionale.
+- Le segnalazioni RSS non diventano articoli automaticamente. Gli articoli editoriali `draft` / `in_review` possono essere importati come **bozze private**, ma **non** vengono pubblicati.
 - Duplicati: confronto slug WordPress (comprese bozze); non si sovrascrivono articoli esistenti.
 - Controllo limite: conteggio dei post già pubblicati oggi tramite WordPress, compresi quelli manuali. In caso di errore API non pubblica.
 - Sorgenti: inserite come link in fondo al pezzo, senza duplicare il testo delle fonti.
@@ -16,23 +16,23 @@
 1. Accendere LocalWP e avviare il sito `genzone-test.local`.
 2. In WordPress: Utenti → Profilo → Password per le applicazioni (se abilitato) → crearne una dedicata a GENZONE. Se la funzione manca, verificare HTTPS, supporto Application Password e permessi dell'utente; non usare la password di accesso WordPress.
 3. Scaricare/aggiornare il repository `lucke413/genzone-automation` sul PC. Usare Python 3.10+.
-4. Nella stessa finestra **PowerShell**, impostare le variabili senza scrivere credenziali nei file:
+4. **Metodo semplificato Windows:** dal repository aggiornato esegui il file `AVVIA-TEST-LOCALWP.cmd` con doppio clic. Il programma chiede indirizzo locale, utente WordPress e password per le applicazioni senza salvarla nel repository. Esegue controllo e sincronizzazione **solo delle bozze**.\n5. **Metodo manuale alternativo:** nella stessa finestra **PowerShell**, impostare le variabili senza scrivere credenziali nei file:
    ```powershell
    $env:WP_URL = "http://genzone-test.local"
    $env:WP_USER = "TUO_UTENTE_WORDPRESS"
    $env:WP_APP_PASSWORD = "PASSWORD_APPLICAZIONE"
    ```
-5. Primo test totalmente offline (non legge né modifica WordPress):
+6. Primo test totalmente offline (non legge né modifica WordPress):
    ```powershell
    python -m unittest discover -s tests -v
    python scripts/localwp_publish.py --mode check
    ```
-6. Quando ci sono articoli **realmente approvati**, prova di sincronizzazione come bozze:
+7. Importazione di articoli editoriali **strutturalmente validi**, anche non approvati, come bozze WordPress:
    ```powershell
    python scripts/localwp_publish.py --mode draft
    ```
    Aprire Bacheca WordPress → Articoli → Bozze e verificare titoli, paragrafi, categoria, fonti e resa grafica.
-7. Soltanto dopo revisione del risultato e intenzione di pubblicare sul test locale:
+8. Soltanto dopo revisione del risultato e intenzione di pubblicare sul test locale:
    ```powershell
    python scripts/localwp_publish.py --mode publish --confirm-live
    ```
@@ -42,3 +42,4 @@
 Il bridge è un primo componente per test: **non è installato né schedulato nel PC**. Le bozze JSON sono presenti nel repository ma non sono ancora bozze WordPress. Occorre verificare endpoint REST, credenziali, mapping delle categorie e funzionamento effettivo sul PC. La classificazione nelle sottocategorie, la generazione automatica verificata dei testi, l'approvazione editoriale e la schedulazione locale devono essere completate prima di una pubblicazione quotidiana senza intervento. L'approvazione resta necessaria anche in modalità automatica controllata.
 
 Non condividere password applicative in chat, log, commit o screenshot.
+\n**Importante:** i contenuti importati come bozze non vengono successivamente modificati in automatico dal prototipo; se nel frattempo vengono approvati, il comando `publish` li considera duplicati e li salta. La promozione automatica da bozza a pubblicato è una fase separata, ancora da progettare e verificare. Nessuna approvazione automatica dei contenuti. Il bridge rifiuta host non locali e redirect HTTP.\n
