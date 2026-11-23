@@ -4,7 +4,7 @@ $package = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $defaultProject = Join-Path ([Environment]::GetFolderPath("Desktop")) "SITO NUOVO NON TOCCARE\genzone-automation-main"
 $defaultWp = Join-Path $env:USERPROFILE "Local Sites\genzone-test\app\public"
 Write-Host ""
-Write-Host "GENZONE V13 - QUIZ DEL GIORNO, OROSCOPO, POSTA DEL CUORE, COMPLEANNI, WALLPAPER" -ForegroundColor Cyan
+Write-Host "GENZONE V13 - QUIZ DEL GIORNO, OROSCOPO, COMPLEANNI, WALLPAPER" -ForegroundColor Cyan
 Write-Host "Interviene SOLO nelle rubriche esistenti del sito genzone-test.local."
 Write-Host "NON modifica i 20 articoli, sondaggi, fotografie o altre funzioni."
 $project = Read-Host ("Cartella progetto [Invio = " + $defaultProject + "]")
@@ -71,7 +71,6 @@ try {
     Write-Host "Premi CTRL+F5 nel browser e apri le rubriche."
     Write-Host "Oroscopo: http://genzone-test.local/category/quiz-curiosita/oroscopo/"
     Write-Host "Quiz: http://genzone-test.local/category/quiz-curiosita/quiz/"
-    Write-Host "Posta: http://genzone-test.local/category/amore-vita/posta-del-cuore/"
     Write-Host "Poster: http://genzone-test.local/category/quiz-curiosita/poster-wallpaper/"
     Write-Host "Compleanni: http://genzone-test.local/category/people-gossip/compleanni/"
 } catch {
