@@ -234,13 +234,29 @@ function gz13_wallpaper_shortcode() {
         array('taylor-swift', 'Taylor Swift', 'Emazasm', 'CC BY 4.0',
               'https://creativecommons.org/licenses/by/4.0/',
               'https://commons.wikimedia.org/wiki/File:Taylor_swift.jpg'),
+        array('sabrina-carpenter', 'Sabrina Carpenter', 'Vedi fonte Commons', 'CC BY 3.0',
+              'https://creativecommons.org/licenses/by/3.0/',
+              'https://commons.wikimedia.org/wiki/File:Sabrina_Carpenter_en_Coachella_01.jpg'),
+        array('dua-lipa', 'Dua Lipa', 'Vedi fonte Commons', 'CC BY 3.0',
+              'https://creativecommons.org/licenses/by/3.0/',
+              'https://commons.wikimedia.org/wiki/File:Dua_Lipa_at_Future_Nostalgia_Tour_2.jpg'),
+        array('ariana-grande', 'Ariana Grande', 'Vedi fonte Commons', 'CC BY 4.0',
+              'https://creativecommons.org/licenses/by/4.0/',
+              'https://commons.wikimedia.org/wiki/File:Ariana_Grande_Eternal_Sunshine_Tour_on_Stage.jpg'),
     );
+    // Each ISO week features a different set of three artists.
+    // Past posters remain accessible in a separate archive, never discarded.
     $now = new DateTimeImmutable('now',new DateTimeZone('Europe/Rome'));
-    $featured = (int)$now->format('z') % count($items);
-    $items = array_merge(array_slice($items,$featured),array_slice($items,0,$featured));
+    $week = (int)$now->format('W');
+    $first = (($week - 1) % 2) * 3;
+    $featured = array_slice($items, $first, 3);
+    $archive = array_slice($items, 0, $first);
+    $archive = array_merge($archive, array_slice($items, $first + 3));
+    $items = array_merge($featured, $archive);
     $body = '<p class="gz13-feature-copy">La nuova collezione GENZONE è dedicata a veri protagonisti della musica.' .
         ' Fotografie con licenze controllate e design originale: scarica il poster ad alta definizione.' .
-        ' La selezione in evidenza ruota ogni giorno; le fotografie sono immagini di archivio, non scatti del giorno.</p>' .
+        ' Ogni settimana cambia il trio in evidenza; le uscite precedenti restano scaricabili in archivio.' .
+        ' Le fotografie sono immagini d’archivio, non scatti del giorno.</p>' .
         '<div class="gz13-wall-grid gz15-fan-grid">';
     foreach ($items as $index=>$item) {
         $filename = 'gz15-' . $item[0] . '.png';
@@ -249,7 +265,7 @@ function gz13_wallpaper_shortcode() {
             '<div class="gz15-fan-photo"><img loading="lazy" alt="' .
             esc_attr('Poster fotografico di ' . $item[1]) . '" src="' . esc_url($url) .
             '"></div><div class="gz13-wall-info"><strong>' .
-            ($index === 0 ? '<span class="gz13-daily-pick">Poster in evidenza oggi</span> ' : '') .
+            ($index < 3 ? '<span class="gz13-daily-pick">Selezione della settimana</span> ' : '<span class="gz15-archive-badge">Archivio</span> ') .
             esc_html($item[1]) . '</strong>' .
             '<span>Fan poster HD · 1080×1920</span>' .
             '<a class="gz13-action" href="' . esc_url($url) .
