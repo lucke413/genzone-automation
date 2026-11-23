@@ -58,7 +58,7 @@ jobs:
           scripts=re.findall(r'<script>(.*?)</script>',php,re.S)
           assert scripts, 'No dynamic frontend JS found'
           for raw in scripts:
-              rendered=re.sub(r'<\\?php.*?\\?>','"http://genzone-test.local/category/amore-vita/"',raw,flags=re.S)
+              rendered=re.sub(r'<\?php.*?\?>','"http://genzone-test.local/category/amore-vita/"',raw,flags=re.S)
               subprocess.run(['node','--check'],input=rendered,check=True,text=True)
           print('Checked',len(scripts),'dynamic PHP/JS blocks')
           PY
