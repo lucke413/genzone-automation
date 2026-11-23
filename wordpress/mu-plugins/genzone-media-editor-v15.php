@@ -220,6 +220,51 @@ function gzmedia_audit_page() {
     echo '</div>';
 }
 
+/** Restricted API for an approved automated media-ingestion workflow.
+ * No anonymous endpoint and no remote image downloads in PHP.
+ * The caller must upload a licensed image to WordPress Media Library first.
+ */
+function gzmedia_register_rest() {
+    register_rest_route('genzone/v1','/article-media/(?P<id>[0-9]+)',array(
+        'methods'=>'POST',
+        'permission_callback'=>static function ($request) {
+            return current_user_can('edit_post',(int)$request['id']);
+        },
+        'callback'=>'gzmedia_rest_apply',
+    ));
+}
+add_action('rest_api_init','gzmedia_register_rest');
+
+function gzmedia_rest_apply($request) {
+    $id=(int)$request['id'];
+    if (get_post_type($id)!=='post' || !current_user_can('edit_post',$id)) {
+        return new WP_Error('gzmedia_forbidden','Articolo non autorizzato',array('status'=>403));
+    }
+    $cover=absint($request->get_param('cover'));
+    $inline=absint($request->get_param('inline'));
+    $source=sanitize_text_field((string)$request->get_param('source'));
+    $license=sanitize_text_field((string)$request->get_param('license'));
+    $alt=sanitize_text_field((string)$request->get_param('alt'));
+    $social=trim((string)$request->get_param('social'));
+    $socialSource=sanitize_text_field((string)$request->get_param('social_source'));
+    if ($request->get_param('approved')!==true || !$source || !$license || !$alt ||
+        (!$cover && !$inline && !$social) ||
+        ($cover && !gzmedia_valid_attachment($cover)) ||
+        ($inline && !gzmedia_valid_attachment($inline)) ||
+        ($social!=='' && (!gzmedia_safe_official_url($social) || !$socialSource))) {
+        return new WP_Error('gzmedia_invalid',
+            'Media incompleti: servono ID locali validi, fonte, licenza e approvazione.',
+            array('status'=>400));
+    }
+    $values=array('cover'=>$cover,'inline'=>$inline,'source'=>$source,'license'=>$license,
+       'alt'=>$alt,'social'=>$social,'social_source'=>$socialSource);
+    foreach ($values as $key=>$value) { update_post_meta($id,'_gzmedia_'.$key,$value); }
+    update_post_meta($id,'_gzmedia_approved','yes');
+    if ($cover) { set_post_thumbnail($id,$cover); }
+    return array('post_id'=>$id,'approved'=>true,'featured_media'=>$cover,
+                 'inline_media'=>$inline,'social'=>($social!==''));
+}
+
 function gzmedia_assets() {
     wp_enqueue_style('gzmedia-style',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.css',array(),'15.0.0');
     wp_enqueue_script('gzmedia-script',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.js',array(),'15.0.0',true);
