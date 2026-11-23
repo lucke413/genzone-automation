@@ -117,7 +117,8 @@ class InlineMediaTests(unittest.TestCase):
         self.assertIn("Apri su instagram", content)
         self.assertLess(content.index("genzone-reel"), content.index("Secondo"))
         self.assertLess(content.index("genzone-click-to-load"), content.index("Terzo"))
-        self.assertLess(content.index("Secondo"), content.index("Scatto due"))
+        self.assertEqual(content.count("<img "), 2)
+        self.assertNotIn("Scatto due", content)  # captions hidden unless explicitly requested
         self.assertNotIn('src="https://www.instagram.com', content)
 
     def test_refuses_invalid_inline_position(self):
