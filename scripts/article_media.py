@@ -72,7 +72,7 @@ def supported_provider_url(provider, url):
         return len(parts) >= 2 and not parts[0].startswith(("discover", "search"))
     if provider == "rainews":
         return (len(parts) >= 4 and parts[0] in ("video", "tgr") and
-                re.search(r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.html$", parts[-1])) is not None
+                re.search(r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.html$", parts[-1]) is not None)
     if provider == "mediaset":
         return len(parts) >= 3 and parts[0] in ("video", "news") and ("_SE" in parts[-1] or "_F" in parts[-1])
     return False
