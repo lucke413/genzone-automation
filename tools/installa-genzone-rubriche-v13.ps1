@@ -1,12 +1,12 @@
-# GENZONE V13 — ONLY existing category rubrics on local WordPress.
+# GENZONE V16 — Install existing theme-compatible pop, editorial media and Amazon addons on LocalWP.
 $ErrorActionPreference = "Stop"
 $package = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $defaultProject = Join-Path ([Environment]::GetFolderPath("Desktop")) "SITO NUOVO NON TOCCARE\genzone-automation-main"
 $defaultWp = Join-Path $env:USERPROFILE "Local Sites\genzone-test\app\public"
 Write-Host ""
-Write-Host "GENZONE V13 - QUIZ DEL GIORNO, OROSCOPO, COMPLEANNI, WALLPAPER" -ForegroundColor Cyan
+Write-Host "GENZONE V16 - RUBRICHE, MEDIA, VIDEO, REEL, AUDIO, AMAZON" -ForegroundColor Cyan
 Write-Host "Interviene SOLO nelle rubriche esistenti del sito genzone-test.local."
-Write-Host "NON modifica i 20 articoli, sondaggi, fotografie o altre funzioni."
+Write-Host "NON cancella o riscrive articoli o foto. Il reset editoriale e un passaggio SEPARATO."
 $project = Read-Host ("Cartella progetto [Invio = " + $defaultProject + "]")
 if ([string]::IsNullOrWhiteSpace($project)) { $project = $defaultProject }
 $wp = Read-Host ("Cartella WordPress LocalWP [Invio = " + $defaultWp + "]")
@@ -27,6 +27,7 @@ try {
         "wordpress\mu-plugins\genzone-rubriche-v13.php",
         "wordpress\mu-plugins\genzone-pop-experience-v14.php",
         "wordpress\mu-plugins\genzone-media-editor-v15.php",
+        "wordpress\mu-plugins\genzone-v16-amazon.php",
         "wordpress\mu-plugins\genzone-v13-assets\article-media.css",
         "wordpress\mu-plugins\genzone-v13-assets\article-media.js",
         "wordpress\mu-plugins\genzone-local-interactions.php",
@@ -70,7 +71,7 @@ try {
         Write-Host ("Installato: " + $rel) -ForegroundColor Green
     }
     Write-Host ""
-    Write-Host "V13 RUBRICHE INSTALLATA SOLO SU LOCALWP." -ForegroundColor Green
+    Write-Host "GENZONE V16 ADDON INSTALLATI SOLO SU LOCALWP." -ForegroundColor Green
     Write-Host "Il plugin WordPress e attivo; non c'e una seconda fase di pubblicazione."
     Write-Host "Le categorie esistenti mantengono gli stessi slug e permalink."
     Write-Host "Non e stata modificata nessuna lettera, notizia o foto precedente."
