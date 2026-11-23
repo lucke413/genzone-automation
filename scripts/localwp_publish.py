@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 from daily_issue import ROOT, approval, check, load
 from article_media import (photo_issues, media_issues, media_blocks, place_media_in_body)
+from article_recommendations import recommendation_cards
 
 ROME = ZoneInfo("Europe/Rome")
 MAX_PAGES = 50
@@ -278,6 +279,9 @@ def build_content(article, wp=None):
         placements, extras = media_blocks(wp, article)
         content = place_media_in_body(content, placements, extras)
     photo = article.get("photo") or {"status": "none"}
+    # Published-only related posts appear after media and text.
+    if article.get("recommendations"):
+        content += "\n" + recommendation_cards(wp, article)
     if photo.get("status") == "cleared":
         errors = photo_issues(photo)
         if errors:
