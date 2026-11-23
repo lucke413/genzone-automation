@@ -1,5 +1,25 @@
 # GENZONE V13 — Rubriche interattive sul WordPress locale
 
+## Pacchetto integrato V14 — installazione e limiti
+
+**Workflow:** `GENZONE V14 POP - rubriche, wallpaper e pubblicita`
+(`.github/workflows/build-genzone-rubriche-v13.yml`).
+**Artefatto:** `GENZONE-V14-POP-LOCALWP`.
+Per installarlo: avvia LocalWP, estrai il nuovo ZIP, esegui
+`INSTALLA-GENZONE-RUBRICHE-v13.cmd` incluso (nome storico, contenuto V14);
+conferma percorso progetto e WordPress locale. Non riutilizzare vecchi ZIP V13.
+
+- Homepage: il modulo POP viene inserito all'avvio del **loop principale** di WordPress; nei temi che non eseguono un loop sulla homepage potrebbe non comparire. Shortcode alternativo `[gz_pop_home]` da inserire nell'area principale.
+- Posta del cuore: il plugin per inviare lettere è ritirato e i menu **classici** verso la vecchia rubrica sono filtrati. Se nel tema Popzine locale esiste una card statica o un menu a blocchi, vanno modificati nel tema locale (non disponibile integralmente nel repository). I contenuti storici non vengono cancellati.
+- POP LOVE: usa solo post già pubblicati in `amore-vita` (o `people-gossip` come fallback) con titolo pertinente alle relazioni; indica data e tempo trascorso dalla pubblicazione. Non genera articoli automaticamente.
+- Banner: in **Aspetto → Widget**, ove supportato, ci sono quattro aree `GENZONE Pubblicità` (testata, articolo, colonna laterale, mobile). Gli slot top/mobile sono predisposti nella homepage, l'inline negli articoli a partire dal terzo paragrafo se configurato; lo slot sidebar resta disponibile tramite `[gz_ad_slot position="sidebar"]`. Nessun annuncio finto o spazio vuoto. Verificare circuito e regole Altervista prima dell'attivazione.
+- Video: eventuali articoli con i metadati `_genzone_verified_video_url` e `_genzone_verified_video_source` possono mostrare embed ufficiali YouTube/Vimeo. Nessun video viene associato automaticamente a notizie senza fonte convalidata.
+- Wallpaper: una delle cinque grafiche disponibili viene posta in evidenza ogni giorno. Questo **non** crea ogni giorno cinque file nuovi né introduce automaticamente foto di VIP; queste richiedono licenze idonee e una pipeline separata.
+
+**Verifiche previste dal workflow:** suite Python, sintassi PHP, smoke test PHP V13 e V14, sintassi JS, render PNG e dimensioni. Superare i test non garantisce che il tema locale mostri correttamente i blocchi: controllo visivo indispensabile.
+
+---
+
 ## Evoluzione POP — 23 novembre 2026
 
 Il pacchetto V13 ora include anche il modulo **POP Experience**, senza pubblicazione online e senza cancellare vecchi contenuti.
