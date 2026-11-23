@@ -1,0 +1,154 @@
+<?php
+/**
+ * Plugin Name: GENZONE - Media editoriali verificati (LocalWP)
+ * Description: Rights-cleared artist and news photos, contextual video/social posts and source attribution.
+ * Version: 15.0.0
+ */
+if (!defined('ABSPATH')) { exit; }
+if (wp_parse_url(home_url('/'), PHP_URL_HOST) !== 'genzone-test.local') { return; }
+
+function gzmedia_add_editor_box() {
+    add_meta_box('gzmedia-article','GENZONE · Fotografie e contenuti social verificati',
+       'gzmedia_editor_box','post','normal','high');
+}
+add_action('add_meta_boxes','gzmedia_add_editor_box');
+
+function gzmedia_editor_box($post) {
+    wp_nonce_field('gzmedia_save_'.$post->ID,'gzmedia_nonce');
+    $keys=array(
+      'cover'=>'Foto di copertina: ID media WordPress (sostituisce la grafica redazionale solo dopo approvazione)',
+      'inline'=>'Seconda fotografia: ID media WordPress (dopo il secondo paragrafo)',
+      'source'=>'Fonte e credit della fotografia (autore e pagina originale)',
+      'license'=>'Licenza/permesso esplicito di riutilizzo delle fotografie',
+      'alt'=>'Soggetto esatto fotografato (alt text)',
+      'social'=>'URL del singolo video o post social ufficiale relativo alla notizia',
+      'social_source'=>'Fonte e descrizione del video/post (chi lo ha pubblicato)',
+    );
+    echo '<p>Le immagini devono provenire dalla Libreria Media e avere diritti verificati; ' .
+         'non usare foto tratte a caso da Google o dagli articoli di altre testate.</p>';
+    foreach ($keys as $key=>$label) {
+       $value=get_post_meta($post->ID,'_gzmedia_'.$key,true);
+       echo '<p><label for="gzmedia-'.esc_attr($key).'"><strong>'.esc_html($label).
+            '</strong></label><br><input class="widefat" type="text" id="gzmedia-'.esc_attr($key).
+            '" name="gzmedia_'.esc_attr($key).'" value="'.esc_attr($value).'"></p>';
+    }
+    $approved=get_post_meta($post->ID,'_gzmedia_approved',true)==='yes';
+    echo '<p><label><input type="checkbox" name="gzmedia_approved" value="yes" ' .
+       checked($approved,true,false) .'> Confermo soggetto esatto, fonte, diritti e pertinenza dei media indicati.</label></p>';
+    echo '<p><small>La conferma si applica solo ai media caricati e documentati. ' .
+         'Se manca un elemento richiesto, la nuova copertina o il nuovo contenuto non viene pubblicato.</small></p>';
+}
+
+function gzmedia_safe_official_url($url) {
+    $parts=wp_parse_url((string)$url);
+    if (!is_array($parts) || ($parts['scheme']??'')!=='https' ||
+        isset($parts['user']) || isset($parts['pass']) || isset($parts['port']) ||
+        isset($parts['fragment'])) return '';
+    $host=strtolower((string)($parts['host']??''));
+    $path=(string)($parts['path']??'');
+    $query=(string)($parts['query']??'');
+    $valid=false;
+    if (in_array($host,array('youtube.com','www.youtube.com','youtu.be'),true)) {
+        $valid = ($host==='youtu.be' && preg_match('~^/[a-zA-Z0-9_-]{11}/?$~',$path))
+              || (preg_match('~^/watch/?$~',$path) && preg_match('~(?:^|&)v=[a-zA-Z0-9_-]{11}(?:&|$)~',$query))
+              || preg_match('~^/(?:shorts|live)/[a-zA-Z0-9_-]{11}/?$~',$path);
+    } elseif (in_array($host,array('www.instagram.com','instagram.com'),true)) {
+        $valid=(bool)preg_match('~^/(?:p|reel)/[a-zA-Z0-9_-]+/?$~',$path);
+    } elseif (in_array($host,array('www.tiktok.com','tiktok.com'),true)) {
+        $valid=(bool)preg_match('~^/@[a-zA-Z0-9_.]+/video/[0-9]+/?$~',$path);
+    } elseif (in_array($host,array('vimeo.com','www.vimeo.com'),true)) {
+        $valid=(bool)preg_match('~^/[0-9]+/?$~',$path);
+    }
+    return $valid ? esc_url_raw($url,array('https')) : '';
+}
+
+function gzmedia_valid_attachment($id) {
+    $id=(int)$id;
+    if ($id<1 || !wp_attachment_is_image($id)) return 0;
+    $url=wp_get_attachment_url($id);
+    if (!$url) return 0;
+    $base=wp_get_upload_dir();
+    $path=wp_parse_url($url,PHP_URL_PATH);
+    $basepath=wp_parse_url($base['baseurl'],PHP_URL_PATH);
+    if (!is_string($path) || !is_string($basepath) ||
+        strpos($path,rtrim($basepath,'/').'/')!==0) return 0;
+    return $id;
+}
+
+function gzmedia_approved($post_id) {
+    return get_post_meta($post_id,'_gzmedia_approved',true)==='yes' &&
+       trim((string)get_post_meta($post_id,'_gzmedia_source',true))!=='' &&
+       trim((string)get_post_meta($post_id,'_gzmedia_license',true))!=='' &&
+       trim((string)get_post_meta($post_id,'_gzmedia_alt',true))!=='';
+}
+
+function gzmedia_save($post_id) {
+    if (!isset($_POST['gzmedia_nonce']) ||
+        !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['gzmedia_nonce'])),'gzmedia_save_'.$post_id) ||
+        (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) ||
+        !current_user_can('edit_post',$post_id)) return;
+    foreach (array('cover','inline','source','license','alt','social','social_source') as $key) {
+        $raw=isset($_POST['gzmedia_'.$key]) ? wp_unslash($_POST['gzmedia_'.$key]) : '';
+        $val=($key==='cover'||$key==='inline') ? (string)max(0,(int)$raw) : sanitize_text_field($raw);
+        update_post_meta($post_id,'_gzmedia_'.$key,$val);
+    }
+    $confirmed=isset($_POST['gzmedia_approved']) && $_POST['gzmedia_approved']==='yes';
+    update_post_meta($post_id,'_gzmedia_approved',$confirmed?'yes':'no');
+}
+add_action('save_post_post','gzmedia_save');
+
+/** Replace only the generic placeholder cover and only for a cleared attachment. */
+function gzmedia_override_cover($html,$post_id,$thumbnail_id,$size,$attr) {
+    if (is_admin() || !gzmedia_approved($post_id)) return $html;
+    $cover=gzmedia_valid_attachment(get_post_meta($post_id,'_gzmedia_cover',true));
+    if (!$cover) return $html;
+    $alt=(string)get_post_meta($post_id,'_gzmedia_alt',true);
+    return wp_get_attachment_image($cover,$size,false,
+          array_merge(is_array($attr)?$attr:array(),array('alt'=>$alt,'loading'=>'lazy')));
+}
+add_filter('post_thumbnail_html','gzmedia_override_cover',20,5);
+
+/** Inline contextual image and official source link; never fabricate source content. */
+function gzmedia_append_article_media($content) {
+    if (is_admin() || is_feed() || !is_singular('post') ||
+        !in_the_loop() || !is_main_query()) return $content;
+    $id=get_the_ID();
+    if (!gzmedia_approved($id)) return $content;
+    $credit=get_post_meta($id,'_gzmedia_source',true);
+    $license=get_post_meta($id,'_gzmedia_license',true);
+    $alt=get_post_meta($id,'_gzmedia_alt',true);
+    $inline=gzmedia_valid_attachment(get_post_meta($id,'_gzmedia_inline',true));
+    if ($inline && strpos($content,'data-gzmedia-inline="1"')===false) {
+        $pic='<figure class="gzmedia-inline" data-gzmedia-inline="1">' .
+             wp_get_attachment_image($inline,'large',false,array('alt'=>$alt,'loading'=>'lazy')) .
+             '<figcaption>'.esc_html($credit).' · '.esc_html($license).'</figcaption></figure>';
+        $parts=preg_split('~(</p>)~i',$content,-1,PREG_SPLIT_DELIM_CAPTURE);
+        $out=''; $count=0; $done=false;
+        foreach ($parts as $part) {
+            $out.=$part;
+            if (strtolower($part)==='</p>' && ++$count===2) { $out.=$pic; $done=true; }
+        }
+        $content=$done?$out:$content.$pic;
+    }
+    $raw=get_post_meta($id,'_gzmedia_social',true);
+    $url=gzmedia_safe_official_url($raw);
+    $who=trim((string)get_post_meta($id,'_gzmedia_social_source',true));
+    if (!$url || $who==='' || strpos($content,'data-gzmedia-social="1"')!==false) return $content;
+    // Link first; YouTube/Vimeo embed is click-to-load, Instagram/TikTok use official post links.
+    $host=strtolower((string)wp_parse_url($url,PHP_URL_HOST));
+    $frame='';
+    if (in_array($host,array('youtube.com','www.youtube.com','youtu.be','vimeo.com','www.vimeo.com'),true)) {
+        $frame='<div class="gzmedia-frame" data-gzmedia-embed="'.esc_attr($url).'">' .
+          '<button type="button" class="gzmedia-play">▶ Riproduci il video ufficiale</button></div>';
+    }
+    return $content.'<aside class="gzmedia-official" data-gzmedia-social="1">' .
+        '<h3>Il contenuto originale</h3><p>'.esc_html($who).'</p>'.$frame.
+        '<p><a href="'.esc_url($url).'" rel="noopener noreferrer" target="_blank">Apri il post o video ufficiale</a></p></aside>';
+}
+add_filter('the_content','gzmedia_append_article_media',85);
+
+function gzmedia_assets() {
+    wp_enqueue_style('gzmedia-style',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.css',array(),'15.0.0');
+    wp_enqueue_script('gzmedia-script',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.js',array(),'15.0.0',true);
+}
+add_action('wp_enqueue_scripts','gzmedia_assets',75);
