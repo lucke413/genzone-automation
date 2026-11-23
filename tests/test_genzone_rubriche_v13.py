@@ -21,8 +21,8 @@ class RubricTests(unittest.TestCase):
         cls.renderer=RENDER.read_text(encoding="utf-8")
 
     def test_existing_taxonomy_routes_no_new_terms(self):
-        for slug in ("oroscopo","quiz-curiosita","quiz","posta-del-cuore",
-                     "genzone-amore-vita-posta-del-cuore","poster-wallpaper",
+        for slug in ("oroscopo","quiz-curiosita","quiz",
+                     "poster-wallpaper",
                      "compleanni"):
             self.assertIn("'"+slug+"'",self.plugin)
             self.assertIn("'"+slug+"'",self.view)
@@ -33,7 +33,7 @@ class RubricTests(unittest.TestCase):
         self.assertIn("get_footer()",self.view)
 
     def test_shortcode_for_each_actual_feature(self):
-        tags=("gz_quiz_del_giorno","gz_oroscopo","gz_posta_del_cuore",
+        tags=("gz_quiz_del_giorno","gz_oroscopo",
               "gz_poster_wallpaper","gz_compleanni")
         for tag in tags:
             self.assertIn("add_shortcode('"+tag+"'",self.plugin)
@@ -55,26 +55,10 @@ class RubricTests(unittest.TestCase):
         self.assertIn("monday this week",self.plugin)
         self.assertIn("gz13-astro-form",self.js)
 
-    def test_letter_is_private_anonymous_moderated(self):
-        self.assertIn("'public'=>false",self.plugin)
-        self.assertIn("wp_verify_nonce(",self.plugin)
-        self.assertIn("sanitize_textarea_field(",self.plugin)
-        self.assertIn("post_author'=>0",self.plugin)
-        self.assertIn("gz13-honeypot",self.plugin)
-        self.assertNotIn("wp_mail(",self.plugin)
-
-    def test_letter_covers_nine_editorial_topics_and_admin_reading(self):
-        for topic in ("amicizia", "crush", "relazioni", "gelosia", "rotture",
-                      "flirt", "famiglia", "autostima", "scuola"):
-            self.assertIn("value=\\\"" + topic + "\\\"", self.plugin)
-        self.assertIn("manage_gz13_letter_posts_columns", self.plugin)
-        self.assertIn("manage_gz13_letter_posts_custom_column", self.plugin)
-
-    def test_nickname_and_fail_closed_moderation(self):
-        self.assertIn('name="nickname"',self.plugin)
-        self.assertIn('gz13_moderation_status',self.plugin)
-        self.assertIn('gz13_public_letters_html',self.plugin)
-        self.assertIn("return 'hold';",self.plugin)
+    def test_retired_letters_are_not_presented_to_readers(self):
+        self.assertNotIn("gz13_send_letter",self.plugin)
+        self.assertNotIn("gz_posta_del_cuore",self.plugin)
+        self.assertNotIn("posta-del-cuore",self.view)
 
     def test_original_wallpaper_files_have_consistent_names(self):
         names=re.findall(r'''\(["']gz13-[a-z0-9-]+\.png["']''',self.renderer)
