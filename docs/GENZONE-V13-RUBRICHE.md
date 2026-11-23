@@ -47,6 +47,34 @@ editoriale ancora da automatizzare a monte.
 
 ---
 
+## Controllo dei 29 articoli e report media — correzione V15
+
+Il controllo precedente mostrava **Da completare** anche per articoli che avevano già
+una copertina WordPress o elementi HTML incorporati. Era un falso negativo del
+sistema di audit V15: considerava soltanto i nuovi metadati approvati.
+
+La schermata **Strumenti → GENZONE · Controllo media** ora indica, separatamente:
+- `Assente`: nessun elemento rilevato;
+- `Esistente · diritti da verificare`: copertina WordPress precedente, da controllare;
+- `Immagine presente · diritti da verificare`: vecchio tag immagine o blocco immagine;
+- `Embed presente · pertinenza da verificare`: iframe o blocco video già nel testo;
+- `Link social presente · da verificare`: collegamento diretto a un post/video;
+- `Verificata V15` o `Verificato V15`: media con approvazione e metadati V15.
+
+Il pulsante **Esporta report CSV completo** genera un elenco in sola lettura
+con ID, slug, titolo, data, stato, ID copertina attuale e tre stati dei media.
+Serve a preparare un'operazione in blocco senza aprire ogni articolo.
+Il CSV è disponibile soltanto a utenti WordPress autorizzati, con nonce, ed
+è protetto da formule malevole inserite nei titoli.
+
+**Importante:** il report distingue la presenza, non prova il diritto di usare
+una fotografia, né certifica che un link social riguardi esattamente la notizia.
+Gli articoli demo e il test privato possono rimanere nel report tecnico ma
+non sono priorità di arricchimento editoriale. Nessun file o articolo viene
+eliminato e non viene approvato alcun media automaticamente.
+
+---
+
 ## Media editoriali reali — V15 (integrazione in V14)
 
 Il nuovo addon `genzone-media-editor-v15.php` è incluso nello stesso workflow V14. Per ogni articolo esistente compare nella schermata di modifica un riquadro **GENZONE · Fotografie e contenuti social verificati**, con:
