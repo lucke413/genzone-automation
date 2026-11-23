@@ -1,0 +1,12 @@
+/* Editorial images and official post media: premium, responsive and accessible. */
+.gzmedia-inline{max-width:900px;margin:2rem auto;border-radius:18px;overflow:hidden;background:#f5effa;box-shadow:0 14px 35px #2610371b}
+.gzmedia-inline img{display:block;width:100%;height:auto;object-fit:contain}
+.gzmedia-inline figcaption{padding:10px 16px;color:#513962;font-size:.76rem;line-height:1.4}
+.gzmedia-official{margin:2rem 0;background:linear-gradient(135deg,#26113e,#54216c);border:1px solid #e64cbb;border-radius:20px;padding:clamp(16px,3vw,26px);color:#fff}
+.gzmedia-official h3{color:#fff!important;font-size:clamp(1.25rem,3vw,1.8rem);margin:0 0 10px}
+.gzmedia-official p{color:#f3e7fc!important}
+.gzmedia-official a{color:#ddff62!important;text-decoration:underline}
+.gzmedia-frame{max-width:860px;width:100%;aspect-ratio:16/9;border-radius:12px;display:grid;place-items:center;background:#140a27;overflow:hidden}
+.gzmedia-frame iframe{height:100%;width:100%;border:0}
+.gzmedia-play{min-height:48px;background:#ddff62;color:#260e3c;font-weight:900;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
+.gzmedia-play:focus-visible{outline:3px solid #ff4cb1;outline-offset:4px}
