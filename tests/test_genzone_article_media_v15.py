@@ -47,7 +47,8 @@ class ArticleMediaUX(unittest.TestCase):
                             "function gzmedia_export_inventory()",
                             "check_admin_referer('gzmedia_export_inventory')",
                             "admin_post_gzmedia_export_inventory",
-                            "post_id','slug','titolo"):
+                            "post_id','slug','titolo",
+                            "Test / demo", "Articolo editoriale"):
             self.assertIn(requirement,self.php)
     def test_authenticated_media_automation(self):
         self.assertIn("register_rest_route('genzone/v1'",self.php)
