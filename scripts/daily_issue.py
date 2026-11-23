@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlparse
 from article_media import media_issues, photo_issues, pending_media
+from article_recommendations import validate_recommendations
 
 ROOT = Path(__file__).resolve().parents[1]
 CATEGORIES = {"Trend & Viral","People & Gossip","Musica","Cinema & TV","Moda","Beauty",
@@ -51,6 +52,7 @@ def check(article, rules):
         errors.append("false exclusive headline")
     errors.extend(photo_issues(article["photo"]))
     errors.extend(media_issues(article.get("media", [])))
+    errors.extend(validate_recommendations(article.get("recommendations")))
     return errors
 
 def approval(article, rules):
