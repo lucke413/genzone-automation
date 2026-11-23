@@ -10,6 +10,7 @@ function plugin_dir_path($file) { return dirname($file) . '/'; }
 function add_action($hook,$function,$priority=10) {}
 function add_filter($hook,$function,$priority=10) {}
 function add_shortcode($name,$handler) {}
+function shortcode_exists($name) { return false; }
 function esc_html($v) { return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8'); }
 function esc_attr($v) { return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8'); }
 function esc_url($v) { return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8'); }
