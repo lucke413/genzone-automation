@@ -1,6 +1,7 @@
 """GENZONE media-first newsroom, copyright and quality regression tests."""
 import unittest
 import sys
+import hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -27,7 +28,7 @@ class MediaFirstV17Test(unittest.TestCase):
         categories=("People & Gossip","Cinema & TV","Musica","Trend & Viral")
         for ci,category in enumerate(categories):
             source={"name":category,"site_host":"example.com","default_category":category}
-            entries=[{"title":f"Creator programma {category} notizia {i}",
+            entries=[{"title":f"Creator programma {category} notizia {hashlib.sha256(str(i).encode()).hexdigest()[:28]}",
                       "url":f"https://example.com/{ci}/{i}",
                       "date":"Sun, 22 Nov 2026 10:00:00 GMT"} for i in range(30)]
             sources.append((source,entries))
