@@ -1,0 +1,81 @@
+name: GENZONE v13 - quiz oroscopo posta compleanni wallpaper
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - wordpress/mu-plugins/genzone-rubriche-v13.php
+      - wordpress/mu-plugins/genzone-v13-assets/**
+      - tools/render_genzone_wallpapers_v13.py
+      - tools/installa-genzone-rubriche-v13.ps1
+      - INSTALLA-GENZONE-RUBRICHE-v13.cmd
+      - tests/test_genzone_rubriche_v13.py
+      - .github/workflows/build-genzone-rubriche-v13.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifica intera suite Python GENZONE
+        run: python -m unittest discover -s tests -v
+      - name: Verifica sintassi dei plugin PHP
+        shell: bash
+        run: |
+          php -l wordpress/mu-plugins/genzone-rubriche-v13.php
+          php -l wordpress/mu-plugins/genzone-v13-assets/category-rubric.php
+          php -l wordpress/mu-plugins/genzone-local-interactions.php
+          php -l wordpress/mu-plugins/genzone-v12-magazine-stabile.php
+      - name: Verifica Javascript
+        run: node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
+      - name: Disegna 5 wallpaper e poster originali
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check 'Pillow>=10,<13'
+          python tools/render_genzone_wallpapers_v13.py
+          test "$(find build/genzone-v13-assets -name 'gz13-*.png' | wc -l)" -eq 5
+      - name: Test formati PNG finali
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          expected={"gz13-neon-phone.png":(1080,1920),
+                    "gz13-cosmic-phone.png":(1080,1920),
+                    "gz13-lime-phone.png":(1080,1920),
+                    "gz13-neon-desktop.png":(1920,1080),
+                    "gz13-poster-a4.png":(2480,3508)}
+          for filename,dimensions in expected.items():
+              file=Path("build/genzone-v13-assets")/filename
+              with Image.open(file) as im:
+                  im.verify()
+              with Image.open(file) as im:
+                  assert im.size==dimensions,(filename,im.size)
+                  assert im.mode=="RGB",(filename,im.mode)
+              print("VERIFIED",filename,dimensions)
+          PY
+      - name: Confeziona installer locale GENZONE V13
+        shell: bash
+        run: |
+          mkdir -p package/tools package/files/wordpress/mu-plugins/genzone-v13-assets
+          cp tools/installa-genzone-rubriche-v13.ps1 package/tools/
+          cp INSTALLA-GENZONE-RUBRICHE-v13.cmd package/
+          cp wordpress/mu-plugins/genzone-rubriche-v13.php package/files/wordpress/mu-plugins/
+          cp wordpress/mu-plugins/genzone-v13-assets/rubriche.css package/files/wordpress/mu-plugins/genzone-v13-assets/
+          cp wordpress/mu-plugins/genzone-v13-assets/rubriche.js package/files/wordpress/mu-plugins/genzone-v13-assets/
+          cp wordpress/mu-plugins/genzone-v13-assets/category-rubric.php package/files/wordpress/mu-plugins/genzone-v13-assets/
+          cp build/genzone-v13-assets/gz13-*.png package/files/wordpress/mu-plugins/genzone-v13-assets/
+          cp docs/GENZONE-V13-RUBRICHE.md package/
+      - name: Distribuisci pacchetto
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-V13-RUBRICHE-INTERATTIVE-LOCALWP
+          path: package/
+          retention-days: 30
