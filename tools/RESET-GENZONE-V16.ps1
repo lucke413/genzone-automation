@@ -1,0 +1,79 @@
+# GENZONE V16 - cancellazione totale editoriale SOLO su LocalWP, con backup obbligatorio.
+# Eseguire dalla "Open Site Shell" di LocalWP con wp-cli disponibile.
+param(
+  [string]$WpPath = "$env:USERPROFILE\Local Sites\genzone-test\app\public",
+  [switch]$Execute,
+  [string]$Confirmation = ""
+)
+$ErrorActionPreference = 'Stop'
+function Fail([string]$message) { throw "GENZONE RESET BLOCCATO: $message" }
+function WP([string[]]$arguments) {
+    $output = & wp "--path=$WpPath" @arguments 2>&1
+    if ($LASTEXITCODE -ne 0) { Fail ("WP-CLI " + ($arguments -join ' ') + ": " + ($output -join ' ')) }
+    return @($output)
+}
+try {
+  $WpPath=[IO.Path]::GetFullPath($WpPath)
+  if ($WpPath -notmatch '(?i)[\\/]genzone-test[\\/]app[\\/]public$') { Fail "Percorso non appartenente a genzone-test di LocalWP" }
+  if (-not (Test-Path (Join-Path $WpPath "wp-config.php") -PathType Leaf)) { Fail "wp-config.php assente" }
+  if (-not (Get-Command wp -ErrorAction SilentlyContinue)) { Fail "wp-cli assente. Aprire 'Open Site Shell' di LocalWP." }
+  $url=((WP @('option','get','siteurl')) -join '').TrimEnd('/')
+  if ($url -notin @('http://genzone-test.local','https://genzone-test.local')) { Fail "Sito inaspettato: $url" }
+  $type=((WP @('option','get','blogname')) -join '').Trim()
+  $postIDs=@((WP @('post','list','--post_type=post','--post_status=any,trash,auto-draft','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
+  $mediaIDs=@((WP @('post','list','--post_type=attachment','--post_status=any,inherit,trash','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
+  Write-Host "Sito confermato: $url ($type)" -ForegroundColor Cyan
+  Write-Host ("Articoli da eliminare definitivamente: " + $postIDs.Count)
+  Write-Host ("Allegati Libreria Media da eliminare definitivamente: " + $mediaIDs.Count)
+  Write-Host "Pagine, menu, tema, plugin, opzioni e voti NON sono selezionati."
+  Write-Warning "Anche loghi o favicon archiviati nella Libreria Media potrebbero sparire."
+  if (-not $Execute) {
+    Write-Host "ANTEPRIMA: nessun dato eliminato. Per procedere usare -Execute e -Confirmation 'CANCELLA TUTTO GENZONE'." -ForegroundColor Yellow
+    exit 0
+  }
+  if ($Confirmation -cne 'CANCELLA TUTTO GENZONE') { Fail "Frase di conferma errata" }
+  $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
+  $backupBase=Join-Path (Split-Path $WpPath -Parent) ("genzone-backup-PRIMA-RESET-"+$stamp)
+  New-Item -Path $backupBase -ItemType Directory -Force | Out-Null
+  $dbBackup=Join-Path $backupBase 'database-completo.sql'
+  Write-Host "Salvo il DATABASE COMPLETO fuori dalla Libreria Media..."
+  WP @('db','export',$dbBackup) | Out-Null
+  if (-not (Test-Path $dbBackup -PathType Leaf) -or (Get-Item $dbBackup).Length -lt 1024) {
+     Fail "Backup database mancante o sospetto. Nessuna cancellazione."
+  }
+  $uploads=Join-Path $WpPath 'wp-content\uploads'
+  $uploadZip=Join-Path $backupBase 'uploads-originali.zip'
+  if (-not (Test-Path $uploads -PathType Container)) { Fail "Cartella uploads non trovata. Nessuna cancellazione." }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [System.IO.Compression.ZipFile]::CreateFromDirectory($uploads,$uploadZip,[System.IO.Compression.CompressionLevel]::Optimal,$true)
+  $zip=[System.IO.Compression.ZipFile]::OpenRead($uploadZip)
+  try { $count=$zip.Entries.Count; if ($count -lt 1 -and $mediaIDs.Count -gt 0) { Fail "ZIP allegati vuoto" } }
+  finally { $zip.Dispose() }
+  $manifest=[ordered]@{
+    site=$url; created=$stamp; posts=$postIDs; attachments=$mediaIDs;
+    database_backup=$dbBackup; uploads_backup=$uploadZip;
+    expected_removal='Articoli e tutti gli allegati WordPress';
+    retained='Pagine, tema, plugin, categorie, voti e opzioni WordPress'
+  }
+  $manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupBase 'manifest-reset.json') -Encoding UTF8
+  $dbHash=(Get-FileHash $dbBackup -Algorithm SHA256).Hash
+  $zipHash=(Get-FileHash $uploadZip -Algorithm SHA256).Hash
+  @("database-completo.sql $dbHash","uploads-originali.zip $zipHash") |
+     Set-Content -LiteralPath (Join-Path $backupBase 'hash-sha256.txt') -Encoding UTF8
+  Write-Host "BACKUP VERIFICATI: $backupBase" -ForegroundColor Green
+  Write-Host "Elimino i soli post_type=post e post_type=attachment selezionati..."
+  foreach ($id in $postIDs) { WP @('post','delete',$id,'--force') | Out-Null }
+  foreach ($id in $mediaIDs) { WP @('post','delete',$id,'--force') | Out-Null }
+  $remainingPosts=@((WP @('post','list','--post_type=post','--post_status=any,trash,auto-draft','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
+  $remainingMedia=@((WP @('post','list','--post_type=attachment','--post_status=any,inherit,trash','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
+  if ($remainingPosts.Count -gt 0 -or $remainingMedia.Count -gt 0) {
+      Fail ("Rimangono " + $remainingPosts.Count + " articoli e " + $remainingMedia.Count + " allegati. Backup disponibile: " + $backupBase)
+  }
+  Write-Host "PULIZIA COMPLETATA. 0 articoli e 0 allegati WordPress." -ForegroundColor Green
+  Write-Host "BACKUP DI RIPRISTINO: $backupBase"
+  Write-Host "Attenzione: file non registrati nella Libreria Media possono ancora esistere in uploads."
+} catch {
+  Write-Host $_ -ForegroundColor Red
+  Write-Host "Se la cancellazione era iniziata, NON ripetere senza controllare il backup e lo stato WordPress."
+  exit 1
+}
