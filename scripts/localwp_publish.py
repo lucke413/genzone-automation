@@ -35,19 +35,68 @@ def slugify(text):
     s = "".join(c for c in s if not unicodedata.combining(c))
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:150]
 
+# Restrained editorial accents; safe to render inside WordPress HTML.
+# Source content is always HTML-escaped before markup is introduced.
+INLINE_PATTERN = re.compile(r"\\*\\*([^*\\n]+)\\*\\*|==([^=\\n]+)==|__([^_\\n]+)__")
+
+def render_inline(source):
+    fragments = []
+    last = 0
+    for match in INLINE_PATTERN.finditer(source):
+        fragments.append(html.escape(source[last:match.start()]))
+        if match.group(1) is not None:
+            fragments.append(
+                '<strong style="font-weight:800;text-decoration:underline;'
+                'text-decoration-color:#cfff42;text-decoration-thickness:0.16em;'
+                'text-underline-offset:0.13em">' +
+                html.escape(match.group(1)) + '</strong>')
+        elif match.group(2) is not None:
+            fragments.append(
+                '<mark style="background-color:#d7fb63;color:#23142d;'
+                'padding:0 0.14em;border-radius:0.14em">' +
+                html.escape(match.group(2)) + '</mark>')
+        else:
+            fragments.append(
+                '<u style="text-decoration-color:#fa4eb7;'
+                'text-decoration-thickness:0.15em;text-underline-offset:0.12em">' +
+                html.escape(match.group(3)) + '</u>')
+        last = match.end()
+    fragments.append(html.escape(source[last:]))
+    return "".join(fragments)
+
 def render(text):
-    # No arbitrary HTML from source data; render headings and paragraphs safely.
+    """Render limited Markdown with safe editorial emphasis, not raw HTML."""
     blocks = []
-    for paragraph in re.split(r"\n\s*\n", text.strip()):
+    for paragraph in re.split(r"\\n\\s*\\n", text.strip()):
         s = paragraph.strip()
         if not s:
             continue
         level = len(s) - len(s.lstrip("#"))
         if level in (1, 2, 3) and s[level:level+1] == " ":
-            blocks.append(f"<h{level}>{html.escape(s[level+1:])}</h{level}>")
+            heading = render_inline(s[level+1:])
+            if level == 1:
+                # WordPress already renders the post title. This is its deck.
+                blocks.append(
+                    '<p style="font-size:1.19em;font-weight:750;'
+                    'line-height:1.52;margin:0.55em 0 1.25em">' +
+                    heading + '</p>')
+            else:
+                accent = ('border-left:4px solid #b8f334;padding-left:0.65em;'
+                          'font-weight:800;line-height:1.3')
+                blocks.append(f'<h{level} style="{accent}">{heading}</h{level}>')
         else:
-            blocks.append("<p>" + html.escape(s).replace("\n", "<br>") + "</p>")
-    return "\n".join(blocks)
+            body = render_inline(s).replace("\\n", "<br>")
+            # Source-written editorial takeaways get a quiet pull-quote,
+            # rather than inventing claims or selecting them automatically.
+            if re.match(r"\\*\\*(?:In sintesi|La regola d.oro|Il risultato migliore|Da ricordare)", s, re.I):
+                blocks.append(
+                    '<blockquote style="border-left:5px solid #d7fb63;'
+                    'padding:0.7em 1em;margin:1.5em 0;'
+                    'background-color:rgba(203,243,67,0.08)">' +
+                    body + '</blockquote>')
+            else:
+                blocks.append('<p>' + body + '</p>')
+    return "\\n".join(blocks)
 
 class RefuseRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
