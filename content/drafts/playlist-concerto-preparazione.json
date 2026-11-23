@@ -1,8 +1,8 @@
 {
   "id": "playlist-concerto-preparazione",
   "type": "evergreen",
-  "category": "Lifestyle",
-  "slot": "lifestyle",
+  "category": "Musica",
+  "slot": "pop",
   "backup": true,
   "headline": "Concerto in arrivo? La playlist che ti salva dal «questa non la so!»",
   "headline_alternatives": [
