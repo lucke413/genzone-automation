@@ -1,4 +1,41 @@
-# Gen-Zone — Redazione automatizzata (laboratorio privato)
+# GENZONE — Magazine pop e redazione automatizzata
+
+## VERSIONE LOCALE ATTUALE: V12 STABILE (23 novembre 2026)
+
+**Unico percorso di installazione consigliato per LocalWP:** GitHub Actions
+**GENZONE V12 stabile - 20 articoli, immagini e social** → scaricare il pacchetto,
+estrarlo e aprire **INSTALLA-GENZONE-V12-STABILE.cmd**.
+
+La V12 mantiene i **10 post già pubblicati sul WordPress genzone-test.local**,
+prepara e importa **10 articoli nuovi** e verifica lo stato finale di **20 post
+pubblicati in locale**, senza inviare nulla a un sito online. Il risultato non
+è confermato finché il PC non restituisce **SUCCESS: 20/20**. Il pacchetto
+comprende 40 immagini grafiche originali, pertinenti all'argomento e dichiarate
+come grafiche, non fotografie reali.
+
+**Per evitare regressioni, non riavviare gli installer v8, v9, v10 o v11
+sugli articoli già pubblicati.** Gli script storici rimangono nel repository
+per tracciabilità e backup, non sono la procedura consigliata.
+
+- **Instagram + TikTok**: widget sempre visibili sotto gli articoli;
+  «Account da collegare» se non esiste ancora un profilo ufficiale.
+- **Sondaggi**: mantiene il plugin e i voti già funzionanti.
+- **Amazon**: shortcode facoltativo «Compralo su Amazon» disponibile nel
+  repository, ma **disattivato** finché i link affiliati non siano approvati.
+  Su Altervista va usato il sistema nativo IconA nei limiti delle regole
+  applicabili, con la dicitura affiliato Amazon.
+- **Fonti e foto reali**: non inventare post social né inserire foto di un
+  altro evento/personaggio. Le immagini già utilizzabili sono conservate;
+  quelle editoriali originali servono soltanto all'anteprima finché non
+  vengono trovate fotografie autentiche con diritti verificati.
+- **Backup e ripresa**: non sovrascrivere i post già esistenti; report
+  in build/genzone_v12_backups.
+
+[Documentazione completa e procedura V12](docs/GENZONE-V12-STABILE.md).
+
+---
+
+## Documentazione storica delle prime fasi
 
 Repository **privato**, separato da AI Vision. Il sito WordPress locale è genzone-test.local.
 
