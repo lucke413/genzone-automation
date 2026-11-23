@@ -78,8 +78,9 @@ def render(file, w, h, message, base, pink, lime, seed):
            fill=lime,width=max(3,int(w*.004)))
     # Bold original inside-panel artwork, not a plain text-only wallpaper:
     # rings, orbit dots and an eight-point sparkle occupy the spare space.
-    icx, icy = int(w*.67), int(h*.62)
-    radius = int(min(w,h)*(.18 if w<h else .12))
+    # For landscape art keep the central orbit away from the headline.
+    icx, icy = (int(w*.83), int(h*.59)) if w>h else (int(w*.67), int(h*.62))
+    radius = int(min(w,h)*(.18 if w<h else .11))
     for k in range(3):
         rr = radius + k*int(min(w,h)*.035)
         d.arc((icx-rr,icy-rr,icx+rr,icy+rr),
