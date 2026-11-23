@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from localwp_publish import (
-    ROOT, WordPress, build_content, eligible, load, slugify,
+    ROOT, WordPress, build_content, cleared_featured_media, eligible, load, slugify,
 )
 
 BACKUP_DIR = ROOT / "build" / "localwp_draft_backups"
@@ -24,25 +24,6 @@ def post_title(post):
         raise RuntimeError("Unexpected WordPress title")
     value = title.get("raw", title.get("rendered", ""))
     return html.unescape(html.unescape(str(value))).strip()
-
-
-def cleared_featured_media(wp, article):
-    """Only select an already-uploaded, individually cleared local media item."""
-    photo = article.get("photo") or {}
-    if photo.get("status") != "cleared":
-        return None
-    media_id = photo.get("wp_media_id")
-    required = ("source_page", "licence", "credit", "alt")
-    if (type(media_id) is not int or media_id <= 0 or
-            any(not str(photo.get(key, "")).strip() for key in required)):
-        raise RuntimeError(
-            "Photo is marked cleared but lacks wp_media_id or audit metadata: " +
-            article["id"])
-    media, _ = wp.request(f"media/{media_id}", {"context": "edit"})
-    if (not isinstance(media, dict) or media.get("id") != media_id or
-            media.get("media_type") != "image"):
-        raise RuntimeError("Unverified local WordPress image ID: " + str(media_id))
-    return media_id
 
 
 def inspect_drafts(wp, articles):
