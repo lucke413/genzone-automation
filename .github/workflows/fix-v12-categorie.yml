@@ -1,0 +1,39 @@
+name: GENZONE V12 - FIX categorie duplicate
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/localwp_v12_stable.py
+      - tests/test_localwp_v12_stable.py
+      - tools/installa-fix-categorie-v12.ps1
+      - INSTALLA-FIX-CATEGORIE-V12.cmd
+      - .github/workflows/fix-v12-categorie.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test completi e regressioni categorie V12
+        run: python -m unittest discover -s tests -v
+      - name: Costruisci correzione minima Windows
+        shell: bash
+        run: |
+          mkdir -p package/files/scripts package/tools
+          cp scripts/localwp_v12_stable.py package/files/scripts/
+          cp tools/installa-fix-categorie-v12.ps1 package/tools/
+          cp INSTALLA-FIX-CATEGORIE-V12.cmd package/
+      - name: Pubblica ZIP correttivo
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-V12-FIX-CATEGORIE-DUPLICATE
+          path: package/
+          retention-days: 30
