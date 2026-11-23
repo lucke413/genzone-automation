@@ -16,6 +16,7 @@ try {
     }
     $files = @(
        "scripts\localwp_v9_apply.py",
+       "scripts\localwp_live_showcase.py",
        "scripts\article_media.py",
        "scripts\localwp_publish.py",
        "content\drafts\samurai-jay-isobel-amici-coppia-maria-2026.json",
