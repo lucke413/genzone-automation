@@ -261,6 +261,21 @@ function gz13_register_letter_posttype() {
 }
 add_action('init', 'gz13_register_letter_posttype');
 
+/** Back-office: clearly locate and triage anonymous submissions, never publish them. */
+function gz13_letter_admin_columns($columns) {
+    return array('cb'=>'<input type="checkbox" />', 'title'=>'Lettera anonima',
+                 'gz13_topic'=>'Rubrica', 'date'=>'Ricevuta il');
+}
+add_filter('manage_gz13_letter_posts_columns', 'gz13_letter_admin_columns');
+function gz13_letter_admin_column($column, $post_id) {
+    if ($column !== 'gz13_topic') { return; }
+    $title = get_the_title($post_id);
+    $parts = explode(' · ', $title);
+    echo esc_html(isset($parts[1]) ? ucfirst($parts[1]) : 'Da classificare');
+}
+add_action('manage_gz13_letter_posts_custom_column', 'gz13_letter_admin_column', 10, 2);
+
+
 function gz13_letter_shortcode() {
     $status = isset($_GET['gz_posta']) ? sanitize_key(wp_unslash($_GET['gz_posta'])) : '';
     $msg = $status === 'inviata' ?
@@ -275,8 +290,11 @@ function gz13_letter_shortcode() {
             '<input type="hidden" name="action" value="gz13_send_letter">' .
             wp_nonce_field('gz13_send_letter','gz13_nonce',true,false) .
             '<label>Argomento<select name="topic" required>' .
-            '<option value="amicizia">Amicizia</option><option value="crush">Crush e sentimenti</option>' .
-            '<option value="relazioni">Relazioni</option><option value="scuola">Scuola e vita quotidiana</option>' .
+            '<option value="amicizia">Amicizie e litigi</option><option value="crush">Crush e primi amori</option>' .
+            '<option value="relazioni">Problemi di coppia</option><option value="gelosia">Gelosia e fiducia</option>' .
+            '<option value="rotture">Rotture ed ex</option><option value="flirt">Flirt e appuntamenti</option>' .
+            '<option value="famiglia">Famiglia e persone care</option><option value="autostima">Autostima e insicurezze</option>' .
+            '<option value="scuola">Scuola e vita quotidiana</option>' .
             '</select></label><label>La tua storia<textarea name="story" rows="6" minlength="60" maxlength="1600" required ' .
             'placeholder="Racconta il problema in modo anonimo, senza dati personali..."></textarea></label>' .
             '<label class="gz13-consent"><input type="checkbox" name="consent" value="1" required> ' .
@@ -303,7 +321,7 @@ function gz13_send_letter() {
         empty($_POST['consent']) || $_POST['consent'] !== '1') {
         wp_safe_redirect($bad); exit;
     }
-    $topics = array('amicizia','crush','relazioni','scuola');
+    $topics = array('amicizia','crush','relazioni','gelosia','rotture','flirt','famiglia','autostima','scuola');
     $topic = isset($_POST['topic']) ? sanitize_key(wp_unslash($_POST['topic'])) : '';
     $story = isset($_POST['story']) ? sanitize_textarea_field(wp_unslash($_POST['story'])) : '';
     $len = function_exists('mb_strlen') ? mb_strlen($story) : strlen($story);
