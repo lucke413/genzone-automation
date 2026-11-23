@@ -1,0 +1,74 @@
+name: GENZONE V16 - reset e rilancio editoriale multimediale
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/RESET-GENZONE-V16.ps1
+      - RESET-GENZONE-V16.cmd
+      - scripts/v16_editorial_gate.py
+      - scripts/localwp_publish_v16.py
+      - scripts/article_amazon.py
+      - scripts/localwp_publish.py
+      - wordpress/mu-plugins/genzone-v16-amazon.php
+      - tests/test_genzone_v16_relaunch.py
+      - tools/installa-genzone-rubriche-v13.ps1
+      - config/genzone_editorial_v16.json
+      - docs/GENZONE-V16-RELAUNCH.md
+      - .github/workflows/build-genzone-v16-relaunch.yml
+permissions:
+  contents: read
+jobs:
+  validate-and-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit test di tutta la redazione e del reset
+        run: python -m unittest discover -s tests -v
+      - name: Sintassi Python di pubblicazione e media
+        run: |
+          python -m py_compile scripts/v16_editorial_gate.py scripts/localwp_publish_v16.py scripts/article_amazon.py scripts/localwp_publish.py tools/enrich_localwp_media_v15.py
+      - name: Sintassi di tutti i plugin PHP distribuiti
+        run: |
+          for file in wordpress/mu-plugins/genzone-rubriche-v13.php wordpress/mu-plugins/genzone-local-interactions.php wordpress/mu-plugins/genzone-pop-experience-v14.php wordpress/mu-plugins/genzone-media-editor-v15.php wordpress/mu-plugins/genzone-v16-amazon.php wordpress/mu-plugins/genzone-v13-assets/category-rubric.php; do php -l "$file"; done
+      - name: Test in esecuzione widget PHP
+        run: |
+          php tests/wp_v13_rubric_smoke.php
+          php tests/wp_pop_v14_smoke.php
+          php tests/wp_media_audit_v15_smoke.php
+      - name: Sintassi JavaScript e policy frontend
+        run: |
+          node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
+          node --check wordpress/mu-plugins/genzone-v13-assets/article-media.js
+      - name: Prepara asset precedenti per compatibilita del tema
+        run: |
+          python -m pip install --disable-pip-version-check 'Pillow>=10,<13'
+          python tools/render_genzone_wallpapers_v13.py
+          test "$(find build/genzone-v13-assets -name 'gz13-*.png' | wc -l)" -eq 5
+      - name: Confeziona backup-first reset e motore editoriale (non eseguire cancellazione su GitHub)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package/tools package/scripts package/config package/files/wordpress/mu-plugins/genzone-v13-assets package/content/v16-drafts
+          cp RESET-GENZONE-V16.cmd package/
+          cp INSTALLA-GENZONE-RUBRICHE-v13.cmd package/INSTALLA-GENZONE-V16.cmd
+          cp tools/RESET-GENZONE-V16.ps1 tools/installa-genzone-rubriche-v13.ps1 tools/enrich_localwp_media_v15.py package/tools/
+          cp scripts/v16_editorial_gate.py scripts/localwp_publish_v16.py scripts/article_amazon.py scripts/localwp_publish.py scripts/daily_issue.py scripts/article_media.py scripts/article_recommendations.py package/scripts/
+          cp config/content_policy.json config/editions.json config/genzone_editorial_v16.json package/config/
+          cp docs/GENZONE-V16-RELAUNCH.md package/LEGGIMI-GENZONE-V16.md
+          cp wordpress/mu-plugins/genzone-rubriche-v13.php wordpress/mu-plugins/genzone-local-interactions.php wordpress/mu-plugins/genzone-pop-experience-v14.php wordpress/mu-plugins/genzone-media-editor-v15.php wordpress/mu-plugins/genzone-v16-amazon.php package/files/wordpress/mu-plugins/
+          cp wordpress/mu-plugins/genzone-v13-assets/article-media.js wordpress/mu-plugins/genzone-v13-assets/article-media.css wordpress/mu-plugins/genzone-v13-assets/category-rubric.php wordpress/mu-plugins/genzone-v13-assets/rubriche.css wordpress/mu-plugins/genzone-v13-assets/rubriche.js wordpress/mu-plugins/genzone-v13-assets/pop-experience.css package/files/wordpress/mu-plugins/genzone-v13-assets/
+          cp build/genzone-v13-assets/gz13-*.png package/files/wordpress/mu-plugins/genzone-v13-assets/
+          test -f package/tools/RESET-GENZONE-V16.ps1
+          test -f package/scripts/localwp_publish_v16.py
+          test -f package/files/wordpress/mu-plugins/genzone-v16-amazon.php
+      - name: Consegna pacchetto GENZONE V16
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-V16-RELAUNCH-LOCALWP
+          path: package/
+          retention-days: 30
