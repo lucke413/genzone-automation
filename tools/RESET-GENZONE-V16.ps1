@@ -33,7 +33,11 @@ try {
   }
   if ($Confirmation -cne 'CANCELLA TUTTO GENZONE') { Fail "Frase di conferma errata" }
   $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
-  $backupBase=Join-Path (Split-Path $WpPath -Parent) ("genzone-backup-PRIMA-RESET-"+$stamp)
+  $documents=[Environment]::GetFolderPath('MyDocuments')
+  if (-not $documents -or -not (Test-Path $documents -PathType Container)) {
+    Fail "Cartella Documenti Windows non disponibile. Nessuna cancellazione."
+  }
+  $backupBase=Join-Path $documents ("genzone-backup-PRIMA-RESET-"+$stamp)
   New-Item -Path $backupBase -ItemType Directory -Force | Out-Null
   $dbBackup=Join-Path $backupBase 'database-completo.sql'
   Write-Host "Salvo il DATABASE COMPLETO fuori dalla Libreria Media..."
