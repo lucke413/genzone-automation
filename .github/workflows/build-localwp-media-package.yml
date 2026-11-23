@@ -5,6 +5,12 @@ on:
   push:
     paths:
       - scripts/article_media.py
+      - scripts/article_recommendations.py
+      - scripts/localwp_demo.py
+      - tools/build_demo_assets.py
+      - tools/localwp-demo.ps1
+      - TEST-MULTIMEDIA-LOCALWP.cmd
+      - tests/test_related_and_placements.py
       - scripts/daily_issue.py
       - scripts/localwp_publish.py
       - scripts/localwp_polish_drafts.py
@@ -32,19 +38,28 @@ jobs:
           python-version: '3.12'
       - name: Test di tutti i controlli editoriali e multimedia
         run: python -m unittest discover -s tests -v
+      - name: Genera originali per test foto video Reel audio
+        shell: bash
+        run: |
+          python tools/build_demo_assets.py
+          command -v ffmpeg
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i 'testsrc2=size=480x270:rate=12' -t 3 -an -c:v libx264 -preset ultrafast -crf 35 -pix_fmt yuv420p -movflags +faststart demo_assets/genzone-demo-video.mp4
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i 'testsrc2=size=270x480:rate=12' -t 3 -an -c:v libx264 -preset ultrafast -crf 35 -pix_fmt yuv420p -movflags +faststart demo_assets/genzone-demo-reel.mp4
+          du -h demo_assets/*
       - name: Confeziona patch solo LocalWP
         shell: bash
         run: |
-          mkdir -p package/files/scripts package/files/tools package/tools package/docs
-          cp scripts/daily_issue.py scripts/article_media.py scripts/localwp_publish.py scripts/localwp_polish_drafts.py scripts/source_mentions.py package/files/scripts/
-          cp tools/localwp-polish.ps1 package/files/tools/
-          cp AGGIORNA-GRAFICA-BOZZE.cmd package/files/
+          mkdir -p package/files/scripts package/files/tools package/tools package/docs package/demo_assets
+          cp scripts/daily_issue.py scripts/article_media.py scripts/article_recommendations.py scripts/localwp_publish.py scripts/localwp_polish_drafts.py scripts/source_mentions.py scripts/localwp_demo.py package/files/scripts/
+          cp tools/localwp-polish.ps1 tools/localwp-demo.ps1 package/files/tools/
+          cp AGGIORNA-GRAFICA-BOZZE.cmd TEST-MULTIMEDIA-LOCALWP.cmd package/files/
           cp tools/install-articles-package.ps1 package/tools/
           cp INSTALLA-MULTIMEDIA-ARTICOLI.cmd package/
           cp docs/ARTICOLI_MULTIMEDIA.md package/docs/
+          cp demo_assets/* package/demo_assets/
       - name: Crea ZIP Windows installabile
         uses: actions/upload-artifact@v4
         with:
-          name: GENZONE-ARTICOLI-MULTIMEDIA-v5
+          name: GENZONE-MULTIMEDIA-CORRELATI-DEMO-v6
           path: package/
           retention-days: 30
