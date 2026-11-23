@@ -7,6 +7,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlparse
+from article_media import media_issues, photo_issues, pending_media
 
 ROOT = Path(__file__).resolve().parents[1]
 CATEGORIES = {"Trend & Viral","People & Gossip","Musica","Cinema & TV","Moda","Beauty",
@@ -48,12 +49,8 @@ def check(article, rules):
         errors.append("invalid publication status")
     if re.search(r"\b(?:ESCLUSIVA|SCOOP)\b",article["headline"],re.I) and not article.get("exclusive_evidence"):
         errors.append("false exclusive headline")
-    if article["photo"]["status"] not in ("none","candidate","review_needed","cleared","rejected"):
-        errors.append("invalid photograph state")
-    for media in article.get("media",[]):
-        u = urlparse(media.get("url",""))
-        if media.get("status") != "reviewed" or u.scheme != "https" or not u.hostname:
-            errors.append("unreviewed media")
+    errors.extend(photo_issues(article["photo"]))
+    errors.extend(media_issues(article.get("media", [])))
     return errors
 
 def approval(article, rules):
@@ -67,8 +64,9 @@ def approval(article, rules):
     photo = article.get("photo",{})
     if photo.get("status") not in ("none","cleared"):
         errors.append("photograph not cleared")
-    if photo.get("status") == "cleared" and not all(photo.get(k) for k in ("source_page","licence","credit")):
-        errors.append("photo attribution/license incomplete")
+    errors.extend(photo_issues(photo))
+    if pending_media(article.get("media", [])):
+        errors.append("media awaiting rights/editorial review")
     return len(errors) == 0, errors
 
 def plan_issue(articles, leads, config, rules, day):
