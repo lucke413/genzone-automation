@@ -160,6 +160,34 @@ class DemoTests(unittest.TestCase):
             checked_wp_media_url(wp, {**data, "source_url": "https://example.com/video.mp4"},
                                  "video")
 
+    def test_unindexed_original_filename_falls_back_to_media_library(self):
+        from localwp_demo import find_demo_media
+        class WPSearch(WP):
+            def __init__(self):
+                super().__init__()
+                self.search_calls = 0
+                self.list_calls = 0
+
+            def request(self, route, params=None, payload=None):
+                if route == "media":
+                    if "search" in params:
+                        self.search_calls += 1
+                        return [], {"X-WP-TotalPages": "1"}
+                    self.list_calls += 1
+                    return [{"id": 179, "media_type": "file",
+                             "mime_type": "video/mp4",
+                             "source_url": "https://genzone-test.local/wp-content/uploads/2026/11/genzone-demo-video.mp4"}], {"X-WP-TotalPages": "1"}
+                if route == "media/179":
+                    return {"id": 179, "media_type": "file",
+                            "mime_type": "video/mp4",
+                            "source_url": "https://genzone-test.local/wp-content/uploads/2026/11/genzone-demo-video.mp4"}, {}
+                return super().request(route, params=params, payload=payload)
+
+        wp = WPSearch()
+        self.assertEqual(find_demo_media(wp, Path("genzone-demo-video.mp4"), "video"), 179)
+        self.assertEqual(wp.search_calls, 1)
+        self.assertEqual(wp.list_calls, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
