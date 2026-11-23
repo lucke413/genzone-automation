@@ -264,6 +264,37 @@ def eligible(directory, rules, mode):
                 continue
         yield article
 
+def refuse_media_regression(existing_post, proposed_content, proposed_featured_media):
+    """Fail closed if a publisher would silently delete previously saved media.
+
+    This is a safety guard, not a media recovery mechanism. An intentional
+    editorial removal requires a separate explicit reviewed action.
+    """
+    if not existing_post or not isinstance(existing_post, dict):
+        return
+    old = existing_post.get("content", {})
+    old_html = (str(old.get("raw") or old.get("rendered") or "")
+                if isinstance(old, dict) else "")
+    new_html = str(proposed_content)
+    old_cover = int(existing_post.get("featured_media") or 0)
+    new_cover = int(proposed_featured_media or 0)
+    if old_cover > 0 and new_cover == 0:
+        raise RuntimeError(
+            "BLOCCATO: copertina WordPress esistente non presente nel nuovo "
+            "articolo. Il sistema non può rimuoverla automaticamente.")
+    for tag in ("img", "video", "audio", "iframe"):
+        before = len(re.findall(r"<" + tag + r"\\b", old_html, flags=re.I))
+        after = len(re.findall(r"<" + tag + r"\\b", new_html, flags=re.I))
+        if before > after:
+            raise RuntimeError(
+                "BLOCCATO: il nuovo articolo eliminerebbe " + str(before - after) +
+                " elementi " + tag + " già presenti nel post WordPress.")
+    for fragment in ("genzone-social-player-", "genzone-v10-social-embed"):
+        if fragment in old_html and fragment not in new_html:
+            raise RuntimeError(
+                "BLOCCATO: il nuovo articolo eliminerebbe un player social già presente.")
+
+
 def build_content(article, wp=None):
     """Render readable magazine copy with in-text source links and cleared media.
 
