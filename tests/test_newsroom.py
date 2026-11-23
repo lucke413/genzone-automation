@@ -98,6 +98,22 @@ class NewsroomTest(unittest.TestCase):
         self.assertEqual(second, [])
         self.assertEqual(rep2["dropped"]["already_seen"], 2)
 
+    def test_research_mode_keeps_unpublished_leads_even_if_previously_seen(self):
+        parsed = parse_rss(RSS, SOURCE)
+        initial, history, _ = compile_queue([(SOURCE, parsed)], at=AT)
+        self.assertEqual(len(initial), 1)
+        repeated, newer_history, report = compile_queue(
+            [(SOURCE, parsed)], history, at=AT,
+            research_mode=True, pool_limit=180, per_category_limit=30)
+        self.assertEqual(len(repeated), 1)
+        self.assertEqual(report["dropped"]["already_seen"], 0)
+        self.assertTrue(report["research_mode"])
+        self.assertEqual(history["seen"], newer_history["seen"])
+        fresh, research_history, _ = compile_queue(
+            [(SOURCE, parsed)], at=AT, research_mode=True)
+        self.assertEqual(len(fresh), 1)
+        self.assertFalse(research_history["seen"])
+
     def test_cross_domain_entry_dropped(self):
         entries = [{"title": "Nuovo album", "url": "https://evil.example/album",
                     "date": "Sun, 22 Nov 2026 10:00:00 GMT"}]
