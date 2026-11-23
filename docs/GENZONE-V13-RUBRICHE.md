@@ -1,5 +1,52 @@
 # GENZONE V13 — Rubriche interattive sul WordPress locale
 
+## Importazione automatizzata delle fotografie approvate — V15
+
+Nel pacchetto è incluso `tools/enrich_localwp_media_v15.py`. È un importer
+per **fotografie reali**, non un generatore di immagini. Riceve un manifesto
+JSON con: slug esatto dell'articolo, soggetto principale, titolo file Wikimedia
+Commons, autore/crediti, licenza verificabile e — facoltativamente — una
+seconda fotografia e il link al video/post ufficiale.
+
+Il processo verifica all'origine, durante l'esecuzione, **titolo del file,
+licenza dichiarata, risoluzione, collegamento a Commons e corrispondenza
+del soggetto**. Solo successivamente carica in WordPress i file autorizzati,
+registra i crediti separati e associa la copertina e la fotografia interna
+all'articolo. Se un controllo fallisce, blocca l'operazione.
+
+Esempio di schema (dati da sostituire solo con materiale effettivamente verificato):
+
+```json
+[
+  {
+    "post_slug": "slug-esatto-dell-articolo-locale",
+    "subject": "Olivia Rodrigo",
+    "approved": true,
+    "cover": {
+      "commons_title": "File:OlivaRO230724 ATL Ballad of a Homeschooled Girl.jpg",
+      "license": "CC0 1.0",
+      "credit": "Csab6482",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "official_post": {}
+  }
+]
+```
+
+Per testare: `python tools/enrich_localwp_media_v15.py --manifest manifesto.json --mode check`.
+Per applicare: servono `WP_USER`, `WP_APP_PASSWORD` (password per le
+applicazioni WordPress), il sito LocalWP attivo, il nuovo MU-plugin installato
+e l'opzione esplicita `--mode apply --confirm-local`. Le credenziali non
+vanno mai inserite nel manifesto né caricate sul repository.
+
+**Attenzione:** l'esempio non crea né pubblica un articolo inesistente.
+Per gli articoli storici senza fotografie autorizzate e con soggetto non
+identificato, la pipeline non inventa file o licenze. Il manifesto deve
+essere preparato con fonti e diritti corretti: questo è il passaggio
+editoriale ancora da automatizzare a monte.
+
+---
+
 ## Media editoriali reali — V15 (integrazione in V14)
 
 Il nuovo addon `genzone-media-editor-v15.php` è incluso nello stesso workflow V14. Per ogni articolo esistente compare nella schermata di modifica un riquadro **GENZONE · Fotografie e contenuti social verificati**, con:
