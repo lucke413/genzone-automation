@@ -27,11 +27,11 @@ try {
   }
   $script:WpCliExecutable = $wpCommand.Source
   Write-Host ("WP-CLI esterno: " + $script:WpCliExecutable)
-  $url=((Invoke-GzWpCli @('option','get','siteurl')) -join '').TrimEnd('/')
+  $url=((Invoke-GzWpCli -CliArguments @('option','get','siteurl')) -join '').TrimEnd('/')
   if ($url -notin @('http://genzone-test.local','https://genzone-test.local')) { Fail "Sito inaspettato: $url" }
-  $type=((Invoke-GzWpCli @('option','get','blogname')) -join '').Trim()
-  $postIDs=@((Invoke-GzWpCli @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
-  $mediaIDs=@((Invoke-GzWpCli @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
+  $type=((Invoke-GzWpCli -CliArguments @('option','get','blogname')) -join '').Trim()
+  $postIDs=@((Invoke-GzWpCli -CliArguments @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
+  $mediaIDs=@((Invoke-GzWpCli -CliArguments @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
   Write-Host "Sito confermato: $url ($type)" -ForegroundColor Cyan
   Write-Host ("Articoli da eliminare definitivamente: " + $postIDs.Count)
   Write-Host ("Allegati Libreria Media da eliminare definitivamente: " + $mediaIDs.Count)
@@ -51,7 +51,7 @@ try {
   New-Item -Path $backupBase -ItemType Directory -Force | Out-Null
   $dbBackup=Join-Path $backupBase 'database-completo.sql'
   Write-Host "Salvo il DATABASE COMPLETO fuori dalla Libreria Media..."
-  Invoke-GzWpCli @('db','export',$dbBackup) | Out-Null
+  Invoke-GzWpCli -CliArguments @('db','export',$dbBackup) | Out-Null
   if (-not (Test-Path $dbBackup -PathType Leaf) -or (Get-Item $dbBackup).Length -lt 1024) {
      Fail "Backup database mancante o sospetto. Nessuna cancellazione."
   }
@@ -76,10 +76,10 @@ try {
      Set-Content -LiteralPath (Join-Path $backupBase 'hash-sha256.txt') -Encoding UTF8
   Write-Host "BACKUP VERIFICATI: $backupBase" -ForegroundColor Green
   Write-Host "Elimino i soli post_type=post e post_type=attachment selezionati..."
-  foreach ($id in $postIDs) { Invoke-GzWpCli @('post','delete',$id,'--force') | Out-Null }
-  foreach ($id in $mediaIDs) { Invoke-GzWpCli @('post','delete',$id,'--force') | Out-Null }
-  $remainingPosts=@((Invoke-GzWpCli @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
-  $remainingMedia=@((Invoke-GzWpCli @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
+  foreach ($id in $postIDs) { Invoke-GzWpCli -CliArguments @('post','delete',$id,'--force') | Out-Null }
+  foreach ($id in $mediaIDs) { Invoke-GzWpCli -CliArguments @('post','delete',$id,'--force') | Out-Null }
+  $remainingPosts=@((Invoke-GzWpCli -CliArguments @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
+  $remainingMedia=@((Invoke-GzWpCli -CliArguments @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
   if ($remainingPosts.Count -gt 0 -or $remainingMedia.Count -gt 0) {
       Fail ("Rimangono " + $remainingPosts.Count + " articoli e " + $remainingMedia.Count + " allegati. Backup disponibile: " + $backupBase)
   }
