@@ -1,4 +1,4 @@
-name: GENZONE v13 - quiz oroscopo posta compleanni wallpaper
+name: GENZONE v13 - quiz oroscopo compleanni wallpaper
 
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
           php -l wordpress/mu-plugins/genzone-v13-assets/category-rubric.php
           php -l wordpress/mu-plugins/genzone-local-interactions.php
           php -l wordpress/mu-plugins/genzone-v12-magazine-stabile.php
-      - name: Smoke test esecuzione PHP dei cinque widget
+      - name: Smoke test esecuzione PHP dei quattro widget
         run: php tests/wp_v13_rubric_smoke.php
       - name: Verifica Javascript
         run: node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
