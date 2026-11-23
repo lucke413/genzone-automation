@@ -84,18 +84,7 @@
         "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     ],
-    "the-body-top10-netflix-novembre-2026": [
-      {
-        "file": "Pexels-jeshootscom-1201996.jpg",
-        "author": "Jeshoots.com",
-        "license": "CC0 1.0",
-        "alt": "Schermo televisivo in ambiente domestico; immagine illustrativa",
-        "caption": "Immagine illustrativa: non è una scena della serie The Body.",
-        "placement": "cover",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Pexels-jeshootscom-1201996.jpg",
-        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
-      }
-    ],
+    "the-body-top10-netflix-novembre-2026": [],
     "tiktok-per-te-come-funziona": [
       {
         "file": "TikTok app.jpg",
@@ -123,6 +112,8 @@
     "media_count_fixed": false,
     "original_post_url_required": true,
     "web_showcase_only_on_localwp": true,
-    "manual_approval_required_for_online": true
+    "manual_approval_required_for_online": true,
+    "no_unrelated_cover_images": true,
+    "no_photo_caption_unless_licensing_or_editorial_reason": true
   }
 }
