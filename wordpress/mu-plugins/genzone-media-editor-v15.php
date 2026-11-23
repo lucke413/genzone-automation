@@ -195,6 +195,64 @@ function gzmedia_register_audit() {
 }
 add_action('admin_menu','gzmedia_register_audit');
 
+/**
+ * Audit pre-existing WordPress media as present, not automatically rights-cleared.
+ * Detection is intentionally conservative and never modifies original content.
+ */
+function gzmedia_inventory_item($post) {
+    $id = (int) $post->ID;
+    $approved = gzmedia_approved($id);
+    $cover = $approved && gzmedia_valid_attachment(get_post_meta($id,'_gzmedia_cover',true));
+    $inline = $approved && gzmedia_valid_attachment(get_post_meta($id,'_gzmedia_inline',true));
+    $url = gzmedia_safe_official_url(get_post_meta($id,'_gzmedia_social',true));
+    $source = trim((string)get_post_meta($id,'_gzmedia_social_source',true));
+    $video = get_post_meta($id,'_gzmedia_approved',true)==='yes' && $url && $source!=='';
+    $original_cover = (int) get_post_thumbnail_id($id);
+    $body = (string) $post->post_content;
+    $body_image = (bool)preg_match('~<img\\b|<!--\\s*wp:image\\b|\\[gallery\\b~i',$body);
+    $body_embed = (bool)preg_match('~<iframe\\b|<video\\b|<!--\\s*wp:embed\\b|\\[embed\\b|\\[video\\b|genzone-social-player-|genzone-v10-social-embed~i',$body);
+    $social_link = (bool)preg_match('~https?://(?:www\\.)?(?:instagram\\.com/(?:p|reel)/|tiktok\\.com/@[^/\\s]+/video/|youtube\\.com/watch\\?|youtu\\.be/|vimeo\\.com/\\d+)~i',$body);
+    $cover_state = $cover ? 'Verificata V15' : ($original_cover ? 'Esistente · diritti da verificare' : 'Assente');
+    $inline_state = $inline ? 'Verificata V15' : ($body_image ? 'Immagine presente · diritti da verificare' : 'Assente');
+    $video_state = $video ? 'Verificato V15' : ($body_embed ? 'Embed presente · pertinenza da verificare' :
+        ($social_link ? 'Link social presente · da verificare' : 'Assente'));
+    return array(
+        'id'=>$id,'title'=>get_the_title($post),'slug'=>$post->post_name,
+        'date'=>get_the_date('Y-m-d',$id),'status'=>$post->post_status,
+        'thumbnail_id'=>$original_cover,
+        'cover'=>$cover_state,'inline'=>$inline_state,'video'=>$video_state,
+    );
+}
+
+/** Private, read-only CSV inventory to make bulk editorial research possible. */
+function gzmedia_export_inventory() {
+    if (!current_user_can('edit_posts')) { wp_die('Accesso non autorizzato.'); }
+    check_admin_referer('gzmedia_export_inventory');
+    $filename = 'genzone-audit-media-' . gmdate('Ymd-His') . '.csv';
+    nocache_headers();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    $stream = fopen('php://output','w');
+    if (!$stream) { wp_die('Impossibile aprire il report.'); }
+    fputcsv($stream,array('post_id','slug','titolo','data','stato','id_copertina_attuale',
+        'copertina','immagine_interna','video_social'));
+    for ($page=1; $page<=100; $page++) {
+        $q = new WP_Query(array('post_type'=>'post',
+           'post_status'=>array('publish','draft','pending','future','private'),
+           'posts_per_page'=>100,'paged'=>$page,'orderby'=>'ID','order'=>'ASC'));
+        foreach ($q->posts as $post) {
+            $item=gzmedia_inventory_item($post);
+            fputcsv($stream,array($item['id'],$item['slug'],$item['title'],
+              $item['date'],$item['status'],$item['thumbnail_id'],
+              $item['cover'],$item['inline'],$item['video']));
+        }
+        if ($page >= $q->max_num_pages) { break; }
+    }
+    fclose($stream);
+    exit;
+}
+add_action('admin_post_gzmedia_export_inventory','gzmedia_export_inventory');
+
 function gzmedia_audit_page() {
     if (!current_user_can('edit_posts')) { wp_die('Accesso non autorizzato.'); }
     $paged=isset($_GET['paged']) ? max(1,(int)$_GET['paged']) : 1;
@@ -202,21 +260,19 @@ function gzmedia_audit_page() {
       'posts_per_page'=>30,'paged'=>$paged,'orderby'=>'date','order'=>'DESC'));
     echo '<div class="wrap"><h1>GENZONE · Fotografie, copertine e video</h1>' .
       '<p>Qui sono elencati i media effettivamente confermati per ogni articolo. ' .
-      'Una fotografia di fantasia o la grafica redazionale non sono una vera foto del protagonista.</p>' .
+      'Un media già presente non è automaticamente una fotografia verificata: controlla soggetto, autore e diritti.</p>' .
+      '<p><a class="button button-primary" href="' .
+      esc_url(wp_nonce_url(admin_url('admin-post.php?action=gzmedia_export_inventory'),'gzmedia_export_inventory')) .
+      '">Esporta report CSV completo</a> <small>Report in sola lettura: non cambia gli articoli.</small></p>' .
       '<table class="widefat striped"><thead><tr><th>Articolo</th><th>Foto copertina verificata</th>' .
       '<th>Foto nel testo</th><th>Social o video ufficiale</th><th>Intervento</th></tr></thead><tbody>';
     foreach ($query->posts as $post) {
-        $approved=gzmedia_approved($post->ID);
-        $cover=$approved && gzmedia_valid_attachment(get_post_meta($post->ID,'_gzmedia_cover',true));
-        $inline=$approved && gzmedia_valid_attachment(get_post_meta($post->ID,'_gzmedia_inline',true));
-        $url=gzmedia_safe_official_url(get_post_meta($post->ID,'_gzmedia_social',true));
-        $source=get_post_meta($post->ID,'_gzmedia_social_source',true);
-        $video=get_post_meta($post->ID,'_gzmedia_approved',true)==='yes' && $url && trim((string)$source)!=='';
-        echo '<tr><td><strong>'.esc_html(get_the_title($post)).'</strong><br><small>' .
-          esc_html(get_the_date('d/m/Y',$post->ID)).'</small></td><td>' .
-          ($cover ? '✓ Verificata' : 'Da completare') . '</td><td>' .
-          ($inline ? '✓ Verificata' : 'Da completare') . '</td><td>' .
-          ($video ? '✓ Collegato' : 'Da completare') .
+        $item=gzmedia_inventory_item($post);
+        echo '<tr><td><strong>'.esc_html($item['title']).'</strong><br><small>' .
+          esc_html($item['date']).'</small></td><td>' .
+          esc_html($item['cover']) . '</td><td>' .
+          esc_html($item['inline']) . '</td><td>' .
+          esc_html($item['video']) .
           '</td><td><a href="'.esc_url(get_edit_post_link($post->ID)).'">Gestisci media</a></td></tr>';
     }
     echo '</tbody></table>';
