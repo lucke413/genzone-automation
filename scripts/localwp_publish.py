@@ -283,13 +283,22 @@ def build_content(article, wp=None):
         errors = photo_issues(photo)
         if errors:
             raise RuntimeError("; ".join(errors))
-        content += (
-            '\n<p class="genzone-cover-credit"><small>Foto di copertina: ' +
-            html.escape(photo["credit"]) + ' · ' +
-            html.escape(photo["licence"]) + ' · ' +
-            '<a href="' + html.escape(photo["source_page"], quote=True) +
-            '" target="_blank" rel="noopener noreferrer">crediti e licenza</a>'
-            '</small></p>')
+        licence = str(photo.get("licence", "")).lower()
+        if not (licence.startswith("cc0") or
+                "pubblico dominio" in licence or "public domain" in licence):
+            link = photo.get("license_url")
+            licence_link = (
+                ' · <a href="' + html.escape(link, quote=True) +
+                '" rel="noopener noreferrer">licenza</a>' if
+                isinstance(link, str) and link.startswith("https://creativecommons.org/")
+                else "")
+            content += (
+                '\n<p class="genzone-cover-credit"><small>Foto: ' +
+                html.escape(photo["credit"]) + ' · ' +
+                html.escape(photo["licence"]) + ' · ' +
+                '<a href="' + html.escape(photo["source_page"], quote=True) +
+                '" target="_blank" rel="noopener noreferrer">fonte</a>' +
+                licence_link + '</small></p>')
     # Recommendations always appear at the very bottom, after photo credits.
     if article.get("recommendations"):
         content += "\n" + recommendation_cards(wp, article)
