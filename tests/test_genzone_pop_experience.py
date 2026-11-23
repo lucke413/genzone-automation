@@ -31,6 +31,20 @@ class PopExperienceTests(unittest.TestCase):
         self.assertIn("prefers-reduced-motion",self.css)
         self.assertIn("@media(max-width:700px)",self.css)
         self.assertIn("aria-live",self.pop)
+    def test_homepage_and_retired_navigation(self):
+        self.assertIn("add_action('loop_start','gzpop_home_loop_start'",self.pop)
+        self.assertIn("add_filter('wp_nav_menu_objects','gzpop_remove_retired_letter_menu'",self.pop)
+        self.assertIn("add_shortcode('gz_pop_home'",self.pop)
+    def test_verified_media_only(self):
+        self.assertIn("'_genzone_verified_video_url'",self.pop)
+        self.assertIn("'_genzone_verified_video_source'",self.pop)
+        self.assertIn("wp_oembed_get",self.pop)
+        self.assertIn("youtube.com",self.pop)
+        self.assertIn("vimeo.com",self.pop)
+    def test_ad_injection_is_opt_in(self):
+        self.assertIn("gzpop_post_ad_positions",self.pop)
+        self.assertIn("if (!$ad) { return $content; }",self.pop)
+
     def test_packaged(self):
         for source in (self.installer,self.workflow):
             self.assertIn("genzone-pop-experience-v14.php",source)
