@@ -237,12 +237,30 @@ def ensure_title(post, article):
 
 
 def get_parent_child(wp, articles):
+    """Reuse verified existing WP categories even if names were duplicated.
+
+    Prefer the exact GENZONE v9 slug and parent ID over a name-only match.
+    A known previous local category (Videogiochi ID 80) is an optional
+    fallback ONLY after its name and parent have been verified. Unknown
+    ambiguities remain fatal, not silently assigned to another taxonomy.
+    Resolve ALL categories first, BEFORE creating any missing category.
+    """
     cached = wp.all_categories()
     from_name = {}
+    from_slug = {}
+    from_id = {}
     for term in cached:
+        if not isinstance(term, dict) or type(term.get("id")) is not int:
+            raise RuntimeError("Invalid WordPress category record")
         key = (wp.category_name_key(term.get("name")), int(term.get("parent", 0)))
         from_name.setdefault(key, []).append(term)
-    assign = {}
+        from_slug.setdefault(str(term.get("slug", "")), []).append(term)
+        if term["id"] in from_id:
+            raise RuntimeError("Duplicate category ID in REST response: " + str(term["id"]))
+        from_id[term["id"]] = term
+
+    chosen = {}
+    missing = {}
     for article in articles:
         parent_name = article["category"]
         parent_key = (wp.category_name_key(parent_name), 0)
@@ -253,25 +271,70 @@ def get_parent_child(wp, articles):
         child_name = article.get("subcategory", "")
         if not child_name:
             raise RuntimeError("New article missing subcategory: " + article["id"])
-        key = (wp.category_name_key(child_name), parent["id"])
-        children = from_name.get(key, [])
-        if len(children) > 1:
-            raise RuntimeError("Ambiguous subcategory: " + child_name)
-        if not children:
-            childslug = "genzone-" + slugify(parent_name) + "-" + slugify(child_name)
-            created, _ = wp.request("categories", payload={
-                "name": child_name, "slug": childslug, "parent": parent["id"]})
-            if (not isinstance(created, dict) or
-                type(created.get("id")) is not int or
-                created.get("slug") != childslug or
-                created.get("parent") != parent["id"]):
-                raise RuntimeError("WordPress did not confirm subcategory: " + child_name)
-            from_name[key] = [created]
-            children = [created]
-            print("CREATE LOCAL SUBCATEGORY", child_name, "parent", parent["id"])
-        assign[article["id"]] = [parent["id"], children[0]["id"]]
-    return assign
+        canonical_slug = "genzone-" + slugify(parent_name) + "-" + slugify(child_name)
+        match = from_slug.get(canonical_slug, [])
+        if len(match) > 1:
+            raise RuntimeError("Duplicate canonical category slug: " + canonical_slug)
+        if match:
+            child = match[0]
+            if (int(child.get("parent", 0)) != parent["id"] or
+                    wp.category_name_key(child.get("name")) !=
+                    wp.category_name_key(child_name)):
+                raise RuntimeError("Canonical category has different name/parent: " +
+                                   canonical_slug)
+            print("REUSE EXISTING SUBCATEGORY:", child_name, "ID", child["id"],
+                  "canonical slug", canonical_slug)
+            chosen[article["id"]] = [parent["id"], child["id"]]
+            continue
 
+        key = (wp.category_name_key(child_name), parent["id"])
+        matches = from_name.get(key, [])
+        if len(matches) == 1:
+            print("REUSE EXISTING SUBCATEGORY:", child_name, "ID", matches[0]["id"])
+            chosen[article["id"]] = [parent["id"], matches[0]["id"]]
+            continue
+        if len(matches) > 1:
+            # LocalWP v9 previously created Videogiochi ID 80 under
+            # Game & Tech ID 51 (verified in the user's installation log).
+            # Never trust this ID unless the REST record confirms BOTH its
+            # exact name and exact parent in the CURRENT WordPress install.
+            known_id = (80 if parent_name == "Game & Tech" and
+                        child_name == "Videogiochi" else None)
+            known = from_id.get(known_id) if known_id is not None else None
+            if known in matches and int(known.get("parent", 0)) == parent["id"]:
+                print("REUSE VERIFIED V9 CATEGORY:", child_name, "ID", known["id"],
+                      "(duplicate display names:", [v["id"] for v in matches], ")")
+                chosen[article["id"]] = [parent["id"], known["id"]]
+                continue
+            raise RuntimeError(
+                "Ambiguous subcategory: " + child_name +
+                " -> existing IDs " + str([term["id"] for term in matches]) +
+                ". Cannot safely choose a category.")
+        missing[key] = {"name": child_name, "slug": canonical_slug,
+                        "parent": parent["id"]}
+        chosen[article["id"]] = [parent["id"], None]
+
+    # Only now make writes. Every ambiguity is already resolved.
+    created_by_key = {}
+    for key, data in missing.items():
+        created, _ = wp.request("categories", payload={
+            "name": data["name"], "slug": data["slug"],
+            "parent": data["parent"]})
+        if (not isinstance(created, dict) or
+                type(created.get("id")) is not int or
+                created.get("slug") != data["slug"] or
+                int(created.get("parent", 0)) != data["parent"]):
+            raise RuntimeError("WordPress did not confirm subcategory: " + data["name"])
+        created_by_key[key] = created["id"]
+        print("CREATE LOCAL SUBCATEGORY", data["name"],
+              "ID", created["id"], "parent", data["parent"])
+
+    for article in articles:
+        pair = chosen[article["id"]]
+        if pair[1] is None:
+            key = (wp.category_name_key(article["subcategory"]), pair[0])
+            pair[1] = created_by_key[key]
+    return chosen
 
 def backup_current(posts):
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
