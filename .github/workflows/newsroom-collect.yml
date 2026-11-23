@@ -7,8 +7,7 @@ on:
       - 'config/feeds.json'
       - '.github/workflows/newsroom-collect.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '19 7,14 * * *' # UTC, orario locale varia con ora legale
+  # V16 replaces automatic legacy feed collection; manual historical trigger retained.
 
 permissions:
   contents: read
