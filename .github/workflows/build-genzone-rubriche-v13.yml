@@ -1,4 +1,4 @@
-name: GENZONE v13 - quiz oroscopo compleanni wallpaper
+name: GENZONE V14 POP - rubriche, wallpaper e pubblicita
 
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ on:
       - INSTALLA-GENZONE-RUBRICHE-v13.cmd
       - tests/test_genzone_rubriche_v13.py
       - tests/wp_v13_rubric_smoke.php
+      - tests/test_genzone_pop_experience.py
       - docs/GENZONE-V13-RUBRICHE.md
       - README.md
       - .github/workflows/build-genzone-rubriche-v13.yml
@@ -85,6 +86,6 @@ jobs:
       - name: Distribuisci pacchetto
         uses: actions/upload-artifact@v4
         with:
-          name: GENZONE-V13-RUBRICHE-INTERATTIVE-LOCALWP
+          name: GENZONE-V14-POP-LOCALWP
           path: package/
           retention-days: 30
