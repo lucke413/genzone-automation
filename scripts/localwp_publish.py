@@ -122,6 +122,9 @@ class WordPress:
         self.root = site_root(root) + "/wp-json/wp/v2"
         self.auth = "Basic " + base64.b64encode((username + ":" + password).encode()).decode()
         self.opener = build_opener(RefuseRedirect())
+        # LocalWP may take longer while WordPress builds media-rich posts.
+        # Per-run timeout can be raised by the resumable v9 updater.
+        self.request_timeout = 20
 
     def request(self, route, params=None, payload=None):
         url = self.root + "/" + route
@@ -132,7 +135,7 @@ class WordPress:
             headers["Content-Type"] = "application/json"
         body = json.dumps(payload).encode() if payload is not None else None
         try:
-            with self.opener.open(Request(url, data=body, headers=headers, method="POST" if body is not None else "GET"), timeout=20) as response:
+            with self.opener.open(Request(url, data=body, headers=headers, method="POST" if body is not None else "GET"), timeout=self.request_timeout) as response:
                 return json.load(response), response.headers
         except HTTPError as exc:
             # REST errors contain helpful codes, e.g. rest_invalid_param/status.
