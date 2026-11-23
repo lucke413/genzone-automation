@@ -77,6 +77,27 @@ def find_demo_media(wp, file, expected):
         url = item.get("source_url") or ""
         if isinstance(url, str) and urlsplit(url).path.rsplit("/", 1)[-1] == file.name:
             matches.append(item)
+    if not matches:
+        # Some WordPress installations do not index the original filename
+        # in REST 'search'. Inspect the Media Library directly as a fallback.
+        # Fail closed if the scan would be incomplete.
+        for page in range(1, 11):
+            page_items, page_headers = wp.request(
+                "media", {"context": "edit", "per_page": 100, "page": page,
+                          "orderby": "date", "order": "desc"})
+            if not isinstance(page_items, list):
+                raise RuntimeError("Unexpected WordPress media pagination")
+            for item in page_items:
+                if isinstance(item, dict):
+                    url = item.get("source_url")
+                    if (isinstance(url, str) and
+                            urlsplit(url).path.rsplit("/", 1)[-1] == file.name):
+                        matches.append(item)
+            pages = int(page_headers.get("X-WP-TotalPages", "1"))
+            if page >= pages:
+                break
+        else:
+            raise RuntimeError("Media Library scan incomplete; refusing duplicate uploads")
     if len(matches) > 1:
         raise RuntimeError("Several demo media files have the same name: " + file.name +
                            ". Resolve duplicates in WordPress Media Library first.")
