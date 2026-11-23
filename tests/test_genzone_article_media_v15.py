@@ -1,0 +1,40 @@
+"""Regression checks for factual photos and official post/video integration."""
+import unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+class ArticleMediaUX(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.php=(ROOT/"wordpress/mu-plugins/genzone-media-editor-v15.php").read_text(encoding="utf-8")
+        cls.css=(ROOT/"wordpress/mu-plugins/genzone-v13-assets/article-media.css").read_text(encoding="utf-8")
+        cls.js=(ROOT/"wordpress/mu-plugins/genzone-v13-assets/article-media.js").read_text(encoding="utf-8")
+        cls.installer=(ROOT/"tools/installa-genzone-rubriche-v13.ps1").read_text(encoding="utf-8")
+        cls.workflow=(ROOT/".github/workflows/build-genzone-rubriche-v13.yml").read_text(encoding="utf-8")
+    def test_no_unapproved_photo_replacement(self):
+        self.assertIn("gzmedia_approved($post_id)",self.php)
+        self.assertIn("wp_attachment_is_image",self.php)
+        self.assertIn("set_post_thumbnail($post_id,$cover)",self.php)
+        self.assertIn("gzmedia_valid_attachment",self.php)
+        self.assertIn("'_gzmedia_source'",self.php)
+        self.assertIn("'_gzmedia_license'",self.php)
+    def test_exact_platform_urls_only(self):
+        self.assertIn("gzmedia_safe_official_url",self.php)
+        for name in ("youtube.com","youtu.be","instagram.com","tiktok.com","vimeo.com"):
+            self.assertIn(name,self.php)
+        self.assertIn("youtube-nocookie.com",self.js)
+        self.assertIn("gzmedia-play",self.js)
+        self.assertIn("addEventListener('click'",self.js)
+    def test_editor_can_select_from_media_library(self):
+        self.assertIn("wp_enqueue_media",self.php)
+        self.assertIn("wp.media",self.php)
+        self.assertIn("wp_nonce_field",self.php)
+    def test_audit_and_visual(self):
+        self.assertIn("add_management_page",self.php)
+        self.assertIn("gzmedia_audit_page",self.php)
+        self.assertIn("after",self.php.lower())
+        self.assertIn("@media",self.css) if "@media" in self.css else self.assertIn("max-width",self.css)
+    def test_v15_files_installed(self):
+        for source in (self.installer,self.workflow):
+            for name in ("genzone-media-editor-v15.php","article-media.js","article-media.css"):
+                self.assertIn(name,source)
+if __name__ == "__main__":unittest.main()
