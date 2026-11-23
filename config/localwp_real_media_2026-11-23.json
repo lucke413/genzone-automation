@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "reviewed_on": "2026-11-23",
+  "purpose": "SOLO sito locale GENZONE: foto reali di Commons e media social/TV tramite link o player ufficiali. Non approva la pubblicazione online.",
+  "kind": "commons_curated",
+  "photos": {
+    "flirt-vip-social-rumor-verifica": [
+      {
+        "file": "Messaging on smartphone (22389367255).jpg",
+        "author": "StockyPics",
+        "license": "CC0 1.0",
+        "alt": "Telefono con messaggi; immagine illustrativa senza riferimenti a coppie VIP",
+        "caption": "Immagine illustrativa: i messaggi non sono conferme di una relazione.",
+        "placement": "cover",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Messaging_on_smartphone_(22389367255).jpg",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    ],
+    "playlist-concerto-preparazione": [
+      {
+        "file": "Concert crowd (Unsplash).jpg",
+        "author": "Hannah Rodrigo",
+        "license": "CC0 1.0",
+        "alt": "Pubblico a un concerto dal vivo",
+        "caption": "Atmosfera di un concerto dal vivo, foto illustrativa.",
+        "placement": "cover",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Concert_crowd_(Unsplash).jpg",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    ],
+    "posta-cuore-messaggi-crush": [
+      {
+        "file": "Woman texting on a smartphone.jpg",
+        "author": "Kristin Hardwick",
+        "license": "CC0 1.0",
+        "alt": "Una persona usa un telefono per inviare messaggi",
+        "caption": "Foto illustrativa, non rappresenta una vicenda privata reale.",
+        "placement": "cover",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Woman_texting_on_a_smartphone.jpg",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    ],
+    "samurai-jay-isobel-amici-coppia-maria-2026": [
+      {
+        "file": "Samurai Jay al Festival di Sanremo 2026 (headshot).jpg",
+        "author": "Ferdinando Traversa",
+        "license": "CC BY-SA 4.0",
+        "alt": "Samurai Jay alla conferenza stampa del Festival di Sanremo 2026",
+        "caption": "Samurai Jay al Festival di Sanremo 2026; non è una foto della coppia.",
+        "placement": "cover",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Samurai_Jay_al_Festival_di_Sanremo_2026_(headshot).jpg",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        "file": "Samurai Jay all'uscita dell'hotel a Sanremo 2026 05.jpg",
+        "author": "Ferdinando Traversa",
+        "license": "CC BY-SA 4.0",
+        "alt": "Samurai Jay fotografato a Sanremo nel 2026",
+        "caption": "Samurai Jay a Sanremo, febbraio 2026.",
+        "placement": "after_paragraph_5",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Samurai_Jay_all'uscita_dell'hotel_a_Sanremo_2026_05.jpg",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "sanremo-giovani-2026-finalisti": [
+      {
+        "file": "Esterno del teatro Ariston Festival di Sanremo 2026.jpg",
+        "author": "Ferdinando Traversa",
+        "license": "CC BY-SA 4.0",
+        "alt": "Esterno del Teatro Ariston illuminato durante Sanremo 2026",
+        "caption": "Il Teatro Ariston durante il Festival 2026. Non è la finale di Sanremo Giovani.",
+        "placement": "cover",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Esterno_del_teatro_Ariston_Festival_di_Sanremo_2026.jpg",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        "file": "Ingresso Teatro Ariston - Festival di Sanremo 2026.jpg",
+        "author": "Ferdinando Traversa",
+        "license": "CC BY-SA 4.0",
+        "alt": "Ingresso del Teatro Ariston durante il Festival 2026",
+        "caption": "L'ingresso dell'Ariston nel 2026; la finale di Sarà Sanremo sarà al Teatro del Casinò.",
+        "placement": "after_paragraph_5",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Ingresso_Teatro_Ariston_-_Festival_di_Sanremo_2026.jpg",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "the-body-top10-netflix-novembre-2026": [
+      {
+        "file": "Pexels-jeshootscom-1201996.jpg",
+        "author": "Jeshoots.com",
+        "license": "CC0 1.0",
+        "alt": "Schermo televisivo in ambiente domestico; immagine illustrativa",
+        "caption": "Immagine illustrativa: non è una scena della serie The Body.",
+        "placement": "cover",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Pexels-jeshootscom-1201996.jpg",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    ],
+    "tiktok-per-te-come-funziona": [
+      {
+        "file": "TikTok app.jpg",
+        "author": "Solen Feyissa",
+        "license": "CC BY-SA 2.0",
+        "alt": "App TikTok visualizzata su uno smartphone",
+        "caption": "L'icona dell'app TikTok su uno smartphone.",
+        "placement": "cover",
+        "source_page": "https://commons.wikimedia.org/wiki/File:TikTok_app.jpg",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+      }
+    ]
+  },
+  "sources_social_priority": [
+    "Profili ufficiali dei protagonisti (Instagram/TikTok/YouTube/Facebook)",
+    "Account verificati di programmi e reti TV",
+    "Post e video social originali con permalink diretto",
+    "Siti delle emittenti e comunicati ufficiali",
+    "Wikimedia Commons con licenza esplicita per fotografie"
+  ],
+  "rules": {
+    "never_download_social_media": true,
+    "never_claim_social_posts_are_licensed_photos": true,
+    "do_not_invent_interviews": true,
+    "media_count_fixed": false,
+    "original_post_url_required": true,
+    "web_showcase_only_on_localwp": true,
+    "manual_approval_required_for_online": true
+  }
+}
