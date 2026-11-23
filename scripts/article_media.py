@@ -8,7 +8,7 @@ import re
 from urllib.parse import urlsplit
 
 KINDS = frozenset({"inline_image", "audio_interview", "audio_clip", "video_file",
-                   "official_video", "official_audio"})
+                   "official_video", "official_audio", "official_social_post"})
 STATUSES = frozenset({"candidate", "review_needed", "rejected", "cleared", "reviewed"})
 HOSTS = {
     "youtube": ("www.youtube.com", "youtube.com", "youtu.be", "m.youtube.com"),
@@ -17,8 +17,10 @@ HOSTS = {
     "tiktok": ("www.tiktok.com", "tiktok.com"),
     "spotify": ("open.spotify.com",),
     "soundcloud": ("soundcloud.com", "www.soundcloud.com"),
+    "rainews": ("www.rainews.it", "rainews.it"),
+    "mediaset": ("mediasetinfinity.mediaset.it",),
 }
-VIDEO_PROVIDERS = frozenset({"youtube", "vimeo", "instagram", "tiktok"})
+VIDEO_PROVIDERS = frozenset({"youtube", "vimeo", "instagram", "tiktok", "rainews", "mediaset"})
 AUDIO_PROVIDERS = frozenset({"spotify", "soundcloud"})
 PLACEMENT = re.compile(r"^after_paragraph_([1-9][0-9]?)$")
 ID_MEDIA = frozenset({"inline_image", "audio_interview", "audio_clip", "video_file"})
@@ -68,6 +70,11 @@ def supported_provider_url(provider, url):
             re.fullmatch(r"[A-Za-z0-9]+", parts[1]))
     if provider == "soundcloud":
         return len(parts) >= 2 and not parts[0].startswith(("discover", "search"))
+    if provider == "rainews":
+        return (len(parts) >= 4 and parts[0] in ("video", "tgr") and
+                re.search(r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.html$", parts[-1])) is not None
+    if provider == "mediaset":
+        return len(parts) >= 3 and parts[0] in ("video", "news") and ("_SE" in parts[-1] or "_F" in parts[-1])
     return False
 
 
@@ -135,7 +142,9 @@ def media_issues(media):
                 if item.get("presentation", "landscape") not in ("landscape", "reel"):
                     problems.append(prefix + "invalid video presentation")
         else:
-            providers = VIDEO_PROVIDERS if kind == "official_video" else AUDIO_PROVIDERS
+            providers = (VIDEO_PROVIDERS if kind == "official_video" else
+                         frozenset({"instagram", "tiktok"}) if kind == "official_social_post"
+                         else AUDIO_PROVIDERS)
             if status != "reviewed":
                 problems.append(prefix + "external links must be reviewed")
             if item.get("provider") not in providers:
@@ -146,11 +155,13 @@ def media_issues(media):
                 problems.append(prefix + "official account not confirmed")
             if not str(item.get("title", "")).strip():
                 problems.append(prefix + "missing title")
-            if kind == "official_video":
+            if kind in ("official_video", "official_social_post"):
                 if item.get("display", "link") not in ("link", "embed"):
                     problems.append(prefix + "invalid video display")
                 if item.get("presentation", "landscape") not in ("landscape", "reel"):
                     problems.append(prefix + "invalid video presentation")
+                if item.get("display") == "embed" and item.get("provider") not in ("youtube", "vimeo", "instagram", "tiktok"):
+                    problems.append(prefix + "publisher video cannot be embedded: use display=link")
         # Every authorized media kind can be placed among paragraphs.
         place = item.get("placement", "after_paragraph_1" if kind == "inline_image" else "end")
         if place != "end" and not PLACEMENT.fullmatch(str(place)):
@@ -306,9 +317,9 @@ def media_markup(wp, item):
                 'style="' + width + ';height:auto;border-radius:0.8em" src="' + esc(url) + '">'
                 'Guarda il video</video><figcaption>' +
                 attribution(item) + '</figcaption></figure>')
-    word = "Guarda" if kind == "official_video" else "Ascolta"
+    word = "Scopri" if kind == "official_social_post" else "Guarda" if kind == "official_video" else "Ascolta"
     embed = ""
-    if kind == "official_video" and item.get("display") == "embed":
+    if kind in ("official_video", "official_social_post") and item.get("display") == "embed":
         embed = click_to_load_player(item)
     # The official source remains linked in case external embedding is refused
     # by a platform or WordPress filters srcdoc.
