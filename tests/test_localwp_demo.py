@@ -33,12 +33,18 @@ class WP:
         return 39
 
     def request(self, route, params=None, payload=None):
+        if route == "media" and payload is None:
+            if params.get("context") != "edit":
+                raise AssertionError("Demo lookup must be authenticated")
+            return [], {"X-WP-TotalPages": "1"}
         if route.startswith("media/"):
             id = int(route[6:])
             kind = {101: "image", 102: "image", 103: "image",
                     104: "video", 105: "video", 106: "audio"}[id]
             suffix = {"image": "png", "video": "mp4", "audio": "wav"}[kind]
             return {"id": id, "media_type": kind,
+                    "mime_type": {"image": "image/png", "video": "video/mp4",
+                                  "audio": "audio/x-wav"}[kind],
                     "source_url": f"https://genzone-test.local/wp-content/uploads/demo-{id}.{suffix}"}, {}
         if route == "posts" and payload is None:
             if params.get("status") != "publish":
@@ -91,6 +97,68 @@ class DemoTests(unittest.TestCase):
             self.assertIn("genzone-video", payload["content"])
             self.assertIn("genzone-audio-clip", payload["content"])
             self.assertNotIn("<h2>Fonti</h2>", payload["content"])
+
+    def test_resumes_existing_images_and_unconfirmed_mp4_file_record(self):
+        """An MP4 can be saved as media_type=file with MIME video/mp4."""
+        from localwp_demo import verify_demo_media
+        from article_media import checked_wp_media_url
+        names = {176: "genzone-demo-cover.png",
+                 177: "genzone-demo-photo1.png",
+                 178: "genzone-demo-photo2.png",
+                 179: "genzone-demo-video.mp4"}
+        kinds = {176: "image", 177: "image", 178: "image", 179: "video"}
+
+        class WPReused(WP):
+            def media(self, id):
+                kind = kinds.get(id, "video" if id == 104 or id == 105 else "audio")
+                name = names.get(id, "genzone-demo-reel.mp4" if id == 104
+                                 else "genzone-demo-audio.wav")
+                return {"id": id, "media_type": "file" if id == 179 else kind,
+                        "mime_type": "video/mp4" if kind == "video" else
+                                     "image/png" if kind == "image" else "audio/x-wav",
+                        "source_url": "https://genzone-test.local/wp-content/uploads/2026/11/" + name}
+
+            def request(self, route, params=None, payload=None):
+                if route == "media":
+                    candidates = [self.media(i) for i in names]
+                    return [m for m in candidates if params["search"] in
+                            m["source_url"]], {"X-WP-TotalPages": "1"}
+                if route.startswith("media/"):
+                    return self.media(int(route.split("/")[1])), {}
+                return super().request(route, params=params, payload=payload)
+
+        with TemporaryDirectory() as tmp:
+            self.assets(tmp)
+            wp = WPReused()
+            with patch("localwp_demo.upload_demo_file", side_effect=[104, 106]) as mocked:
+                new_post = create_demo(wp, tmp, apply=True, ask=lambda _: "s")
+            self.assertEqual(new_post, 320)
+            self.assertEqual(mocked.call_count, 2)
+            self.assertEqual(wp.writes[0]["featured_media"], 176)
+            self.assertIn("genzone-reel", wp.writes[0]["content"])
+            self.assertIn("genzone-video", wp.writes[0]["content"])
+
+    def test_incorrect_saved_mime_reports_details_without_silent_reupload(self):
+        from localwp_demo import verify_demo_media
+        wp = WP()
+        with TemporaryDirectory() as tmp:
+            filename = Path(tmp) / "genzone-demo-video.mp4"
+            result = {"id": 179, "media_type": "file",
+                      "mime_type": "application/octet-stream",
+                      "source_url": "https://genzone-test.local/wp-content/uploads/2026/11/genzone-demo-video.mp4"}
+            with self.assertRaisesRegex(RuntimeError, "mime_type='application/octet-stream'"):
+                verify_demo_media(wp, result, filename, "video")
+
+    def test_mp4_generic_file_is_safe_for_real_article_renderer(self):
+        from article_media import checked_wp_media_url
+        wp = WP()
+        data = {"id": 179, "media_type": "file", "mime_type": "video/mp4",
+                "source_url": "https://genzone-test.local/wp-content/uploads/2026/11/genzone-demo-video.mp4"}
+        self.assertEqual(checked_wp_media_url(wp, data, "video"),
+                         data["source_url"])
+        with self.assertRaisesRegex(RuntimeError, "outside"):
+            checked_wp_media_url(wp, {**data, "source_url": "https://example.com/video.mp4"},
+                                 "video")
 
 
 if __name__ == "__main__":
