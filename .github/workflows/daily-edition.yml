@@ -10,8 +10,8 @@ on:
       - 'content/drafts/**'
       - '.github/workflows/daily-edition.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '53 15 * * *' # UTC
+  # V16 replaces this obsolete scheduled V1 editorial edition.
+  # Manual trigger retained for historical research only.
 
 permissions:
   contents: read
