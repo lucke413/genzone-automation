@@ -230,9 +230,14 @@ function gz13_wallpaper_shortcode() {
       array('neon-desktop','Dream in Color','Wallpaper desktop','1920×1080'),
       array('poster-a4','Stay Pop!','Poster A4','2480×3508'),
     );
+    // Rotate the featured design daily without pretending that old files are new.
+    $today = new DateTimeImmutable('now', new DateTimeZone('Europe/Rome'));
+    $featured = (int)$today->format('z') % count($items);
+    $items = array_merge(array_slice($items,$featured),array_slice($items,0,$featured));
     $body = '<p class="gz13-feature-copy">Cinque grafiche originali GENZONE da usare come sfondo o stampare.' .
+            ' Il poster in evidenza ruota ogni giorno; i file rimangono disponibili nell’archivio.' .
             ' Nessuna foto di celebrità senza autorizzazione.</p><div class="gz13-wall-grid">';
-    foreach ($items as $item) {
+    foreach ($items as $index=>$item) {
         $filename = 'gz13-' . $item[0] . '.png';
         $url = GZ13_ASSETS . $filename;
         $body .= '<article class="gz13-wall-card"><img loading="lazy" alt="' .
