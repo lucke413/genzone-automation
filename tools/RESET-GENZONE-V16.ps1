@@ -7,11 +7,55 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 function Fail([string]$message) { throw "GENZONE RESET BLOCCATO: $message" }
-# PowerShell is case-insensitive: a function named WP shadows the wp executable.
-# Resolve an external application explicitly before any query or deletion.
+# LocalWP for Windows may not expose the "wp" command to a child PowerShell.
+# Use its bundled wp-cli.phar + managed PHP when no WP executable is available.
+function Resolve-GzWpRuntime {
+    $cmd = Get-Command -Name 'wp.cmd','wp.bat','wp.exe','wp' -CommandType Application,ExternalScript -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd -and $cmd.Source -and (Test-Path -LiteralPath $cmd.Source -PathType Leaf)) {
+        $script:WpCliMode = 'executable'
+        $script:WpCliExecutable = $cmd.Source
+        return
+    }
+    $localRoots=@()
+    foreach ($candidate in @(
+        "$env:LOCALAPPDATA\Programs\Local",
+        "$env:ProgramFiles\Local",
+        "$([Environment]::GetEnvironmentVariable('ProgramFiles(x86)'))\Local"
+    )) {
+        if ($candidate -and (Test-Path -LiteralPath $candidate -PathType Container)) { $localRoots+= $candidate }
+    }
+    $phar=$null
+    foreach ($root in $localRoots) {
+        foreach ($rel in @('resources\extraResources\bin\wp-cli\wp-cli.phar','Resources\extraResources\bin\wp-cli\wp-cli.phar')) {
+            $candidate=Join-Path $root $rel
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) { $phar=$candidate; break }
+        }
+        if ($phar) { break }
+    }
+    if (-not $phar) { Fail "LocalWP wp-cli.phar non trovato: apri Open Site Shell o verifica installazione Local." }
+    $phpCmd=Get-Command -Name 'php.exe','php' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    $phpExe=if ($phpCmd) { $phpCmd.Source } else { $null }
+    if (-not $phpExe) {
+        foreach ($root in @("$env:APPDATA\Local\lightning-services","$env:LOCALAPPDATA\Local\lightning-services")) {
+            if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
+            $candidates=@(Get-ChildItem -LiteralPath $root -Filter 'php-*' -Directory -ErrorAction SilentlyContinue |
+              Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'bin\win64\php.exe' } |
+              Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+            if ($candidates.Count -gt 0) { $phpExe=$candidates[0];break }
+        }
+    }
+    if (-not $phpExe) { Fail "PHP di LocalWP non trovato: prova Open Site Shell." }
+    $script:WpCliMode='phar'
+    $script:WpCliExecutable=$phpExe
+    $script:WpCliPhar=$phar
+}
 function Invoke-GzWpCli([string[]]$CliArguments) {
-    if (-not $script:WpCliExecutable) { Fail "WP-CLI executable non individuato." }
-    $output = & $script:WpCliExecutable "--path=$WpPath" @CliArguments 2>&1
+    if (-not $script:WpCliExecutable) { Fail "Runtime WP-CLI non individuato." }
+    if ($script:WpCliMode -eq 'phar') {
+        $output=& $script:WpCliExecutable $script:WpCliPhar "--path=$WpPath" @CliArguments 2>&1
+    } else {
+        $output=& $script:WpCliExecutable "--path=$WpPath" @CliArguments 2>&1
+    }
     if ($LASTEXITCODE -ne 0) {
         Fail ("WP-CLI " + ($CliArguments -join ' ') + ": " + ($output -join ' '))
     }
@@ -21,12 +65,8 @@ try {
   $WpPath=[IO.Path]::GetFullPath($WpPath)
   if ($WpPath -notmatch '(?i)[\\/]genzone-test[\\/]app[\\/]public$') { Fail "Percorso non appartenente a genzone-test di LocalWP" }
   if (-not (Test-Path (Join-Path $WpPath "wp-config.php") -PathType Leaf)) { Fail "wp-config.php assente" }
-  $wpCommand = Get-Command -Name 'wp', 'wp.cmd', 'wp.bat', 'wp.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-  if (-not $wpCommand -or -not $wpCommand.Source) {
-    Fail "Eseguibile WP-CLI non trovato. Aprire 'Open Site Shell' di LocalWP."
-  }
-  $script:WpCliExecutable = $wpCommand.Source
-  Write-Host ("WP-CLI esterno: " + $script:WpCliExecutable)
+  Resolve-GzWpRuntime
+  Write-Host ("Runtime WordPress: " + $script:WpCliMode + " · " + $script:WpCliExecutable)
   $url=((Invoke-GzWpCli -CliArguments @('option','get','siteurl')) -join '').TrimEnd('/')
   if ($url -notin @('http://genzone-test.local','https://genzone-test.local')) { Fail "Sito inaspettato: $url" }
   $type=((Invoke-GzWpCli -CliArguments @('option','get','blogname')) -join '').Trim()
