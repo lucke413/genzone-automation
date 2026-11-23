@@ -1,0 +1,263 @@
+"""Validated editorial media for GENZONE.
+
+Never downloads media or enables third-party tracking automatically.
+WordPress Media Library IDs must be explicitly rights-cleared by an editor.
+"""
+import html
+import re
+from urllib.parse import urlsplit
+
+KINDS = frozenset({"inline_image", "audio_interview", "video_file",
+                   "official_video", "official_audio"})
+STATUSES = frozenset({"candidate", "review_needed", "rejected", "cleared", "reviewed"})
+HOSTS = {
+    "youtube": ("www.youtube.com", "youtube.com", "youtu.be", "m.youtube.com"),
+    "vimeo": ("vimeo.com", "www.vimeo.com"),
+    "instagram": ("www.instagram.com", "instagram.com"),
+    "tiktok": ("www.tiktok.com", "tiktok.com"),
+    "spotify": ("open.spotify.com",),
+    "soundcloud": ("soundcloud.com", "www.soundcloud.com"),
+}
+VIDEO_PROVIDERS = frozenset({"youtube", "vimeo", "instagram", "tiktok"})
+AUDIO_PROVIDERS = frozenset({"spotify", "soundcloud"})
+PLACEMENT = re.compile(r"^after_paragraph_([1-9][0-9]?)$")
+ID_MEDIA = frozenset({"inline_image", "audio_interview", "video_file"})
+HTML_CREDIT = "font-size:0.77em;opacity:.85;line-height:1.45"
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def exact_https(url):
+    if not isinstance(url, str):
+        return False
+    parsed = urlsplit(url)
+    return (parsed.scheme == "https" and bool(parsed.hostname) and
+            not parsed.username and not parsed.password and
+            not parsed.fragment and parsed.port in (None, 443))
+
+
+def supported_provider_url(provider, url):
+    """Host AND post/video-specific path must match an official platform."""
+    if provider not in HOSTS or not exact_https(url):
+        return False
+    parsed = urlsplit(url)
+    if parsed.hostname not in HOSTS[provider]:
+        return False
+    parts = [p for p in parsed.path.split("/") if p]
+    if provider == "youtube":
+        if parsed.hostname == "youtu.be":
+            return len(parts) == 1 and bool(re.fullmatch(r"[\w-]{11}", parts[0]))
+        if len(parts) == 1 and parts[0] == "watch":
+            from urllib.parse import parse_qs
+            vid = parse_qs(parsed.query).get("v", [""])[0]
+            return bool(re.fullmatch(r"[\w-]{11}", vid))
+        return len(parts) == 2 and parts[0] in ("shorts", "live") and bool(
+            re.fullmatch(r"[\w-]{11}", parts[1]))
+    if provider == "vimeo":
+        return len(parts) >= 1 and parts[0].isdigit()
+    if provider == "instagram":
+        return len(parts) == 2 and parts[0] in ("p", "reel", "tv") and bool(
+            re.fullmatch(r"[\w-]+", parts[1]))
+    if provider == "tiktok":
+        return (len(parts) >= 3 and parts[0].startswith("@") and
+                parts[1] == "video" and parts[2].isdigit())
+    if provider == "spotify":
+        return len(parts) == 2 and parts[0] in ("episode", "show", "track") and bool(
+            re.fullmatch(r"[A-Za-z0-9]+", parts[1]))
+    if provider == "soundcloud":
+        return len(parts) >= 2 and not parts[0].startswith(("discover", "search"))
+    return False
+
+
+def photo_issues(photo):
+    if not isinstance(photo, dict):
+        return ["photo not an object"]
+    if photo.get("status") not in ("none", "candidate", "review_needed", "cleared", "rejected"):
+        return ["unknown photograph status"]
+    if photo["status"] != "cleared":
+        return []
+    issues = []
+    if type(photo.get("wp_media_id")) is not int or photo["wp_media_id"] <= 0:
+        issues.append("cleared photo missing local WordPress media ID")
+    if not exact_https(photo.get("source_page", "")):
+        issues.append("cleared photo missing https source page")
+    for key in ("licence", "credit", "alt"):
+        if not str(photo.get(key, "")).strip():
+            issues.append("cleared photo missing " + key)
+    return issues
+
+
+def media_issues(media):
+    if not isinstance(media, list):
+        return ["media must be a list"]
+    problems = []
+    for idx, item in enumerate(media):
+        prefix = "media[" + str(idx) + "]: "
+        if not isinstance(item, dict):
+            problems.append(prefix + "not an object")
+            continue
+        kind, status = item.get("type"), item.get("status")
+        if kind not in KINDS:
+            problems.append(prefix + "unknown media type")
+            continue
+        if status not in STATUSES:
+            problems.append(prefix + "unknown media status")
+            continue
+        if status in ("candidate", "review_needed", "rejected"):
+            continue
+        if kind in ID_MEDIA:
+            if status != "cleared":
+                problems.append(prefix + "local media must be cleared")
+            if type(item.get("wp_media_id")) is not int or item.get("wp_media_id", 0) <= 0:
+                problems.append(prefix + "missing local WordPress media ID")
+            for key in ("credit", "licence"):
+                if not str(item.get(key, "")).strip():
+                    problems.append(prefix + "missing " + key)
+            if not exact_https(item.get("source_page", "")):
+                problems.append(prefix + "missing https source page")
+            if kind == "inline_image":
+                if not str(item.get("alt", "")).strip():
+                    problems.append(prefix + "missing image alt text")
+                place = item.get("placement", "after_paragraph_1")
+                if place != "end" and not PLACEMENT.fullmatch(str(place)):
+                    problems.append(prefix + "invalid image placement")
+            elif kind == "audio_interview":
+                for key in ("title", "interviewee", "interviewer", "transcript"):
+                    if not str(item.get(key, "")).strip():
+                        problems.append(prefix + "missing " + key)
+                if item.get("consent_recorded") is not True:
+                    problems.append(prefix + "missing interview consent")
+            elif kind == "video_file":
+                if not str(item.get("title", "")).strip():
+                    problems.append(prefix + "missing video title")
+        else:
+            providers = VIDEO_PROVIDERS if kind == "official_video" else AUDIO_PROVIDERS
+            if status != "reviewed":
+                problems.append(prefix + "external links must be reviewed")
+            if item.get("provider") not in providers:
+                problems.append(prefix + "unsupported provider")
+            if not supported_provider_url(item.get("provider"), item.get("url")):
+                problems.append(prefix + "invalid official media URL")
+            if item.get("official_account_confirmed") is not True:
+                problems.append(prefix + "official account not confirmed")
+            if not str(item.get("title", "")).strip():
+                problems.append(prefix + "missing title")
+    return problems
+
+
+def pending_media(media):
+    """Pending media blocks publication until reviewed, without blocking draft preview."""
+    return [m for m in (media if isinstance(media, list) else [])
+            if isinstance(m, dict) and m.get("status") in
+            ("candidate", "review_needed")]
+
+
+def safe_local_media_url(wp, item, expected_type):
+    data, _ = wp.request("media/" + str(item["wp_media_id"]), {"context": "edit"})
+    if (not isinstance(data, dict) or
+        data.get("id") != item["wp_media_id"] or
+        data.get("media_type") != expected_type):
+        raise RuntimeError("WordPress media type or ID mismatch")
+    url = data.get("source_url")
+    root = urlsplit(wp.root)
+    parsed = urlsplit(url or "")
+    if (parsed.scheme != root.scheme or parsed.hostname != root.hostname or
+        parsed.port != root.port or parsed.username or parsed.password or
+        not parsed.path.startswith("/wp-content/uploads/")):
+        raise RuntimeError("WordPress media URL is outside the local site's uploads")
+    return url
+
+
+def attribution(item):
+    return ('<small style="' + HTML_CREDIT + '">Crediti: ' +
+            esc(item["credit"]) + ' · ' + esc(item["licence"]) +
+            ' · <a href="' + esc(item["source_page"]) +
+            '" target="_blank" rel="noopener noreferrer">origine e licenza</a></small>')
+
+
+def media_markup(wp, item):
+    kind = item["type"]
+    if kind in ID_MEDIA:
+        typ = {"inline_image": "image", "audio_interview": "audio",
+               "video_file": "video"}[kind]
+        url = safe_local_media_url(wp, item, typ)
+        if kind == "inline_image":
+            caption = ('<figcaption>' + esc(item.get("caption", "")) +
+                       (" " if item.get("caption") else "") + attribution(item) +
+                       '</figcaption>')
+            return ('<figure class="genzone-media genzone-photo" style="margin:1.7em 0">'
+                    '<img loading="lazy" decoding="async" src="' + esc(url) +
+                    '" alt="' + esc(item["alt"]) + '" style="width:100%;height:auto;'
+                    'border-radius:0.85em">' + caption + '</figure>')
+        if kind == "audio_interview":
+            transcript = ('<details><summary>Leggi la trascrizione dell’intervista</summary>'
+                          '<p>' + esc(item["transcript"]).replace("\n", "<br>") +
+                          '</p></details>')
+            return ('<section class="genzone-media genzone-interview" '
+                    'style="padding:1.2em;border-left:5px solid #c5ef3b;margin:1.6em 0">'
+                    '<h3>🎙 Intervista audio: ' + esc(item["title"]) + '</h3>'
+                    '<p>Con ' + esc(item["interviewee"]) +
+                    ' · intervista di ' + esc(item["interviewer"]) + '</p>'
+                    '<audio controls preload="none" src="' + esc(url) +
+                    '">Ascolta l’intervista</audio>' + transcript +
+                    '<p>' + attribution(item) + '</p></section>')
+        return ('<figure class="genzone-media genzone-video" '
+                'style="margin:1.6em 0"><figcaption><strong>' +
+                esc(item["title"]) + '</strong></figcaption>'
+                '<video controls preload="none" playsinline '
+                'style="max-width:100%" src="' + esc(url) + '">'
+                'Guarda il video</video><figcaption>' +
+                attribution(item) + '</figcaption></figure>')
+    word = "Guarda" if kind == "official_video" else "Ascolta"
+    # External media is an explicit click-through to the official platform,
+    # NOT an iframe / autoplay / copied audio.
+    return ('<aside class="genzone-media genzone-official-link" '
+            'style="padding:.8em 1em;border-left:4px solid #ec4fbd;margin:1.3em 0">'
+            '<strong>' + word + ' il contenuto ufficiale: ' +
+            esc(item["title"]) + '</strong> '
+            '<a href="' + esc(item["url"]) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            esc(item["provider"]) + '</a></aside>')
+
+
+def media_blocks(wp, article):
+    placements = {}
+    extras = []
+    items = article.get("media", [])
+    issues = media_issues(items)
+    if issues:
+        raise RuntimeError("; ".join(issues))
+    for item in items:
+        status = item["status"]
+        if status not in ("cleared", "reviewed"):
+            continue
+        rendered = media_markup(wp, item)
+        if item["type"] == "inline_image":
+            position = item.get("placement", "after_paragraph_1")
+            if position == "end":
+                extras.append(rendered)
+            else:
+                n = int(PLACEMENT.fullmatch(position).group(1))
+                placements.setdefault(n, []).append(rendered)
+        else:
+            extras.append(rendered)
+    return placements, extras
+
+
+def place_media_in_body(body_html, placements, extras):
+    # Body comes from our own escaped Markdown renderer, so paragraph boundaries
+    # are never attacker-supplied HTML.
+    chunks = re.split(r"(</p>)", body_html)
+    out = []
+    paragraph = 0
+    for chunk in chunks:
+        out.append(chunk)
+        if chunk == "</p>":
+            paragraph += 1
+            out.extend(placements.get(paragraph, []))
+    unexpected = [n for n in placements if n > paragraph]
+    if unexpected:
+        raise RuntimeError("Image placement beyond number of paragraphs: " + str(unexpected))
+    return "".join(out) + ("\n" + "\n".join(extras) if extras else "")
