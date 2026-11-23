@@ -1,0 +1,52 @@
+# GENZONE V13 — Rubriche interattive sul WordPress locale
+
+**Obiettivo:** rendere finalmente utilizzabili le rubriche già presenti nella homepage di `popzine`, senza creare categorie duplicate o modificare i venti articoli.
+
+## Funzioni realizzate
+
+| Rubrica esistente | Categoria WordPress | Nuova funzione |
+|---|---|---|
+| Quiz del giorno | `quiz-curiosita/quiz` e `quiz-curiosita` | 3 quiz originali a rotazione giornaliera, 3 domande e risultati immediati |
+| Oroscopo | `quiz-curiosita/oroscopo` | 12 segni, selezione amore/amicizia/scuola/lavoro, intestazione settimana reale, contenuto ludico |
+| Posta del cuore | `posta-del-cuore`, anche il duplicato legacy già esistente | modulo anonimo con revisione editoriale, lettere private in WordPress |
+| Poster & Wallpaper | `quiz-curiosita/poster-wallpaper` | 3 wallpaper verticali 1080×1920, 1 desktop 1920×1080, 1 poster A4 2480×3508 a 300 DPI |
+| Quando è nato? | `people-gossip/compleanni` | calendario cercabile e filtrabile di date documentate, con link alle verifiche |
+
+La nuova versione **riutilizza le categorie, gli slug e le URL esistenti**, senza creare nuove categorie, senza sovrascrivere contenuti e senza rinominare il sito. Per le categorie ancora prive di post, il loro archivio mostra comunque il modulo interattivo anziché soltanto un messaggio di pagina vuota.
+
+## Installazione
+
+1. Avvia LocalWP e il sito `genzone-test.local`.
+2. Estrai l'archivio ZIP `GENZONE-V13-RUBRICHE-INTERATTIVE-LOCALWP.zip`.
+3. Fai doppio clic su `INSTALLA-GENZONE-RUBRICHE-v13.cmd`.
+4. Conferma le due cartelle già proposte: progetto `genzone-automation-main` e WordPress `Local Sites/genzone-test/app/public`.
+5. **L'installazione attiva i componenti subito.** Non serve una seconda password, un ulteriore workflow o un secondo comando di importazione.
+6. Vai alla homepage GENZONE e usa le card Quiz, Oroscopo, Posta del cuore e Poster & Wallpaper. La rubrica Compleanni è nella categoria esistente `compleanni`. Premi Ctrl+F5 se il browser ha ancora i vecchi CSS.
+
+Link di esempio (aprirli dal PC che esegue LocalWP):
+- http://genzone-test.local/category/quiz-curiosita/quiz/
+- http://genzone-test.local/category/quiz-curiosita/oroscopo/
+- http://genzone-test.local/category/amore-vita/posta-del-cuore/
+- http://genzone-test.local/category/quiz-curiosita/poster-wallpaper/
+- http://genzone-test.local/category/people-gossip/compleanni/
+
+## Aspetti editoriali e privacy
+
+- I quiz sono **giochi originali di intrattenimento**, non test psicologici certificati. Le risposte restano nel browser, non vengono salvate né trasmesse.
+- L'oroscopo è presentato come intrattenimento, senza attribuire agli astri capacità scientificamente dimostrate di descrivere le persone. Non inventare eventi astronomici o transiti planetari per simulare precisione.
+- La Posta del cuore non chiede nome, email, account o età. Il testo è gestito come **post privato di WordPress**, visibile solo nella bacheca ai redattori autorizzati. Nessuna pubblicazione automatica. Il modulo blocca link, email, simboli @ e lunghe sequenze numeriche, ma prima di lanciare un vero servizio pubblico — anche rivolto a minori — occorre rivedere privacy/GDPR, moderazione, antispam e tempi di conservazione.
+- Il database compleanni contiene **solo alcune date verificate**, con URL consultabili per ogni scheda. Se un giorno non ha schede, non mostra date o persone inventate. Non usa fotografie non autorizzate.
+- I wallpaper e il poster sono grafica originale generata dal codice presente nel repository, senza immagini di VIP, screenshot di TikTok o font ridistribuiti. I cinque PNG sono inclusi nell'installer GitHub.
+- L'installer non tocca `genzone-local-interactions.php`: **i sondaggi precedenti restano intatti**, con i loro voti.
+- L'installer non modifica articoli, categorie, audio, video, fotografie, affiliate link, commenti o gli altri MU-plugin.
+
+## Idee da aggiungere più avanti
+
+1. **Quiz condivisibili:** pagina risultato con collegamento interno a un altro test GENZONE; il punteggio resta sul browser e non richiede login.
+2. **Posta del cuore con risposte:** gli editori scelgono una lettera anonimizzata, la revisionano e pubblicano un articolo dedicato solo dopo moderazione e consenso.
+3. **Oroscopo compatibilità a due segni:** confronto interattivo per amore/amicizia con testo chiaramente ludico.
+4. **Poster del mese:** gallery tematica con versioni smartphone, desktop, tablet e formato A4 stampabile.
+5. **Compleanni oggi:** controlli giornalieri su un database editoriale di date con fonti; niente schede finché la data non è verificata.
+6. **Collegamenti interni:** dopo il quiz, link a Posta del cuore, agli articoli GENZONE pertinenti e agli altri giochi.
+
+I test GitHub confermano sintassi e presenza delle funzionalità, **non provano la resa visiva dentro il tuo browser LocalWP**. L'esito reale andrà verificato aprendo le categorie dopo l'installazione.
