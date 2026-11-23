@@ -9,6 +9,18 @@ if (!defined('ABSPATH')) { exit; }
 /** Whitelist questions; never create invented votes. */
 function genzone_local_polls() {
     return array(
+        'battle_music' => array(
+            'question' => 'La tua sfida pop: quale esperienza musicale scegli?',
+            'options' => array('Concerto dal vivo', 'Festival musicale', 'Playlist con amici', 'Sessione acustica'),
+        ),
+        'battle_screen' => array(
+            'question' => 'La sfida di oggi: cosa guardi volentieri?',
+            'options' => array('Reality show', 'Serie TV', 'Talent musicale', 'Interviste ai VIP'),
+        ),
+        'battle_pop' => array(
+            'question' => 'Quale mondo pop ti rappresenta?',
+            'options' => array('Musica', 'Cinema e serie', 'Creator e social', 'Moda e stile'),
+        ),
         'magazine' => array(
             'question' => 'Che cosa vuoi vedere di più su GENZONE?',
             'options' => array('Gossip e coppie VIP', 'Video e Reel originali', 'Quiz e sondaggi', 'Guide e consigli'),
