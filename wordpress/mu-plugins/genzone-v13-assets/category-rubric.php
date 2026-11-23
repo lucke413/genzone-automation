@@ -10,12 +10,11 @@ $term = get_queried_object();
 $slug = isset($term->slug) ? $term->slug : '';
 $type = array(
   'quiz-curiosita'=>'quiz', 'quiz'=>'quiz', 'oroscopo'=>'oroscopo',
-  'posta-del-cuore'=>'posta','genzone-amore-vita-posta-del-cuore'=>'posta',
   'poster-wallpaper'=>'poster','compleanni'=>'compleanni',
 )[$slug] ?? '';
 $shortcodes = array(
   'quiz'=>'[gz_quiz_del_giorno]', 'oroscopo'=>'[gz_oroscopo]',
-  'posta'=>'[gz_posta_del_cuore]', 'poster'=>'[gz_poster_wallpaper]',
+  'poster'=>'[gz_poster_wallpaper]',
   'compleanni'=>'[gz_compleanni]',
 );
 ?>
