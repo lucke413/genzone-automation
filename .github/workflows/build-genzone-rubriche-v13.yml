@@ -10,6 +10,8 @@ on:
       - tools/installa-genzone-rubriche-v13.ps1
       - INSTALLA-GENZONE-RUBRICHE-v13.cmd
       - tests/test_genzone_rubriche_v13.py
+      - docs/GENZONE-V13-RUBRICHE.md
+      - README.md
       - .github/workflows/build-genzone-rubriche-v13.yml
 
 permissions:
