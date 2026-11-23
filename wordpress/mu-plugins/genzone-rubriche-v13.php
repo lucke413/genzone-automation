@@ -23,6 +23,7 @@ function gz13_route($name) {
     $map = array(
         'quiz' => array('quiz','quiz-curiosita'),
         'oroscopo' => array('oroscopo'),
+        'love' => array('amore-vita'),
         'poster' => array('poster-wallpaper'),
         'compleanni' => array('compleanni'),
     );
@@ -36,7 +37,7 @@ function gz13_route($name) {
 
 function gz13_navigation() {
     $labels = array('quiz'=>'Quiz del giorno','oroscopo'=>'Oroscopo',
-                    'poster'=>'Poster & Wallpaper',
+                    'love'=>'POP LOVE','poster'=>'Poster & Wallpaper',
                     'compleanni'=>'Compleanni');
     $nav = '<nav class="gz13-link-nav" aria-label="Rubriche GENZONE">';
     foreach ($labels as $key=>$label) {
@@ -127,7 +128,7 @@ function gz13_quiz_shortcode() {
              '<div class="gz13-result" role="status" aria-live="polite" hidden></div>' .
              '</form><p class="gz13-small">Quiz originale per intrattenimento; le risposte non vengono inviate al server.</p>';
     return gz13_panel('GIOCA / QUIZ DEL ' . $date->format('d.m.Y'),
-                      $quiz['title'], $body, 'gz13-quiz');
+                      $quiz['title'], $body, 'gz13-quiz') . (shortcode_exists('gz_pop_battle') ? do_shortcode('[gz_pop_battle]') : '');
 }
 add_shortcode('gz_quiz_del_giorno', 'gz13_quiz_shortcode');
 
@@ -170,7 +171,7 @@ function gz13_astro_shortcode() {
              '<p class="gz13-small">Compatibilità: un gioco sulle differenze, non un giudizio sulle relazioni.</p>';
     return gz13_panel('OROSCOPO / ' . $monday->format('d.m') . ' – ' .
                       $sunday->format('d.m.Y'),
-                      'La tua settimana, il tuo segno', $body, 'gz13-oroscopo');
+                      'La tua settimana, il tuo segno', $body, 'gz13-oroscopo') . (shortcode_exists('gz_love_match') ? do_shortcode('[gz_love_match]') : '');
 }
 add_shortcode('gz_oroscopo', 'gz13_astro_shortcode');
 
@@ -253,6 +254,10 @@ add_shortcode('gz_poster_wallpaper', 'gz13_wallpaper_shortcode');
 /** Add feature INSIDE already-existing category archives. No new categories/pages. */
 function gz13_archive_feature($description) {
     if (!is_category() || is_admin() || is_feed() || is_paged()) { return $description; }
+    $current = get_queried_object();
+    if ($current && isset($current->slug) && $current->slug === 'amore-vita' && shortcode_exists('gz_pop_love')) {
+        return $description . do_shortcode('[gz_pop_love]');
+    }
     $term = get_queried_object();
     if (!$term || empty($term->slug)) { return $description; }
     $route = array(
