@@ -1,0 +1,51 @@
+{
+  "id": "spotify-home-nuovi-controlli-novembre-2026",
+  "type": "news",
+  "category": "Musica",
+  "subcategory": "Streaming Musicale",
+  "slot": "pop",
+  "backup": false,
+  "headline": "Spotify cambia Home: tre modi nuovi per decidere cosa ascoltare",
+  "headline_alternatives": [
+    "Spotify cambia Home: tre modi nuovi per decidere cosa ascoltare"
+  ],
+  "seo_title": "Spotify cambia Home: tre modi nuovi per decidere cosa ascoltare",
+  "excerpt": "Il 12 novembre Spotify ha presentato nuovi controlli per personalizzare la Home. Ecco come funzionano e perché non tutto compare per ogni utente.",
+  "sources": [
+    {
+      "name": "Spotify Newsroom — Home Feed Updates, 12 novembre 2026",
+      "url": "https://newsroom.spotify.com/2026-11-12/home-feed-updates/",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "note": "Grafica editoriale originale per l'anteprima locale; usare solo una fotografia effettivamente pertinente se disponibile con licenza verificata."
+  },
+  "body": "# Spotify cambia Home: tre modi nuovi per decidere cosa ascoltare\n\nUna canzone che non ti somiglia, un podcast che continua ad apparire o un consiglio arrivato al momento sbagliato: la Home di un’app musicale non indovina sempre i gusti. Spotify ha annunciato il 12 novembre 2026 tre nuove possibilità per guidare meglio ciò che appare nella schermata iniziale. La notizia è interessante anche per chi ama creare playlist personali invece di ascoltare soltanto suggerimenti automatici.\n\n## Rimuovere ciò che non interessa\n\nUna delle novità descritte da [[source:0|Spotify]] consiste nel tenere premuto su un contenuto musicale, podcast o audiolibro indesiderato e scegliere l’opzione per rimuoverlo dalla sezione.\n\nNon è un pulsante per cancellare un artista da internet: serve a rendere più pertinente la singola area della Home. Dopo averlo utilizzato, possono comunque esistere altre vie per trovare quel contenuto.\n\n## Un feed più personale\n\nL’azienda collega le novità agli strumenti che permettono di controllare i suggerimenti e all’evoluzione di Taste Profile, disponibile in versione beta soltanto per alcune persone e alcuni Paesi.\n\nPer questo non bisogna trasformare una dimostrazione ufficiale in un tutorial valido per tutti. Se un’opzione manca sul tuo dispositivo, potrebbe non essere ancora disponibile al tuo account.\n\n## Le playlist restano una scelta umana\n\nConsigli automatici e playlist create da te possono convivere. Una raccolta per studiare, una per il tragitto verso scuola e una per un concerto raccontano sfumature diverse che un algoritmo potrebbe non cogliere subito.\n\nSe un suggerimento non funziona, non serve cancellare tutta la tua libreria: prova ad aggiungere musica che vuoi riascoltare, a riordinare le playlist e a usare i controlli disponibili.\n\n## Cosa controllare nell’app\n\nAggiorna Spotify, verifica quali pulsanti compaiono davvero nella tua Home e confrontali con la spiegazione ufficiale. Le funzionalità possono arrivare gradualmente.\n\nIn definitiva la novità non è una classifica: è il tentativo di dare agli ascoltatori un ruolo più attivo nelle raccomandazioni quotidiane.\n\n## Il punto di GENZONE\n\nUna notizia è utile quando permette di distinguere le informazioni confermate dalle interpretazioni. Per approfondire, apri la fonte ufficiale indicata nel testo e controlla le disponibilità aggiornate prima di condividere.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Contenuto originale per prova visiva SOLO LOCALWP. Notizie fondate sulle fonti ufficiali indicate, da ricontrollare prima del lancio pubblico.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  },
+  "editorial_art": {
+    "style": "genzone-pop-2026",
+    "motif": "music",
+    "kind": "original_editorial_graphic_not_press_photo"
+  }
+}
