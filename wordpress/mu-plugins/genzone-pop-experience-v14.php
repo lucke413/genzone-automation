@@ -20,7 +20,10 @@ function gzpop_love_shortcode() {
                   'no_found_rows'=>true, 'orderby'=>'date','order'=>'DESC');
     if ($category && !is_wp_error($category)) { $args['cat'] = (int) $category->term_id; }
     else { return '<section class="gzpop-panel"><h2>POP LOVE ♡</h2><p>Le storie verificate arriveranno qui.</p></section>'; }
-    $posts = get_posts($args);
+    $posts = array_values(array_filter(get_posts($args), static function ($post) {
+        $title = get_the_title($post);
+        return (bool) preg_match('~(?:coppia|flirt|amore|innamorat|fidanzat|separat|lasciat|bacio|relazione|crush|matrimon|cuore|sentiment)~iu', $title);
+    }));
     $html = '<section class="gzpop-panel gzpop-love" aria-label="POP LOVE"><p class="gzpop-eyebrow">AMORI · FLIRT · RELAZIONI VIP</p><h2>POP LOVE <span aria-hidden="true">♡</span></h2><p>Storie, coppie e curiosità dal mondo dello spettacolo.</p><div class="gzpop-cards">';
     foreach ($posts as $post) {
         $url = get_permalink($post);
@@ -30,7 +33,10 @@ function gzpop_love_shortcode() {
             $html .= get_the_post_thumbnail($post, 'medium_large', array('loading'=>'lazy'));
         }
         $html .= '<span class="gzpop-story-title">' . esc_html($title) . '</span></a><time datetime="' .
-                 esc_attr(get_the_date('c',$post)) . '">' . esc_html(get_the_date('d/m/Y',$post)) . '</time></article>';
+                 esc_attr(get_the_date('c',$post)) . '">' .
+                 esc_html(get_the_date('d/m/Y',$post)) . ' · ' .
+                 esc_html(human_time_diff(get_post_time('U', true, $post), current_time('timestamp', true))) .
+                 ' fa</time></article>';
     }
     if (!$posts) { $html .= '<p>Nessuna notizia pubblicata in questa categoria. Aggiungeremo solo contenuti verificati.</p>'; }
     $html .= '</div></section>';
