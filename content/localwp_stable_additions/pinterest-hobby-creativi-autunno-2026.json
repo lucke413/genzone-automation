@@ -1,0 +1,56 @@
+{
+  "id": "pinterest-hobby-creativi-autunno-2026",
+  "type": "evergreen",
+  "category": "Lifestyle",
+  "subcategory": "Hobby e Creativita",
+  "slot": "lifestyle",
+  "backup": false,
+  "headline": "Hobby creativi autunno 2026: le idee Pinterest per staccare dallo schermo",
+  "headline_alternatives": [
+    "Hobby creativi autunno 2026: le idee Pinterest per staccare dallo schermo"
+  ],
+  "seo_title": "Hobby creativi autunno 2026: le idee Pinterest per staccare dallo schermo",
+  "excerpt": "Dal report Pinterest emergono passioni manuali e attività creative. Ecco come scegliere un hobby senza spendere troppo né inseguire ogni tendenza.",
+  "sources": [
+    {
+      "name": "Pinterest Newsroom — 2026 Hobbies Trend Report",
+      "url": "https://newsroom.pinterest.com/news/2026-pinterest-hobbies-trend-report/",
+      "role": "primary"
+    },
+    {
+      "name": "Pinterest Creators — Trends to Try, autunno 2026",
+      "url": "https://create.pinterest.com/en-us/creators/trends/",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "note": "Grafica editoriale originale per l'anteprima locale; usare solo una fotografia effettivamente pertinente se disponibile con licenza verificata."
+  },
+  "body": "# Hobby creativi autunno 2026: le idee Pinterest per staccare dallo schermo\n\nNon tutte le tendenze arrivano da un nuovo filtro o da uno smartphone. Nel 2026 Pinterest ha raccontato un rinnovato interesse per hobby manuali, piccoli progetti creativi e attività che invitano a mettere le mani all’opera. Il motivo del successo può essere diverso per ognuno: imparare qualcosa, condividere un pomeriggio o prendersi una pausa dalle notifiche.\n\n## Da un’immagine a un progetto reale\n\nIl [[source:0|report sugli hobby del 2026]] raccoglie segnali di interesse osservati sulla piattaforma. Come ogni rapporto basato sulle ricerche, racconta tendenze all’interno del proprio pubblico: non significa che tutte le persone svolgano le stesse attività.\n\nLa parte più utile è scegliere un solo progetto e trasformare l’ispirazione in un gesto concreto, anche minuscolo.\n\n## Tre idee da provare senza un grande budget\n\nUn quaderno per collage, un piccolo lavoro di carta o una ricetta da decorare possono essere punti di partenza accessibili. Guardare ciò che è già disponibile a casa permette di sperimentare senza comprare subito materiali costosi.\n\nSe un tutorial richiede strumenti complessi, meglio partire dalla versione più semplice o chiedere aiuto a chi conosce già la tecnica.\n\n## Perché sono popolari le attività manuali\n\nLa [[source:1|selezione di Pinterest Creators]] racconta l’interesse per esperienze pratiche e attività da svolgere lontano dal display. Un hobby non è una cura miracolosa contro lo stress, ma può rappresentare un modo piacevole per organizzare il tempo libero.\n\nNon serve pubblicare ogni risultato. La soddisfazione può stare proprio nel fare qualcosa per sé, anche se non è perfetto.\n\n## Come non trasformare l’hobby in una gara\n\nI video di persone esperte mostrano spesso un risultato curato dopo ore di pratica. Confrontarlo con il primo tentativo è un modo ingiusto di giudicare i propri progressi.\n\nConserva la foto del tuo primo progetto e riguardala dopo qualche settimana: vedrai meglio i miglioramenti che non emergono nel confronto con un feed infinito.\n\n## Il punto di GENZONE\n\nUna notizia è utile quando permette di distinguere le informazioni confermate dalle interpretazioni. Per approfondire, apri la fonte ufficiale indicata nel testo e controlla le disponibilità aggiornate prima di condividere.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Contenuto originale per prova visiva SOLO LOCALWP. Notizie fondate sulle fonti ufficiali indicate, da ricontrollare prima del lancio pubblico.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  },
+  "editorial_art": {
+    "style": "genzone-pop-2026",
+    "motif": "craft",
+    "kind": "original_editorial_graphic_not_press_photo"
+  }
+}
