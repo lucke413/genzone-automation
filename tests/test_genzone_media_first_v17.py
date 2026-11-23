@@ -25,10 +25,12 @@ class MediaFirstV17Test(unittest.TestCase):
     def test_collect_more_candidates_without_changing_default(self):
         at=datetime(2026,11,22,12,0,tzinfo=timezone.utc)
         sources=[]
-        categories=("People & Gossip","Cinema & TV","Musica","Trend & Viral")
+        categories=("People & Gossip","Cinema & TV","Musica","Trend & Viral","Moda","Game & Tech")
+        topics=("fidanzati reality gossip","televisione fiction regista","album cantante musica",
+                "tiktok influencer trend","moda stilista sfilata","videogioco console gaming")
         for ci,category in enumerate(categories):
             source={"name":category,"site_host":"example.com","default_category":category}
-            entries=[{"title":f"Creator programma {category} notizia {hashlib.sha256(f'{ci}-{i}'.encode()).hexdigest()[:42]}",
+            entries=[{"title":f"{topics[ci]} notizia {hashlib.sha256(f'{ci}-{i}'.encode()).hexdigest()[:42]}",
                       "url":f"https://example.com/{ci}/{i}",
                       "date":"Sun, 22 Nov 2026 10:00:00 GMT"} for i in range(30)]
             sources.append((source,entries))
