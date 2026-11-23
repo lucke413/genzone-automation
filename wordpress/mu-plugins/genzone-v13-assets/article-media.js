@@ -3,7 +3,7 @@
 'use strict';
 const init=()=>{
  document.querySelectorAll('.gzmedia-frame[data-gzmedia-embed]').forEach(box=>{
-  const btn=box.querySelector('button');if(!btn||btn.dataset.ready)return;btn.dataset.ready='1';
+  const btn=box.querySelector('button.gzmedia-play');if(!btn||btn.dataset.ready)return;btn.dataset.ready='1';
   btn.addEventListener('click',()=>{
    let url;try{url=new URL(box.dataset.gzmediaEmbed);}catch(e){return;}
    if(url.protocol!=='https:')return;
@@ -20,11 +20,11 @@ const init=()=>{
      if(/^\d+$/.test(id))target='https://player.vimeo.com/video/'+id+'?autoplay=1';
    }
    if(['www.instagram.com','instagram.com'].includes(host)){
-     const match=/^\\/(p|reel)\\/([a-zA-Z0-9_-]+)\\/?$/.exec(url.pathname);
+     const match=/^\/(p|reel)\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
      if(match){target='https://www.instagram.com/'+match[1]+'/'+match[2]+'/embed/';box.classList.add('gzmedia-portrait');}
    }
    if(['www.tiktok.com','tiktok.com'].includes(host)){
-     const match=/^\\/@[a-zA-Z0-9_.]+\\/video\\/([0-9]+)\\/?$/.exec(url.pathname);
+     const match=/^\/@[a-zA-Z0-9_.]+\/video\/([0-9]+)\/?$/.exec(url.pathname);
      if(match){target='https://www.tiktok.com/embed/v2/'+match[1];box.classList.add('gzmedia-portrait');}
    }
    if(!target)return;
