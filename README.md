@@ -34,3 +34,11 @@ L'ultima istruzione, solo se eseguita, accede ai feed RSS pubblici. I test autom
 
 ## Radar fonti allargato (22/11/2026)
 Monitoraggio e catalogo di fonti: Webboh, Cosmopolitan, nss G-Club, Freeda, Vanity Fair, Grazia, Elle, Ginger Generation, Fanpage Gossip, Biccy, Isa e Chia, Multiplayer.it, AnimeClick, Focus, Rockol, Billboard e social rilevanti. I feed RSS vengono testati separatamente: le fonti senza feed rimangono una lista da consultare manualmente o tramite API autorizzate. Social e rumor non sono verifiche di fatti. Vedi [RADAR_FONTI_360.md](docs/RADAR_FONTI_360.md). La classificazione in sottocategorie WordPress richiede la verifica degli ID reali in LocalWP. **Nessuna pubblicazione automatica proveniente dai feed.**
+
+## WordPress LocalWP — articoli multimediali (23/11/2026)
+
+Il collegamento REST locale funziona: l'utente ha confermato l'importazione di **7 bozze** WordPress (ID 157–163), **nessun articolo pubblicato** con il test. Il repository gestisce ora immagini in evidenza e nel corpo con licenze/crediti e ID di Media Library verificati, interviste audio originali con consenso e trascrizione, video autorizzati nella Media Library e riquadri con link a video/podcast ufficiali esterni. Le fonti restano nel dossier; nel testo compaiono solo link contestuali espliciti, senza sezione automatica Fonti.
+
+Per installare gli aggiornamenti sul PC è disponibile l'artefatto del workflow **Pacchetto GENZONE articoli multimedia LocalWP**: estrarre il ZIP e avviare INSTALLA-MULTIMEDIA-ARTICOLI.cmd. Sono eseguiti backup dei file e richiesta la conferma prima di modificare le bozze già importate. Nessuna pubblicazione online. La copertina o un'intervista non compaiono finché non esistono fotografie/registrazioni reali autorizzate e caricate dall'editor nel sito locale.
+
+I passi e i modelli dati sono in [ARTICOLI_MULTIMEDIA.md](docs/ARTICOLI_MULTIMEDIA.md). La successiva fase giochi/oroscopo/pagine sarà affrontata dopo la verifica sul sito locale dei contenuti e dei media.
