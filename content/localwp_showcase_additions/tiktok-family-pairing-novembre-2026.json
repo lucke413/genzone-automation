@@ -1,0 +1,54 @@
+{
+  "id": "tiktok-family-pairing-novembre-2026",
+  "type": "news",
+  "category": "Trend & Viral",
+  "slot": "pop",
+  "backup": false,
+  "headline": "TikTok cambia Family Pairing: cosa possono vedere i genitori e cosa resta privato",
+  "headline_alternatives": [
+    "TikTok, Family Pairing si rinnova: le novità per famiglie e adolescenti",
+    "TikTok introduce una panoramica più chiara per i genitori: come funziona"
+  ],
+  "seo_title": "TikTok cambia Family Pairing: cosa possono vedere i genitori e cosa resta privato",
+  "excerpt": "TikTok ha presentato il 20 novembre 2026 un aggiornamento a Family Pairing: ecco che cosa comprende e perché la privacy rimane centrale.",
+  "sources": [
+    {
+      "name": "TikTok Newsroom — redesigned Family Pairing, 20 novembre 2026",
+      "url": "https://newsroom.tiktok.com/tiktok-launches-redesigned-family-pairing-to-support-parents-with-actionable-insightsCA?lang=en-CA",
+      "role": "primary"
+    },
+    {
+      "name": "TikTok Newsroom — Safety and Innovation Forum 2026",
+      "url": "https://newsroom.tiktok.com/TikTok-updates-from-the-2026-tiktok-safety-and-innovation-forum?lang=en-150",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "source_page": "",
+    "licence": "",
+    "credit": "",
+    "note": "No unrelated generic cover: official relevant material only if licensed."
+  },
+  "body": "# TikTok e Family Pairing: più strumenti, ma anche domande sulla privacy\n\nControllare soltanto quanti minuti si passano davanti allo schermo non racconta tutto il rapporto con un'app. È da questa idea che parte il nuovo aggiornamento di **Family Pairing**, la funzione di TikTok che collega il profilo di un genitore a quello di un adolescente per gestire alcune impostazioni di sicurezza.\n\nNella [[source:0|comunicazione ufficiale del 20 novembre 2026]], TikTok presenta una panoramica rivista per aiutare gli adulti a capire meglio come viene utilizzata la piattaforma. Non si tratta di una promessa di controllo assoluto: le informazioni disponibili sono limitate a categorie precise.\n\n## Che cosa cambia nella schermata per le famiglie?\n\nLa nuova esperienza mette in evidenza le informazioni sul **tempo di utilizzo**, comprese le abitudini nell'arco della giornata. La piattaforma presenta anche elementi sulle interazioni: variazioni nel numero di follower e profili seguiti, account bloccati e altri indicatori che possono suggerire quali comunità vengono frequentate.\n\nUn'altra parte riguarda gli interessi: TikTok descrive una panoramica di contenuti pubblicati da creator verificati che un adolescente segue. L'obiettivo dichiarato è dare un contesto, non autorizzare chiunque a sfogliare messaggi privati o vedere ogni attività individuale.\n\n## I post pubblici e le scelte personali\n\nSecondo TikTok, la nuova esperienza aiuta anche a comprendere quali post un adolescente abbia scelto di rendere **pubblici**, insieme alle relative visualizzazioni nel periodo considerato. È importante sottolineare quella parola: un post pubblico non equivale a una conversazione privata e non giustifica di per sé la condivisione di dati personali con altri.\n\nLe funzioni effettivamente visibili dipendono dall'account, dall'età, dal Paese e dalle versioni dell'app. Per verificare un'impostazione specifica, conviene controllare direttamente il percorso nell'app aggiornata e la documentazione ufficiale.\n\n## Che cosa significa per chi usa TikTok?\n\nIl tema è più ampio della tecnologia. Un sistema di supervisione può aiutare ad avviare una conversazione sui contenuti, ma non sostituisce il dialogo. Parlarne senza trasformare ogni variazione dei follower in un'interrogazione è probabilmente il modo più utile per partire.\n\nChi è più giovane può fare domande concrete: quali informazioni risultano visibili? Chi può cambiare le impostazioni? Che cosa succede se un account diventa privato? Le risposte vanno cercate nelle funzioni reali, non nei video allarmistici.\n\n## La novità da ricordare\n\nL'aggiornamento è stato discusso anche nel [[source:1|Safety and Innovation Forum 2026]] di TikTok. La società lo presenta come un tentativo di offrire più chiarezza e indicazioni pratiche, mantenendo attenzione alla privacy degli adolescenti.\n\n**In sintesi:** conoscere le funzioni di Family Pairing è utile; nessun pannello di controllo, però, può sostituire una conversazione rispettosa sulle abitudini digitali. Non confondiamo una nuova schermata con la possibilità di leggere tutto ciò che un'altra persona fa online.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Nuova proposta editoriale verificata da fonti citate, destinata esclusivamente al test visivo LocalWP, non approvata per la pubblicazione online.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  }
+}
