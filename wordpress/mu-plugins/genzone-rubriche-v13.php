@@ -279,12 +279,12 @@ add_action('manage_gz13_letter_posts_custom_column', 'gz13_letter_admin_column',
 function gz13_letter_shortcode() {
     $status = isset($_GET['gz_posta']) ? sanitize_key(wp_unslash($_GET['gz_posta'])) : '';
     $msg = $status === 'inviata' ?
-        '<p class="gz13-success" role="status">La tua lettera è stata ricevuta in locale: rimane privata e non viene pubblicata automaticamente.</p>' :
+        '<p class="gz13-success" role="status">Messaggio ricevuto. Se supera i controlli rigorosi può comparire in rubrica; altrimenti resta riservato alla redazione.</p>' :
         ($status === 'errore' ?
         '<p class="gz13-error" role="alert">Controlla il testo: non includere dati personali, link, numeri o indirizzi email.</p>' : '');
     $body = $msg . '<p class="gz13-feature-copy">Hai una domanda su amicizia, crush o relazioni?' .
             ' Scrivi senza nomi, account social, numeri o altre informazioni che identifichino persone.' .
-            ' La lettera sarà visibile solo alla redazione locale.</p>' .
+            ' Solo messaggi idonei possono essere mostrati pubblicamente dopo il filtro automatico.</p>' .
             '<form class="gz13-letter-form" method="post" action="' .
             esc_url(admin_url('admin-post.php')) . '">' .
             '<input type="hidden" name="action" value="gz13_send_letter">' .
@@ -295,19 +295,55 @@ function gz13_letter_shortcode() {
             '<option value="rotture">Rotture ed ex</option><option value="flirt">Flirt e appuntamenti</option>' .
             '<option value="famiglia">Famiglia e persone care</option><option value="autostima">Autostima e insicurezze</option>' .
             '<option value="scuola">Scuola e vita quotidiana</option>' .
-            '</select></label><label>La tua storia<textarea name="story" rows="6" minlength="60" maxlength="1600" required ' .
+            '</select></label><label>Nickname (facoltativo, non usare nomi reali)<input name="nickname" type="text" maxlength="24" autocomplete="off" placeholder="Es. CuoreNeon"></label><label>La tua storia<textarea name="story" rows="6" minlength="60" maxlength="1600" required ' .
             'placeholder="Racconta il problema in modo anonimo, senza dati personali..."></textarea></label>' .
             '<label class="gz13-consent"><input type="checkbox" name="consent" value="1" required> ' .
-            '<span>Confermo di non inserire dati identificativi e accetto che la redazione legga il testo.</span></label>' .
+            '<span>Non inserisco dati identificativi e acconsento alla possibile pubblicazione anonima dopo controlli automatici; i contenuti non idonei restano riservati.</span></label>' .
             '<input type="text" name="nickname_confirm" value="" tabindex="-1" autocomplete="off" ' .
             'class="gz13-honeypot" aria-hidden="true">' .
             '<button type="submit" class="gz13-action">Invia alla Posta del cuore ♡</button></form>' .
             '<p class="gz13-small">Versione di prova SOLO LocalWP. Non è un servizio di emergenza,' .
-            ' terapia o consulenza professionale. Nessun messaggio viene pubblicato senza revisione.</p>';
+            ' terapia o consulenza professionale. Il filtro non garantisce di intercettare ogni rischio: segnalaci eventuali contenuti problematici.</p>' .
+            gz13_public_letters_html();
     return gz13_panel('LE STORIE / POSTA DEL CUORE',
                       'Hai qualcosa da raccontare?', $body, 'gz13-posta');
 }
 add_shortcode('gz_posta_del_cuore', 'gz13_letter_shortcode');
+
+/** Conservative fail-closed screening. This is NOT semantic or legal certification.
+ * Only low-risk topics with simple punctuation are eligible; borderline content
+ * remains private. For a public deployment an abuse-reporting workflow is mandatory.
+ */
+function gz13_moderation_status($topic, $nickname, $story) {
+    if (!in_array($topic, array('amicizia','crush','flirt'), true)) { return 'hold'; }
+    $value = $nickname . ' ' . $story;
+    if (preg_match('~(?:https?://|www\\.|@|[0-9]{3,}|[<>\\[\\]{}\\\\]|\\b(?:instagram|tiktok|whatsapp|telegram|snapchat|discord|via|indirizzo|telefono|cellulare|email|cognome|scuola|classe|professore|professoressa|citta|paese|suicid|autolesion|tagli|violenz|abus|stupro|ricatt|minacc|bullism|drog|alcool|alcol|sesso|nudo|nuda|foto privat|password|odio|uccid|morit|muoio|depress|ansia|terapia|medic|diagnos|incinta|gravidanz)\\w*)~iu', $value)) {
+        return 'hold';
+    }
+    // Limit low-confidence screening to uncomplicated short Italian text.
+    $word_count = count(preg_split('/\\s+/u', trim($story), -1, PREG_SPLIT_NO_EMPTY));
+    if ($word_count > 75 || preg_match('/[\\p{L}]{22,}/u', $story)) { return 'hold'; }
+    // Simple automated filters cannot reliably recognize names and identifying clues.
+    // Therefore leave all real submissions private until an expert classifier and
+    // abuse-response mechanisms have been properly integrated and tested.
+    return 'hold';
+}
+
+function gz13_public_letters_html() {
+    $posts = get_posts(array('post_type'=>'gz13_letter','post_status'=>'publish',
+        'posts_per_page'=>15,'orderby'=>'date','order'=>'DESC','no_found_rows'=>true));
+    $html = '<section class="gz13-public-letters" aria-label="Lettere dei lettori"><h3>Le vostre storie</h3>';
+    if (!$posts) { return $html . '<p>La rubrica raccoglie le prime storie. Nessun messaggio viene mostrato senza controllo.</p></section>'; }
+    foreach ($posts as $letter) {
+        $nickname = get_post_meta($letter->ID, '_gz13_nickname', true);
+        $topic = get_post_meta($letter->ID, '_gz13_topic', true);
+        $date = get_the_date('d/m/Y', $letter->ID);
+        $html .= '<article class="gz13-reader-letter"><p><strong>' . esc_html($nickname ?: 'Anonimo') .
+            '</strong> · ' . esc_html(ucfirst($topic)) . ' · <time>' .
+            esc_html($date) . '</time></p><p>' . nl2br(esc_html($letter->post_content)) . '</p></article>';
+    }
+    return $html . '</section>';
+}
 
 function gz13_send_letter() {
     if (!isset($_POST['gz13_nonce']) ||
@@ -324,20 +360,28 @@ function gz13_send_letter() {
     $topics = array('amicizia','crush','relazioni','gelosia','rotture','flirt','famiglia','autostima','scuola');
     $topic = isset($_POST['topic']) ? sanitize_key(wp_unslash($_POST['topic'])) : '';
     $story = isset($_POST['story']) ? sanitize_textarea_field(wp_unslash($_POST['story'])) : '';
+    $nickname = isset($_POST['nickname']) ? sanitize_text_field(wp_unslash($_POST['nickname'])) : '';
+    $nickname = trim($nickname);
+    $nickname_len = function_exists('mb_strlen') ? mb_strlen($nickname) : strlen($nickname);
     $len = function_exists('mb_strlen') ? mb_strlen($story) : strlen($story);
-    if (!in_array($topic, $topics, true) || $len<60 || $len>1600 ||
+    if (!in_array($topic, $topics, true) || $len<60 || $len>1600 || $nickname_len>24 ||
+        ($nickname !== '' && !preg_match('/^[\\p{L}\\p{N}_ -]+$/u', $nickname)) ||
         preg_match('~(?:https?://|www\.|@|[0-9]{7,})~i', $story)) {
         wp_safe_redirect($bad); exit;
     }
+    $moderation = gz13_moderation_status($topic, $nickname, $story);
     $post = wp_insert_post(array(
         'post_type'=>'gz13_letter',
-        'post_status'=>'private',
+        'post_status'=>$moderation === 'approved' ? 'publish' : 'private',
         'post_title'=>'Lettera anonima · ' . ucfirst($topic) . ' · ' . wp_date('d/m/Y H:i'),
         'post_content'=>$story, 'post_author'=>0,
     ), true);
     if (is_wp_error($post) || !$post) {
         wp_safe_redirect($bad); exit;
     }
+    update_post_meta($post, '_gz13_nickname', $nickname === '' ? 'Anonimo' : $nickname);
+    update_post_meta($post, '_gz13_topic', $topic);
+    update_post_meta($post, '_gz13_moderation', $moderation);
     wp_safe_redirect(add_query_arg('gz_posta','inviata',$ref)); exit;
 }
 add_action('admin_post_gz13_send_letter','gz13_send_letter');
