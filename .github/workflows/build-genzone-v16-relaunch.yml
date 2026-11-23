@@ -9,6 +9,9 @@ on:
       - scripts/v16_editorial_gate.py
       - scripts/localwp_publish_v16.py
       - scripts/article_amazon.py
+      - scripts/v16_select_news.py
+      - .github/workflows/genzone-v16-newsroom.yml
+      - config/feeds.json
       - scripts/localwp_publish.py
       - wordpress/mu-plugins/genzone-v16-amazon.php
       - tests/test_genzone_v16_relaunch.py
@@ -31,7 +34,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Sintassi Python di pubblicazione e media
         run: |
-          python -m py_compile scripts/v16_editorial_gate.py scripts/localwp_publish_v16.py scripts/article_amazon.py scripts/localwp_publish.py tools/enrich_localwp_media_v15.py
+          python -m py_compile scripts/v16_editorial_gate.py scripts/localwp_publish_v16.py scripts/article_amazon.py scripts/v16_select_news.py scripts/newsroom.py scripts/localwp_publish.py tools/enrich_localwp_media_v15.py
       - name: Sintassi di tutti i plugin PHP distribuiti
         run: |
           for file in wordpress/mu-plugins/genzone-rubriche-v13.php wordpress/mu-plugins/genzone-local-interactions.php wordpress/mu-plugins/genzone-pop-experience-v14.php wordpress/mu-plugins/genzone-media-editor-v15.php wordpress/mu-plugins/genzone-v16-amazon.php wordpress/mu-plugins/genzone-v13-assets/category-rubric.php; do php -l "$file"; done
@@ -57,8 +60,8 @@ jobs:
           cp RESET-GENZONE-V16.cmd package/
           cp INSTALLA-GENZONE-RUBRICHE-v13.cmd package/INSTALLA-GENZONE-V16.cmd
           cp tools/RESET-GENZONE-V16.ps1 tools/installa-genzone-rubriche-v13.ps1 tools/enrich_localwp_media_v15.py package/tools/
-          cp scripts/v16_editorial_gate.py scripts/localwp_publish_v16.py scripts/article_amazon.py scripts/localwp_publish.py scripts/daily_issue.py scripts/article_media.py scripts/article_recommendations.py package/scripts/
-          cp config/content_policy.json config/editions.json config/genzone_editorial_v16.json package/config/
+          cp scripts/v16_editorial_gate.py scripts/localwp_publish_v16.py scripts/article_amazon.py scripts/v16_select_news.py scripts/newsroom.py scripts/localwp_publish.py scripts/daily_issue.py scripts/article_media.py scripts/article_recommendations.py package/scripts/
+          cp config/content_policy.json config/editions.json config/genzone_editorial_v16.json config/feeds.json package/config/
           cp docs/GENZONE-V16-RELAUNCH.md package/LEGGIMI-GENZONE-V16.md
           cp wordpress/mu-plugins/genzone-rubriche-v13.php wordpress/mu-plugins/genzone-local-interactions.php wordpress/mu-plugins/genzone-pop-experience-v14.php wordpress/mu-plugins/genzone-media-editor-v15.php wordpress/mu-plugins/genzone-v16-amazon.php package/files/wordpress/mu-plugins/
           cp wordpress/mu-plugins/genzone-v13-assets/article-media.js wordpress/mu-plugins/genzone-v13-assets/article-media.css wordpress/mu-plugins/genzone-v13-assets/category-rubric.php wordpress/mu-plugins/genzone-v13-assets/rubriche.css wordpress/mu-plugins/genzone-v13-assets/rubriche.js wordpress/mu-plugins/genzone-v13-assets/pop-experience.css package/files/wordpress/mu-plugins/genzone-v13-assets/
