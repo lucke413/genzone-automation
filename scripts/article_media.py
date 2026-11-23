@@ -217,20 +217,43 @@ def pending_media(media):
             ("candidate", "review_needed")]
 
 
-def safe_local_media_url(wp, item, expected_type):
-    data, _ = wp.request("media/" + str(item["wp_media_id"]), {"context": "edit"})
-    if (not isinstance(data, dict) or
-        data.get("id") != item["wp_media_id"] or
-        data.get("media_type") != expected_type):
-        raise RuntimeError("WordPress media type or ID mismatch")
+def checked_wp_media_url(wp, data, expected_type, filename=None):
+    """Confirm MIME, local origin and upload path, tolerating generic WP media_type=file.
+
+    Some installations classify MP4 as 'file' although their MIME is
+    'video/mp4'. MIME must still agree with the expected media kind.
+    """
+    if not isinstance(data, dict) or type(data.get("id")) is not int:
+        raise RuntimeError("WordPress returned no valid media ID")
+    kind = str(data.get("media_type", ""))
+    mime = str(data.get("mime_type", ""))
+    valid_mime = (mime.startswith(expected_type + "/") and
+                  mime not in (expected_type + "/",))
+    if not ((kind == expected_type and (not mime or valid_mime)) or
+            (kind == "file" and valid_mime)):
+        raise RuntimeError(
+            "WordPress media type not recognized: ID=" + str(data["id"]) +
+            " expected=" + expected_type +
+            " media_type=" + repr(kind) + " mime_type=" + repr(mime))
     url = data.get("source_url")
     root = urlsplit(wp.root)
     parsed = urlsplit(url or "")
     if (parsed.scheme != root.scheme or parsed.hostname != root.hostname or
         parsed.port != root.port or parsed.username or parsed.password or
+        parsed.query or parsed.fragment or
         not parsed.path.startswith("/wp-content/uploads/")):
         raise RuntimeError("WordPress media URL is outside the local site's uploads")
+    if filename is not None and parsed.path.rsplit("/", 1)[-1] != filename:
+        raise RuntimeError("WordPress returned an unexpected media filename: " +
+                           repr(parsed.path.rsplit("/", 1)[-1]))
     return url
+
+
+def safe_local_media_url(wp, item, expected_type):
+    data, _ = wp.request("media/" + str(item["wp_media_id"]), {"context": "edit"})
+    if not isinstance(data, dict) or data.get("id") != item["wp_media_id"]:
+        raise RuntimeError("WordPress media ID mismatch")
+    return checked_wp_media_url(wp, data, expected_type)
 
 
 def attribution(item):
