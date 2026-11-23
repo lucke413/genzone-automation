@@ -44,5 +44,11 @@
   },
   "media": [],
   "created_at": "2026-11-22",
-  "notes": "Bozza originale per revisione umana; non è stata pubblicata su WordPress."
+  "notes": "Bozza originale per revisione umana; non è stata pubblicata su WordPress.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  }
 }
