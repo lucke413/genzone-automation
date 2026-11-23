@@ -62,12 +62,37 @@ function gzpop_love_match_shortcode() {
 }
 add_shortcode('gz_love_match','gzpop_love_match_shortcode');
 
+/** Widget areas allow banner configuration from WordPress, without editing PHP. */
+function gzpop_register_ad_areas() {
+    $labels = array('top'=>'Testata','inline'=>'Dentro articolo',
+                    'sidebar'=>'Colonna laterale','mobile'=>'Mobile');
+    foreach ($labels as $key=>$label) {
+        register_sidebar(array(
+            'name'=>'GENZONE Pubblicità — ' . $label,
+            'id'=>'gzpop-ad-' . $key,
+            'description'=>'Lasciare vuoto finché non è configurato un circuito consentito.',
+            'before_widget'=>'<div class="gzpop-ad-widget">',
+            'after_widget'=>'</div>',
+            'before_title'=>'<h3 class="gzpop-ad-title">',
+            'after_title'=>'</h3>',
+        ));
+    }
+}
+add_action('widgets_init','gzpop_register_ad_areas');
+
 function gzpop_ad_shortcode($atts) {
     $atts = shortcode_atts(array('position'=>'inline'),$atts,'gz_ad_slot');
     $position = sanitize_key($atts['position']);
     if (!in_array($position,array('top','inline','sidebar','mobile'),true)) { return ''; }
-    // Empty by default: no fake ads, no blank placeholders or unapproved scripts.
-    $code = apply_filters('gzpop_ad_markup', '', $position);
+    // Empty by default: never render artificial advertising placeholders.
+    $area = 'gzpop-ad-' . $position;
+    $code = '';
+    if (is_active_sidebar($area)) {
+        ob_start();
+        dynamic_sidebar($area);
+        $code = ob_get_clean();
+    }
+    if ($code === '') { $code = apply_filters('gzpop_ad_markup', '', $position); }
     if (!is_string($code) || trim($code) === '') { return ''; }
     return '<aside class="gzpop-ad gzpop-ad-' . esc_attr($position) . '" aria-label="Pubblicità"><span class="gzpop-ad-label">Pubblicità</span>' .
         wp_kses_post($code) . '</aside>';
