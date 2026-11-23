@@ -25,3 +25,9 @@
 .gzpop-home-links a:hover{background:#6517a0;transform:translateY(-2px)}
 .gzpop-home-links a:focus-visible{outline:3px solid #ddff62;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.gzpop-home-links a{transition:none}.gzpop-home-links a:hover{transform:none}}
+
+.gzpop-video{margin:28px auto;padding:24px;max-width:1050px;border-radius:20px;background:#241137;color:#fff;border:1px solid #a952d8}
+.gzpop-video h2{color:#fff!important;font-weight:900}
+.gzpop-video p{color:#eee1f5}
+.gzpop-video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#100a17}
+.gzpop-video-frame iframe{width:100%;height:100%;border:0}
