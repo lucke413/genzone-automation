@@ -65,6 +65,13 @@ class RubricTests(unittest.TestCase):
         self.assertIn("nessun messaggio viene pubblicato",self.plugin.lower())
         self.assertNotIn("wp_mail(",self.plugin)
 
+    def test_letter_covers_nine_editorial_topics_and_admin_reading(self):
+        for topic in ("amicizia", "crush", "relazioni", "gelosia", "rotture",
+                      "flirt", "famiglia", "autostima", "scuola"):
+            self.assertIn("value=\\\"" + topic + "\\\"", self.plugin)
+        self.assertIn("manage_gz13_letter_posts_columns", self.plugin)
+        self.assertIn("manage_gz13_letter_posts_custom_column", self.plugin)
+
     def test_original_wallpaper_files_have_consistent_names(self):
         names=re.findall(r'''\(["']gz13-[a-z0-9-]+\.png["']''',self.renderer)
         self.assertEqual(len(names),5)
