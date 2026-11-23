@@ -99,7 +99,17 @@ function gzpop_ad_shortcode($atts) {
         $code = ob_get_clean();
     }
     if ($code === '') { $code = apply_filters('gzpop_ad_markup', '', $position); }
-    if (!is_string($code) || trim($code) === '') { return ''; }
+    if (!is_string($code) || trim($code) === '') {
+        // Editorial preview, visible to authorized admins only.
+        if (!is_user_logged_in() || !current_user_can('manage_options')) { return ''; }
+        $labels = array('top'=>'Leaderboard / testata','inline'=>'Dentro articolo',
+            'sidebar'=>'Sidebar','mobile'=>'Mobile');
+        return '<aside class="gzpop-ad gzpop-ad-' . esc_attr($position) .
+            ' gzpop-ad-preview" aria-label="Anteprima posizione pubblicitaria"><span class="gzpop-ad-label">' .
+            'PUBBLICITÀ — ANTEPRIMA REDAZIONE</span><strong>Spazio ' .
+            esc_html($labels[$position]) .
+            '</strong><span>Configura un widget pubblicitario; non è un annuncio attivo.</span></aside>';
+    }
     return '<aside class="gzpop-ad gzpop-ad-' . esc_attr($position) . '" aria-label="Pubblicità"><span class="gzpop-ad-label">Pubblicità</span>' .
         wp_kses_post($code) . '</aside>';
 }
@@ -143,7 +153,7 @@ function gzpop_remove_retired_letter_menu($items) {
         $url = isset($item->url) ? (string)$item->url : '';
         $parsed = wp_parse_url($url);
         $path = is_array($parsed) ? ($parsed['path'] ?? '') : '';
-        return !preg_match('~/(?:posta-del-cuore|genzone-amore-vita-posta-del-cuore)/?$~i', $path);
+        return !preg_match('~/(?:posta-del-cuore|genzone-amore-vita-posta-del-cuore)(?:/|$)~i', $path);
     }));
 }
 add_filter('wp_nav_menu_objects','gzpop_remove_retired_letter_menu', 20);
@@ -222,3 +232,44 @@ function gzpop_footer_js() { ?>
 </script>
 <?php }
 add_action('wp_footer','gzpop_footer_js',89);
+/** Fix legacy Popzine homepage tile and child menu links without editing an unavailable theme. */
+function gzpop_retired_posta_ui() {
+    if (is_admin()) { return; }
+    $url = gzpop_existing_category_url('amore-vita');
+    ?>
+<script>
+(function () {
+  const loveUrl = <?php echo wp_json_encode($url); ?>;
+  const retired = /\\/(?:posta-del-cuore|genzone-amore-vita-posta-del-cuore)(?:\\/|$)/i;
+  function render() {
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      let url; try { url = new URL(a.href, location.href); } catch(e) { return; }
+      if (url.origin !== location.origin || !retired.test(url.pathname)) return;
+      const isCard = !!a.closest('.pz-rubric-card,.pz-rubric-tile,.pz-feature-card,.pz-home-rubric')
+         || (document.body.classList.contains('home') && a.textContent.toLowerCase().includes('posta'));
+      if (isCard) {
+        a.href = loveUrl;
+        const iter = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = iter.nextNode())) {
+          node.textContent = node.textContent.replace(/POSTA/gi,'POP')
+            .replace(/del cuore/gi,'LOVE').replace(/RACCONTACI/gi,'AMORI & FLIRT')
+            .replace(/Le storie dei lettori/gi,'Coppie, gossip e nuovi flirt');
+        }
+        a.setAttribute('aria-label','POP LOVE – amori e flirt dei VIP');
+      } else {
+        // Hide retired parent and its submenu entries, not unrelated sections.
+        const item = a.closest('li,.wp-block-navigation-item');
+        if (item && item.querySelectorAll('a[href]').length === 1) item.remove();
+        else a.remove();
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',render,{once:true});
+  else render();
+})();
+</script>
+<?php
+}
+add_action('wp_footer','gzpop_retired_posta_ui',98);
+
