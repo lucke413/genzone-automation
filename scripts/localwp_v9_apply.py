@@ -42,6 +42,7 @@ POLL_IDS = {
     "beauty-pinterest-tendenze-inverno-2026": "beauty",
 }
 PAGE_CONTENT = {
+    "genzone-categorie": ("GENZONE Categorie", ""),
     "genzone-social": ("GENZONE Social", "[genzone_social]\n\n"
                       "<p>Seguici quando attiveremo i profili ufficiali. "
                       "Non mostriamo follower o post inventati.</p>"),
@@ -106,6 +107,15 @@ def ensure_category(wp, lookup, name, parent=0, nested_slug=None):
     if not slug:
         raise RuntimeError("Empty category slug")
     result = lookup.get(slug)
+    if not result and not nested_slug:
+        # Reuse an existing parent with a different legacy slug but the same
+        # exact visible name. Do not create a second parent.
+        matches = [v for v in lookup.values()
+                   if int(v.get("parent", 0)) == int(parent) and
+                   html.unescape(str(v.get("name", ""))).casefold() == name.casefold()]
+        if len(matches) > 1:
+            raise RuntimeError("Ambiguous existing category: " + name)
+        result = matches[0] if matches else None
     if result:
         if int(result.get("parent", 0)) != int(parent):
             raise RuntimeError("Category belongs to another parent: " + slug)
@@ -195,7 +205,9 @@ def local_ui(article):
         "<section class=\"genzone-local-interactions\">"
         "<h2>La parola ai lettori</h2>"
         "[genzone_poll id=\"" + poll + "\"]"
-        "[genzone_social]</section>"
+        "[genzone_social]"
+        '<p><a href="/genzone-categorie/">Esplora tutte le sottocategorie GENZONE</a></p>'
+        "</section>"
     )
 
 
@@ -212,8 +224,44 @@ def site_page(wp, slug):
     return found[0] if found else None
 
 
+def categories_page(wp):
+    cats, _ = wp.request("categories", {"per_page": 100, "hide_empty": "false"})
+    if not isinstance(cats, list):
+        raise RuntimeError("Cannot retrieve WordPress categories for preview page")
+    names = {slugify(parent) for parent, _ in CATEGORY_TREE.values()}
+    cards = []
+    parent_by_id = {c.get("id"): c for c in cats}
+    for category in cats:
+        slug = str(category.get("slug", ""))
+        if not slug.startswith("genzone-"):
+            continue
+        parent = parent_by_id.get(category.get("parent"))
+        if not parent or slugify(parent.get("name", "")) not in names:
+            continue
+        link = str(category.get("link", ""))
+        url = urlsplit(link)
+        origin = urlsplit(wp.root)
+        if (url.scheme != origin.scheme or url.hostname != origin.hostname or
+                url.username or url.password or not url.path.startswith("/")):
+            raise RuntimeError("Category URL not on LocalWP site")
+        cards.append(
+            '<article style="padding:1em;border:1px solid #b34ed7;'
+            'background:#241132;border-radius:14px;margin:.6em 0">'
+            '<p style="font-size:.8em;color:#d7fa62;margin:0">' +
+            html.escape(str(parent.get("name", ""))) + '</p><h3>'
+            '<a style="color:white" href="' + html.escape(link, quote=True) +
+            '">' + html.escape(str(category.get("name", ""))) +
+            '</a></h3></article>')
+    return ('<p>Le sottocategorie GENZONE sono cliccabili: verifica dove sono '
+            'collocati gli articoli, senza cambiare la homepage.</p>' +
+            "".join(cards) if cards else
+            '<p>Nessuna sottocategoria pronta: controlla WordPress.</p>')
+
+
 def create_pages(wp):
     for slug, (title, content) in PAGE_CONTENT.items():
+        if slug == "genzone-categorie":
+            content = categories_page(wp)
         existing = site_page(wp, slug)
         if existing:
             print("PAGE ALREADY EXISTS (preserved):", slug)
@@ -301,6 +349,7 @@ def publish_local(wp, docs, *, apply=False, ask=input):
     print("DONE: 10 locally published articles, category hierarchy and social/polls.")
     print("SOCIAL PAGE:", wp.root.partition("/wp-json/")[0] + "/genzone-social/")
     print("POLLS PAGE:", wp.root.partition("/wp-json/")[0] + "/genzone-sondaggi/")
+    print("CATEGORY PAGE:", wp.root.partition("/wp-json/")[0] + "/genzone-categorie/")
     return 10
 
 
