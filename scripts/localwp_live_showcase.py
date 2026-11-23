@@ -60,7 +60,8 @@ def safe_imageinfo(cfile):
     expected = cfile["license"]
     lic = str(info.get("extmetadata", {}).get("LicenseShortName", {}).get("value", ""))
     norm = lambda value: re.sub(r"[^a-z0-9]", "", value.lower())
-    if not lic or norm(lic) != norm(expected):
+    if not lic or (norm(lic) != norm(expected) and not (
+            expected == "CC0 1.0" and norm(lic) in ("cc0", "cc01", "cc010"))):
         raise RuntimeError("Wikimedia license differs: " + name +
                            " expected=" + expected + " returned=" + lic)
     uri = info.get("thumburl") or info.get("url")
@@ -97,7 +98,19 @@ def media_filename(article_id, image):
 
 def wp_existing_media(wp, name):
     """Read-only lookup, no duplicate uploads when retrying the same local showcase."""
-    records = wp.all_media({"search": MEDIA_PREFIX})
+    records = []
+    for page in range(1, 11):
+        items, headers = wp.request(
+            "media", {"context": "edit", "page": page, "per_page": 100,
+                      "orderby": "date", "order": "desc"})
+        if not isinstance(items, list):
+            raise RuntimeError("Invalid media library response")
+        records.extend(items)
+        pages = int(headers.get("X-WP-TotalPages", "1"))
+        if pages > 10:
+            raise RuntimeError("Too many media pages; avoid duplicate uploads")
+        if page >= pages:
+            break
     matching = [a for a in records if urlsplit(a.get("source_url", "")).path.endswith("/" + name)]
     if len(matching) > 1:
         raise RuntimeError("Duplicate media name in WordPress: " + name)
