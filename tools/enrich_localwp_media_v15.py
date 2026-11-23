@@ -114,6 +114,9 @@ def process(site,auth,entry,apply):
     if not isinstance(p,dict): raise ValueError("Missing cover Commons dossier")
     p=dict(p,subject=subject)
     url,info=commons_photo(p,subject)
+    if entry.get("inline"):
+        entry_inline=dict(entry["inline"],subject=subject)
+        commons_photo(entry_inline,subject)
     if not apply: return {"post_slug":slug,"subject":subject,"license":p["license"],"ready":True}
     posts=wordpress_json(site,auth,"wp/v2/posts?slug="+quote(slug)+"&context=edit&status=publish,draft,pending")
     if len(posts)!=1 or posts[0].get("slug")!=slug: raise ValueError("Post slug not found or ambiguous")
@@ -122,17 +125,29 @@ def process(site,auth,entry,apply):
     if subject.casefold() not in title.casefold():
         raise ValueError("Exact subject not found in article title")
     cover_id=upload_image(site,auth,slug,url,p)
+    inline_record=entry.get("inline")
+    inline_id=0
+    if inline_record:
+        if not isinstance(inline_record,dict):
+            raise ValueError("Invalid inline image descriptor")
+        inline_record=dict(inline_record,subject=subject)
+        inline_url,_=commons_photo(inline_record,subject)
+        inline_id=upload_image(site,auth,slug+"-inline",inline_url,inline_record)
     social=entry.get("official_post") or {}
     if social and (not social.get("url") or not social.get("source")):
         raise ValueError("Incomplete official post attribution")
     # Local plugin validates that media IDs exist and all URL paths are official.
-    payload={"approved":True,"cover":cover_id,"inline":0,"alt":subject,
+    payload={"approved":True,"cover":cover_id,"inline":inline_id,"alt":subject,
         "source":p["credit"]+" · "+p["commons_title"],"license":p["license"],
+        "inline_source":(inline_record or {}).get("credit","") + " · " +
+             (inline_record or {}).get("commons_title","") if inline_record else "",
+        "inline_license":(inline_record or {}).get("license",""),
+        "inline_alt":subject if inline_record else "",
         "social":social.get("url",""),"social_source":social.get("source","")}
     result=wordpress_json(site,auth,"genzone/v1/article-media/"+str(post["id"]),payload)
     if result.get("featured_media")!=cover_id:
         raise RuntimeError("WordPress failed to confirm verified photo assignment")
-    return {"post_slug":slug,"post_id":post["id"],"cover_id":cover_id,"ready":True}
+    return {"post_slug":slug,"post_id":post["id"],"cover_id":cover_id,"inline_id":inline_id,"ready":True}
 
 def main():
     parser=argparse.ArgumentParser()
