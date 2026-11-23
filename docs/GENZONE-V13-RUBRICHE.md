@@ -1,5 +1,24 @@
 # GENZONE V13 — Rubriche interattive sul WordPress locale
 
+## Media editoriali reali — V15 (integrazione in V14)
+
+Il nuovo addon `genzone-media-editor-v15.php` è incluso nello stesso workflow V14. Per ogni articolo esistente compare nella schermata di modifica un riquadro **GENZONE · Fotografie e contenuti social verificati**, con:
+- fotografia principale dalla Libreria Media WordPress (scelta guidata, non URL casuale);
+- seconda fotografia interna inserita dopo il secondo paragrafo;
+- crediti dell'autore, licenza o autorizzazione esplicita, nome del soggetto;
+- URL specifico di un video/post ufficiale YouTube, Vimeo, Instagram o TikTok, con indicazione della fonte;
+- attivazione soltanto dopo conferma editoriale del rapporto tra soggetto, fonte e diritti.
+
+Il plugin usa `set_post_thumbnail` solo quando la nuova copertina è stata confermata ed è un allegato immagine locale valido; **non elimina le vecchie fotografie** né scarica immagini da altri siti. La foto interna e il video social sono aggiunti alla pagina in fase di rendering, senza alterare il testo salvato. Il video viene incorporato soltanto dopo clic; se il provider nega l'embed, resta il link ufficiale.
+
+**Dove controllare:** WordPress → **Strumenti → GENZONE · Controllo media**. Questo elenco indica, per ogni articolo, se esistono una nuova copertina verificata, foto interna e social/video ufficiale; non sostiene che una vecchia grafica redazionale sia una vera fotografia.
+
+**Limite ancora aperto:** una pipeline può selezionare automaticamente un soggetto plausibile, ma non può dedurre da una foto trovata online il diritto di ripubblicarla. Il codice nuovo crea l'integrazione affidabile, non procura automaticamente immagini con licenza o video ufficiali per tutti gli articoli storici. Per copertura automatica giornaliera serviranno fonti fotografiche con accordi/licenze esplicite e metadati per associare il file all'articolo giusto.
+
+Riferimento funzionale: Webboh usa fotografie attribuite, post/video specifici e data di pubblicazione nel singolo articolo. L'obiettivo è riprenderne i **principi editoriali**, non copiare file, HTML, testi o fotografie non autorizzati.
+
+---
+
 ## Pacchetto integrato V14 — installazione e limiti
 
 **Workflow:** `GENZONE V14 POP - rubriche, wallpaper e pubblicita`
