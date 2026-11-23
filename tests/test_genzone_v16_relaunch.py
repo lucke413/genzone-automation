@@ -46,6 +46,12 @@ class V16EditorialTests(unittest.TestCase):
                          "'post','delete',$id,'--force'"):
             self.assertIn(expected,text)
         self.assertIn("if (-not $Execute)",text)
+        self.assertIn("function Invoke-GzWpCli",text)
+        self.assertIn("-CommandType Application",text)
+        self.assertIn("& $script:WpCliExecutable",text)
+        self.assertNotIn("function WP(",text)
+        self.assertNotIn("& wp ",text)
+        self.assertNotIn(" WP @(",text)
     def test_workflow_explicit_and_no_automatic_delete(self):
         workflow=(ROOT/".github/workflows/build-genzone-v16-relaunch.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:",workflow)
