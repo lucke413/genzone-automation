@@ -20,8 +20,8 @@ try {
   $url=((WP @('option','get','siteurl')) -join '').TrimEnd('/')
   if ($url -notin @('http://genzone-test.local','https://genzone-test.local')) { Fail "Sito inaspettato: $url" }
   $type=((WP @('option','get','blogname')) -join '').Trim()
-  $postIDs=@((WP @('post','list','--post_type=post','--post_status=any,trash,auto-draft','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
-  $mediaIDs=@((WP @('post','list','--post_type=attachment','--post_status=any,inherit,trash','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
+  $postIDs=@((WP @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
+  $mediaIDs=@((WP @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
   Write-Host "Sito confermato: $url ($type)" -ForegroundColor Cyan
   Write-Host ("Articoli da eliminare definitivamente: " + $postIDs.Count)
   Write-Host ("Allegati Libreria Media da eliminare definitivamente: " + $mediaIDs.Count)
@@ -64,8 +64,8 @@ try {
   Write-Host "Elimino i soli post_type=post e post_type=attachment selezionati..."
   foreach ($id in $postIDs) { WP @('post','delete',$id,'--force') | Out-Null }
   foreach ($id in $mediaIDs) { WP @('post','delete',$id,'--force') | Out-Null }
-  $remainingPosts=@((WP @('post','list','--post_type=post','--post_status=any,trash,auto-draft','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
-  $remainingMedia=@((WP @('post','list','--post_type=attachment','--post_status=any,inherit,trash','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
+  $remainingPosts=@((WP @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
+  $remainingMedia=@((WP @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
   if ($remainingPosts.Count -gt 0 -or $remainingMedia.Count -gt 0) {
       Fail ("Rimangono " + $remainingPosts.Count + " articoli e " + $remainingMedia.Count + " allegati. Backup disponibile: " + $backupBase)
   }
