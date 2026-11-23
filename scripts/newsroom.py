@@ -203,7 +203,8 @@ def deduplicate(items: list[dict], previous_ids: set[str]) -> list[dict]:
 
 
 def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None = None,
-                  *, at: datetime | None = None) -> tuple[list[dict], dict, dict]:
+                  *, at: datetime | None = None, pool_limit: int = MAX_SELECTION,
+                  per_category_limit: int = MAX_PER_CATEGORY) -> tuple[list[dict], dict, dict]:
     at = at or now_utc()
     previous = previous if isinstance(previous, dict) else {}
     history = previous.get("seen", {})
@@ -260,21 +261,21 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
         buckets[item["category"]].append(item)
     queue: list[dict] = []
     per_category: dict[str, int] = {}
-    for _ in range(MAX_PER_CATEGORY):
+    for _ in range(per_category_limit):
         # Manteniamo la pertinenza: nel singolo giro i migliori score prima.
         available = sorted(
             [(category, items[0]["score"]) for category, items in buckets.items() if items],
             key=lambda pair: (-pair[1], pair[0]),
         )
         for category, _score in available:
-            if len(queue) >= MAX_SELECTION:
+            if len(queue) >= pool_limit:
                 break
             item = buckets[category].pop(0)
             per_category[category] = per_category.get(category, 0) + 1
             item.pop("url_key")
             queue.append(item)
             active[item["id"]] = at.isoformat()
-        if len(queue) >= MAX_SELECTION or not available:
+        if len(queue) >= pool_limit or not available:
             break
     # Tratta ID storici come un insieme persistente, con pruning temporale.
     active = dict(sorted(active.items(), key=lambda pair: pair[1], reverse=True)[:MAX_HISTORY])
@@ -308,7 +309,12 @@ def main() -> None:
     parser.add_argument("--feeds", type=Path, default=Path("config/feeds.json"))
     parser.add_argument("--previous", type=Path, default=Path("previous/history.json"))
     parser.add_argument("--output", type=Path, default=Path("build/newsroom"))
+    parser.add_argument("--pool-limit", type=int, default=MAX_SELECTION,
+                        help="Collect more potential stories, without publishing")
+    parser.add_argument("--per-category-limit", type=int, default=MAX_PER_CATEGORY)
     args = parser.parse_args()
+    if not 1 <= args.pool_limit <= 300 or not 1 <= args.per_category_limit <= 60:
+        parser.error("pool limits out of supported range")
     cfg = json.loads(args.feeds.read_text(encoding="utf-8"))
     if not cfg.get("feeds"):
         raise SystemExit("Configurare almeno un feed.")
@@ -329,7 +335,8 @@ def main() -> None:
             previous = json.loads(args.previous.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             print(f"[AVVISO] Storico precedente non leggibile: {exc}", file=sys.stderr)
-    queue, history, report = compile_queue(sources, previous)
+    queue, history, report = compile_queue(sources, previous,
+        pool_limit=args.pool_limit, per_category_limit=args.per_category_limit)
     report["source_errors"] = errors
     report["status"] = "ok" if sources else "no_feeds_available"
     args.output.mkdir(parents=True, exist_ok=True)
