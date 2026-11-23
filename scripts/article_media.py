@@ -268,10 +268,17 @@ def safe_local_media_url(wp, item, expected_type):
 
 
 def attribution(item):
+    lic_link = item.get("license_url")
+    if lic_link and not exact_https(lic_link):
+        raise RuntimeError("Invalid photograph license link")
+    license_html = (' · <a href="' + esc(lic_link) +
+                    '" target="_blank" rel="noopener noreferrer">testo della licenza</a>'
+                    if lic_link else "")
     return ('<small style="' + HTML_CREDIT + '">Crediti: ' +
             esc(item["credit"]) + ' · ' + esc(item["licence"]) +
             ' · <a href="' + esc(item["source_page"]) +
-            '" target="_blank" rel="noopener noreferrer">origine e licenza</a></small>')
+            '" target="_blank" rel="noopener noreferrer">origine e crediti</a>' +
+            license_html + '</small>')
 
 
 def media_markup(wp, item):
