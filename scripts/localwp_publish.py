@@ -15,6 +15,7 @@ from urllib.request import Request
 from zoneinfo import ZoneInfo
 
 from daily_issue import ROOT, approval, check, load
+from article_media import (photo_issues, media_issues, media_blocks, place_media_in_body)
 
 ROME = ZoneInfo("Europe/Rome")
 MAX_PAGES = 50
@@ -37,9 +38,9 @@ def slugify(text):
 
 # Restrained editorial accents; safe to render inside WordPress HTML.
 # Source content is always HTML-escaped before markup is introduced.
-INLINE_PATTERN = re.compile(r"\*\*([^*\n]+)\*\*|==([^=\n]+)==|__([^_\n]+)__")
+INLINE_PATTERN = re.compile(r"\*\*([^*\n]+)\*\*|==([^=\n]+)==|__([^_\n]+)__|\[\[source:([0-9]+)\|([^\]\n]+)\]\]")
 
-def render_inline(source):
+def render_inline(source, sources=None):
     fragments = []
     last = 0
     for match in INLINE_PATTERN.finditer(source):
@@ -55,16 +56,29 @@ def render_inline(source):
                 '<mark style="background-color:#d7fb63;color:#23142d;'
                 'padding:0 0.14em;border-radius:0.14em">' +
                 html.escape(match.group(2)) + '</mark>')
-        else:
+        elif match.group(3) is not None:
             fragments.append(
                 '<u style="text-decoration-color:#fa4eb7;'
                 'text-decoration-thickness:0.15em;text-underline-offset:0.12em">' +
                 html.escape(match.group(3)) + '</u>')
+        else:
+            index = int(match.group(4))
+            if sources is None or index >= len(sources):
+                raise RuntimeError("Editorial source link references a missing source")
+            source_info = sources[index]
+            url = source_info.get("url", "")
+            parsed = urlsplit(url)
+            if (parsed.scheme != "https" or not parsed.hostname or
+                    parsed.username or parsed.password):
+                raise RuntimeError("Editorial source link uses an invalid URL")
+            fragments.append('<a href="' + html.escape(url, quote=True) +
+                             '" target="_blank" rel="noopener noreferrer">' +
+                             html.escape(match.group(5)) + '</a>')
         last = match.end()
     fragments.append(html.escape(source[last:]))
     return "".join(fragments)
 
-def render(text):
+def render(text, sources=None):
     """Render limited Markdown with safe editorial emphasis, not raw HTML."""
     blocks = []
     for paragraph in re.split(r"\n\s*\n", text.strip()):
@@ -73,7 +87,7 @@ def render(text):
             continue
         level = len(s) - len(s.lstrip("#"))
         if level in (1, 2, 3) and s[level:level+1] == " ":
-            heading = render_inline(s[level+1:])
+            heading = render_inline(s[level+1:], sources)
             if level == 1:
                 # WordPress already renders the post title. This is its deck.
                 blocks.append(
@@ -85,7 +99,7 @@ def render(text):
                           'font-weight:800;line-height:1.3')
                 blocks.append(f'<h{level} style="{accent}">{heading}</h{level}>')
         else:
-            body = render_inline(s).replace("\n", "<br>")
+            body = render_inline(s, sources).replace("\n", "<br>")
             # Source-written editorial takeaways get a quiet pull-quote,
             # rather than inventing claims or selecting them automatically.
             if re.match(r"\*\*(?:In sintesi|La regola d.oro|Il risultato migliore|Da ricordare)", s, re.I):
@@ -246,23 +260,37 @@ def eligible(directory, rules, mode):
                 continue
         yield article
 
-def build_content(article):
-    """Post HTML with safe inline accents and original source links."""
-    content = render(article["body"])
-    links = []
-    for source in article["sources"]:
-        if source.get("url"):
-            url = source["url"]
-            target = urlsplit(url)
-            if target.scheme != "https" or not target.hostname:
-                raise RuntimeError("Invalid source link")
-            links.append(
-                '<li><a href="' + html.escape(url, quote=True) +
-                '" rel="noopener noreferrer">' +
-                html.escape(source["name"]) + '</a></li>')
-    if links:
-        content += "\n<h2>Fonti</h2><ul>" + "".join(links) + "</ul>"
+def build_content(article, wp=None):
+    """Render readable magazine copy with in-text source links and cleared media.
+
+    Source URLs stay in the article dossier; only explicit source references
+    appear in the article body. No automatically appended 'Fonti' section.
+    """
+    sources = article.get("sources", [])
+    content = render(article["body"], sources)
+    items = article.get("media", [])
+    problems = media_issues(items)
+    if problems:
+        raise RuntimeError("; ".join(problems))
+    if items and any(m.get("status") in ("cleared", "reviewed") for m in items):
+        if wp is None:
+            raise RuntimeError("A WordPress connection is required to render cleared media")
+        placements, extras = media_blocks(wp, article)
+        content = place_media_in_body(content, placements, extras)
+    photo = article.get("photo") or {"status": "none"}
+    if photo.get("status") == "cleared":
+        errors = photo_issues(photo)
+        if errors:
+            raise RuntimeError("; ".join(errors))
+        content += (
+            '\n<p class="genzone-cover-credit"><small>Foto di copertina: ' +
+            html.escape(photo["credit"]) + ' · ' +
+            html.escape(photo["licence"]) + ' · ' +
+            '<a href="' + html.escape(photo["source_page"], quote=True) +
+            '" target="_blank" rel="noopener noreferrer">crediti e licenza</a>'
+            '</small></p>')
     return content
+
 
 
 def cleared_featured_media(wp, article):
@@ -302,7 +330,7 @@ def publish_one(wp, article, day, daily_count, limit, mode):
         print("Daily limit reached:", limit)
         return daily_count
     category_id = wp.category_id(article["category"])
-    data = {"title": article["headline"], "slug": slug, "content": build_content(article),
+    data = {"title": article["headline"], "slug": slug, "content": build_content(article, wp),
             "excerpt": article["excerpt"], "categories": [category_id],
             "status": "draft" if mode == "draft" else "publish"}
     # No image is attached unless rights are cleared and local media ID verified.
