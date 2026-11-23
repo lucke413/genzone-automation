@@ -1,0 +1,51 @@
+{
+  "id": "amicizia-chiarirsi-dopo-un-litigio",
+  "type": "evergreen",
+  "category": "Amore & Vita",
+  "subcategory": "Amicizia",
+  "slot": "lifestyle",
+  "backup": false,
+  "headline": "Hai litigato con un amico? Come chiarirsi senza peggiorare le cose in chat",
+  "headline_alternatives": [
+    "Hai litigato con un amico? Come chiarirsi senza peggiorare le cose in chat"
+  ],
+  "seo_title": "Hai litigato con un amico? Come chiarirsi senza peggiorare le cose in chat",
+  "excerpt": "Una guida pratica sulle incomprensioni, i messaggi scritti di fretta e il rispetto dei confini, senza formule magiche e senza inventare storie vere.",
+  "sources": [
+    {
+      "name": "UNICEF — Supporting teenagers with friendships",
+      "url": "https://www.unicef.org/parenting/child-care/supporting-your-teenager-friendships",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "note": "Grafica editoriale originale per l'anteprima locale; usare solo una fotografia effettivamente pertinente se disponibile con licenza verificata."
+  },
+  "body": "# Hai litigato con un amico? Come chiarirsi senza peggiorare le cose in chat\n\nUn messaggio lasciato in visualizzato, una battuta che suona male, un invito mancato: tra amici può bastare poco per iniziare una discussione. La chat rende tutto più veloce, ma non sempre più chiaro. Prima di cercare la frase perfetta per ottenere ragione, può aiutare chiedersi che cosa si vuole davvero: capire l’altro, spiegarsi o riprendere un rapporto che conta.\n\n## Non rispondere nel momento peggiore\n\nSe sei arrabbiato, una risposta immediata può trasformare una piccola incomprensione in un litigio più grande. Fare una pausa non è un gioco di potere: serve a ritrovare la lucidità.\n\nNon occorre sparire per giorni per punire l’altra persona. Basta un messaggio semplice: 'Vorrei parlarne con calma, ti scrivo più tardi'.\n\n## Descrivi il fatto, non giudicare la persona\n\nFrasi come 'non ti importa mai niente' o 'fai sempre così' rendono più difficile il confronto perché sembrano accuse generali. È più utile dire quale episodio ti ha ferito e perché.\n\nPer esempio: 'Quando hai raccontato quella cosa davanti agli altri mi sono sentito a disagio'. Non garantisce una risposta positiva, ma chiarisce il problema concreto.\n\n## Ascolta anche una versione diversa\n\nDue persone possono ricordare lo stesso momento in modi differenti. Chiedere 'Tu come l’hai vissuta?' lascia spazio a dettagli che una chat frettolosa aveva cancellato.\n\nChiarire non significa accettare qualsiasi comportamento. Se qualcuno continua a prenderti in giro o a violare un confine, puoi prendere le distanze.\n\n## Meglio vocale, chiamata o faccia a faccia?\n\nNon esiste un mezzo perfetto. Quando il tono è importante, una conversazione parlata può ridurre i fraintendimenti. Se invece hai bisogno di tempo per formulare un pensiero, scrivere può aiutare.\n\nEvita di condividere screenshot di conversazioni private soltanto per raccogliere alleati. Può compromettere ulteriormente la fiducia.\n\n## Quando chiedere aiuto\n\nSe un litigio si trasforma in minacce, ricatti o insulti ripetuti, non è più soltanto un malinteso da risolvere con una frase gentile. Parlarne con un adulto affidabile o con una persona capace di offrire supporto è una scelta sensata.\n\nL’amicizia non richiede di rinunciare al rispetto di sé. Un chiarimento riuscito può anche portare a stabilire confini nuovi.\n\n## Il punto di GENZONE\n\nUna notizia è utile quando permette di distinguere le informazioni confermate dalle interpretazioni. Per approfondire, apri la fonte ufficiale indicata nel testo e controlla le disponibilità aggiornate prima di condividere.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Contenuto originale per prova visiva SOLO LOCALWP. Notizie fondate sulle fonti ufficiali indicate, da ricontrollare prima del lancio pubblico.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  },
+  "editorial_art": {
+    "style": "genzone-pop-2026",
+    "motif": "heart",
+    "kind": "original_editorial_graphic_not_press_photo"
+  }
+}
