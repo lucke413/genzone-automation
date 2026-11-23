@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 from daily_issue import ROOT, approval, check, load
 from article_media import (photo_issues, media_issues, media_blocks, place_media_in_body)
 from article_recommendations import recommendation_cards
+from article_amazon import amazon_blocks
 
 ROME = ZoneInfo("Europe/Rome")
 MAX_PAGES = 50
@@ -333,6 +334,9 @@ def build_content(article, wp=None):
                 '<a href="' + html.escape(photo["source_page"], quote=True) +
                 '" target="_blank" rel="noopener noreferrer">fonte</a>' +
                 licence_link + '</small></p>')
+    # Approved Amazon product cards only: no prices or remote product photos.
+    if article.get("amazon"):
+        content += "\n" + amazon_blocks(article["amazon"])
     # Recommendations always appear at the very bottom, after photo credits.
     if article.get("recommendations"):
         content += "\n" + recommendation_cards(wp, article)
