@@ -38,6 +38,14 @@ try {
 
     $env:WP_URL = $site
     $env:WP_USER = $user
+    if (Test-Path (Join-Path $root "scripts\source_mentions.py")) {
+        Write-Host ""
+        $sourceChoice = Read-Host "Vuoi aggiungere i link discreti alle fonti nelle bozze locali? [s/N]"
+        if ($sourceChoice -in @("s", "S", "si", "Si", "SI")) {
+            & $python @prefix "scripts/source_mentions.py" "--apply"
+            if ($LASTEXITCODE -ne 0) { throw "Aggiornamento riferimenti alle fonti non riuscito." }
+        }
+    }
     & $python @prefix "scripts/localwp_polish_drafts.py" "--apply"
     if ($LASTEXITCODE -ne 0) {
         throw "Aggiornamento incompleto. Leggi l'errore sopra; nessuna pubblicazione prevista."
