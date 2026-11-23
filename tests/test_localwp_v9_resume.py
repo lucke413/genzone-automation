@@ -36,7 +36,7 @@ class FakeWP:
         self.next_id = 220
         self.timeout_slug = timeout_slug
         self.timeout_used = False
-        self.by_category = {name: [80 + i, 180 + i]
+        self.by_category = {id: [80 + i, 180 + i]
                             for i, (id, (name, child)) in enumerate(CATEGORY_TREE.items())}
         if published_four:
             for idx, id in enumerate(list(CATEGORY_TREE)[:4]):
