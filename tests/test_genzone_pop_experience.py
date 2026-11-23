@@ -49,6 +49,7 @@ class PopExperienceTests(unittest.TestCase):
         for source in (self.installer,self.workflow):
             self.assertIn("genzone-pop-experience-v14.php",source)
             self.assertIn("pop-experience.css",source)
+            self.assertIn("genzone-local-interactions.php",source)
         self.assertIn("do_shortcode('[gz_pop_battle]')",self.v13)
         self.assertIn("do_shortcode('[gz_love_match]')",self.v13)
 if __name__=="__main__":unittest.main()
