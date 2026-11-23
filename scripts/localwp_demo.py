@@ -14,7 +14,8 @@ from urllib.parse import urlsplit
 from urllib.request import Request
 
 from daily_issue import ROOT
-from localwp_publish import WordPress, site_root, build_content, slugify
+from localwp_publish import WordPress, build_content
+from article_media import checked_wp_media_url
 
 DEMO_SLUG = "genzone-demo-multimedia-privato"
 DEMO_FILES = (
@@ -37,11 +38,63 @@ def get_existing(wp):
     return None
 
 
+DEMO_MIMES = {
+    "image": {"image/png"},
+    "video": {"video/mp4"},
+    "audio": {"audio/x-wav", "audio/wav", "audio/wave", "audio/vnd.wave"},
+}
+
+
+def verify_demo_media(wp, item, file, expected):
+    """Require correct original filename, media kind, MIME and local uploads URL."""
+    if not isinstance(item, dict) or type(item.get("id")) is not int:
+        raise RuntimeError("WordPress did not return a media ID for " + file.name)
+    media_id = item["id"]
+    mime = item.get("mime_type")
+    if mime not in DEMO_MIMES[expected]:
+        raise RuntimeError(
+            "WordPress does not classify " + file.name + " as " + expected +
+            ": ID=" + str(media_id) +
+            " media_type=" + repr(item.get("media_type")) +
+            " mime_type=" + repr(mime) +
+            ". The file may already be uploaded; check Media Library.")
+    checked_wp_media_url(wp, item, expected, file.name)
+    return media_id
+
+
+def find_demo_media(wp, file, expected):
+    """Resume interrupted test using EXACT existing WordPress demo filenames."""
+    result, headers = wp.request(
+        "media", {"search": file.stem, "context": "edit", "per_page": 100})
+    if not isinstance(result, list):
+        raise RuntimeError("WordPress media search did not return a list")
+    if int(headers.get("X-WP-TotalPages", "1")) > 1:
+        raise RuntimeError("WordPress media search incomplete; aborting to avoid duplicates")
+    matches = []
+    for item in result:
+        if not isinstance(item, dict):
+            continue
+        url = item.get("source_url") or ""
+        if isinstance(url, str) and urlsplit(url).path.rsplit("/", 1)[-1] == file.name:
+            matches.append(item)
+    if len(matches) > 1:
+        raise RuntimeError("Several demo media files have the same name: " + file.name +
+                           ". Resolve duplicates in WordPress Media Library first.")
+    if matches:
+        # Re-read canonical media record before using its ID.
+        media_id = matches[0].get("id")
+        if type(media_id) is not int:
+            raise RuntimeError("WordPress media search returned invalid ID for " + file.name)
+        detail, _ = wp.request("media/" + str(media_id), {"context": "edit"})
+        if detail.get("id") != media_id:
+            raise RuntimeError("Media ID changed while resuming test")
+        return verify_demo_media(wp, detail, file, expected)
+    return None
+
+
 def upload_demo_file(wp, file, expected):
     mime, _ = mimetypes.guess_type(str(file))
-    if mime is None or (expected == "image" and mime != "image/png") or (
-        expected == "video" and mime != "video/mp4") or (
-        expected == "audio" and mime not in ("audio/x-wav", "audio/wav")):
+    if mime not in DEMO_MIMES[expected]:
         raise RuntimeError("Unexpected demo media MIME: " + str(file))
     if not file.is_file() or file.stat().st_size > 2_000_000:
         raise RuntimeError("Missing or oversized multimedia demo asset: " + file.name)
@@ -67,11 +120,15 @@ def upload_demo_file(wp, file, expected):
                            ": " + message) from exc
     except URLError as exc:
         raise RuntimeError("Local WordPress media upload connection failed") from exc
-    if (not isinstance(result, dict) or
-        type(result.get("id")) is not int or result.get("media_type") != expected):
-        raise RuntimeError("WordPress did not confirm uploaded demo " + file.name)
-    # The media renderer performs an independent local-origin URL check.
-    return result["id"]
+    if not isinstance(result, dict) or type(result.get("id")) is not int:
+        raise RuntimeError("WordPress did not confirm media upload ID: " + file.name)
+    # The POST has already created a file. Read the saved media metadata,
+    # do not retry a failed type check by uploading again.
+    media_id = result["id"]
+    detail, _ = wp.request("media/" + str(media_id), {"context": "edit"})
+    if detail.get("id") != media_id:
+        raise RuntimeError("Uploaded media ID differs from saved record " + file.name)
+    return verify_demo_media(wp, detail, file, expected)
 
 
 def licensed(media_id, source, **fields):
@@ -156,7 +213,7 @@ def create_demo(wp, assets, apply=False, ask=input):
                                ". Extract the complete ZIP first.")
     wp.prepare_categories(["Lifestyle"], offer_create=False)
     print("Solo test: 3 immagini originali, 2 video (uno verticale), 1 audio.")
-    print("Verranno caricati nella Media Library del sito locale e poi collegati")
+    print("Verranno RIUTILIZZATI se gia presenti, o caricati se mancanti, nella Media Library")
     print("a UNA nuova bozza. Nessun articolo esistente verrà modificato.")
     if not apply:
         print("ANTEPRIMA: nessuna modifica. Usa --apply per chiedere conferma.")
@@ -167,8 +224,13 @@ def create_demo(wp, assets, apply=False, ask=input):
         return None
     ids = {}
     for key, file, kind in files:
-        ids[key] = upload_demo_file(wp, file, kind)
-        print("UPLOADED DEMO MEDIA", key, ids[key])
+        previous = find_demo_media(wp, file, kind)
+        if previous is not None:
+            ids[key] = previous
+            print("REUSED DEMO MEDIA", key, ids[key])
+        else:
+            ids[key] = upload_demo_file(wp, file, kind)
+            print("UPLOADED DEMO MEDIA", key, ids[key])
     article = article_for_demo(wp, ids)
     category_id = wp.category_id("Lifestyle")
     payload = {
