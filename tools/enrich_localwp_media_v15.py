@@ -60,7 +60,10 @@ def commons_photo(meta,subject):
     info=pages[0]["imageinfo"][0]
     license_name=re.sub(r"\s+"," ",info.get("extmetadata",{}).get("LicenseShortName",{}).get("value","")).strip()
     expected=meta.get("license")
-    if expected not in ACCEPTED or license_name.casefold().replace("-"," ")!=expected.casefold().replace("-"," "):
+    normalize=lambda value: re.sub(r"[^a-z0-9]","",str(value).casefold())
+    equal=(normalize(license_name)==normalize(expected) or
+           (expected=="CC0 1.0" and normalize(license_name) in ("cc0","cczero","cc01")))
+    if expected not in ACCEPTED or not equal:
         raise ValueError("Commons license mismatch: "+title+" ("+license_name+")")
     photo_url=info.get("url","")
     if (urlsplit(photo_url).scheme!="https" or
