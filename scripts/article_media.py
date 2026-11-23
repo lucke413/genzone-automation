@@ -288,9 +288,18 @@ def media_markup(wp, item):
                "audio_clip": "audio", "video_file": "video"}[kind]
         url = safe_local_media_url(wp, item, typ)
         if kind == "inline_image":
-            caption = ('<figcaption>' + esc(item.get("caption", "")) +
-                       (" " if item.get("caption") else "") + attribution(item) +
-                       '</figcaption>')
+            # Clean editorial look: no descriptive caption by default.
+            # Attribution still appears where the reuse licence requires it.
+            lic = str(item.get("licence", "")).lower()
+            credit_required = not (lic.startswith("cc0") or "pubblico dominio" in lic or
+                                   "public domain" in lic)
+            caption_parts = []
+            if item.get("show_caption") is True and item.get("caption"):
+                caption_parts.append(esc(item["caption"]))
+            if credit_required:
+                caption_parts.append(attribution(item))
+            caption = ('<figcaption style="font-size:.76em;opacity:.8">' +
+                       ' · '.join(caption_parts) + '</figcaption>') if caption_parts else ""
             return ('<figure class="genzone-media genzone-photo" style="margin:1.7em 0">'
                     '<img loading="lazy" decoding="async" src="' + esc(url) +
                     '" alt="' + esc(item["alt"]) + '" style="width:100%;height:auto;'
@@ -327,6 +336,9 @@ def media_markup(wp, item):
     word = "Scopri" if kind == "official_social_post" else "Guarda" if kind == "official_video" else "Ascolta"
     embed = ""
     if kind in ("official_video", "official_social_post") and item.get("display") == "embed":
+        # The official post permalink is always used as the click-through.
+        # A platform may refuse embeds in the visitor's browser; never substitute
+        # a different post or silently redirect to a profile/feed.
         embed = click_to_load_player(item)
     # The official source remains linked in case external embedding is refused
     # by a platform or WordPress filters srcdoc.
