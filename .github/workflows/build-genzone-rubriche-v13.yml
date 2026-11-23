@@ -17,6 +17,7 @@ on:
       - tests/wp_pop_v14_smoke.php
       - tests/test_genzone_pop_experience.py
       - tests/test_genzone_article_media_v15.py
+      - tools/enrich_localwp_media_v15.py
       - docs/GENZONE-V13-RUBRICHE.md
       - README.md
       - .github/workflows/build-genzone-rubriche-v13.yml
@@ -48,6 +49,8 @@ jobs:
         run: |
           php tests/wp_v13_rubric_smoke.php
           php tests/wp_pop_v14_smoke.php
+      - name: Verifica sorgente importer fotografico
+        run: python -m py_compile tools/enrich_localwp_media_v15.py
       - name: Verifica Javascript
         run: |
           node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
@@ -82,6 +85,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p package/tools package/files/wordpress/mu-plugins/genzone-v13-assets
+          cp tools/enrich_localwp_media_v15.py package/tools/
           cp tools/installa-genzone-rubriche-v13.ps1 package/tools/
           cp INSTALLA-GENZONE-RUBRICHE-v13.cmd package/
           cp wordpress/mu-plugins/genzone-rubriche-v13.php package/files/wordpress/mu-plugins/
