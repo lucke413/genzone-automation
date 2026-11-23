@@ -246,6 +246,25 @@ def eligible(directory, rules, mode):
                 continue
         yield article
 
+def build_content(article):
+    """Post HTML with safe inline accents and original source links."""
+    content = render(article["body"])
+    links = []
+    for source in article["sources"]:
+        if source.get("url"):
+            url = source["url"]
+            target = urlsplit(url)
+            if target.scheme != "https" or not target.hostname:
+                raise RuntimeError("Invalid source link")
+            links.append(
+                '<li><a href="' + html.escape(url, quote=True) +
+                '" rel="noopener noreferrer">' +
+                html.escape(source["name"]) + '</a></li>')
+    if links:
+        content += "\n<h2>Fonti</h2><ul>" + "".join(links) + "</ul>"
+    return content
+
+
 def publish_one(wp, article, day, daily_count, limit, mode):
     slug = slugify(article["id"])
     if not slug:
@@ -264,20 +283,9 @@ def publish_one(wp, article, day, daily_count, limit, mode):
         print("Daily limit reached:", limit)
         return daily_count
     category_id = wp.category_id(article["category"])
-    data = {"title": article["headline"], "slug": slug, "content": render(article["body"]),
+    data = {"title": article["headline"], "slug": slug, "content": build_content(article),
             "excerpt": article["excerpt"], "categories": [category_id],
             "status": "draft" if mode == "draft" else "publish"}
-    # Deliberately do not download or attach third-party photos.
-    # Keep original source citations visible to readers.
-    links = []
-    for s in article["sources"]:
-        if s.get("url"):
-            u = urlsplit(s["url"])
-            if u.scheme != "https" or not u.hostname:
-                raise RuntimeError("Invalid source link")
-            links.append(f'<li><a href="{html.escape(s["url"], quote=True)}" rel="noopener noreferrer">{html.escape(s["name"])}</a></li>')
-    if links:
-        data["content"] += "\n<h2>Fonti</h2><ul>" + "".join(links) + "</ul>"
     result, _ = wp.request("posts", payload=data)
     if not result.get("id") or result.get("status") != data["status"]:
         raise RuntimeError("WordPress did not confirm requested status")
