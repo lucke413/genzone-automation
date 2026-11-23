@@ -1,0 +1,119 @@
+{
+  "version": 16,
+  "brand": "GENZONE",
+  "reference": "Webboh editorial logic; do not copy text, images, CSS or layout",
+  "language": "it-IT",
+  "timezone": "Europe/Rome",
+  "sections": [
+    {
+      "key": "vip_coppie",
+      "label": "VIP, coppie, flirt e indizi social",
+      "target_share": 0.3,
+      "examples": [
+        "coppie nate nei talent",
+        "dichiarazioni ufficiali",
+        "flirt confermati e smentite"
+      ]
+    },
+    {
+      "key": "reality_tv",
+      "label": "Amici, reality e programmi TV",
+      "target_share": 0.25,
+      "examples": [
+        "cosa è successo in puntata",
+        "momenti social",
+        "eliminazioni confermate"
+      ]
+    },
+    {
+      "key": "creator",
+      "label": "TikToker, creator e trend social",
+      "target_share": 0.2,
+      "examples": [
+        "post ufficiali",
+        "collaborazioni",
+        "discussioni pubbliche contestualizzate"
+      ]
+    },
+    {
+      "key": "musica",
+      "label": "Musica, cantanti e concerti",
+      "target_share": 0.1,
+      "examples": [
+        "uscite ufficiali",
+        "interviste",
+        "concerti annunciati"
+      ]
+    },
+    {
+      "key": "relazioni",
+      "label": "Amore, amicizia e consigli",
+      "target_share": 0.1,
+      "examples": [
+        "consigli pratici e non medicali",
+        "situazioni comuni",
+        "quiz del giorno"
+      ]
+    },
+    {
+      "key": "altro",
+      "label": "Cinema, serie, curiosità e tech giovane",
+      "target_share": 0.05,
+      "examples": [
+        "novità realmente rilevanti"
+      ]
+    }
+  ],
+  "headline_rules": [
+    "personaggio/programma subito riconoscibile",
+    "annuncio o domanda con una risposta verificabile",
+    "niente fatti inventati o coppie attribuite per semplici like",
+    "massimo una domanda nel titolo",
+    "evitare titoli generici ripetitivi",
+    "indicare quando una voce è non confermata"
+  ],
+  "article_blocks": [
+    "titolo originale",
+    "foto di copertina reale e autorizzata",
+    "sottotitolo chiaro",
+    "data e tempo trascorso",
+    "due o più paragrafi originali e fatti separati dalle ipotesi",
+    "una seconda foto solo con diritti verificati",
+    "post o Reel ufficiale quando disponibile",
+    "audio/intervista soltanto se pertinente e autorizzata",
+    "leggi anche interno",
+    "Amazon soltanto se davvero contestuale e con dichiarazione affiliazione",
+    "fonti e licenze"
+  ],
+  "media": {
+    "cover_required_for_release": true,
+    "licensed_photo_only": true,
+    "avoid_generic_abstract_thumbnails": true,
+    "official_embeds_only": true,
+    "embed_requires_exact_story_match": true,
+    "allow_missing_unavailable_optional_media": true,
+    "never_fabricate_video_audio_or_price": true
+  },
+  "publication": {
+    "workflow": "review_then_localwp_publish",
+    "start_empty_after_confirmed_reset": true,
+    "do_not_publish_if_required_media_missing": true,
+    "retain_archive_after_relaunch": true,
+    "daily_max": 6,
+    "ready_before_publish": true
+  },
+  "rubrics": [
+    "Quiz",
+    "POP LOVE",
+    "POP BATTLE",
+    "Oroscopo",
+    "Love Match",
+    "Poster periodici",
+    "Compleanni"
+  ],
+  "ads": {
+    "show_only_approved_provider": true,
+    "empty_to_visitors": true,
+    "admin_preview": true
+  }
+}
