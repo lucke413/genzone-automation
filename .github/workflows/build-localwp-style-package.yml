@@ -1,0 +1,43 @@
+name: Pacchetto aggiornamento grafica bozze GENZONE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/localwp_publish.py
+      - scripts/localwp_polish_drafts.py
+      - tools/localwp-polish.ps1
+      - AGGIORNA-GRAFICA-BOZZE.cmd
+      - tools/install-style-package.ps1
+      - INSTALLA-STILE-BOZZE.cmd
+      - .github/workflows/build-localwp-style-package.yml
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifica rendering, import e protezione bozze
+        run: python -m unittest discover -s tests -v
+      - name: Prepara patch installabile
+        shell: bash
+        run: |
+          mkdir -p package/files/scripts package/files/tools package/tools
+          cp scripts/localwp_publish.py scripts/localwp_polish_drafts.py package/files/scripts/
+          cp tools/localwp-polish.ps1 package/files/tools/
+          cp AGGIORNA-GRAFICA-BOZZE.cmd package/files/
+          cp tools/install-style-package.ps1 package/tools/
+          cp INSTALLA-STILE-BOZZE.cmd package/
+      - name: Pubblica pacchetto pronto per Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-STILE-BOZZE-v4
+          path: package/
+          retention-days: 30
