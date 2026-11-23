@@ -21,6 +21,12 @@ function is_active_sidebar($id) { return false; }
 function apply_filters($name,$default,$position) { return $default; }
 function get_category_link($term) { return '/category/' . $term->slug . '/'; }
 function do_shortcode($text) { return $text; }
+// Simulated WordPress authentication for ad-placement visibility tests.
+$GLOBALS['gzpop_mock_logged_in'] = false;
+$GLOBALS['gzpop_mock_admin'] = false;
+function is_user_logged_in() { return $GLOBALS['gzpop_mock_logged_in']; }
+function current_user_can($capability) { return $capability === 'manage_options' && $GLOBALS['gzpop_mock_admin']; }
+function wp_kses_post($markup) { return $markup; }
 
 require dirname(__DIR__).'/wordpress/mu-plugins/genzone-pop-experience-v14.php';
 
@@ -45,4 +51,16 @@ if (gzpop_verified_video_url('https://notyoutube.com/watch?v=abc') !== '' ||
     gzpop_verified_video_url('https://www.youtube.com/watch?v=abc') === '') {
   fwrite(STDERR,"Video URL allowlist failure\n"); exit(1);
 }
-echo "POP COMPONENTS RENDERED, ADS EMPTY, VIDEOS ALLOWLISTED\n";
+// Visitors and non-admin accounts never see empty advertising placeholders.
+$GLOBALS['gzpop_mock_logged_in'] = true;
+if (gzpop_ad_shortcode(array('position'=>'top')) !== '') {
+  fwrite(STDERR, "Non-admin must not see advertising placeholders\n"); exit(1);
+}
+// Admins see the explicit preview, not an invented advertisement.
+$GLOBALS['gzpop_mock_admin'] = true;
+$preview = gzpop_ad_shortcode(array('position'=>'top'));
+if (strpos($preview,'ANTEPRIMA REDAZIONE') === false ||
+    strpos($preview,'Leaderboard / testata') === false) {
+  fwrite(STDERR,"Admin ad preview not rendered\n"); exit(1);
+}
+echo "POP COMPONENTS RENDERED, AD ACCESS CHECKS PASS, VIDEOS ALLOWLISTED\n";
