@@ -1,0 +1,40 @@
+name: GENZONE FIX video MP4 e ripresa demo LocalWP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/localwp_demo.py
+      - scripts/article_media.py
+      - tests/test_localwp_demo.py
+      - tools/install-media-test-resume.ps1
+      - INSTALLA-FIX-TEST-VIDEO.cmd
+      - .github/workflows/fix-localwp-media-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifica test editoriali e ripresa media
+        run: python -m unittest discover -s tests -v
+      - name: Prepara pacchetto correttivo Windows
+        shell: bash
+        run: |
+          mkdir -p package/files/scripts package/tools
+          cp scripts/localwp_demo.py scripts/article_media.py package/files/scripts/
+          cp tools/install-media-test-resume.ps1 package/tools/
+          cp INSTALLA-FIX-TEST-VIDEO.cmd package/
+      - name: Pubblica pacchetto
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-FIX-VIDEO-MP4-RIPRESA-v7
+          path: package/
+          retention-days: 30
