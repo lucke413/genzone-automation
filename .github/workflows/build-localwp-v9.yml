@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - scripts/localwp_v9_apply.py
+      - scripts/localwp_live_showcase.py
       - scripts/article_media.py
       - scripts/localwp_publish.py
       - content/localwp_showcase_additions/**
@@ -43,7 +44,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p package/files/scripts package/files/config package/files/content/drafts package/files/content/localwp_showcase_additions package/files/tools package/tools package/wordpress/mu-plugins
-          cp scripts/localwp_v9_apply.py scripts/article_media.py scripts/localwp_publish.py package/files/scripts/
+          cp scripts/localwp_v9_apply.py scripts/localwp_live_showcase.py scripts/article_media.py scripts/localwp_publish.py package/files/scripts/
           cp config/localwp_real_media_2026-11-23.json config/media_policy.json package/files/config/
           cp content/drafts/samurai-jay-isobel-amici-coppia-maria-2026.json content/drafts/the-body-top10-netflix-novembre-2026.json content/drafts/playlist-concerto-preparazione.json package/files/content/drafts/
           cp content/localwp_showcase_additions/*.json package/files/content/localwp_showcase_additions/
