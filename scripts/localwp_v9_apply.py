@@ -236,7 +236,7 @@ def categories_page(wp):
         if not slug.startswith("genzone-"):
             continue
         parent = parent_by_id.get(category.get("parent"))
-        if not parent or slugify(parent.get("name", "")) not in names:
+        if not parent or slugify(html.unescape(str(parent.get("name", "")))) not in names:
             continue
         link = str(category.get("link", ""))
         url = urlsplit(link)
