@@ -28,6 +28,7 @@ try {
         "wordpress\mu-plugins\genzone-pop-experience-v14.php",
         "wordpress\mu-plugins\genzone-media-editor-v15.php",
         "wordpress\mu-plugins\genzone-v16-amazon.php",
+        "wordpress\mu-plugins\genzone-v17-magazine-style.php",
         "wordpress\mu-plugins\genzone-v13-assets\article-media.css",
         "wordpress\mu-plugins\genzone-v13-assets\article-media.js",
         "wordpress\mu-plugins\genzone-local-interactions.php",
