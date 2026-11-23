@@ -113,3 +113,10 @@
   .gz13-feature::before{opacity:.4}
 }
 @media(prefers-reduced-motion:reduce){.gz13-feature .gz13-action{transition:none}}
+
+/* Reader letters: clearly separated, responsive public archive when editorially approved. */
+.gz13-public-letters { margin-top: 2rem; display: grid; gap: 1rem; }
+.gz13-public-letters h3 { margin-bottom: .3rem; }
+.gz13-reader-letter { padding: 1.2rem; border-radius: 16px; border: 1px solid rgba(148,60,211,.25); background: rgba(245,239,255,.7); overflow-wrap: anywhere; }
+.gz13-reader-letter p { margin: .35rem 0; white-space: pre-line; }
+.gz13-reader-letter strong { color: #7021a3; }
