@@ -283,8 +283,8 @@ def refuse_media_regression(existing_post, proposed_content, proposed_featured_m
             "BLOCCATO: copertina WordPress esistente non presente nel nuovo "
             "articolo. Il sistema non può rimuoverla automaticamente.")
     for tag in ("img", "video", "audio", "iframe"):
-        before = len(re.findall(r"<" + tag + r"\\b", old_html, flags=re.I))
-        after = len(re.findall(r"<" + tag + r"\\b", new_html, flags=re.I))
+        before = len(re.findall(r"<" + tag + r"\b", old_html, flags=re.I))
+        after = len(re.findall(r"<" + tag + r"\b", new_html, flags=re.I))
         if before > after:
             raise RuntimeError(
                 "BLOCCATO: il nuovo articolo eliminerebbe " + str(before - after) +
