@@ -169,7 +169,7 @@ function gzmedia_append_article_media($content) {
     // Link first; YouTube/Vimeo embed is click-to-load, Instagram/TikTok use official post links.
     $host=strtolower((string)wp_parse_url($url,PHP_URL_HOST));
     $frame='';
-    if (in_array($host,array('youtube.com','www.youtube.com','youtu.be','vimeo.com','www.vimeo.com'),true)) {
+    if (in_array($host,array('youtube.com','www.youtube.com','youtu.be','vimeo.com','www.vimeo.com','instagram.com','www.instagram.com','tiktok.com','www.tiktok.com'),true)) {
         $frame='<div class="gzmedia-frame" data-gzmedia-embed="'.esc_attr($url).'">' .
           '<button type="button" class="gzmedia-play">▶ Riproduci il video ufficiale</button></div>';
     }
