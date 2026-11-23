@@ -1,5 +1,24 @@
 # GENZONE — Magazine pop e redazione automatizzata
 
+## RUBRICHE INTERATTIVE: V13 (addon sicuro per LocalWP)
+
+**Plugin ufficiale v13**, senza modificare gli articoli V12:
+- Quiz del giorno con risultati originali, senza login.
+- Oroscopo nella **categoria già esistente** `oroscopo` (12 segni, 4 temi).
+- Posta del cuore: lettere anonime registrate come **private** in WordPress.
+- Poster e wallpaper: cinque grafiche PNG originali scaricabili, incluso A4 300 DPI.
+- Compleanni: solo date documentate, ricerca per persona e giorno.
+
+**Come installare:** workflow `GENZONE v13 - quiz oroscopo posta compleanni wallpaper` →
+scaricare `GENZONE-V13-RUBRICHE-INTERATTIVE-LOCALWP.zip` →
+estrarre e avviare **INSTALLA-GENZONE-RUBRICHE-v13.cmd**.
+
+Utilizza le categorie preesistenti di `popzine` (nessuna categoria nuova), non
+cancella sondaggi, immagini o articoli. L'esito grafico va controllato
+nel browser del proprio LocalWP. Documentazione: [GENZONE V13](docs/GENZONE-V13-RUBRICHE.md).
+
+---
+
 ## VERSIONE LOCALE ATTUALE: V12 STABILE (23 novembre 2026)
 
 **Unico percorso di installazione consigliato per LocalWP:** GitHub Actions
