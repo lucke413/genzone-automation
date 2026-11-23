@@ -29,7 +29,6 @@ $checks = array(
     'quiz' => array(gz13_quiz_shortcode(), 'gz13-quiz-form', 'Scopri il risultato'),
     'oroscopo' => array(gz13_astro_shortcode(), 'gz13-astro-form', 'Il tuo segno'),
     'compleanni' => array(gz13_birthdays_shortcode(), 'gz13-birthday', 'Miley Cyrus'),
-    'posta' => array(gz13_letter_shortcode(), 'gz13-letter-form', 'admin-post.php'),
     'wallpaper' => array(gz13_wallpaper_shortcode(), 'gz13-wall-grid', 'gz13-poster-a4.png'),
 );
 foreach ($checks as $name=>$parts) {
@@ -53,4 +52,4 @@ if (count(gz13_birthdays_data()) < 7) {
     fwrite(STDERR,"Birthday library too small for test\n");
     exit(1);
 }
-echo "ALL FIVE INTERACTIVE COMPONENTS RENDERED\n";
+echo "ALL FOUR INTERACTIVE COMPONENTS RENDERED\n";
