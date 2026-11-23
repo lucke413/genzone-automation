@@ -1,5 +1,21 @@
 # GENZONE V13 — Rubriche interattive sul WordPress locale
 
+## Evoluzione POP — 23 novembre 2026
+
+Il pacchetto V13 ora include anche il modulo **POP Experience**, senza pubblicazione online e senza cancellare vecchi contenuti.
+
+- **POP LOVE**: shortcode `[gz_pop_love]`. Elenca fino a 6 articoli WordPress pubblicati nella categoria esistente `amore-vita` (fallback `people-gossip`); nessuna notizia inventata. Il tema deve mostrare la descrizione dell'archivio perché il modulo venga visualizzato automaticamente lì.
+- **POP BATTLE**: shortcode `[gz_pop_battle]`. Tre argomenti di voto a rotazione giornaliera, con voti reali e conteggi conservati separatamente per argomento. Integrato nella rubrica Quiz. La rotazione **non** azzera i voti e non garantisce un nuovo sondaggio inedito ogni giorno.
+- **LOVE MATCH**: shortcode `[gz_love_match]`. Gioco locale tra due segni zodiacali, integrato nell'oroscopo, non scientifico, senza raccolta di dati.
+- **Pubblicità**: shortcode `[gz_ad_slot position="top"]`, `inline`, `sidebar`, `mobile`. Le zone rimangono invisibili fino a quando un filtro amministrativo `gzpop_ad_markup` fornisce markup autorizzato. Nessun annuncio di prova e nessuno script di terzi incluso.
+- **Grafica**: CSS responsive `pop-experience.css`, animazioni hover leggere e rispetto di `prefers-reduced-motion`.
+- **Posta del cuore ritirata**: rimosso il modulo pubblico. La vecchia categoria/voce homepage eventualmente definita nel tema WordPress locale va rimossa anche nel tema: questa versione non elimina pagine, categorie o lettere storiche.
+
+Questi componenti sono pronti **nel codice del repository**, non confermano il funzionamento nel LocalWP dell'utente finché non viene creato e installato un nuovo artefatto del workflow, seguito da un test visivo. La raccolta quotidiana di nuovi articoli, la licenza delle foto VIP, gli embed video e la rotazione di nuovi poster restano interventi editoriali separati.
+
+---
+
+
 **Obiettivo:** rendere finalmente utilizzabili le rubriche già presenti nella homepage di `popzine`, senza creare categorie duplicate o modificare i venti articoli.
 
 ## Funzioni realizzate
