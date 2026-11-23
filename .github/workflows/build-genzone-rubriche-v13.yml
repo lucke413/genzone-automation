@@ -6,6 +6,7 @@ on:
     paths:
       - wordpress/mu-plugins/genzone-rubriche-v13.php
       - wordpress/mu-plugins/genzone-pop-experience-v14.php
+      - wordpress/mu-plugins/genzone-local-interactions.php
       - wordpress/mu-plugins/genzone-v13-assets/**
       - tools/render_genzone_wallpapers_v13.py
       - tools/installa-genzone-rubriche-v13.ps1
@@ -80,6 +81,7 @@ jobs:
           cp INSTALLA-GENZONE-RUBRICHE-v13.cmd package/
           cp wordpress/mu-plugins/genzone-rubriche-v13.php package/files/wordpress/mu-plugins/
           cp wordpress/mu-plugins/genzone-pop-experience-v14.php package/files/wordpress/mu-plugins/
+          cp wordpress/mu-plugins/genzone-local-interactions.php package/files/wordpress/mu-plugins/
           cp wordpress/mu-plugins/genzone-v13-assets/pop-experience.css package/files/wordpress/mu-plugins/genzone-v13-assets/
           cp wordpress/mu-plugins/genzone-v13-assets/rubriche.css package/files/wordpress/mu-plugins/genzone-v13-assets/
           cp wordpress/mu-plugins/genzone-v13-assets/rubriche.js package/files/wordpress/mu-plugins/genzone-v13-assets/
