@@ -15,6 +15,7 @@ on:
       - tests/test_genzone_rubriche_v13.py
       - tests/wp_v13_rubric_smoke.php
       - tests/wp_pop_v14_smoke.php
+      - tests/wp_media_audit_v15_smoke.php
       - tests/test_genzone_pop_experience.py
       - tests/test_genzone_article_media_v15.py
       - tests/test_genzone_media_ingest_v15.py
@@ -50,6 +51,7 @@ jobs:
         run: |
           php tests/wp_v13_rubric_smoke.php
           php tests/wp_pop_v14_smoke.php
+          php tests/wp_media_audit_v15_smoke.php
       - name: Verifica sorgente importer fotografico
         run: python -m py_compile tools/enrich_localwp_media_v15.py
       - name: Verifica Javascript
