@@ -224,6 +224,12 @@ function gzmedia_inventory_item($post) {
     );
 }
 
+/** Protect exported spreadsheet users against CSV formula injection in post titles. */
+function gzmedia_csv_safe($value) {
+    $value=(string)$value;
+    return preg_match('/^[\\s]*[=+@-]/u',$value) ? "'" . $value : $value;
+}
+
 /** Private, read-only CSV inventory to make bulk editorial research possible. */
 function gzmedia_export_inventory() {
     if (!current_user_can('edit_posts')) { wp_die('Accesso non autorizzato.'); }
@@ -242,7 +248,7 @@ function gzmedia_export_inventory() {
            'posts_per_page'=>100,'paged'=>$page,'orderby'=>'ID','order'=>'ASC'));
         foreach ($q->posts as $post) {
             $item=gzmedia_inventory_item($post);
-            fputcsv($stream,array($item['id'],$item['slug'],$item['title'],
+            fputcsv($stream,array($item['id'],$item['slug'],gzmedia_csv_safe($item['title']),
               $item['date'],$item['status'],$item['thumbnail_id'],
               $item['cover'],$item['inline'],$item['video']));
         }
