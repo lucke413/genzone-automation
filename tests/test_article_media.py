@@ -137,7 +137,7 @@ class MediaTests(unittest.TestCase):
         self.assertIn('rel="noopener noreferrer"', html)
         self.assertNotIn("<iframe", html)
         self.assertNotIn("autoplay", html)
-        self.assertLess(html.index("Testo secondo"), html.index("genzone-photo"))
+        self.assertLess(html.index("genzone-photo"), html.index("Testo secondo"))
 
     def test_media_url_must_be_on_same_local_site(self):
         class EvilWP(self.FakeWP):
