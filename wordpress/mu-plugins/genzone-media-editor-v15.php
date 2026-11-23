@@ -30,7 +30,8 @@ function gzmedia_editor_box($post) {
        $value=get_post_meta($post->ID,'_gzmedia_'.$key,true);
        echo '<p><label for="gzmedia-'.esc_attr($key).'"><strong>'.esc_html($label).
             '</strong></label><br><input class="widefat" type="text" id="gzmedia-'.esc_attr($key).
-            '" name="gzmedia_'.esc_attr($key).'" value="'.esc_attr($value).'"></p>';
+            '" name="gzmedia_'.esc_attr($key).'" value="'.esc_attr($value).'">' .
+            (in_array($key,array('cover','inline'),true) ? '<button type="button" class="button gzmedia-select" data-target="gzmedia-'.esc_attr($key).'">Scegli dalla Libreria Media</button>' : '') . '</p>';
     }
     $approved=get_post_meta($post->ID,'_gzmedia_approved',true)==='yes';
     echo '<p><label><input type="checkbox" name="gzmedia_approved" value="yes" ' .
@@ -38,6 +39,31 @@ function gzmedia_editor_box($post) {
     echo '<p><small>La conferma si applica solo ai media caricati e documentati. ' .
          'Se manca un elemento richiesto, la nuova copertina o il nuovo contenuto non viene pubblicato.</small></p>';
 }
+
+function gzmedia_admin_picker($hook) {
+    if (!in_array($hook,array('post.php','post-new.php'),true)) return;
+    $screen=get_current_screen();
+    if (!$screen || $screen->post_type!=='post') return;
+    wp_enqueue_media();
+    add_action('admin_footer',static function () { ?>
+<script>
+(function(){
+ document.querySelectorAll('.gzmedia-select').forEach(button=>{
+  button.addEventListener('click',()=>{
+   if(!window.wp || !wp.media)return;
+   const field=document.getElementById(button.dataset.target);if(!field)return;
+   const dialog=wp.media({title:'Scegli una fotografia con diritti verificati',
+      button:{text:'Usa questa fotografia'},multiple:false,library:{type:'image'}});
+   dialog.on('select',()=>{const asset=dialog.state().get('selection').first();
+      if(asset)field.value=String(asset.get('id'));});
+   dialog.open();
+  });
+ });
+})();
+</script>
+<?php });
+}
+add_action('admin_enqueue_scripts','gzmedia_admin_picker');
 
 function gzmedia_safe_official_url($url) {
     $parts=wp_parse_url((string)$url);
@@ -94,6 +120,12 @@ function gzmedia_save($post_id) {
     }
     $confirmed=isset($_POST['gzmedia_approved']) && $_POST['gzmedia_approved']==='yes';
     update_post_meta($post_id,'_gzmedia_approved',$confirmed?'yes':'no');
+    // Only an explicit, rights-confirmed decision may change WordPress featured media.
+    // Keep existing photo and original file unless a new valid image is supplied.
+    if ($confirmed && gzmedia_approved($post_id)) {
+        $cover=gzmedia_valid_attachment(get_post_meta($post_id,'_gzmedia_cover',true));
+        if ($cover) { set_post_thumbnail($post_id,$cover); }
+    }
 }
 add_action('save_post_post','gzmedia_save');
 
