@@ -37,6 +37,18 @@ class ArticleMediaUX(unittest.TestCase):
         self.assertIn("++$count===2",self.php)
         self.assertIn("data-gzmedia-inline",self.php)
         self.assertIn("@media",self.css) if "@media" in self.css else self.assertIn("max-width",self.css)
+    def test_audit_detects_legacy_wordpress_media_and_exports_csv(self):
+        for requirement in ("function gzmedia_inventory_item($post)",
+                            "get_post_thumbnail_id($id)",
+                            "$post->post_content",
+                            "Immagine presente · diritti da verificare",
+                            "Embed presente · pertinenza da verificare",
+                            "Link social presente · da verificare",
+                            "function gzmedia_export_inventory()",
+                            "check_admin_referer('gzmedia_export_inventory')",
+                            "admin_post_gzmedia_export_inventory",
+                            "post_id','slug','titolo"):
+            self.assertIn(requirement,self.php)
     def test_authenticated_media_automation(self):
         self.assertIn("register_rest_route('genzone/v1'",self.php)
         self.assertIn("current_user_can('edit_post'",self.php)
