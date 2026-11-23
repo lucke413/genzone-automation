@@ -204,7 +204,8 @@ def deduplicate(items: list[dict], previous_ids: set[str]) -> list[dict]:
 
 def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None = None,
                   *, at: datetime | None = None, pool_limit: int = MAX_SELECTION,
-                  per_category_limit: int = MAX_PER_CATEGORY) -> tuple[list[dict], dict, dict]:
+                  per_category_limit: int = MAX_PER_CATEGORY,
+                  research_mode: bool = False) -> tuple[list[dict], dict, dict]:
     at = at or now_utc()
     previous = previous if isinstance(previous, dict) else {}
     history = previous.get("seen", {})
@@ -239,7 +240,9 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
                 continue
             canon = canonical_url(link)
             id_ = make_id(canon)
-            if id_ in active:
+            # In research mode, an investigated lead remains eligible until editorial
+            # publication; "seen" does not mean published or rights-cleared.
+            if not research_mode and id_ in active:
                 dropped["already_seen"] += 1
                 continue
             candidates.append({
@@ -274,7 +277,8 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
             per_category[category] = per_category.get(category, 0) + 1
             item.pop("url_key")
             queue.append(item)
-            active[item["id"]] = at.isoformat()
+            if not research_mode:
+                active[item["id"]] = at.isoformat()
         if len(queue) >= pool_limit or not available:
             break
     # Tratta ID storici come un insieme persistente, con pruning temporale.
@@ -282,6 +286,7 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
     report = {"generated_at": at.isoformat(), "fetched_sources": len(sources),
               "candidates": len(candidates), "selected": len(queue),
               "categories": per_category, "dropped": dropped,
+              "research_mode": research_mode,
               "publishing": "DISABLED", "ai_calls": 0,
               "rights": "Solo metadati per ricerca interna; non ripubblicare fonti."}
     return queue, {"seen": active, "updated_at": at.isoformat()}, report
@@ -312,6 +317,8 @@ def main() -> None:
     parser.add_argument("--pool-limit", type=int, default=MAX_SELECTION,
                         help="Collect more potential stories, without publishing")
     parser.add_argument("--per-category-limit", type=int, default=MAX_PER_CATEGORY)
+    parser.add_argument("--research-mode", action="store_true",
+        help="Keep all current unpublished research leads eligible on subsequent scans")
     args = parser.parse_args()
     if not 1 <= args.pool_limit <= 300 or not 1 <= args.per_category_limit <= 60:
         parser.error("pool limits out of supported range")
@@ -336,7 +343,8 @@ def main() -> None:
         except (OSError, ValueError) as exc:
             print(f"[AVVISO] Storico precedente non leggibile: {exc}", file=sys.stderr)
     queue, history, report = compile_queue(sources, previous,
-        pool_limit=args.pool_limit, per_category_limit=args.per_category_limit)
+        pool_limit=args.pool_limit, per_category_limit=args.per_category_limit,
+        research_mode=args.research_mode)
     report["source_errors"] = errors
     report["status"] = "ok" if sources else "no_feeds_available"
     args.output.mkdir(parents=True, exist_ok=True)
