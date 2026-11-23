@@ -98,7 +98,9 @@ class FakeWP:
 
 class ResumeTests(unittest.TestCase):
     def docs(self):
-        return {ident: fake_article(ident) for ident in CATEGORY_TREE}
+        # Production editorial validation must be tested against the ten real
+        # source documents, not abbreviated fake article dictionaries.
+        return deepcopy(articles_to_show())
 
     def patched(self, wp):
         return (
