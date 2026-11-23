@@ -223,64 +223,34 @@ function gz13_birthdays_shortcode() {
 add_shortcode('gz_compleanni', 'gz13_birthdays_shortcode');
 
 function gz13_wallpaper_shortcode() {
-    // Actual artists; images edited and distributed only with documented CC permission.
     $items = array(
-        array('billie-eilish', 'Billie Eilish', 'the CwE', 'CC BY 3.0',
-              'https://creativecommons.org/licenses/by/3.0/',
-              'https://commons.wikimedia.org/wiki/File:Billie_Eilish_during_a_show_in_Inglewood_(Dec_2024;_3).png'),
-        array('olivia-rodrigo', 'Olivia Rodrigo', 'Csab6482', 'CC0 1.0',
-              'https://creativecommons.org/publicdomain/zero/1.0/',
-              'https://commons.wikimedia.org/wiki/File:OlivaRO230724_ATL_Ballad_of_a_Homeschooled_Girl.jpg'),
-        array('taylor-swift', 'Taylor Swift', 'Emazasm', 'CC BY 4.0',
-              'https://creativecommons.org/licenses/by/4.0/',
-              'https://commons.wikimedia.org/wiki/File:Taylor_swift.jpg'),
-        array('sabrina-carpenter', 'Sabrina Carpenter', 'Vedi fonte Commons', 'CC BY 3.0',
-              'https://creativecommons.org/licenses/by/3.0/',
-              'https://commons.wikimedia.org/wiki/File:Sabrina_Carpenter_en_Coachella_01.jpg'),
-        array('dua-lipa', 'Dua Lipa', 'Vedi fonte Commons', 'CC BY 3.0',
-              'https://creativecommons.org/licenses/by/3.0/',
-              'https://commons.wikimedia.org/wiki/File:Dua_Lipa_at_Future_Nostalgia_Tour_2.jpg'),
-        array('ariana-grande', 'Ariana Grande', 'Vedi fonte Commons', 'CC BY 4.0',
-              'https://creativecommons.org/licenses/by/4.0/',
-              'https://commons.wikimedia.org/wiki/File:Ariana_Grande_Eternal_Sunshine_Tour_on_Stage.jpg'),
+      array('neon-phone','Neon Pulse','Wallpaper smartphone','1080×1920'),
+      array('cosmic-phone','Cosmic Vibes','Wallpaper smartphone','1080×1920'),
+      array('lime-phone','Lime Energy','Wallpaper smartphone','1080×1920'),
+      array('neon-desktop','Dream in Color','Wallpaper desktop','1920×1080'),
+      array('poster-a4','Stay Pop!','Poster A4','2480×3508'),
     );
-    // Each ISO week features a different set of three artists.
-    // Past posters remain accessible in a separate archive, never discarded.
-    $now = new DateTimeImmutable('now',new DateTimeZone('Europe/Rome'));
-    $week = (int)$now->format('W');
-    $first = (($week - 1) % 2) * 3;
-    $featured = array_slice($items, $first, 3);
-    $archive = array_slice($items, 0, $first);
-    $archive = array_merge($archive, array_slice($items, $first + 3));
-    $items = array_merge($featured, $archive);
-    $body = '<p class="gz13-feature-copy">La nuova collezione GENZONE è dedicata a veri protagonisti della musica.' .
-        ' Fotografie con licenze controllate e design originale: scarica il poster ad alta definizione.' .
-        ' Ogni settimana cambia il trio in evidenza; le uscite precedenti restano scaricabili in archivio.' .
-        ' Le fotografie sono immagini d’archivio, non scatti del giorno.</p>' .
-        '<div class="gz13-wall-grid gz15-fan-grid">';
+    // Rotate the featured design daily without pretending that old files are new.
+    $today = new DateTimeImmutable('now', new DateTimeZone('Europe/Rome'));
+    $featured = (int)$today->format('z') % count($items);
+    $items = array_merge(array_slice($items,$featured),array_slice($items,0,$featured));
+    $body = '<p class="gz13-feature-copy">Cinque grafiche originali GENZONE da usare come sfondo o stampare.' .
+            ' Il poster in evidenza ruota ogni giorno; i file rimangono disponibili nell’archivio.' .
+            ' Nessuna foto di celebrità senza autorizzazione.</p><div class="gz13-wall-grid">';
     foreach ($items as $index=>$item) {
-        $filename = 'gz15-' . $item[0] . '.png';
+        $filename = 'gz13-' . $item[0] . '.png';
         $url = GZ13_ASSETS . $filename;
-        $body .= '<article class="gz13-wall-card gz15-fan-card">' .
-            '<div class="gz15-fan-photo"><img loading="lazy" alt="' .
-            esc_attr('Poster fotografico di ' . $item[1]) . '" src="' . esc_url($url) .
-            '"></div><div class="gz13-wall-info"><strong>' .
-            ($index < 3 ? '<span class="gz13-daily-pick">Selezione della settimana</span> ' : '<span class="gz15-archive-badge">Archivio</span> ') .
-            esc_html($item[1]) . '</strong>' .
-            '<span>Fan poster HD · 1080×1920</span>' .
-            '<a class="gz13-action" href="' . esc_url($url) .
-            '" download="' . esc_attr($filename) . '">Scarica poster PNG ↓</a>' .
-            '<small class="gz15-credit">Fotografia: ' . esc_html($item[2]) .
-            ' · <a href="' . esc_url($item[4]) .
-            '" rel="noopener noreferrer" target="_blank">' . esc_html($item[3]) . '</a>' .
-            ' · <a href="' . esc_url($item[5]) .
-            '" rel="noopener noreferrer" target="_blank">Fonte originale</a>. ' .
-            'Elaborazione grafica GENZONE.</small></div></article>';
+        $body .= '<article class="gz13-wall-card"><img loading="lazy" alt="' .
+                 esc_attr('Grafica originale GENZONE: ' . $item[1]) . '" src="' .
+                 esc_url($url) . '"><div class="gz13-wall-info"><strong>' .
+                 esc_html($item[1]) . '</strong><span>' . esc_html($item[2] . ' · ' . $item[3]) .
+                 '</span><a href="' . esc_url($url) . '" download="' . esc_attr($filename) .
+                 '" class="gz13-action">Scarica PNG ↓</a></div></article>';
     }
-    $body .= '</div><p class="gz13-small">I download sono disponibili per i soli file verificati durante la build.' .
-             ' Rispettare la licenza indicata anche in caso di ulteriore condivisione.</p>';
-    return gz13_panel('GENZONE / FAN COLLECTION',
-                      'Poster dei tuoi artisti', $body, 'gz13-wallpaper');
+    $body .= '</div><p class="gz13-small">File PNG originali scaricabili, per uso personale.' .
+             ' Il poster A4 è predisposto alla stampa a 300 DPI.</p>';
+    return gz13_panel('GENZONE / COLLEZIONA',
+                      'Poster & Wallpaper', $body, 'gz13-wallpaper');
 }
 add_shortcode('gz_poster_wallpaper', 'gz13_wallpaper_shortcode');
 
