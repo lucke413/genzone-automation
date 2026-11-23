@@ -37,7 +37,7 @@ def slugify(text):
 
 # Restrained editorial accents; safe to render inside WordPress HTML.
 # Source content is always HTML-escaped before markup is introduced.
-INLINE_PATTERN = re.compile(r"\\*\\*([^*\\n]+)\\*\\*|==([^=\\n]+)==|__([^_\\n]+)__")
+INLINE_PATTERN = re.compile(r"\*\*([^*\n]+)\*\*|==([^=\n]+)==|__([^_\n]+)__")
 
 def render_inline(source):
     fragments = []
@@ -67,7 +67,7 @@ def render_inline(source):
 def render(text):
     """Render limited Markdown with safe editorial emphasis, not raw HTML."""
     blocks = []
-    for paragraph in re.split(r"\\n\\s*\\n", text.strip()):
+    for paragraph in re.split(r"\n\s*\n", text.strip()):
         s = paragraph.strip()
         if not s:
             continue
@@ -85,10 +85,10 @@ def render(text):
                           'font-weight:800;line-height:1.3')
                 blocks.append(f'<h{level} style="{accent}">{heading}</h{level}>')
         else:
-            body = render_inline(s).replace("\\n", "<br>")
+            body = render_inline(s).replace("\n", "<br>")
             # Source-written editorial takeaways get a quiet pull-quote,
             # rather than inventing claims or selecting them automatically.
-            if re.match(r"\\*\\*(?:In sintesi|La regola d.oro|Il risultato migliore|Da ricordare)", s, re.I):
+            if re.match(r"\*\*(?:In sintesi|La regola d.oro|Il risultato migliore|Da ricordare)", s, re.I):
                 blocks.append(
                     '<blockquote style="border-left:5px solid #d7fb63;'
                     'padding:0.7em 1em;margin:1.5em 0;'
@@ -96,7 +96,7 @@ def render(text):
                     body + '</blockquote>')
             else:
                 blocks.append('<p>' + body + '</p>')
-    return "\\n".join(blocks)
+    return "\n".join(blocks)
 
 class RefuseRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
