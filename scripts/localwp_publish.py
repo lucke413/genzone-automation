@@ -265,6 +265,25 @@ def build_content(article):
     return content
 
 
+def cleared_featured_media(wp, article):
+    """Use a local WordPress image only after individual human rights review."""
+    photo = article.get("photo") or {}
+    if photo.get("status") != "cleared":
+        return None
+    media_id = photo.get("wp_media_id")
+    required = ("source_page", "licence", "credit", "alt")
+    if (type(media_id) is not int or media_id <= 0 or
+            any(not str(photo.get(key, "")).strip() for key in required)):
+        raise RuntimeError(
+            "Photo marked cleared but lacks wp_media_id or audit metadata: " +
+            article["id"])
+    media, _ = wp.request(f"media/{media_id}", {"context": "edit"})
+    if (not isinstance(media, dict) or media.get("id") != media_id or
+            media.get("media_type") != "image"):
+        raise RuntimeError("Unverified local WordPress image ID: " + str(media_id))
+    return media_id
+
+
 def publish_one(wp, article, day, daily_count, limit, mode):
     slug = slugify(article["id"])
     if not slug:
@@ -286,6 +305,10 @@ def publish_one(wp, article, day, daily_count, limit, mode):
     data = {"title": article["headline"], "slug": slug, "content": build_content(article),
             "excerpt": article["excerpt"], "categories": [category_id],
             "status": "draft" if mode == "draft" else "publish"}
+    # No image is attached unless rights are cleared and local media ID verified.
+    media_id = cleared_featured_media(wp, article)
+    if media_id is not None:
+        data["featured_media"] = media_id
     result, _ = wp.request("posts", payload=data)
     if not result.get("id") or result.get("status") != data["status"]:
         raise RuntimeError("WordPress did not confirm requested status")
