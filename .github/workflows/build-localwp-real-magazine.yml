@@ -1,0 +1,50 @@
+name: GENZONE Magazine reale LocalWP - sette articoli
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/localwp_live_showcase.py
+      - scripts/article_media.py
+      - config/localwp_real_media_2026-11-23.json
+      - config/social_media_sources.json
+      - content/drafts/samurai-jay-isobel-amici-coppia-maria-2026.json
+      - content/drafts/sanremo-giovani-2026-finalisti.json
+      - tools/localwp-live-showcase.ps1
+      - tools/install-local-showcase.ps1
+      - PUBBLICA-SETTE-ARTICOLI-LOCALWP.cmd
+      - INSTALLA-ARTICOLI-REALI-LOCALWP.cmd
+      - tests/test_localwp_showcase.py
+      - .github/workflows/build-localwp-real-magazine.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Controlla tutte le regole e i test
+        run: python -m unittest discover -s tests -v
+      - name: Prepara aggiornamento Windows, solo sito locale
+        shell: bash
+        run: |
+          mkdir -p package/files/scripts package/files/config package/files/content/drafts package/files/tools package/tools
+          cp scripts/localwp_live_showcase.py scripts/article_media.py package/files/scripts/
+          cp config/localwp_real_media_2026-11-23.json config/social_media_sources.json package/files/config/
+          cp content/drafts/samurai-jay-isobel-amici-coppia-maria-2026.json content/drafts/sanremo-giovani-2026-finalisti.json package/files/content/drafts/
+          cp tools/localwp-live-showcase.ps1 package/files/tools/
+          cp tools/install-local-showcase.ps1 package/tools/
+          cp PUBBLICA-SETTE-ARTICOLI-LOCALWP.cmd package/files/
+          cp INSTALLA-ARTICOLI-REALI-LOCALWP.cmd package/
+      - name: Distribuisci installazione locale
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-ARTICOLI-REALI-LOCALWP-v8
+          path: package/
+          retention-days: 30
