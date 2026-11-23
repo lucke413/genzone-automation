@@ -7,7 +7,7 @@ import html
 import re
 from urllib.parse import urlsplit
 
-KINDS = frozenset({"inline_image", "audio_interview", "video_file",
+KINDS = frozenset({"inline_image", "audio_interview", "audio_clip", "video_file",
                    "official_video", "official_audio"})
 STATUSES = frozenset({"candidate", "review_needed", "rejected", "cleared", "reviewed"})
 HOSTS = {
@@ -21,7 +21,7 @@ HOSTS = {
 VIDEO_PROVIDERS = frozenset({"youtube", "vimeo", "instagram", "tiktok"})
 AUDIO_PROVIDERS = frozenset({"spotify", "soundcloud"})
 PLACEMENT = re.compile(r"^after_paragraph_([1-9][0-9]?)$")
-ID_MEDIA = frozenset({"inline_image", "audio_interview", "video_file"})
+ID_MEDIA = frozenset({"inline_image", "audio_interview", "audio_clip", "video_file"})
 HTML_CREDIT = "font-size:0.77em;opacity:.85;line-height:1.45"
 
 
@@ -120,9 +120,9 @@ def media_issues(media):
             if kind == "inline_image":
                 if not str(item.get("alt", "")).strip():
                     problems.append(prefix + "missing image alt text")
-                place = item.get("placement", "after_paragraph_1")
-                if place != "end" and not PLACEMENT.fullmatch(str(place)):
-                    problems.append(prefix + "invalid image placement")
+            elif kind == "audio_clip":
+                if not str(item.get("title", "")).strip():
+                    problems.append(prefix + "missing audio title")
             elif kind == "audio_interview":
                 for key in ("title", "interviewee", "interviewer", "transcript"):
                     if not str(item.get(key, "")).strip():
@@ -132,6 +132,8 @@ def media_issues(media):
             elif kind == "video_file":
                 if not str(item.get("title", "")).strip():
                     problems.append(prefix + "missing video title")
+                if item.get("presentation", "landscape") not in ("landscape", "reel"):
+                    problems.append(prefix + "invalid video presentation")
         else:
             providers = VIDEO_PROVIDERS if kind == "official_video" else AUDIO_PROVIDERS
             if status != "reviewed":
@@ -144,6 +146,10 @@ def media_issues(media):
                 problems.append(prefix + "official account not confirmed")
             if not str(item.get("title", "")).strip():
                 problems.append(prefix + "missing title")
+        # Every authorized media kind can be placed among paragraphs.
+        place = item.get("placement", "after_paragraph_1" if kind == "inline_image" else "end")
+        if place != "end" and not PLACEMENT.fullmatch(str(place)):
+            problems.append(prefix + "invalid media placement")
     return problems
 
 
@@ -181,7 +187,7 @@ def media_markup(wp, item):
     kind = item["type"]
     if kind in ID_MEDIA:
         typ = {"inline_image": "image", "audio_interview": "audio",
-               "video_file": "video"}[kind]
+               "audio_clip": "audio", "video_file": "video"}[kind]
         url = safe_local_media_url(wp, item, typ)
         if kind == "inline_image":
             caption = ('<figcaption>' + esc(item.get("caption", "")) +
@@ -203,11 +209,21 @@ def media_markup(wp, item):
                     '<audio controls preload="none" src="' + esc(url) +
                     '">Ascolta l’intervista</audio>' + transcript +
                     '<p>' + attribution(item) + '</p></section>')
-        return ('<figure class="genzone-media genzone-video" '
+        if kind == "audio_clip":
+            return ('<aside class="genzone-media genzone-audio-clip" '
+                    'style="padding:1em;border-left:5px solid #c5ef3b;margin:1.6em 0">'
+                    '<p><strong>🎧 ' + esc(item["title"]) + '</strong></p>'
+                    '<audio controls preload="none" src="' + esc(url) + '">'
+                    'Ascolta l’audio</audio><p>' + attribution(item) +
+                    '</p></aside>')
+        reel = item.get("presentation") == "reel"
+        cls = "genzone-reel" if reel else "genzone-video"
+        width = "max-width:340px;aspect-ratio:9/16" if reel else "width:100%;max-width:760px"
+        return ('<figure class="genzone-media ' + cls + '" '
                 'style="margin:1.6em 0"><figcaption><strong>' +
                 esc(item["title"]) + '</strong></figcaption>'
                 '<video controls preload="none" playsinline '
-                'style="max-width:100%" src="' + esc(url) + '">'
+                'style="' + width + ';height:auto;border-radius:0.8em" src="' + esc(url) + '">'
                 'Guarda il video</video><figcaption>' +
                 attribution(item) + '</figcaption></figure>')
     word = "Guarda" if kind == "official_video" else "Ascolta"
@@ -234,15 +250,13 @@ def media_blocks(wp, article):
         if status not in ("cleared", "reviewed"):
             continue
         rendered = media_markup(wp, item)
-        if item["type"] == "inline_image":
-            position = item.get("placement", "after_paragraph_1")
-            if position == "end":
-                extras.append(rendered)
-            else:
-                n = int(PLACEMENT.fullmatch(position).group(1))
-                placements.setdefault(n, []).append(rendered)
-        else:
+        position = item.get("placement",
+                            "after_paragraph_1" if item["type"] == "inline_image" else "end")
+        if position == "end":
             extras.append(rendered)
+        else:
+            n = int(PLACEMENT.fullmatch(position).group(1))
+            placements.setdefault(n, []).append(rendered)
     return placements, extras
 
 
@@ -259,5 +273,5 @@ def place_media_in_body(body_html, placements, extras):
             out.extend(placements.get(paragraph, []))
     unexpected = [n for n in placements if n > paragraph]
     if unexpected:
-        raise RuntimeError("Image placement beyond number of paragraphs: " + str(unexpected))
+        raise RuntimeError("Media placement beyond number of paragraphs: " + str(unexpected))
     return "".join(out) + ("\n" + "\n".join(extras) if extras else "")
