@@ -14,6 +14,8 @@ on:
       - config/feeds.json
       - scripts/localwp_publish.py
       - wordpress/mu-plugins/genzone-v16-amazon.php
+      - wordpress/mu-plugins/genzone-pop-experience-v14.php
+      - wordpress/mu-plugins/genzone-media-editor-v15.php
       - tests/test_genzone_v16_relaunch.py
       - tools/installa-genzone-rubriche-v13.ps1
       - config/genzone_editorial_v16.json
@@ -47,6 +49,19 @@ jobs:
         run: |
           node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
           node --check wordpress/mu-plugins/genzone-v13-assets/article-media.js
+      - name: Verifica script dinamici presenti nei plugin PHP
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re,subprocess
+          php=Path('wordpress/mu-plugins/genzone-pop-experience-v14.php').read_text(encoding='utf-8')
+          scripts=re.findall(r'<script>(.*?)</script>',php,re.S)
+          assert scripts, 'No dynamic frontend JS found'
+          for raw in scripts:
+              rendered=re.sub(r'<\\?php.*?\\?>','"http://genzone-test.local/category/amore-vita/"',raw,flags=re.S)
+              subprocess.run(['node','--check'],input=rendered,check=True,text=True)
+          print('Checked',len(scripts),'dynamic PHP/JS blocks')
+          PY
       - name: Prepara asset precedenti per compatibilita del tema
         run: |
           python -m pip install --disable-pip-version-check 'Pillow>=10,<13'
