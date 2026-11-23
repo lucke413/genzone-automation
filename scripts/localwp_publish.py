@@ -279,9 +279,6 @@ def build_content(article, wp=None):
         placements, extras = media_blocks(wp, article)
         content = place_media_in_body(content, placements, extras)
     photo = article.get("photo") or {"status": "none"}
-    # Published-only related posts appear after media and text.
-    if article.get("recommendations"):
-        content += "\n" + recommendation_cards(wp, article)
     if photo.get("status") == "cleared":
         errors = photo_issues(photo)
         if errors:
@@ -293,6 +290,9 @@ def build_content(article, wp=None):
             '<a href="' + html.escape(photo["source_page"], quote=True) +
             '" target="_blank" rel="noopener noreferrer">crediti e licenza</a>'
             '</small></p>')
+    # Recommendations always appear at the very bottom, after photo credits.
+    if article.get("recommendations"):
+        content += "\n" + recommendation_cards(wp, article)
     return content
 
 
