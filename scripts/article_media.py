@@ -19,8 +19,9 @@ HOSTS = {
     "soundcloud": ("soundcloud.com", "www.soundcloud.com"),
     "rainews": ("www.rainews.it", "rainews.it"),
     "mediaset": ("mediasetinfinity.mediaset.it",),
+    "netflix": ("www.netflix.com",),
 }
-VIDEO_PROVIDERS = frozenset({"youtube", "vimeo", "instagram", "tiktok", "rainews", "mediaset"})
+VIDEO_PROVIDERS = frozenset({"youtube", "vimeo", "instagram", "tiktok", "rainews", "mediaset", "netflix"})
 AUDIO_PROVIDERS = frozenset({"spotify", "soundcloud"})
 PLACEMENT = re.compile(r"^after_paragraph_([1-9][0-9]?)$")
 ID_MEDIA = frozenset({"inline_image", "audio_interview", "audio_clip", "video_file"})
@@ -75,6 +76,8 @@ def supported_provider_url(provider, url):
                 re.search(r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.html$", parts[-1]) is not None)
     if provider == "mediaset":
         return len(parts) >= 3 and parts[0] in ("video", "news") and ("_SE" in parts[-1] or "_F" in parts[-1])
+    if provider == "netflix":
+        return len(parts) == 3 and parts[0] in ("it", "en", "it-en") and parts[1] == "title" and parts[2].isdigit()
     return False
 
 
