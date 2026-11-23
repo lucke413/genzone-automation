@@ -1,5 +1,13 @@
 # GENZONE — Magazine pop e redazione automatizzata
 
+## PRIORITÀ MEDIA — V15 (inclusa nella build locale V14 aggiornata)
+
+Nuovo add-on WordPress `genzone-media-editor-v15.php`: da **Articoli → Modifica** si possono scegliere fotografie vere dalla Libreria Media, assegnare una copertina, una fotografia interna, autore, licenza e un video/post ufficiale YouTube, Instagram, TikTok o Vimeo. Gli embed vengono attivati solo al clic. Da **Strumenti → GENZONE · Controllo media** è possibile individuare le mancanze dei singoli articoli.
+
+Il processo può essere integrato nell'automazione tramite l'endpoint WordPress autenticato `POST /wp-json/genzone/v1/article-media/{id}` e lo script locale `tools/enrich_localwp_media_v15.py`, che verifica licenze e metadati di fotografie pre-approvate su Wikimedia Commons prima del caricamento. Nessun download da Webboh o da Google Immagini e nessun cambio di copertina privo di permesso.
+
+**Limite attuale:** i vecchi 20 articoli non hanno automaticamente fotografie nuove: servono schede con foto e fonti autorizzate abbinate al soggetto giusto. Il solo aggiornamento del plugin non può procurare questi diritti. Anche la visualizzazione effettiva dipende dal nuovo ZIP installato in LocalWP. Vedi la documentazione V15 in [docs/GENZONE-V13-RUBRICHE.md](docs/GENZONE-V13-RUBRICHE.md).
+
 ## NOVITÀ — V14 POP EXPERIENCE (LocalWP)
 
 Il nuovo pacchetto **GENZONE-V14-POP-LOCALWP** viene creato dal workflow
