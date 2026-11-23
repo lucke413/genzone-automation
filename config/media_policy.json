@@ -46,10 +46,24 @@
     }
   ],
   "providers": {
-    "youtube": "Plugin/tema: iframe youtube-nocookie dopo click, solo video ufficiali.",
-    "spotify": "Embed pubblico solo episode/show e podcast; non riprodurre audio copiato.",
-    "soundcloud": "Player ufficiale dopo click; verificare embeddability.",
-    "tiktok": "Official player se consentito; privacy gate.",
-    "instagram": "Per ora link al post/Reel ufficiale, no scraping o player non autorizzato."
-  }
+    "youtube": "Specific official video links only: click-to-open; no third-party iframe currently",
+    "vimeo": "Specific official video links only: click-to-open",
+    "instagram": "Specific official post/reel links only: click-to-open",
+    "tiktok": "Specific official video links only: click-to-open",
+    "spotify": "Specific official episode/show/track links only: click-to-open",
+    "soundcloud": "Specific official track links only: click-to-open"
+  },
+  "article_renderer": {
+    "source_links": "Inline [[source:N|label]] only when editorially necessary; source dossier retained in JSON; no automatic Fonti appendix",
+    "featured_photo": "Approved local WordPress media ID with author, license, alt text, source page; no remote downloads",
+    "inline_photos": "Approved local WordPress media ID; captions/attributions; explicit paragraph placement",
+    "audio_interviews": "Original consented audio hosted locally, with interviewee/interviewer and mandatory verified transcript; manual playback",
+    "video_files": "Rights-cleared local WordPress video with manual playback",
+    "official_external_audio_video": "Explicit click-through to official platform only; no automatic embed, no autoplay, no third-party file copying",
+    "online_activation": "Not enabled; LocalWP-only test"
+  },
+  "audio_interview_release_required": true,
+  "transcript_required": true,
+  "local_media_library_only": true,
+  "feature_status": "IMPLEMENTED_IN_REPOSITORY_NOT_INSTALLED_ON_LOCALWP_UNTIL_USER_APPLIES_PATCH"
 }
