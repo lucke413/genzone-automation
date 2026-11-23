@@ -1,0 +1,58 @@
+name: GENZONE v9 - articoli categorie social sondaggi
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/localwp_v9_apply.py
+      - scripts/article_media.py
+      - scripts/localwp_publish.py
+      - content/localwp_showcase_additions/**
+      - content/drafts/samurai-jay-isobel-amici-coppia-maria-2026.json
+      - content/drafts/the-body-top10-netflix-novembre-2026.json
+      - content/drafts/playlist-concerto-preparazione.json
+      - config/localwp_real_media_2026-11-23.json
+      - config/media_policy.json
+      - tools/localwp-v9.ps1
+      - tools/install-genzone-v9.ps1
+      - ATTIVA-GENZONE-V9-LOCALWP.cmd
+      - INSTALLA-GENZONE-V9.cmd
+      - wordpress/mu-plugins/genzone-local-interactions.php
+      - tests/test_localwp_v9.py
+      - .github/workflows/build-localwp-v9.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test regressione di tutto GENZONE
+        run: python -m unittest discover -s tests -v
+      - name: Controlla sintassi PHP sondaggi
+        run: php -l wordpress/mu-plugins/genzone-local-interactions.php
+      - name: Prepara pacchetto Windows
+        shell: bash
+        run: |
+          mkdir -p package/files/scripts package/files/config package/files/content/drafts package/files/content/localwp_showcase_additions package/files/tools package/tools package/wordpress/mu-plugins
+          cp scripts/localwp_v9_apply.py scripts/article_media.py scripts/localwp_publish.py package/files/scripts/
+          cp config/localwp_real_media_2026-11-23.json config/media_policy.json package/files/config/
+          cp content/drafts/samurai-jay-isobel-amici-coppia-maria-2026.json content/drafts/the-body-top10-netflix-novembre-2026.json content/drafts/playlist-concerto-preparazione.json package/files/content/drafts/
+          cp content/localwp_showcase_additions/*.json package/files/content/localwp_showcase_additions/
+          cp tools/localwp-v9.ps1 package/files/tools/
+          cp tools/install-genzone-v9.ps1 package/tools/
+          cp ATTIVA-GENZONE-V9-LOCALWP.cmd package/files/
+          cp INSTALLA-GENZONE-V9.cmd package/
+          cp wordpress/mu-plugins/genzone-local-interactions.php package/wordpress/mu-plugins/
+      - name: Carica ZIP pronto per LocalWP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-V9-CATEGORIE-SOCIAL-SONDAGGI
+          path: package/
+          retention-days: 30
