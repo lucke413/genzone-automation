@@ -1,0 +1,56 @@
+{
+  "id": "foodtok-creatori-cucina-tiktok-novembre-2026",
+  "type": "news",
+  "category": "Lifestyle",
+  "subcategory": "Food e Trend",
+  "slot": "lifestyle",
+  "backup": false,
+  "headline": "FoodTok cresce: perché le ricette dei creator conquistano TikTok",
+  "headline_alternatives": [
+    "FoodTok cresce: perché le ricette dei creator conquistano TikTok"
+  ],
+  "seo_title": "FoodTok cresce: perché le ricette dei creator conquistano TikTok",
+  "excerpt": "TikTok descrive una crescita dei video legati al cibo nel 2026. Le ricette virali sono fonte d’ispirazione, ma vanno interpretate con spirito critico.",
+  "sources": [
+    {
+      "name": "TikTok Newsroom — creator supper club, 11 novembre 2026",
+      "url": "https://newsroom.tiktok.com/tiktok-launches-first-creator-supper-club-in-partnership-with-marks-spencer?lang=en-GB",
+      "role": "primary"
+    },
+    {
+      "name": "TikTok Newsroom — holidays guide 2026",
+      "url": "https://newsroom.tiktok.com/holidays-happen-on-tiktok-your-guide-to-the-2026-season?lang=en",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "note": "Grafica editoriale originale per l'anteprima locale; usare solo una fotografia effettivamente pertinente se disponibile con licenza verificata."
+  },
+  "body": "# FoodTok cresce: perché le ricette dei creator conquistano TikTok\n\nUna ricetta in trenta secondi può farti venire voglia di provare qualcosa di nuovo. Nel novembre 2026 TikTok ha raccontato l’espansione della community FoodTok e dei format dedicati alla cucina, dalle preparazioni casalinghe agli incontri tra creator. È un esempio di come il contenuto gastronomico possa diventare una forma di intrattenimento e di condivisione.\n\n## Perché FoodTok è diventato un fenomeno\n\nNel [[source:0|comunicato dell’11 novembre]], TikTok parla di una crescita dei video che utilizzano l’hashtag FoodTok e racconta un evento dedicato ai creator. Si tratta di numeri forniti dalla piattaforma, non di un censimento indipendente di tutte le ricette online.\n\nI video brevi funzionano perché combinano immagini immediate, un risultato visivo e passaggi che sembrano semplici. Ma pochi secondi non mostrano sempre preparazione, tempi di riposo o difficoltà.\n\n## Come scegliere una ricetta virale\n\nPrima di riprodurre un contenuto, leggi la lista degli ingredienti e cerca le quantità nella descrizione o in una fonte affidabile. Un montaggio rapido può saltare dettagli indispensabili.\n\nPer i piatti che prevedono cotture o conservazione, le indicazioni sulla sicurezza alimentare contano più dei commenti entusiasti. Evita di improvvisare con ingredienti sconosciuti.\n\n## Il periodo delle feste\n\nNella [[source:1|guida stagionale del 17 novembre]], TikTok descrive come gli utenti cerchino idee per dolci, decorazioni e momenti da condividere. Le tendenze possono offrire spunti, ma non impongono di acquistare utensili nuovi per ogni preparazione.\n\nUna ricetta alla portata di tutti, ben spiegata e fotografata con chiarezza vale più di una scena spettacolare ma impossibile da riprodurre.\n\n## Il lato migliore dei creator\n\nIl valore di FoodTok è la varietà: ricette di famiglia, interpretazioni originali e tradizioni culinarie che si incontrano. Il video originale consente di riconoscere chi ha creato l’idea.\n\nQuando condividi il risultato, indica la fonte se hai seguito la preparazione di un creator: è un gesto corretto e aiuta altri utenti a trovare la ricetta completa.\n\n## Il punto di GENZONE\n\nUna notizia è utile quando permette di distinguere le informazioni confermate dalle interpretazioni. Per approfondire, apri la fonte ufficiale indicata nel testo e controlla le disponibilità aggiornate prima di condividere.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Contenuto originale per prova visiva SOLO LOCALWP. Notizie fondate sulle fonti ufficiali indicate, da ricontrollare prima del lancio pubblico.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  },
+  "editorial_art": {
+    "style": "genzone-pop-2026",
+    "motif": "food",
+    "kind": "original_editorial_graphic_not_press_photo"
+  }
+}
