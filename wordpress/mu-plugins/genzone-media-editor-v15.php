@@ -99,7 +99,10 @@ function gzmedia_valid_attachment($id) {
     $base=wp_get_upload_dir();
     $path=wp_parse_url($url,PHP_URL_PATH);
     $basepath=wp_parse_url($base['baseurl'],PHP_URL_PATH);
-    if (!is_string($path) || !is_string($basepath) ||
+    $imageHost=wp_parse_url($url,PHP_URL_HOST);
+    $uploadHost=wp_parse_url($base['baseurl'],PHP_URL_HOST);
+    if (!$imageHost || $imageHost!==$uploadHost ||
+        !is_string($path) || !is_string($basepath) ||
         strpos($path,rtrim($basepath,'/').'/')!==0) return 0;
     return $id;
 }
@@ -210,7 +213,7 @@ function gzmedia_audit_page() {
         $source=get_post_meta($post->ID,'_gzmedia_social_source',true);
         $video=$approved && $url && trim((string)$source)!=='';
         echo '<tr><td><strong>'.esc_html(get_the_title($post)).'</strong><br><small>' .
-          esc_html(get_the_date('d/m/Y',$post)).'</small></td><td>' .
+          esc_html(get_the_date('d/m/Y',$post->ID)).'</small></td><td>' .
           ($cover ? '✓ Verificata' : 'Da completare') . '</td><td>' .
           ($inline ? '✓ Verificata' : 'Da completare') . '</td><td>' .
           ($video ? '✓ Collegato' : 'Da completare') .
