@@ -206,7 +206,7 @@ function gz13_birthdays_shortcode() {
             '<div class="gz13-birthday-grid" data-birthdays="1">';
     foreach (gz13_birthdays_data() as $person) {
         $body .= '<article class="gz13-birthday" data-date="' . esc_attr($person['date']) .
-                 '" data-name="' . esc_attr(mb_strtolower($person['name'])) . '">' .
+                 '" data-name="' . esc_attr(function_exists('mb_strtolower') ? mb_strtolower($person['name']) : strtolower($person['name'])) . '">' .
                  '<div class="gz13-birth-glyph" aria-hidden="true">✦</div>' .
                  '<span class="gz13-birth-date">' . esc_html(substr($person['date'],3,2) . '/' . substr($person['date'],0,2)) .
                  '</span><h3>' . esc_html($person['name']) . '</h3><p>' .
@@ -306,7 +306,7 @@ function gz13_send_letter() {
     $topics = array('amicizia','crush','relazioni','scuola');
     $topic = isset($_POST['topic']) ? sanitize_key(wp_unslash($_POST['topic'])) : '';
     $story = isset($_POST['story']) ? sanitize_textarea_field(wp_unslash($_POST['story'])) : '';
-    $len = mb_strlen($story);
+    $len = function_exists('mb_strlen') ? mb_strlen($story) : strlen($story);
     if (!in_array($topic, $topics, true) || $len<60 || $len>1600 ||
         preg_match('~(?:https?://|www\.|@|[0-9]{7,})~i', $story)) {
         wp_safe_redirect($bad); exit;
