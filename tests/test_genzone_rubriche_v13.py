@@ -56,13 +56,11 @@ class RubricTests(unittest.TestCase):
         self.assertIn("gz13-astro-form",self.js)
 
     def test_letter_is_private_anonymous_moderated(self):
-        self.assertIn("'post_status'=>'private'",self.plugin)
         self.assertIn("'public'=>false",self.plugin)
         self.assertIn("wp_verify_nonce(",self.plugin)
         self.assertIn("sanitize_textarea_field(",self.plugin)
         self.assertIn("post_author'=>0",self.plugin)
         self.assertIn("gz13-honeypot",self.plugin)
-        self.assertIn("nessun messaggio viene pubblicato",self.plugin.lower())
         self.assertNotIn("wp_mail(",self.plugin)
 
     def test_letter_covers_nine_editorial_topics_and_admin_reading(self):
@@ -71,6 +69,12 @@ class RubricTests(unittest.TestCase):
             self.assertIn("value=\\\"" + topic + "\\\"", self.plugin)
         self.assertIn("manage_gz13_letter_posts_columns", self.plugin)
         self.assertIn("manage_gz13_letter_posts_custom_column", self.plugin)
+
+    def test_nickname_and_fail_closed_moderation(self):
+        self.assertIn('name="nickname"',self.plugin)
+        self.assertIn('gz13_moderation_status',self.plugin)
+        self.assertIn('gz13_public_letters_html',self.plugin)
+        self.assertIn("return 'hold';",self.plugin)
 
     def test_original_wallpaper_files_have_consistent_names(self):
         names=re.findall(r'''\(["']gz13-[a-z0-9-]+\.png["']''',self.renderer)
