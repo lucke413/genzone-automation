@@ -1,0 +1,44 @@
+name: GENZONE v9 FIX timeout e ripresa sicura
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/localwp_publish.py
+      - scripts/localwp_v9_resume.py
+      - tools/localwp-v9-resume.ps1
+      - tools/install-v9-resume.ps1
+      - RIPRENDI-GENZONE-V9.cmd
+      - INSTALLA-FIX-TIMEOUT-GENZONE.cmd
+      - tests/test_localwp_v9_resume.py
+      - .github/workflows/build-localwp-v9-timeout-fix.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test di tutti i moduli e delle riprese dopo timeout
+        run: python -m unittest discover -s tests -v
+      - name: Crea patch Windows mirata
+        shell: bash
+        run: |
+          mkdir -p package/files/scripts package/files/tools package/tools
+          cp scripts/localwp_publish.py scripts/localwp_v9_resume.py package/files/scripts/
+          cp tools/localwp-v9-resume.ps1 package/files/tools/
+          cp RIPRENDI-GENZONE-V9.cmd package/files/
+          cp tools/install-v9-resume.ps1 package/tools/
+          cp INSTALLA-FIX-TIMEOUT-GENZONE.cmd package/
+      - name: Consegna ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-V9-FIX-TIMEOUT-RIPRESA
+          path: package/
+          retention-days: 30
