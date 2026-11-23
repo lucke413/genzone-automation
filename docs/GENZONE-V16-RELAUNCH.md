@@ -25,7 +25,7 @@ La pulizia **non** cancella pagine WordPress, tema Popzine, plugin, database del
 
 ### Ripristino
 
-Se serve ripristinare, utilizzare LocalWP **Open Site Shell** e WP-CLI `wp db import <percorso-database-completo.sql>`, poi estrarre `uploads-originali.zip` dentro la cartella uploads ripristinando la struttura originale. Eseguire sempre prima una copia della nuova situazione in caso di ripristino. Lo ZIP conserva la cartella `uploads` come radice.
+Se serve ripristinare, utilizzare LocalWP **Open Site Shell** e WP-CLI `wp db import <percorso-database-completo.sql>`, poi estrarre `uploads-originali.zip` dentro `wp-content` (lo ZIP contiene già la cartella `uploads/`) ripristinando la struttura originale. Eseguire sempre prima una copia della nuova situazione in caso di ripristino. Lo ZIP conserva la cartella `uploads` come radice.
 
 ## Installazione componenti magazine
 
@@ -70,3 +70,11 @@ La pubblicazione effettiva avviene soltanto con LocalWP accessibile, credenziali
 ## Stato di consegna
 
 Il workflow GitHub genera il pacchetto **GENZONE-V16-RELAUNCH-LOCALWP** con reset, moduli, installer e controlli. Non può raggiungere `genzone-test.local` e non cancella dati del tuo computer. La pulizia e la nuova pubblicazione sono operazioni sul LocalWP locale; senza esecuzione del reset sul PC, nessun vecchio post o media viene eliminato.
+
+## Workflow editoriali attivi dopo il reset
+
+- `GENZONE V16 - scouting gossip creator e reality`: raccolta metadati di news, deduplica e shortlist due volte al giorno (UTC 07:37 e 15:37). Crea solo dossier, **non pubblica** senza verifica editoriale.
+- `GENZONE V16 - reset e rilancio editoriale multimediale`: controlla e confeziona il pacchetto con plugin, installer, reset e validazione.
+- I vecchi workflow di preparazione edizione e raccolta RSS sono stati lasciati manuali, senza schedule ricorrente. I vecchi workflow di build V9/V12 non pubblicano sul PC: si limitano a costruire pacchetti e non devono essere riutilizzati per il rilancio V16.
+
+I primi articoli V16 devono essere redatti e approvati dopo il reset. Il pacchetto non include notizie preconfezionate, foto di VIP non autorizzate o un publisher automatico privo di revisione.
