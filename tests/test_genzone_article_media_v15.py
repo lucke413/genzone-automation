@@ -33,6 +33,14 @@ class ArticleMediaUX(unittest.TestCase):
         self.assertIn("gzmedia_audit_page",self.php)
         self.assertIn("after",self.php.lower())
         self.assertIn("@media",self.css) if "@media" in self.css else self.assertIn("max-width",self.css)
+    def test_authenticated_media_automation(self):
+        self.assertIn("register_rest_route('genzone/v1'",self.php)
+        self.assertIn("current_user_can('edit_post'",self.php)
+        self.assertIn("gzmedia_rest_apply",self.php)
+        self.assertIn("update_post_meta($id,'_gzmedia_approved','yes')",self.php)
+    def test_official_video_without_cleared_cover(self):
+        self.assertIn("get_post_meta($id,'_gzmedia_approved',true)!=='yes'",self.php)
+        self.assertIn("($cover || $inline) && (!$source || !$license || !$alt)",self.php)
     def test_v15_files_installed(self):
         for source in (self.installer,self.workflow):
             for name in ("genzone-media-editor-v15.php","article-media.js","article-media.css"):
