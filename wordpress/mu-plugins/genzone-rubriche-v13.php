@@ -345,4 +345,17 @@ function gz13_archive_feature($description) {
 }
 add_filter('get_the_archive_description','gz13_archive_feature', 35);
 
+/** Replace only these EXISTING category archive templates so empty categories
+ *  still show their interactive content. Never create duplicate categories. */
+function gz13_rubric_category_template($template) {
+    if (!is_category() || is_admin() || is_feed()) { return $template; }
+    $term = get_queried_object();
+    $names = array('quiz-curiosita','quiz','oroscopo','posta-del-cuore',
+                   'genzone-amore-vita-posta-del-cuore','poster-wallpaper','compleanni');
+    if (!$term || !in_array($term->slug ?? '', $names, true)) { return $template; }
+    $filename = plugin_dir_path(__FILE__) . 'genzone-v13-assets/category-rubric.php';
+    return is_readable($filename) ? $filename : $template;
+}
+add_filter('template_include','gz13_rubric_category_template', 99);
+
 /** Shortcode also works in the existing posts and pages when placed manually. */
