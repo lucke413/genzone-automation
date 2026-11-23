@@ -151,7 +151,7 @@ function gzmedia_append_article_media($content) {
     if (is_admin() || is_feed() || !is_singular('post') ||
         !in_the_loop() || !is_main_query()) return $content;
     $id=get_the_ID();
-    if (!gzmedia_approved($id)) return $content;
+    if (get_post_meta($id,'_gzmedia_approved',true)!=='yes') return $content;
     $credit=get_post_meta($id,'_gzmedia_inline_source',true);
     if (!$credit) { $credit=get_post_meta($id,'_gzmedia_source',true); }
     $license=get_post_meta($id,'_gzmedia_inline_license',true);
@@ -159,7 +159,7 @@ function gzmedia_append_article_media($content) {
     $alt=get_post_meta($id,'_gzmedia_inline_alt',true);
     if (!$alt) { $alt=get_post_meta($id,'_gzmedia_alt',true); }
     $inline=gzmedia_valid_attachment(get_post_meta($id,'_gzmedia_inline',true));
-    if ($inline && strpos($content,'data-gzmedia-inline="1"')===false) {
+    if ($inline && gzmedia_approved($id) && strpos($content,'data-gzmedia-inline="1"')===false) {
         $pic='<figure class="gzmedia-inline" data-gzmedia-inline="1">' .
              wp_get_attachment_image($inline,'large',false,array('alt'=>$alt,'loading'=>'lazy')) .
              '<figcaption>'.esc_html($credit).' · '.esc_html($license).'</figcaption></figure>';
@@ -211,7 +211,7 @@ function gzmedia_audit_page() {
         $inline=$approved && gzmedia_valid_attachment(get_post_meta($post->ID,'_gzmedia_inline',true));
         $url=gzmedia_safe_official_url(get_post_meta($post->ID,'_gzmedia_social',true));
         $source=get_post_meta($post->ID,'_gzmedia_social_source',true);
-        $video=$approved && $url && trim((string)$source)!=='';
+        $video=get_post_meta($post->ID,'_gzmedia_approved',true)==='yes' && $url && trim((string)$source)!=='';
         echo '<tr><td><strong>'.esc_html(get_the_title($post)).'</strong><br><small>' .
           esc_html(get_the_date('d/m/Y',$post->ID)).'</small></td><td>' .
           ($cover ? '✓ Verificata' : 'Da completare') . '</td><td>' .
@@ -259,7 +259,8 @@ function gzmedia_rest_apply($request) {
     $inlineAlt=sanitize_text_field((string)$request->get_param('inline_alt'));
     $social=trim((string)$request->get_param('social'));
     $socialSource=sanitize_text_field((string)$request->get_param('social_source'));
-    if ($request->get_param('approved')!==true || !$source || !$license || !$alt ||
+    if ($request->get_param('approved')!==true ||
+        (($cover || $inline) && (!$source || !$license || !$alt)) ||
         (!$cover && !$inline && !$social) ||
         ($cover && !gzmedia_valid_attachment($cover)) ||
         ($inline && !gzmedia_valid_attachment($inline)) ||
