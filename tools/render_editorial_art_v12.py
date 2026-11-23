@@ -103,6 +103,53 @@ def poster(article, inside=False):
         draw.text((100, y), line, font=f, fill=(255, 255, 255),
                   stroke_width=1, stroke_fill=(30, 8, 53))
         y += line_h
+    # Subject-inspired icon, drawn from simple shapes in free space.
+    # This is original editorial decoration, not a copied brand logo/photo.
+    motif = article.get("editorial_art", {}).get("motif", "")
+    if not motif:
+        category = article["category"].lower()
+        motif = ("screen" if "cinema" in category else "music" if "musica" in category
+                 else "controller" if "tech" in category else "heart" if "amore" in category
+                 else "play" if "viral" in category else "craft")
+    cx, cy = w - 203, h - 207
+    if y <= cy - 77 and not inside:
+        draw.ellipse((cx-78, cy-78, cx+78, cy+78), outline=lime_rgb, width=7)
+        draw.ellipse((cx-64, cy-64, cx+64, cy+64), outline=accent, width=3)
+        if motif in ("music", "vinyl"):
+            draw.ellipse((cx-47, cy-47, cx+47, cy+47), outline=lime_rgb, width=5)
+            draw.ellipse((cx-12, cy-12, cx+12, cy+12), fill=lime_rgb)
+            draw.arc((cx-35, cy-35, cx+35, cy+35), 30, 260, fill=accent, width=7)
+        elif motif in ("shield", "screen"):
+            draw.polygon([(cx,cy-45),(cx+40,cy-28),(cx+35,cy+18),
+                          (cx,cy+50),(cx-35,cy+18),(cx-40,cy-28)],
+                         outline=lime_rgb, width=7)
+            draw.line((cx-19,cy, cx-4,cy+13, cx+25,cy-18),
+                      fill=lime_rgb, width=7, joint="curve")
+        elif motif in ("controller",):
+            draw.rounded_rectangle((cx-52,cy-29,cx+52,cy+30),
+                                   radius=22, outline=lime_rgb, width=7)
+            draw.line((cx-27,cy-10,cx-27,cy+12), fill=lime_rgb, width=6)
+            draw.line((cx-40,cy+1,cx-15,cy+1), fill=lime_rgb, width=6)
+            draw.ellipse((cx+18,cy-12,cx+30,cy), fill=lime_rgb)
+            draw.ellipse((cx+31,cy+4,cx+43,cy+16), fill=lime_rgb)
+        elif motif in ("heart",):
+            draw.ellipse((cx-47,cy-31,cx+2,cy+17), fill=lime_rgb)
+            draw.ellipse((cx-2,cy-31,cx+47,cy+17), fill=lime_rgb)
+            draw.polygon([(cx-47,cy-3),(cx+47,cy-3),(cx,cy+52)], fill=lime_rgb)
+        elif motif in ("crown",):
+            draw.polygon([(cx-47,cy-23),(cx-24,cy+5),(cx,cy-30),(cx+24,cy+5),
+                          (cx+47,cy-23),(cx+37,cy+38),(cx-37,cy+38)], fill=lime_rgb)
+        elif motif in ("food",):
+            draw.arc((cx-45,cy-10,cx+45,cy+45),0,180,fill=lime_rgb,width=9)
+            draw.line((cx-40,cy+20,cx+40,cy+20),fill=lime_rgb,width=8)
+            for dx in (-20,0,20):
+                draw.arc((cx+dx-12,cy-50,cx+dx+12,cy-10),90,250,fill=accent,width=5)
+        elif motif in ("craft",):
+            draw.polygon([(cx-43,cy-35),(cx+45,cy-35),(cx+45,cy+36),
+                          (cx-43,cy+36)],outline=lime_rgb,width=7)
+            draw.line((cx-27,cy+15,cx,cy-10,cx+25,cy+10),fill=lime_rgb,width=6)
+        else:
+            draw.polygon([(cx-30,cy-44),(cx+46,cy),(cx-30,cy+44)], fill=lime_rgb)
     # Unique visual marker generated from article ID; no fake photographs.
     draw.line((100, h - 117, w - 120, h - 117), fill=accent, width=3)
     draw.text((100, h - 103),
