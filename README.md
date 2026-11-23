@@ -1,5 +1,29 @@
 # GENZONE — Magazine pop e redazione automatizzata
 
+## NOVITÀ — V14 POP EXPERIENCE (LocalWP)
+
+Il nuovo pacchetto **GENZONE-V14-POP-LOCALWP** viene creato dal workflow
+**GENZONE V14 POP - rubriche, wallpaper e pubblicita** (file
+`.github/workflows/build-genzone-rubriche-v13.yml`). È sempre un addon
+**solo per genzone-test.local**, non pubblica su Internet e non riscrive i post.
+
+- POP LOVE mostra articoli già pubblicati dalla categoria Amore & Vita.
+- POP BATTLE mette a rotazione tre domande pop e conserva il conteggio reale dei voti.
+- LOVE MATCH appare nell'Oroscopo senza raccogliere dati personali.
+- La Posta del cuore è disattivata nel nuovo plugin; eventuali lettere precedenti non vengono cancellate.
+- Banner: 4 aree WordPress Widget (testata, articolo, sidebar, mobile), invisibili se vuote.
+- Video: possibile embed YouTube/Vimeo solo con URL specifico verificato e fonte presente nei metadati dell'articolo.
+- Poster: selezione in evidenza giornaliera di cinque grafiche già disponibili, **non** nuovi poster prodotti automaticamente ogni giorno.
+- Homepage: integrazione WordPress nel loop principale; eventuali vecchie card statiche nel tema locale richiedono modifica del tema stesso.
+
+**Installazione:** avvia il workflow V14, scarica il nuovo artefatto,
+estrailo e avvia `INSTALLA-GENZONE-RUBRICHE-v13.cmd` incluso nel pacchetto.
+Il nome storico del file CMD resta per compatibilità ma il pacchetto deve
+essere **V14**. I test GitHub non sostituiscono il controllo visivo su LocalWP.
+Non reinstallare un vecchio ZIP V13. Dettagli in
+[docs/GENZONE-V13-RUBRICHE.md](docs/GENZONE-V13-RUBRICHE.md).
+
+
 ## RUBRICHE INTERATTIVE: V13 (addon sicuro per LocalWP)
 
 **Plugin ufficiale v13**, senza modificare gli articoli V12:
