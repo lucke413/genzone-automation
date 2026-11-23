@@ -16,7 +16,7 @@ Questo reset è **irreversibile senza backup** ed è eseguito **solo sul compute
 2. Estrai **GENZONE-V16-RELAUNCH-LOCALWP.zip** in una cartella locale, senza copiare il suo contenuto sopra il database.
 3. Da **Open Site Shell** esegui **RESET-GENZONE-V16.cmd** dalla cartella estratta (puoi trascinare il percorso nella shell). Se hai estratto il pacchetto in `C:\GENZONE-V16`, puoi eseguire `"C:\GENZONE-V16\RESET-GENZONE-V16.cmd"`.
 4. Verranno mostrati i conteggi degli articoli e delle immagini/allegati. Il reset non avviene finché non digiti la frase esatta **CANCELLA TUTTO GENZONE**.
-5. Prima dell'eliminazione, lo script crea **database-completo.sql**, **uploads-originali.zip**, manifest JSON e checksum SHA256 dentro una nuova cartella `genzone-backup-PRIMA-RESET-...` fuori da `wp-content/uploads`.
+5. Prima dell'eliminazione, lo script crea **database-completo.sql**, **uploads-originali.zip**, manifest JSON e checksum SHA256 dentro una nuova cartella `genzone-backup-PRIMA-RESET-...` in **Documenti** di Windows, esterna all'installazione LocalWP.
 6. Se il backup SQL o ZIP fallisce, **nessuna cancellazione viene eseguita**. A backup verificato, lo script elimina tutti i post `post_type=post` e gli allegati `post_type=attachment`, verifica che ne rimangano zero e conserva il percorso di ripristino.
 
 **Attenzione:** anche loghi e favicon presenti nella Libreria Media saranno eliminati, perché è stato richiesto lo svuotamento totale della galleria. Prima del reset salvali a parte, se vuoi riutilizzarli. I file non gestiti da Media Library potrebbero rimanere nella cartella uploads; lo script NON elimina indiscriminatamente file usati da tema/plugin.
