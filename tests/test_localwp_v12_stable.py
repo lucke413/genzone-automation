@@ -7,7 +7,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from localwp_v12_stable import (
     articles, intro_inline, assets_to_prepare, assert_site, ensure_title,
-    publish_stable, STABLE_MARKER, PREFIX,
+    publish_stable, get_parent_child, STABLE_MARKER, PREFIX,
 )
 
 
@@ -95,6 +95,99 @@ class StableTests(unittest.TestCase):
                 with patch("localwp_v12_stable.all_local_posts", return_value=existing):
                     self.assertEqual(publish_stable(wp, apply=False), 0)
         self.assertFalse(any(payload is not None for _,payload in wp.calls))
+
+
+    def test_v9_duplicate_videogiochi_prefers_canonical_slug(self):
+        class CategoryWP:
+            def __init__(self):
+                self.calls = []
+                self.categories = [
+                    {"id":51, "name":"Game & Tech", "slug":"game-tech","parent":0},
+                    {"id":71, "name":"Videogiochi", "slug":"videogiochi","parent":51},
+                    {"id":80, "name":"Videogiochi", "slug":"genzone-game-tech-videogiochi","parent":51},
+                ]
+            def all_categories(self):
+                return self.categories
+            def category_name_key(self, name):
+                return str(name).casefold()
+            def request(self, route, payload=None):
+                self.calls.append((route,payload))
+                raise AssertionError("No category creation expected")
+        wp = CategoryWP()
+        article = {"id":"xbox-game-pass-novembre-2026-seconda-ondata",
+                   "category":"Game & Tech","subcategory":"Videogiochi"}
+        result = get_parent_child(wp, [article])
+        self.assertEqual(result[article["id"]], [51, 80])
+        self.assertEqual(wp.calls, [])
+
+    def test_v9_duplicate_name_uses_verified_id_80_fallback(self):
+        class CategoryWP:
+            def __init__(self):
+                self.calls = []
+                self.categories = [
+                    {"id":51, "name":"Game & Tech","slug":"game-tech","parent":0},
+                    {"id":80, "name":"Videogiochi","slug":"legacy-videogiochi","parent":51},
+                    {"id":95, "name":"Videogiochi","slug":"other-videogiochi","parent":51},
+                ]
+            def all_categories(self): return self.categories
+            def category_name_key(self, name): return str(name).casefold()
+            def request(self, route, payload=None):
+                self.calls.append((route,payload))
+                raise AssertionError("No category write expected")
+        wp = CategoryWP()
+        article = {"id":"game-test","category":"Game & Tech","subcategory":"Videogiochi"}
+        self.assertEqual(get_parent_child(wp,[article])["game-test"],[51,80])
+        self.assertEqual(wp.calls, [])
+
+    def test_unrecognized_duplicate_refuses_all_writes(self):
+        class CategoryWP:
+            def __init__(self):
+                self.calls = []
+                self.categories = [
+                    {"id":51, "name":"Game & Tech","slug":"game-tech","parent":0},
+                    {"id":96, "name":"Videogiochi","slug":"wrong1","parent":51},
+                    {"id":97, "name":"Videogiochi","slug":"wrong2","parent":51},
+                    {"id":39, "name":"Lifestyle","slug":"lifestyle","parent":0},
+                ]
+            def all_categories(self): return self.categories
+            def category_name_key(self, name): return str(name).casefold()
+            def request(self, route, payload=None):
+                self.calls.append((route,payload))
+                raise AssertionError("No category write expected")
+        wp = CategoryWP()
+        articles = [
+            {"id":"first", "category":"Lifestyle", "subcategory":"Food e Trend"},
+            {"id":"second", "category":"Game & Tech", "subcategory":"Videogiochi"},
+        ]
+        with self.assertRaisesRegex(RuntimeError, "Ambiguous subcategory: Videogiochi"):
+            get_parent_child(wp, articles)
+        self.assertEqual(wp.calls, [])  # Even the first missing subcategory is not created.
+
+    def test_resume_reuses_partially_created_categories(self):
+        class CategoryWP:
+            def __init__(self):
+                self.calls = []
+                self.categories = [
+                    {"id":39,"name":"Lifestyle","slug":"lifestyle","parent":0},
+                    {"id":90,"name":"Food e Trend","slug":"genzone-lifestyle-food-e-trend","parent":39},
+                    {"id":91,"name":"Hobby e Creativita","slug":"genzone-lifestyle-hobby-e-creativita","parent":39},
+                    {"id":14,"name":"Musica","slug":"musica","parent":0},
+                    {"id":92,"name":"Streaming Musicale","slug":"genzone-musica-streaming-musicale","parent":14},
+                ]
+            def all_categories(self): return self.categories
+            def category_name_key(self, name): return str(name).casefold()
+            def request(self, route, payload=None):
+                self.calls.append((route,payload))
+                raise AssertionError("No category write expected")
+        wp = CategoryWP()
+        articles = [
+            {"id":"food", "category":"Lifestyle", "subcategory":"Food e Trend"},
+            {"id":"hobby","category":"Lifestyle", "subcategory":"Hobby e Creativita"},
+            {"id":"spotify","category":"Musica","subcategory":"Streaming Musicale"},
+        ]
+        self.assertEqual(get_parent_child(wp,articles),
+                        {"food":[39,90],"hobby":[39,91],"spotify":[14,92]})
+        self.assertEqual(wp.calls, [])
 
 
 if __name__ == "__main__":
