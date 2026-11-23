@@ -66,7 +66,7 @@ class RubricTests(unittest.TestCase):
         self.assertNotIn("wp_mail(",self.plugin)
 
     def test_original_wallpaper_files_have_consistent_names(self):
-        names=re.findall(r"\('gz13-[a-z0-9-]+\.png'",self.renderer)
+        names=re.findall(r'''\(["']gz13-[a-z0-9-]+\.png["']''',self.renderer)
         self.assertEqual(len(names),5)
         for name in ("neon-phone","cosmic-phone","lime-phone",
                      "neon-desktop","poster-a4"):
