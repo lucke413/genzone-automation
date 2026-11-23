@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from daily_issue import ROOT, check, load
-from localwp_publish import WordPress, build_content, slugify
+from localwp_publish import WordPress, build_content, slugify, refuse_media_regression
 from localwp_live_showcase import (
     MANIFEST, media_filename, local_image_record,
 )
@@ -331,6 +331,7 @@ def publish_local(wp, docs, *, apply=False, ask=input):
             "content": content, "status": "publish",
             "featured_media": entry["photo"].get("wp_media_id", 0),
         }
+        refuse_media_regression(post, content, values["featured_media"])
         endpoint = "posts/" + str(post["id"]) if post else "posts"
         result, _ = wp.request(endpoint, payload=values)
         if type(result.get("id")) is not int or result.get("status") != "publish":
@@ -342,6 +343,8 @@ def publish_local(wp, docs, *, apply=False, ask=input):
     # Second pass: only now are all related links resolvable to published posts.
     for entry, _ in staged:
         html_content = build_content(entry, wp) + local_ui(entry)
+        current = post_matches(wp, slugify(entry["id"]))
+        refuse_media_regression(current, html_content, entry["photo"].get("wp_media_id", 0))
         result, _ = wp.request("posts/" + str(entry["_wp_id"]),
                                payload={"content": html_content, "status": "publish"})
         if result.get("id") != entry["_wp_id"] or result.get("status") != "publish":
