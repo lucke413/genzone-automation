@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Create ONE private preview draft in LocalWP with ORIGINAL demo media.
+
+Explicit approval required. Never publishes. Never edits existing articles.
+Creates media only when the demo draft is absent, to avoid duplicate uploads.
+"""
+import argparse
+import json
+import mimetypes
+import os
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import Request
+
+from daily_issue import ROOT
+from localwp_publish import WordPress, site_root, build_content, slugify
+
+DEMO_SLUG = "genzone-demo-multimedia-privato"
+DEMO_FILES = (
+    ("cover", "genzone-demo-cover.png", "image"),
+    ("photo1", "genzone-demo-photo1.png", "image"),
+    ("photo2", "genzone-demo-photo2.png", "image"),
+    ("landscape", "genzone-demo-video.mp4", "video"),
+    ("reel", "genzone-demo-reel.mp4", "video"),
+    ("audio", "genzone-demo-audio.wav", "audio"),
+)
+
+
+def get_existing(wp):
+    for status in ("draft", "publish", "pending", "future", "private"):
+        matches = wp.all_posts({"slug": DEMO_SLUG, "status": status})
+        if matches:
+            if len(matches) != 1:
+                raise RuntimeError("Duplicate multimedia test posts: no changes made")
+            return matches[0]
+    return None
+
+
+def upload_demo_file(wp, file, expected):
+    mime, _ = mimetypes.guess_type(str(file))
+    if mime is None or (expected == "image" and mime != "image/png") or (
+        expected == "video" and mime != "video/mp4") or (
+        expected == "audio" and mime not in ("audio/x-wav", "audio/wav")):
+        raise RuntimeError("Unexpected demo media MIME: " + str(file))
+    if not file.is_file() or file.stat().st_size > 2_000_000:
+        raise RuntimeError("Missing or oversized multimedia demo asset: " + file.name)
+    content = file.read_bytes()
+    url = wp.root + "/media"
+    headers = {
+        "Authorization": wp.auth,
+        "Accept": "application/json",
+        "Content-Type": mime,
+        "Content-Disposition": 'attachment; filename="' + file.name + '"',
+    }
+    try:
+        with wp.opener.open(Request(url, data=content, headers=headers,
+                                    method="POST"), timeout=35) as response:
+            result = json.load(response)
+    except HTTPError as exc:
+        try:
+            detail = json.loads(exc.read(2048))
+            message = str(detail.get("code", "unknown"))[:80]
+        except (ValueError, TypeError):
+            message = "unknown"
+        raise RuntimeError("WordPress media upload error " + str(exc.code) +
+                           ": " + message) from exc
+    except URLError as exc:
+        raise RuntimeError("Local WordPress media upload connection failed") from exc
+    if (not isinstance(result, dict) or
+        type(result.get("id")) is not int or result.get("media_type") != expected):
+        raise RuntimeError("WordPress did not confirm uploaded demo " + file.name)
+    # The media renderer performs an independent local-origin URL check.
+    return result["id"]
+
+
+def licensed(media_id, source, **fields):
+    return {"status": "cleared", "wp_media_id": media_id,
+            "source_page": source,
+            "licence": "Opera dimostrativa originale GENZONE, solo uso in test locale",
+            "credit": "GENZONE — materiali dimostrativi generati localmente", **fields}
+
+
+def article_for_demo(wp, ids):
+    root = wp.root.partition("/wp-json/")[0]
+    candidates, _ = wp.request("posts", {"status": "publish", "per_page": 8,
+                                          "orderby": "date", "order": "desc"})
+    highlights = []
+    if not isinstance(candidates, list):
+        raise RuntimeError("Unexpected published-post list")
+    for post in candidates:
+        slug = post.get("slug")
+        if (post.get("status") == "publish" and isinstance(slug, str) and
+            slug != DEMO_SLUG and len(slug) < 140 and slug.isascii() and
+            slug.replace("-", "").isalnum() and slug not in highlights):
+            highlights.append(slug)
+        if len(highlights) == 2:
+            break
+    return {
+        "id": DEMO_SLUG,
+        "category": "Lifestyle",
+        "headline": "TEST PRIVATO GENZONE — Foto, video, Reel, audio e Leggi anche",
+        "excerpt": "Una sola bozza dimostrativa, senza pubblicazione.",
+        "sources": [{"name": "GENZONE, media originali dimostrativi",
+                     "url": root, "role": "original_advice"}],
+        "photo": licensed(ids["cover"], root, alt="Grafica pop originale GENZONE di copertina"),
+        "media": [
+            {"type": "inline_image", **licensed(ids["photo1"], root,
+                alt="Prima illustrazione di prova", caption="Immagine 1 nel testo",
+                placement="after_paragraph_2")},
+            {"type": "video_file", **licensed(ids["landscape"], root,
+                title="Video dimostrativo nel corpo dell’articolo",
+                placement="after_paragraph_3")},
+            {"type": "inline_image", **licensed(ids["photo2"], root,
+                alt="Seconda illustrazione di prova", caption="Immagine 2 nel testo",
+                placement="after_paragraph_4")},
+            {"type": "video_file", **licensed(ids["reel"], root,
+                title="Reel dimostrativo verticale",
+                presentation="reel", placement="after_paragraph_5")},
+            {"type": "audio_clip", **licensed(ids["audio"], root,
+                title="Audio dimostrativo originale (non è un'intervista)",
+                placement="after_paragraph_6")},
+        ],
+        "recommendations": {"max_related": 3, "auto_same_category": True,
+                            "highlight_slugs": highlights, "related_slugs": []},
+        "body": ("# Un articolo GENZONE può contenere diversi media\n\n"
+                 "Questa bozza serve soltanto a collaudare la grafica. Non è una notizia reale.\n\n"
+                 "## Due immagini oltre la copertina\n\n"
+                 "Qui vedrai la prima immagine originale, caricata dalla Libreria Media locale.\n\n"
+                 "## Un video inserito tra i paragrafi\n\n"
+                 "Subito dopo questo testo comparirà un video originale di pochi secondi.\n\n"
+                 "## Una seconda immagine nell'articolo\n\n"
+                 "Ecco la seconda immagine, con didascalia e crediti.\n\n"
+                 "## Il video verticale come un Reel\n\n"
+                 "La clip successiva ha proporzioni verticali 9:16.\n\n"
+                 "## Il lettore audio\n\n"
+                 "Questo tono di prova verifica il riproduttore, ma non finge un'intervista.\n\n"
+                 "## Leggi anche e da non perdere\n\n"
+                 "Se nel sito di prova ci sono articoli già pubblicati, "
+                 "sotto il testo compariranno collegamenti interni verificati."),
+    }
+
+
+def create_demo(wp, assets, apply=False, ask=input):
+    existing = get_existing(wp)
+    root = wp.root.partition("/wp-json/")[0]
+    if existing:
+        print("DEMO ALREADY EXISTS:", existing["id"], existing["status"])
+        print("Apri WordPress:", root + "/wp-admin/post.php?post=" +
+              str(existing["id"]) + "&action=edit")
+        return existing["id"]
+    files = [(key, Path(assets) / name, kind) for key, name, kind in DEMO_FILES]
+    for key, file, kind in files:
+        if not file.is_file():
+            raise RuntimeError("Demo file missing: " + file.name +
+                               ". Extract the complete ZIP first.")
+    wp.prepare_categories(["Lifestyle"], offer_create=False)
+    print("Solo test: 3 immagini originali, 2 video (uno verticale), 1 audio.")
+    print("Verranno caricati nella Media Library del sito locale e poi collegati")
+    print("a UNA nuova bozza. Nessun articolo esistente verrà modificato.")
+    if not apply:
+        print("ANTEPRIMA: nessuna modifica. Usa --apply per chiedere conferma.")
+        return None
+    reply = ask("Creare una sola bozza di prova, con 6 file demo locali? [s/N]: ")
+    if reply.strip().lower() not in ("s", "si", "sì"):
+        print("Annullato senza modifiche.")
+        return None
+    ids = {}
+    for key, file, kind in files:
+        ids[key] = upload_demo_file(wp, file, kind)
+        print("UPLOADED DEMO MEDIA", key, ids[key])
+    article = article_for_demo(wp, ids)
+    category_id = wp.category_id("Lifestyle")
+    payload = {
+        "title": article["headline"], "slug": DEMO_SLUG,
+        "excerpt": article["excerpt"],
+        "content": build_content(article, wp),
+        "status": "draft", "categories": [category_id],
+        "featured_media": ids["cover"],
+    }
+    created, _ = wp.request("posts", payload=payload)
+    if created.get("status") != "draft" or type(created.get("id")) is not int:
+        raise RuntimeError("WordPress did not confirm draft; verify manually")
+    post_id = created["id"]
+    print("DEMO CREATED (DRAFT ONLY):", post_id)
+    print("Apri WordPress:", root + "/wp-admin/post.php?post=" +
+          str(post_id) + "&action=edit")
+    print("Clicca Anteprima per controllare foto, video, Reel, audio e link interni.")
+    return post_id
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--url", default=os.getenv("WP_URL"))
+    parser.add_argument("--username", default=os.getenv("WP_USER"))
+    parser.add_argument("--password", default=os.getenv("WP_APP_PASSWORD"))
+    parser.add_argument("--assets", default=str(ROOT / "demo_assets"))
+    parser.add_argument("--apply", action="store_true")
+    args = parser.parse_args()
+    if not all((args.url, args.username, args.password)):
+        raise RuntimeError("WP_URL, WP_USER, WP_APP_PASSWORD missing")
+    wp = WordPress(args.url, args.username, args.password)
+    wp.confirm_identity()
+    create_demo(wp, args.assets, args.apply)
+
+
+if __name__ == "__main__":
+    main()
