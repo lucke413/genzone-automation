@@ -10,3 +10,5 @@
 .gzmedia-frame iframe{height:100%;width:100%;border:0}
 .gzmedia-play{min-height:48px;background:#ddff62;color:#260e3c;font-weight:900;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
 .gzmedia-play:focus-visible{outline:3px solid #ff4cb1;outline-offset:4px}
+
+.gzmedia-frame.gzmedia-portrait{max-width:380px;aspect-ratio:9/16;margin:auto}
