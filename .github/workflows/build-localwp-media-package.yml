@@ -1,0 +1,50 @@
+name: Pacchetto GENZONE articoli multimedia LocalWP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/article_media.py
+      - scripts/daily_issue.py
+      - scripts/localwp_publish.py
+      - scripts/localwp_polish_drafts.py
+      - scripts/source_mentions.py
+      - tools/localwp-polish.ps1
+      - AGGIORNA-GRAFICA-BOZZE.cmd
+      - tools/install-articles-package.ps1
+      - INSTALLA-MULTIMEDIA-ARTICOLI.cmd
+      - docs/ARTICOLI_MULTIMEDIA.md
+      - tests/test_article_media.py
+      - tests/test_source_mentions.py
+      - .github/workflows/build-localwp-media-package.yml
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test di tutti i controlli editoriali e multimedia
+        run: python -m unittest discover -s tests -v
+      - name: Confeziona patch solo LocalWP
+        shell: bash
+        run: |
+          mkdir -p package/files/scripts package/files/tools package/tools package/docs
+          cp scripts/daily_issue.py scripts/article_media.py scripts/localwp_publish.py scripts/localwp_polish_drafts.py scripts/source_mentions.py package/files/scripts/
+          cp tools/localwp-polish.ps1 package/files/tools/
+          cp AGGIORNA-GRAFICA-BOZZE.cmd package/files/
+          cp tools/install-articles-package.ps1 package/tools/
+          cp INSTALLA-MULTIMEDIA-ARTICOLI.cmd package/
+          cp docs/ARTICOLI_MULTIMEDIA.md package/docs/
+      - name: Crea ZIP Windows installabile
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-ARTICOLI-MULTIMEDIA-v5
+          path: package/
+          retention-days: 30
