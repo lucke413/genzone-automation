@@ -35,6 +35,19 @@ class StableTests(unittest.TestCase):
             self.assertTrue(a["subcategory"])
             self.assertFalse(a["review"]["editor_approved"])
 
+    def test_all_new_articles_render_without_external_media_or_source_errors(self):
+        from localwp_publish import build_content
+        _, additions = articles()
+        for article in additions:
+            with self.subTest(slug=article["id"]):
+                rendered = build_content(
+                    {**article, "recommendations": None,
+                     "photo": {"status": "none"}}, None)
+                self.assertIn("<p>", rendered)
+                self.assertNotIn("[[source:", rendered)
+                self.assertNotIn("<h2>Fonti</h2>", rendered)
+                self.assertGreater(len(rendered), 1400)
+
     def test_additive_inside_visual_does_not_remove_article_content(self):
         text = "<h2>Intro</h2><p>Uno</p><p>Due</p><p>Tre</p><p>Fine</p>"
         one, changed = intro_inline(text, "http://genzone-test.local/wp-content/uploads/inside.png", "example")
