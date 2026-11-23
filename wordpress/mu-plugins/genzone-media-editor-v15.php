@@ -216,8 +216,11 @@ function gzmedia_inventory_item($post) {
     $inline_state = $inline ? 'Verificata V15' : ($body_image ? 'Immagine presente · diritti da verificare' : 'Assente');
     $video_state = $video ? 'Verificato V15' : ($body_embed ? 'Embed presente · pertinenza da verificare' :
         ($social_link ? 'Link social presente · da verificare' : 'Assente'));
+    $title = get_the_title($post);
+    $is_demo = (bool)preg_match('~^\\s*(?:\\[DEMO\\]|TEST\\s+PRIVATO)~iu', $title);
     return array(
-        'id'=>$id,'title'=>get_the_title($post),'slug'=>$post->post_name,
+        'priority'=>$is_demo ? 'Test / demo' : 'Articolo editoriale',
+        'id'=>$id,'title'=>$title,'slug'=>$post->post_name,
         'date'=>get_the_date('Y-m-d',$id),'status'=>$post->post_status,
         'thumbnail_id'=>$original_cover,
         'cover'=>$cover_state,'inline'=>$inline_state,'video'=>$video_state,
@@ -241,7 +244,7 @@ function gzmedia_export_inventory() {
     $stream = fopen('php://output','w');
     if (!$stream) { wp_die('Impossibile aprire il report.'); }
     fputcsv($stream,array('post_id','slug','titolo','data','stato','id_copertina_attuale',
-        'copertina','immagine_interna','video_social'));
+        'copertina','immagine_interna','video_social','tipo'));
     for ($page=1; $page<=100; $page++) {
         $q = new WP_Query(array('post_type'=>'post',
            'post_status'=>array('publish','draft','pending','future','private'),
@@ -250,7 +253,7 @@ function gzmedia_export_inventory() {
             $item=gzmedia_inventory_item($post);
             fputcsv($stream,array($item['id'],$item['slug'],gzmedia_csv_safe($item['title']),
               $item['date'],$item['status'],$item['thumbnail_id'],
-              $item['cover'],$item['inline'],$item['video']));
+              $item['cover'],$item['inline'],$item['video'],$item['priority']));
         }
         if ($page >= $q->max_num_pages) { break; }
     }
@@ -270,12 +273,13 @@ function gzmedia_audit_page() {
       '<p><a class="button button-primary" href="' .
       esc_url(wp_nonce_url(admin_url('admin-post.php?action=gzmedia_export_inventory'),'gzmedia_export_inventory')) .
       '">Esporta report CSV completo</a> <small>Report in sola lettura: non cambia gli articoli.</small></p>' .
-      '<table class="widefat striped"><thead><tr><th>Articolo</th><th>Foto copertina verificata</th>' .
+      '<table class="widefat striped"><thead><tr><th>Articolo</th><th>Tipo</th><th>Foto copertina verificata</th>' .
       '<th>Foto nel testo</th><th>Social o video ufficiale</th><th>Intervento</th></tr></thead><tbody>';
     foreach ($query->posts as $post) {
         $item=gzmedia_inventory_item($post);
         echo '<tr><td><strong>'.esc_html($item['title']).'</strong><br><small>' .
           esc_html($item['date']).'</small></td><td>' .
+          esc_html($item['priority']).'</td><td>' .
           esc_html($item['cover']) . '</td><td>' .
           esc_html($item['inline']) . '</td><td>' .
           esc_html($item['video']) .
