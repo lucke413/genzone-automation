@@ -6,6 +6,7 @@ on:
     paths:
       - wordpress/mu-plugins/genzone-rubriche-v13.php
       - wordpress/mu-plugins/genzone-pop-experience-v14.php
+      - wordpress/mu-plugins/genzone-media-editor-v15.php
       - wordpress/mu-plugins/genzone-local-interactions.php
       - wordpress/mu-plugins/genzone-v13-assets/**
       - tools/render_genzone_wallpapers_v13.py
@@ -38,6 +39,7 @@ jobs:
         run: |
           php -l wordpress/mu-plugins/genzone-rubriche-v13.php
           php -l wordpress/mu-plugins/genzone-pop-experience-v14.php
+          php -l wordpress/mu-plugins/genzone-media-editor-v15.php
           php -l wordpress/mu-plugins/genzone-v13-assets/category-rubric.php
           php -l wordpress/mu-plugins/genzone-local-interactions.php
           php -l wordpress/mu-plugins/genzone-v12-magazine-stabile.php
@@ -46,7 +48,9 @@ jobs:
           php tests/wp_v13_rubric_smoke.php
           php tests/wp_pop_v14_smoke.php
       - name: Verifica Javascript
-        run: node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
+        run: |
+          node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
+          node --check wordpress/mu-plugins/genzone-v13-assets/article-media.js
       - name: Disegna 5 wallpaper e poster originali
         shell: bash
         run: |
@@ -81,6 +85,9 @@ jobs:
           cp INSTALLA-GENZONE-RUBRICHE-v13.cmd package/
           cp wordpress/mu-plugins/genzone-rubriche-v13.php package/files/wordpress/mu-plugins/
           cp wordpress/mu-plugins/genzone-pop-experience-v14.php package/files/wordpress/mu-plugins/
+          cp wordpress/mu-plugins/genzone-media-editor-v15.php package/files/wordpress/mu-plugins/
+          cp wordpress/mu-plugins/genzone-v13-assets/article-media.css package/files/wordpress/mu-plugins/genzone-v13-assets/
+          cp wordpress/mu-plugins/genzone-v13-assets/article-media.js package/files/wordpress/mu-plugins/genzone-v13-assets/
           cp wordpress/mu-plugins/genzone-local-interactions.php package/files/wordpress/mu-plugins/
           cp wordpress/mu-plugins/genzone-v13-assets/pop-experience.css package/files/wordpress/mu-plugins/genzone-v13-assets/
           cp wordpress/mu-plugins/genzone-v13-assets/rubriche.css package/files/wordpress/mu-plugins/genzone-v13-assets/
