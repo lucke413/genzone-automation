@@ -179,6 +179,47 @@ function gzmedia_append_article_media($content) {
 }
 add_filter('the_content','gzmedia_append_article_media',85);
 
+/** WordPress Tools panel: transparent per-post media coverage, no fabricated assets. */
+function gzmedia_register_audit() {
+    add_management_page('GENZONE · Controllo media','GENZONE · Controllo media',
+      'edit_posts','genzone-media-audit','gzmedia_audit_page');
+}
+add_action('admin_menu','gzmedia_register_audit');
+
+function gzmedia_audit_page() {
+    if (!current_user_can('edit_posts')) { wp_die('Accesso non autorizzato.'); }
+    $paged=isset($_GET['paged']) ? max(1,(int)$_GET['paged']) : 1;
+    $query=new WP_Query(array('post_type'=>'post','post_status'=>array('publish','draft'),
+      'posts_per_page'=>30,'paged'=>$paged,'orderby'=>'date','order'=>'DESC'));
+    echo '<div class="wrap"><h1>GENZONE · Fotografie, copertine e video</h1>' .
+      '<p>Qui sono elencati i media effettivamente confermati per ogni articolo. ' .
+      'Una fotografia di fantasia o la grafica redazionale non sono una vera foto del protagonista.</p>' .
+      '<table class="widefat striped"><thead><tr><th>Articolo</th><th>Foto copertina verificata</th>' .
+      '<th>Foto nel testo</th><th>Social o video ufficiale</th><th>Intervento</th></tr></thead><tbody>';
+    foreach ($query->posts as $post) {
+        $approved=gzmedia_approved($post->ID);
+        $cover=$approved && gzmedia_valid_attachment(get_post_meta($post->ID,'_gzmedia_cover',true));
+        $inline=$approved && gzmedia_valid_attachment(get_post_meta($post->ID,'_gzmedia_inline',true));
+        $url=gzmedia_safe_official_url(get_post_meta($post->ID,'_gzmedia_social',true));
+        $source=get_post_meta($post->ID,'_gzmedia_social_source',true);
+        $video=$approved && $url && trim((string)$source)!=='';
+        echo '<tr><td><strong>'.esc_html(get_the_title($post)).'</strong><br><small>' .
+          esc_html(get_the_date('d/m/Y',$post)).'</small></td><td>' .
+          ($cover ? '✓ Verificata' : 'Da completare') . '</td><td>' .
+          ($inline ? '✓ Verificata' : 'Da completare') . '</td><td>' .
+          ($video ? '✓ Collegato' : 'Da completare') .
+          '</td><td><a href="'.esc_url(get_edit_post_link($post->ID)).'">Gestisci media</a></td></tr>';
+    }
+    echo '</tbody></table>';
+    if ($query->max_num_pages > 1) {
+        $base=add_query_arg('paged','%#%',menu_page_url('genzone-media-audit',false));
+        echo '<div class="tablenav"><div class="tablenav-pages">' .
+          paginate_links(array('base'=>$base,'format'=>'','current'=>$paged,
+            'total'=>$query->max_num_pages)) . '</div></div>';
+    }
+    echo '</div>';
+}
+
 function gzmedia_assets() {
     wp_enqueue_style('gzmedia-style',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.css',array(),'15.0.0');
     wp_enqueue_script('gzmedia-script',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.js',array(),'15.0.0',true);
