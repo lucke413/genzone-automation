@@ -74,6 +74,69 @@ function gzpop_ad_shortcode($atts) {
 }
 add_shortcode('gz_ad_slot','gzpop_ad_shortcode');
 
+/**
+ * Optional homepage showcase. Insert only for the main WordPress loop,
+ * never alter the theme files, page content, existing IDs or archive terms.
+ */
+function gzpop_home_showcase() {
+    return '<div class="gzpop-home-showcase" aria-label="GENZONE rubriche">' .
+        do_shortcode('[gz_pop_love]') .
+        do_shortcode('[gz_pop_battle]') .
+        '<nav class="gzpop-home-links" aria-label="Esplora GENZONE">' .
+        '<a href="' . esc_url(gzpop_existing_category_url('oroscopo')) . '">Oroscopo e Love Match</a>' .
+        '<a href="' . esc_url(gzpop_existing_category_url('poster-wallpaper')) . '">Poster & Wallpaper</a>' .
+        '<a href="' . esc_url(gzpop_existing_category_url('compleanni')) . '">Compleanni</a>' .
+        '</nav></div>';
+}
+function gzpop_existing_category_url($slug) {
+    $category = get_category_by_slug($slug);
+    return $category && !is_wp_error($category) ? get_category_link($category) : home_url('/');
+}
+add_shortcode('gz_pop_home','gzpop_home_showcase');
+
+/** Prepend showcase to the first main homepage loop only; prevent duplicates. */
+function gzpop_home_loop_start($query) {
+    static $rendered = false;
+    if ($rendered || is_admin() || is_feed() || !is_front_page() ||
+        !method_exists($query, 'is_main_query') || !$query->is_main_query()) { return; }
+    $rendered = true;
+    echo gzpop_home_showcase();
+}
+add_action('loop_start','gzpop_home_loop_start', 8);
+
+/** Retire only the old letter destination from classic navigation. */
+function gzpop_remove_retired_letter_menu($items) {
+    return array_values(array_filter($items, static function ($item) {
+        $url = isset($item->url) ? (string)$item->url : '';
+        $parsed = wp_parse_url($url);
+        $path = is_array($parsed) ? ($parsed['path'] ?? '') : '';
+        return !preg_match('~/(?:posta-del-cuore|genzone-amore-vita-posta-del-cuore)/?$~i', $path);
+    }));
+}
+add_filter('wp_nav_menu_objects','gzpop_remove_retired_letter_menu', 20);
+
+/** Insert non-disruptive ad positions into articles only when approved markup exists. */
+function gzpop_post_ad_positions($content) {
+    if (is_admin() || is_feed() || !is_singular('post') ||
+        !in_the_loop() || !is_main_query()) { return $content; }
+    $ad = do_shortcode('[gz_ad_slot position="inline"]');
+    if (!$ad) { return $content; }
+    $parts = preg_split('~(</p>)~i', $content, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if (!is_array($parts)) { return $content; }
+    $paragraphs = 0;
+    $result = '';
+    $inserted = false;
+    foreach ($parts as $part) {
+        $result .= $part;
+        if (strtolower($part) === '</p>') {
+            $paragraphs++;
+            if ($paragraphs === 3) { $result .= $ad; $inserted = true; }
+        }
+    }
+    return $inserted ? $result : $content;
+}
+add_filter('the_content','gzpop_post_ad_positions', 95);
+
 function gzpop_footer_js() { ?>
 <script>
 (function () {
