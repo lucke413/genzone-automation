@@ -52,7 +52,7 @@ def commons_photo(meta,subject):
     if len(pages)!=1 or "imageinfo" not in pages[0]:
         raise ValueError("Commons photo not found: "+title)
     info=pages[0]["imageinfo"][0]
-    license_name=re.sub(r"\\s+"," ",info.get("extmetadata",{}).get("LicenseShortName",{}).get("value","")).strip()
+    license_name=re.sub(r"\s+"," ",info.get("extmetadata",{}).get("LicenseShortName",{}).get("value","")).strip()
     expected=meta.get("license")
     if expected not in ACCEPTED or license_name.casefold().replace("-"," ")!=expected.casefold().replace("-"," "):
         raise ValueError("Commons license mismatch: "+title+" ("+license_name+")")
