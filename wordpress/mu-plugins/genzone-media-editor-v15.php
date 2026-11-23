@@ -18,7 +18,10 @@ function gzmedia_editor_box($post) {
     $keys=array(
       'cover'=>'Foto di copertina: ID media WordPress (sostituisce la grafica redazionale solo dopo approvazione)',
       'inline'=>'Seconda fotografia: ID media WordPress (dopo il secondo paragrafo)',
-      'source'=>'Fonte e credit della fotografia (autore e pagina originale)',
+      'source'=>'Fonte e credit della copertina (autore e pagina originale)',
+      'inline_source'=>'Fonte e credit della fotografia interna (se diversa)',
+      'inline_license'=>'Licenza della fotografia interna (se diversa)',
+      'inline_alt'=>'Soggetto della fotografia interna (se diverso)',
       'license'=>'Licenza/permesso esplicito di riutilizzo delle fotografie',
       'alt'=>'Soggetto esatto fotografato (alt text)',
       'social'=>'URL del singolo video o post social ufficiale relativo alla notizia',
@@ -113,7 +116,7 @@ function gzmedia_save($post_id) {
         !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['gzmedia_nonce'])),'gzmedia_save_'.$post_id) ||
         (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) ||
         !current_user_can('edit_post',$post_id)) return;
-    foreach (array('cover','inline','source','license','alt','social','social_source') as $key) {
+    foreach (array('cover','inline','source','inline_source','inline_license','inline_alt','license','alt','social','social_source') as $key) {
         $raw=isset($_POST['gzmedia_'.$key]) ? wp_unslash($_POST['gzmedia_'.$key]) : '';
         $val=($key==='cover'||$key==='inline') ? (string)max(0,(int)$raw) : sanitize_text_field($raw);
         update_post_meta($post_id,'_gzmedia_'.$key,$val);
@@ -146,9 +149,12 @@ function gzmedia_append_article_media($content) {
         !in_the_loop() || !is_main_query()) return $content;
     $id=get_the_ID();
     if (!gzmedia_approved($id)) return $content;
-    $credit=get_post_meta($id,'_gzmedia_source',true);
-    $license=get_post_meta($id,'_gzmedia_license',true);
-    $alt=get_post_meta($id,'_gzmedia_alt',true);
+    $credit=get_post_meta($id,'_gzmedia_inline_source',true);
+    if (!$credit) { $credit=get_post_meta($id,'_gzmedia_source',true); }
+    $license=get_post_meta($id,'_gzmedia_inline_license',true);
+    if (!$license) { $license=get_post_meta($id,'_gzmedia_license',true); }
+    $alt=get_post_meta($id,'_gzmedia_inline_alt',true);
+    if (!$alt) { $alt=get_post_meta($id,'_gzmedia_alt',true); }
     $inline=gzmedia_valid_attachment(get_post_meta($id,'_gzmedia_inline',true));
     if ($inline && strpos($content,'data-gzmedia-inline="1"')===false) {
         $pic='<figure class="gzmedia-inline" data-gzmedia-inline="1">' .
@@ -245,6 +251,9 @@ function gzmedia_rest_apply($request) {
     $source=sanitize_text_field((string)$request->get_param('source'));
     $license=sanitize_text_field((string)$request->get_param('license'));
     $alt=sanitize_text_field((string)$request->get_param('alt'));
+    $inlineSource=sanitize_text_field((string)$request->get_param('inline_source'));
+    $inlineLicense=sanitize_text_field((string)$request->get_param('inline_license'));
+    $inlineAlt=sanitize_text_field((string)$request->get_param('inline_alt'));
     $social=trim((string)$request->get_param('social'));
     $socialSource=sanitize_text_field((string)$request->get_param('social_source'));
     if ($request->get_param('approved')!==true || !$source || !$license || !$alt ||
@@ -257,7 +266,8 @@ function gzmedia_rest_apply($request) {
             array('status'=>400));
     }
     $values=array('cover'=>$cover,'inline'=>$inline,'source'=>$source,'license'=>$license,
-       'alt'=>$alt,'social'=>$social,'social_source'=>$socialSource);
+       'alt'=>$alt,'inline_source'=>$inlineSource,'inline_license'=>$inlineLicense,
+       'inline_alt'=>$inlineAlt,'social'=>$social,'social_source'=>$socialSource);
     foreach ($values as $key=>$value) { update_post_meta($id,'_gzmedia_'.$key,$value); }
     update_post_meta($id,'_gzmedia_approved','yes');
     if ($cover) { set_post_thumbnail($id,$cover); }
