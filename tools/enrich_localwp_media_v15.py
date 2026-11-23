@@ -12,11 +12,9 @@ import json
 import os
 import re
 import sys
-from io import BytesIO
 from pathlib import Path
-from urllib.error import HTTPError
 from urllib.parse import urlencode, quote, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 
 API = "https://commons.wikimedia.org/w/api.php"
 ACCEPTED = {"CC BY 2.0", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 2.0",
@@ -24,10 +22,18 @@ ACCEPTED = {"CC BY 2.0", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 2.0",
 UA = "GENZONE-EditorialLocalWP/1.0 (license-audited Commons importer)"
 MAX_BYTES = 16 * 1024 * 1024
 
+class RefuseAuthenticatedRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.headers.get("Authorization") or req.get_header("Authorization"):
+            raise RuntimeError("WordPress redirected authenticated request; use canonical LocalWP URL")
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+OPENER=build_opener(RefuseAuthenticatedRedirect)
+
 def request(url, headers=None, method="GET", body=None):
     h={"User-Agent":UA,"Accept":"application/json"}
     h.update(headers or {})
-    with urlopen(Request(url,headers=h,data=body,method=method),timeout=45) as response:
+    with OPENER.open(Request(url,headers=h,data=body,method=method),timeout=45) as response:
         data=response.read(MAX_BYTES+1)
         if len(data)>MAX_BYTES: raise ValueError("Remote image or response exceeds size limit")
         return data
