@@ -268,7 +268,7 @@ def make_showcase(wp, targets, config, *, apply=False, ask=input):
             "title": article["headline"], "slug": slugify(article["id"]),
             "excerpt": article["excerpt"],
             "content": build_content(temp, wp),
-            "featured_media": article["photo"]["wp_media_id"],
+            "featured_media": article["photo"].get("wp_media_id", 0),
             "categories": [wp.category_id(article["category"])],
             "status": "publish",
         }
