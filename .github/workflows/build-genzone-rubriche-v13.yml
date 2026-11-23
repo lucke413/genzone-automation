@@ -10,6 +10,7 @@ on:
       - tools/installa-genzone-rubriche-v13.ps1
       - INSTALLA-GENZONE-RUBRICHE-v13.cmd
       - tests/test_genzone_rubriche_v13.py
+      - tests/wp_v13_rubric_smoke.php
       - docs/GENZONE-V13-RUBRICHE.md
       - README.md
       - .github/workflows/build-genzone-rubriche-v13.yml
@@ -35,6 +36,8 @@ jobs:
           php -l wordpress/mu-plugins/genzone-v13-assets/category-rubric.php
           php -l wordpress/mu-plugins/genzone-local-interactions.php
           php -l wordpress/mu-plugins/genzone-v12-magazine-stabile.php
+      - name: Smoke test esecuzione PHP dei cinque widget
+        run: php tests/wp_v13_rubric_smoke.php
       - name: Verifica Javascript
         run: node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
       - name: Disegna 5 wallpaper e poster originali
