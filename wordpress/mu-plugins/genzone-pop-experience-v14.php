@@ -1,0 +1,94 @@
+<?php
+/**
+ * Plugin Name: GENZONE POP experience (LocalWP)
+ * Description: Editorial POP LOVE, POP BATTLE, Love Match and safe ad placements.
+ * Version: 14.0.0
+ */
+if (!defined('ABSPATH')) { exit; }
+if (wp_parse_url(home_url('/'), PHP_URL_HOST) !== 'genzone-test.local') { return; }
+
+function gzpop_assets() {
+    wp_enqueue_style('genzone-pop-experience', plugin_dir_url(__FILE__) . 'genzone-v13-assets/pop-experience.css', array(), '14.0.0');
+}
+add_action('wp_enqueue_scripts', 'gzpop_assets', 70);
+
+function gzpop_love_shortcode() {
+    // Only genuine already-published editorial posts; never fabricate news or dates.
+    $category = get_category_by_slug('amore-vita');
+    if (!$category || is_wp_error($category)) { $category = get_category_by_slug('people-gossip'); }
+    $args = array('post_status'=>'publish','posts_per_page'=>6,'ignore_sticky_posts'=>true,
+                  'no_found_rows'=>true, 'orderby'=>'date','order'=>'DESC');
+    if ($category && !is_wp_error($category)) { $args['cat'] = (int) $category->term_id; }
+    else { return '<section class="gzpop-panel"><h2>POP LOVE ♡</h2><p>Le storie verificate arriveranno qui.</p></section>'; }
+    $posts = get_posts($args);
+    $html = '<section class="gzpop-panel gzpop-love" aria-label="POP LOVE"><p class="gzpop-eyebrow">AMORI · FLIRT · RELAZIONI VIP</p><h2>POP LOVE <span aria-hidden="true">♡</span></h2><p>Storie, coppie e curiosità dal mondo dello spettacolo.</p><div class="gzpop-cards">';
+    foreach ($posts as $post) {
+        $url = get_permalink($post);
+        $title = get_the_title($post);
+        $html .= '<article class="gzpop-story"><a href="' . esc_url($url) . '">';
+        if (has_post_thumbnail($post)) {
+            $html .= get_the_post_thumbnail($post, 'medium_large', array('loading'=>'lazy'));
+        }
+        $html .= '<span class="gzpop-story-title">' . esc_html($title) . '</span></a><time datetime="' .
+                 esc_attr(get_the_date('c',$post)) . '">' . esc_html(get_the_date('d/m/Y',$post)) . '</time></article>';
+    }
+    if (!$posts) { $html .= '<p>Nessuna notizia pubblicata in questa categoria. Aggiungeremo solo contenuti verificati.</p>'; }
+    $html .= '</div></section>';
+    return $html;
+}
+add_shortcode('gz_pop_love','gzpop_love_shortcode');
+
+function gzpop_battle_shortcode() {
+    $date = new DateTimeImmutable('now', new DateTimeZone('Europe/Rome'));
+    $ids = array('battle_music','battle_screen','battle_pop');
+    $id = $ids[((int)$date->format('z')) % count($ids)];
+    $content = function_exists('genzone_poll_shortcode') ? genzone_poll_shortcode(array('id'=>$id)) :
+        '<p>Il sondaggio sarà disponibile quando il modulo di votazione è attivo.</p>';
+    return '<section class="gzpop-panel gzpop-battle" aria-label="POP BATTLE"><p class="gzpop-eyebrow">LA SFIDA DEL ' .
+        esc_html($date->format('d/m/Y')) . '</p><h2>POP BATTLE ⚡</h2>' . $content .
+        '<p class="gzpop-note">Le sfide ruotano ogni giorno; i risultati raccolgono voti reali e possono includere voti dei precedenti turni della stessa sfida.</p></section>';
+}
+add_shortcode('gz_pop_battle','gzpop_battle_shortcode');
+
+function gzpop_love_match_shortcode() {
+    $signs = array('Ariete','Toro','Gemelli','Cancro','Leone','Vergine','Bilancia','Scorpione','Sagittario','Capricorno','Acquario','Pesci');
+    $html = '<section class="gzpop-panel gzpop-match" aria-label="Love Match"><p class="gzpop-eyebrow">GIOCO ZODIACALE</p><h2>LOVE MATCH ✦</h2><p>Scegli due segni per una compatibilità tutta da giocare. Non è una previsione scientifica.</p><div class="gzpop-match-form">';
+    foreach (array('a'=>'Primo segno','b'=>'Secondo segno') as $key=>$label) {
+        $html .= '<label>' . esc_html($label) . '<select class="gzpop-sign-' . esc_attr($key) . '">';
+        foreach ($signs as $sign) { $html .= '<option value="' . esc_attr($sign) . '">' . esc_html($sign) . '</option>'; }
+        $html .= '</select></label>';
+    }
+    return $html . '</div><button type="button" class="gzpop-match-btn">Scopri la coppia ♡</button><p class="gzpop-match-result" role="status" aria-live="polite"></p></section>';
+}
+add_shortcode('gz_love_match','gzpop_love_match_shortcode');
+
+function gzpop_ad_shortcode($atts) {
+    $atts = shortcode_atts(array('position'=>'inline'),$atts,'gz_ad_slot');
+    $position = sanitize_key($atts['position']);
+    if (!in_array($position,array('top','inline','sidebar','mobile'),true)) { return ''; }
+    // Empty by default: no fake ads, no blank placeholders or unapproved scripts.
+    $code = apply_filters('gzpop_ad_markup', '', $position);
+    if (!is_string($code) || trim($code) === '') { return ''; }
+    return '<aside class="gzpop-ad gzpop-ad-' . esc_attr($position) . '" aria-label="Pubblicità"><span class="gzpop-ad-label">Pubblicità</span>' .
+        wp_kses_post($code) . '</aside>';
+}
+add_shortcode('gz_ad_slot','gzpop_ad_shortcode');
+
+function gzpop_footer_js() { ?>
+<script>
+(function () {
+  document.querySelectorAll('.gzpop-match').forEach(function (panel) {
+    const button = panel.querySelector('.gzpop-match-btn');
+    if (!button) return;
+    button.addEventListener('click', function () {
+      const a = panel.querySelector('.gzpop-sign-a').selectedIndex;
+      const b = panel.querySelector('.gzpop-sign-b').selectedIndex;
+      const words = ['energia e spontaneità','intesa e dialogo','fantasia e sorprese','equilibrio e ascolto','curiosità e creatività'];
+      const idx = (a * 7 + b * 11 + Math.min(a,b)) % words.length;
+      panel.querySelector('.gzpop-match-result').textContent = 'La vostra vibe: ' + words[idx] + '! Un gioco pop, non un giudizio sulle persone.';
+    });
+  });
+})();
+</script>
+<?php }
+add_action('wp_footer','gzpop_footer_js',89);
