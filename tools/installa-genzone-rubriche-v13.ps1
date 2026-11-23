@@ -26,6 +26,9 @@ try {
     $relative = @(
         "wordpress\mu-plugins\genzone-rubriche-v13.php",
         "wordpress\mu-plugins\genzone-pop-experience-v14.php",
+        "wordpress\mu-plugins\genzone-media-editor-v15.php",
+        "wordpress\mu-plugins\genzone-v13-assets\article-media.css",
+        "wordpress\mu-plugins\genzone-v13-assets\article-media.js",
         "wordpress\mu-plugins\genzone-local-interactions.php",
         "wordpress\mu-plugins\genzone-v13-assets\pop-experience.css",
         "wordpress\mu-plugins\genzone-v13-assets\category-rubric.php",
