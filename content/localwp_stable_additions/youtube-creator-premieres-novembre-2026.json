@@ -1,0 +1,51 @@
+{
+  "id": "youtube-creator-premieres-novembre-2026",
+  "type": "news",
+  "category": "Trend & Viral",
+  "subcategory": "Social e Creator",
+  "slot": "lifestyle",
+  "backup": false,
+  "headline": "YouTube Creator Premieres: nuove serie e show dai creator, cosa è stato annunciato",
+  "headline_alternatives": [
+    "YouTube Creator Premieres: nuove serie e show dai creator, cosa è stato annunciato"
+  ],
+  "seo_title": "YouTube Creator Premieres: nuove serie e show dai creator, cosa è stato annunciato",
+  "excerpt": "Il 18 novembre YouTube ha presentato un programma di spettacoli con creator e formati originali. Ecco come distinguere trailer, anteprime e date reali.",
+  "sources": [
+    {
+      "name": "YouTube Blog — Creator Premieres Slate 2026",
+      "url": "https://blog.youtube/news-and-events/youtube-creator-premieres-slate-2026/",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "note": "Grafica editoriale originale per l'anteprima locale; usare solo una fotografia effettivamente pertinente se disponibile con licenza verificata."
+  },
+  "body": "# YouTube Creator Premieres: nuove serie e show dai creator, cosa è stato annunciato\n\nNon solo vlog e Shorts: YouTube sta puntando anche su programmi e serie guidati dai creator. Nella presentazione di novembre 2026, il servizio ha mostrato anteprime di nuovi progetti, con ospiti, format musicali e produzioni pensate per il pubblico della piattaforma.\n\n## Cosa significa Creator Premieres\n\nNel [[source:0|comunicato ufficiale]] YouTube racconta un insieme di annunci con creator di ambiti diversi. Tra i nomi citati figurano Emma Chamberlain, Aryna Sabalenka e Nick DiGiovanni; non è una classifica di popolarità ma una selezione di progetti in sviluppo o in arrivo.\n\nCi sono produzioni in formato breve e proposte più lunghe, segno che la distinzione tra video del creator e programma televisivo sta diventando meno netta.\n\n## I trailer non sono gli episodi\n\nUn video promozionale può anticipare un cast, una scenografia o un’idea senza rivelare ogni dettaglio. È quindi utile controllare la data di pubblicazione vera e propria sulla pagina del canale ufficiale.\n\nUn teaser condiviso su TikTok o Instagram può essere divertente, ma se viene ricaricato senza contesto potrebbe riportare un calendario errato.\n\n## Musica e live performance\n\nTra i progetti presentati compare anche *Track Star Tonight*, descritto come una serie di performance intime che mescolano musica, racconto e scoperta di artisti.\n\nÈ un formato interessante per chi segue nuove uscite e desidera ascoltare anche le storie dietro un brano, non soltanto il ritornello diventato virale.\n\n## Che cosa guardare per primo\n\nIl suggerimento più pratico è visitare il canale ufficiale e cercare trailer o playlist del progetto. Non serve iscriversi a profili che promettono anticipazioni esclusive senza mostrare una fonte.\n\nPer GENZONE è un esempio di contenuto da seguire attraverso il post originale: il nome del programma deve sempre corrispondere al video effettivamente proposto.\n\n## Il punto di GENZONE\n\nUna notizia è utile quando permette di distinguere le informazioni confermate dalle interpretazioni. Per approfondire, apri la fonte ufficiale indicata nel testo e controlla le disponibilità aggiornate prima di condividere.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Contenuto originale per prova visiva SOLO LOCALWP. Notizie fondate sulle fonti ufficiali indicate, da ricontrollare prima del lancio pubblico.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  },
+  "editorial_art": {
+    "style": "genzone-pop-2026",
+    "motif": "play",
+    "kind": "original_editorial_graphic_not_press_photo"
+  }
+}
