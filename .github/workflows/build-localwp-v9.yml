@@ -19,6 +19,8 @@ on:
       - INSTALLA-GENZONE-V9.cmd
       - wordpress/mu-plugins/genzone-local-interactions.php
       - tests/test_localwp_v9.py
+      - tests/test_related_and_placements.py
+      - tests/test_localwp_showcase.py
       - .github/workflows/build-localwp-v9.yml
 
 permissions:
