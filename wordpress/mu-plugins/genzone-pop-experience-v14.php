@@ -137,6 +137,40 @@ function gzpop_post_ad_positions($content) {
 }
 add_filter('the_content','gzpop_post_ad_positions', 95);
 
+/**
+ * Only show videos explicitly linked to a specific post and trusted
+ * provider. Never auto-attach a random clip from search results.
+ */
+function gzpop_verified_video_url($url) {
+    if (!is_string($url) || strlen($url) > 500) { return ''; }
+    $parts = wp_parse_url(trim($url));
+    if (!is_array($parts) || ($parts['scheme'] ?? '') !== 'https' ||
+        isset($parts['user']) || isset($parts['pass']) ||
+        isset($parts['port']) || isset($parts['fragment'])) { return ''; }
+    $host = strtolower((string)($parts['host'] ?? ''));
+    if (!in_array($host, array('www.youtube.com','youtube.com','youtu.be',
+        'www.vimeo.com','vimeo.com'), true)) { return ''; }
+    return esc_url_raw($url, array('https'));
+}
+function gzpop_optional_video($content) {
+    if (is_admin() || is_feed() || !is_singular('post') ||
+        !in_the_loop() || !is_main_query()) { return $content; }
+    $id = get_the_ID();
+    $url = gzpop_verified_video_url(get_post_meta($id, '_genzone_verified_video_url', true));
+    if (!$url) { return $content; }
+    $embed = wp_oembed_get($url, array('width'=>900));
+    if (!$embed) { return $content; }
+    $source = get_post_meta($id, '_genzone_verified_video_source', true);
+    if (!is_string($source) || trim($source) === '') { return $content; }
+    return $content . '<section class="gzpop-video" aria-label="Video verificato">' .
+        '<h2>Guarda il video</h2><div class="gzpop-video-frame">' .
+        wp_kses($embed, array('iframe'=>array('src'=>true,'width'=>true,
+          'height'=>true,'allow'=>true,'allowfullscreen'=>true,'frameborder'=>true,
+          'title'=>true,'loading'=>true))) . '</div><p>Fonte: ' .
+        esc_html($source) . '</p></section>';
+}
+add_filter('the_content','gzpop_optional_video', 96);
+
 function gzpop_footer_js() { ?>
 <script>
 (function () {
