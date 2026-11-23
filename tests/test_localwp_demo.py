@@ -121,8 +121,8 @@ class DemoTests(unittest.TestCase):
             def request(self, route, params=None, payload=None):
                 if route == "media":
                     candidates = [self.media(i) for i in names]
-                    return [m for m in candidates if params["search"] in
-                            m["source_url"]], {"X-WP-TotalPages": "1"}
+                    return [m for m in candidates if "search" not in params or
+                            params["search"] in m["source_url"]], {"X-WP-TotalPages": "1"}
                 if route.startswith("media/"):
                     return self.media(int(route.split("/")[1])), {}
                 return super().request(route, params=params, payload=payload)
