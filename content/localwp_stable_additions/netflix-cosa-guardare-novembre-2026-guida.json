@@ -1,0 +1,56 @@
+{
+  "id": "netflix-cosa-guardare-novembre-2026-guida",
+  "type": "news",
+  "category": "Cinema & TV",
+  "subcategory": "Serie TV e Streaming",
+  "slot": "lifestyle",
+  "backup": false,
+  "headline": "Netflix, cosa guardare a fine novembre 2026: come orientarsi tra le novità",
+  "headline_alternatives": [
+    "Netflix, cosa guardare a fine novembre 2026: come orientarsi tra le novità"
+  ],
+  "seo_title": "Netflix, cosa guardare a fine novembre 2026: come orientarsi tra le novità",
+  "excerpt": "Tudum ha aggiornato il 20 novembre i suggerimenti della settimana. Una guida per scegliere senza confondere classifiche, trailer e gusti personali.",
+  "sources": [
+    {
+      "name": "Netflix Tudum — What to Watch, 20 novembre 2026",
+      "url": "https://www.netflix.com/tudum/articles/what-to-watch-on-netflix-november-20-2026",
+      "role": "primary"
+    },
+    {
+      "name": "Netflix Tudum — New on Netflix November 2026",
+      "url": "https://www.netflix.com/tudum/articles/new-on-netflix",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "note": "Grafica editoriale originale per l'anteprima locale; usare solo una fotografia effettivamente pertinente se disponibile con licenza verificata."
+  },
+  "body": "# Netflix, cosa guardare a fine novembre 2026: come orientarsi tra le novità\n\nUna sera libera e un catalogo enorme: spesso scegliere il prossimo film richiede più tempo della visione. Il 20 novembre 2026 Netflix Tudum ha pubblicato una nuova selezione di titoli per la settimana, mentre l’elenco delle uscite del mese rimane consultabile sul portale ufficiale. Sono due strumenti utili, ma rispondono a domande diverse.\n\n## La selezione della settimana non è una classifica\n\nLa raccolta [[source:0|What to Watch]] nasce per proporre idee e raccontare perché un titolo potrebbe interessare. Non è un elenco dei dieci più visti in Italia e non certifica che un contenuto sia adatto a ogni pubblico.\n\nUna classifica di visualizzazioni misura invece un fenomeno differente. Tra popolarità, qualità percepita e preferenza personale non esiste un’equivalenza automatica.\n\n## Come controllare le nuove uscite\n\nLa pagina [[source:1|New on Netflix]] raccoglie numerose aggiunte previste per novembre. Le date e le disponibilità possono differire per territorio, perciò è prudente verificare la scheda nell’app italiana prima di organizzare la visione.\n\nUn trailer disponibile in rete non equivale necessariamente alla presenza del titolo nel proprio abbonamento o nel proprio Paese.\n\n## Tre criteri più utili dell’hype\n\nParti dal genere, dalla durata e dal tema. Se vuoi qualcosa di leggero, una produzione descritta come horror potrebbe non essere la scelta ideale, anche se è molto discussa sui social.\n\nQuando una trama affronta argomenti forti, controllare la classificazione per età e le informazioni sul contenuto evita sorprese. Vale soprattutto se si guarda in famiglia.\n\n## Occhio ai video senza contesto\n\nUn montaggio su TikTok può mostrare le scene più spettacolari di una serie senza spiegarne il contesto. Per un’impressione più fedele, confronta il montaggio con il trailer ufficiale e la sinossi.\n\nScegliere cosa guardare dovrebbe essere una parte divertente della serata, non una gara a recuperare ogni uscita.\n\n## Il punto di GENZONE\n\nUna notizia è utile quando permette di distinguere le informazioni confermate dalle interpretazioni. Per approfondire, apri la fonte ufficiale indicata nel testo e controlla le disponibilità aggiornate prima di condividere.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Contenuto originale per prova visiva SOLO LOCALWP. Notizie fondate sulle fonti ufficiali indicate, da ricontrollare prima del lancio pubblico.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  },
+  "editorial_art": {
+    "style": "genzone-pop-2026",
+    "motif": "screen",
+    "kind": "original_editorial_graphic_not_press_photo"
+  }
+}
