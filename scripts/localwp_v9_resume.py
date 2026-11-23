@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from daily_issue import ROOT, check, load
-from localwp_publish import WordPress, build_content, slugify
+from localwp_publish import WordPress, build_content, slugify, refuse_media_regression
 from localwp_v9_apply import (
     MANIFEST, CATEGORY_TREE, BACKUPS,
     articles_to_show, assert_local, post_matches,
@@ -210,6 +210,7 @@ def resume(wp, docs, *, apply=False, ask=input, state_path=STATE_PATH):
         if current and verified_stage1(current, data):
             print("SKIP ALREADY PUBLISHED V9", ident, "ID", current["id"])
         else:
+            refuse_media_regression(current, data["content"], data["featured_media"])
             if current and current.get("status") == "publish" and not is_v9_post(current):
                 # Older published v8 posts may be updated by v9, but never
                 # overwrite a newly-added unrelated published post.
@@ -246,6 +247,7 @@ def resume(wp, docs, *, apply=False, ask=input, state_path=STATE_PATH):
             print("SKIP RELATED LINKS ALREADY SYNCED", ident)
             continue
         html_content = build_content(article, wp) + local_ui(article) + "\n" + PHASE2_MARKER
+        refuse_media_regression(current, html_content, article["photo"].get("wp_media_id", 0))
         cp["pending"] = "phase2"
         cp["checksum"] = digest(current)
         state[ident] = cp
