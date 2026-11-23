@@ -78,4 +78,5 @@ try {
     Write-Host ""
     Write-Host ("ERRORE: " + $_.Exception.Message) -ForegroundColor Red
     Write-Host "I backup creati rimangono disponibili, nessun articolo WordPress riscritto."
+    exit 1
 }
