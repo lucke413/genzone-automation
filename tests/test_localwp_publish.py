@@ -113,7 +113,11 @@ class LocalWPBridgeTests(unittest.TestCase):
                 return []
             def category_id(self, name): return 1
             def request(self, route, params=None, payload=None):
-                self.calls.append(payload)
+                self.calls.append((route, payload))
+                if payload is None:
+                    if route != "posts" or params.get("status") != "publish":
+                        raise AssertionError("Related posts must be public")
+                    return [], {}
                 if payload["status"] != "draft": raise AssertionError("Draft mode cannot publish")
                 return {"id": 99, "status": "draft", "link": "http://genzone-test.local/?p=99"}, {}
         with TemporaryDirectory() as temp:
