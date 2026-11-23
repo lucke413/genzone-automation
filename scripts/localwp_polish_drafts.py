@@ -50,7 +50,7 @@ def inspect_drafts(wp, articles):
         content = post.get("content", {})
         if not isinstance(content, dict) or "raw" not in content:
             raise RuntimeError("WordPress did not return editable draft content: " + slug)
-        new_html = build_content(article)
+        new_html = build_content(article, wp)
         featured = cleared_featured_media(wp, article)
         data = {"content": new_html, "status": "draft"}
         if featured is not None:
