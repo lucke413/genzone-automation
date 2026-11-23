@@ -65,5 +65,20 @@
   "audio_interview_release_required": true,
   "transcript_required": true,
   "local_media_library_only": true,
-  "feature_status": "IMPLEMENTED_IN_REPOSITORY_NOT_INSTALLED_ON_LOCALWP_UNTIL_USER_APPLIES_PATCH"
+  "feature_status": "IMPLEMENTED_IN_REPOSITORY_NOT_INSTALLED_ON_LOCALWP_UNTIL_USER_APPLIES_PATCH",
+  "photo_selection_rules": {
+    "subject_match_required": "La foto di copertina deve ritrarre il soggetto effettivo dell'articolo (persona, opera, prodotto, evento, luogo) e non immagini genericamente attinenti al settore.",
+    "no_generic_substitutes": "Se parliamo di una serie TV come The Body, vietate foto di televisori, cinema o persone estranee: cercare locandine, frame o materiali ufficiali autorizzati; in loro assenza non inserire la foto.",
+    "not_misleading": "La foto non deve far credere al lettore di vedere protagonisti, avvenimenti o momenti non realmente raffigurati.",
+    "source_priority": [
+      "materiale ufficiale autorizzato del soggetto",
+      "foto autentiche e pertinenti con licenza verificata",
+      "social ufficiali con incorporamento/link diretto al post esatto"
+    ],
+    "secondary_images": "Anche ogni immagine interna deve essere direttamente pertinente al paragrafo o alla notizia; evitare immagini di riempimento.",
+    "credits_only": "Nessuna didascalia sotto le foto salvo obblighi di licenza/attribuzione o reale necessità editoriale; conservare alt e metadata interni.",
+    "rights": "Niente download e ri-caricamento di post social o fotografie protette senza autorizzazione; preferire incorporamenti ufficiali del post pertinente.",
+    "fallback": "Se mancano immagini pertinenti autorizzate, l'articolo viene pubblicato/mostrato senza foto; mai con una foto sbagliata.",
+    "applicability": "Regola editoriale permanente per tutti gli articoli nuovi ed esistenti di GENZONE, incluso LocalWP e produzione."
+  }
 }
