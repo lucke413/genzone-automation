@@ -76,6 +76,30 @@ def render(file, w, h, message, base, pink, lime, seed):
                         outline=pink,width=max(5,int(w*.006)))
     d.line((margin+35,top+35,w-margin-35,top+35),
            fill=lime,width=max(3,int(w*.004)))
+    # Bold original inside-panel artwork, not a plain text-only wallpaper:
+    # rings, orbit dots and an eight-point sparkle occupy the spare space.
+    icx, icy = int(w*.67), int(h*.62)
+    radius = int(min(w,h)*(.18 if w<h else .12))
+    for k in range(3):
+        rr = radius + k*int(min(w,h)*.035)
+        d.arc((icx-rr,icy-rr,icx+rr,icy+rr),
+              start=20+seed*13+k*29,end=310+seed*7+k*12,
+              fill=mix(pink,lime,(k+.4)/3.5),width=max(4,int(w*.006)))
+    star=[]
+    for k in range(16):
+        angle=pi*2*k/16-pi/2
+        rad=radius*.60 if k%2==0 else radius*.19
+        star.append((int(icx+cos(angle)*rad),int(icy+sin(angle)*rad)))
+    d.polygon(star,fill=lime)
+    d.ellipse((icx-int(radius*.11),icy-int(radius*.11),
+               icx+int(radius*.11),icy+int(radius*.11)),fill=base)
+    for k in range(10):
+        angle=pi*2*(k+.13*seed)/10
+        rr=radius*1.35
+        px=int(icx+cos(angle)*rr)
+        py=int(icy+sin(angle)*rr)
+        dot=max(4,int(min(w,h)*.007))
+        d.ellipse((px-dot,py-dot,px+dot,py+dot),fill=pink if k%2 else lime)
     d.text((margin+40,top+int(h*.045)), "GENZONE / COLLEZIONE POP",
            font=font(int(w*.024),True),fill=lime)
     lines=message.split("\n")
@@ -98,8 +122,12 @@ def render(file, w, h, message, base, pink, lime, seed):
     d.text((margin+40,int(h*.78)), "✦  ORIGINAL GENZONE ART  ✦",
            font=font(int(w*.024),True),fill=lime)
     # High contrast bottom signature independent of article photos.
-    d.text((margin,int(h*.895)), "GEN - ZONE",font=font(int(w*.07),True),fill=(255,255,255))
-    d.text((margin,int(h*.949)), "VIVI LA TUA VIBE  •  2026",font=font(int(w*.022),False),fill=lime)
+    brand_y=int(h*(.86 if w>h else .895))
+    brand_size=int(min(w*.07,h*.08))
+    d.text((margin,brand_y), "GEN - ZONE",font=font(brand_size,True),fill=(255,255,255))
+    footer_y=brand_y+brand_size+int(h*.012)
+    d.text((margin,footer_y), "VIVI LA TUA VIBE  •  2026",
+           font=font(int(min(w*.022,h*.027)),False),fill=lime)
     kwargs={"optimize":True}
     if file == "gz13-poster-a4.png":
         kwargs["dpi"]=(300,300)
