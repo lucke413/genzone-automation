@@ -120,3 +120,6 @@
 .gz13-reader-letter { padding: 1.2rem; border-radius: 16px; border: 1px solid rgba(148,60,211,.25); background: rgba(245,239,255,.7); overflow-wrap: anywhere; }
 .gz13-reader-letter p { margin: .35rem 0; white-space: pre-line; }
 .gz13-reader-letter strong { color: #7021a3; }
+
+/* Featured daily selection rotates among the existing, legally downloadable assets. */
+.gz13-daily-pick{display:inline-block;background:#ddff62;color:#261038;border-radius:100px;font-size:.68rem;font-weight:950;letter-spacing:.02em;padding:4px 8px;margin:0 6px 5px 0;vertical-align:middle}
