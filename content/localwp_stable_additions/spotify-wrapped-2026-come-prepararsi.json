@@ -1,0 +1,51 @@
+{
+  "id": "spotify-wrapped-2026-come-prepararsi",
+  "type": "news",
+  "category": "Musica",
+  "subcategory": "Streaming Musicale",
+  "slot": "pop",
+  "backup": false,
+  "headline": "Spotify Wrapped 2026 si avvicina: le cose da controllare prima",
+  "headline_alternatives": [
+    "Spotify Wrapped 2026 si avvicina: le cose da controllare prima"
+  ],
+  "seo_title": "Spotify Wrapped 2026 si avvicina: le cose da controllare prima",
+  "excerpt": "Spotify ha pubblicato il 5 novembre una guida per prepararsi al Wrapped. Non ci sono ancora classifiche personali da inventare: ecco cosa si può fare.",
+  "sources": [
+    {
+      "name": "Spotify Newsroom — Get Ready for Your Spotify Wrapped, 5 novembre 2026",
+      "url": "https://newsroom.spotify.com/2026-11-05/spotify-wrapped-ready/",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "note": "Grafica editoriale originale per l'anteprima locale; usare solo una fotografia effettivamente pertinente se disponibile con licenza verificata."
+  },
+  "body": "# Spotify Wrapped 2026 si avvicina: le cose da controllare prima\n\nIl momento in cui si scoprono le proprie canzoni più ascoltate è diventato quasi una tradizione sui social. Ma alla data del 23 novembre 2026 non bisogna scambiare le anticipazioni del Wrapped per i risultati personali dell’anno. Spotify ha pubblicato una guida ufficiale per arrivare preparati alla prossima edizione.\n\n## Cosa consiglia Spotify\n\nNel [[source:0|post del 5 novembre]] la piattaforma invita a controllare l’aggiornamento dell’app e ricorda alcune funzioni utili per gestire l’esperienza. Sono indicazioni pratiche che puoi applicare senza affidarti a quiz esterni che promettono di svelare i risultati prima del lancio.\n\nUn sito che chiede la password Spotify per mostrarti una classifica segreta non è automaticamente affidabile: usa sempre gli strumenti ufficiali.\n\n## Ascolti e playlist: cosa aspettarsi\n\nWrapped nasce per raccontare in modo personale ciò che hai ascoltato durante l’anno. Non tutti i brani che ti piacciono finiscono necessariamente tra i più riprodotti, e non vale la pena mettere musica in loop solo per ottenere uno screenshot più impressionante.\n\nLa classifica è un ricordo dei propri ascolti, non un voto sulla qualità musicale.\n\n## La novità legata alla musica per bambini\n\nSpotify descrive anche una preferenza per la musica destinata ai più piccoli e alle famiglie: in determinati casi puoi escludere quei brani dal conteggio Wrapped continuando comunque a cercarli e ascoltarli.\n\nLe opzioni disponibili dipendono dall’account e dalla versione dell’app. Controlla la documentazione direttamente da Spotify prima di modificare una preferenza.\n\n## Quando arriveranno i risultati?\n\nFino all’annuncio ufficiale, una data precisa condivisa da profili non verificati resta una previsione. Il modo più semplice per non perdere l’uscita è mantenere l’app aggiornata e seguire i canali ufficiali.\n\nE quando arriverà il momento, ricorda: il bello di Wrapped è scoprire le sorprese, non far coincidere i propri gusti con quelli di tutti gli altri.\n\n## Il punto di GENZONE\n\nUna notizia è utile quando permette di distinguere le informazioni confermate dalle interpretazioni. Per approfondire, apri la fonte ufficiale indicata nel testo e controlla le disponibilità aggiornate prima di condividere.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Contenuto originale per prova visiva SOLO LOCALWP. Notizie fondate sulle fonti ufficiali indicate, da ricontrollare prima del lancio pubblico.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  },
+  "editorial_art": {
+    "style": "genzone-pop-2026",
+    "motif": "vinyl",
+    "kind": "original_editorial_graphic_not_press_photo"
+  }
+}
