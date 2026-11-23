@@ -1,0 +1,115 @@
+/* GENZONE v13 — original high-contrast, responsive pop magazine modules. */
+.gz13-archive-module{margin:18px 0 26px;clear:both}
+.gz13-feature{--gz-ink:#241039;--gz-magenta:#ff4caf;--gz-lime:#dcff60;--gz-purple:#802fdf;
+  position:relative;isolation:isolate;overflow:hidden;max-width:1160px;margin:22px auto;
+  border:2px solid #b27cdb;border-radius:26px;
+  background:radial-gradient(circle at 95% 7%,#cd59ed6e 0,transparent 36%),
+             linear-gradient(133deg,#241039,#4a1266 62%,#2c0b4e);
+  box-shadow:0 14px 32px #240d4424;padding:clamp(18px,3.4vw,36px);
+  font-family:inherit;color:#fff!important;line-height:1.5}
+.gz13-feature *{box-sizing:border-box}
+.gz13-feature::before{content:"✧";position:absolute;right:23px;top:4px;
+  font-size:64px;color:#ffffff22;pointer-events:none}
+.gz13-feature-head{position:relative;z-index:1;margin-bottom:18px}
+.gz13-kicker{display:inline-block;background:var(--gz-lime);color:#210b39!important;
+  padding:6px 11px;border-radius:8px;letter-spacing:.085em;text-transform:uppercase;
+  font-size:.7rem;font-weight:950}
+.gz13-feature h2{font-weight:950!important;font-size:clamp(1.45rem,4.2vw,2.5rem)!important;
+  color:#fff!important;line-height:1.12!important;letter-spacing:-.04em!important;
+  margin:12px 0 0!important}
+.gz13-feature-copy{color:#f1e8fb!important;line-height:1.55;font-size:.99rem;
+  max-width:760px;margin:10px 0 18px!important}
+.gz13-feature .gz13-small{margin:14px 0 0;color:#ecdff5!important;font-size:.78rem}
+.gz13-link-nav{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #ffffff45;margin-top:22px;padding-top:17px}
+.gz13-feature .gz13-link-nav a{display:inline-flex;border:1px solid #ffffff60;
+  color:#fff!important;font-weight:850;text-decoration:none!important;border-radius:99px;
+  padding:7px 12px;font-size:.77rem;line-height:1.4;background:#ffffff15}
+.gz13-feature .gz13-link-nav a:hover,.gz13-feature .gz13-link-nav a:focus-visible{
+  background:var(--gz-lime);color:#210b39!important}
+.gz13-feature button,.gz13-feature input,.gz13-feature select,.gz13-feature textarea{
+  font:inherit}
+.gz13-feature .gz13-action{display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;border:0!important;border-radius:13px;background:var(--gz-lime);
+  color:#231034!important;font-weight:950!important;padding:12px 17px;
+  min-height:45px;font-size:.92rem;text-decoration:none!important;line-height:1.25;
+  box-shadow:0 5px 0 #91b82d;transition:transform .15s}
+.gz13-feature .gz13-action:hover,.gz13-feature .gz13-action:focus-visible{
+  transform:translateY(-2px);background:#f0ffb8}
+.gz13-question{margin:12px 0 16px!important;padding:17px!important;border-radius:18px;
+  border:1px solid #dfb4ff8a!important;background:#ffffff10!important}
+.gz13-question legend{color:#fff!important;font-size:1.04rem!important;font-weight:900;
+  padding:0 6px!important;line-height:1.45!important}
+.gz13-step{color:var(--gz-lime);font-weight:900;margin-right:5px}
+.gz13-answer{display:flex!important;gap:11px!important;align-items:center;
+  padding:13px 15px;border-radius:12px;margin:7px 0;
+  background:#ffffff13;border:1px solid #e3cff54d;
+  color:#fff!important;cursor:pointer;font-size:.94rem}
+.gz13-answer:has(input:checked){background:#dbff6027;border-color:var(--gz-lime)}
+.gz13-answer input{flex:none;width:19px!important;height:19px!important;accent-color:var(--gz-lime)}
+.gz13-answer span{font-weight:700}
+.gz13-result{margin:23px 0;padding:20px;border-radius:16px;border:2px solid var(--gz-lime);
+  background:#ffe8fd;color:#281135!important}
+.gz13-result h3{color:#4b1676!important;margin:0 0 9px!important;font-size:1.38rem!important}
+.gz13-result p{color:#281135!important;margin:0!important}
+.gz13-result[hidden]{display:none}
+.gz13-astro-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  padding:18px;border:1px solid #ffffff6e;border-radius:17px;background:#ffffff10}
+.gz13-astro-form label,.gz13-letter-form label,.gz13-birthday-search label{
+  display:flex;flex-direction:column;gap:7px;color:#fff!important;font-size:.84rem;
+  font-weight:900}
+.gz13-astro-form select,.gz13-letter-form select,.gz13-letter-form textarea,
+.gz13-birthday-search input{width:100%;padding:12px;border-radius:12px;
+  border:2px solid #e3ccfa;background:#fff;color:#281239!important;min-height:45px}
+.gz13-astro-form .gz13-action{grid-column:1 / -1;justify-self:start}
+.gz13-astro-form .gz13-result{grid-column:1 / -1;margin:6px 0}
+.gz13-letter-form{display:flex;flex-direction:column;gap:15px;max-width:790px;
+  padding:20px;border-radius:18px;border:1px solid #f9c7f4;background:#ffffff12}
+.gz13-letter-form textarea{min-height:155px;resize:vertical}
+.gz13-letter-form .gz13-consent{flex-direction:row;align-items:flex-start;
+  font-size:.82rem;font-weight:650}
+.gz13-consent input{width:18px;height:18px;accent-color:#dfff60;flex:none}
+.gz13-letter-form .gz13-action{align-self:start}
+.gz13-honeypot{position:absolute!important;left:-9000px!important;opacity:0!important}
+.gz13-success,.gz13-error{padding:15px;border-radius:13px;background:#eaffbc;color:#244221!important;
+  font-weight:700}.gz13-error{background:#ffe0ed;color:#66153e!important}
+.gz13-birthday-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.gz13-birthday-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.gz13-birthday{padding:17px;border-radius:18px;border:1px solid #e5bafa;
+  background:#ffffff17;color:#fff}
+.gz13-birthday[hidden]{display:none}
+.gz13-birth-glyph{font-size:40px;color:#dfff60;line-height:1}
+.gz13-birth-date{font-size:.77rem;background:#ff4caf;color:#2a1034;
+  font-weight:850;padding:4px 8px;display:inline-block;border-radius:7px;margin:5px 0}
+.gz13-feature .gz13-birthday h3{font-size:1.25rem!important;color:#fff!important;
+  line-height:1.2;margin:10px 0!important}
+.gz13-birthday p,.gz13-birthday small{color:#f0e7f6!important;font-size:.86rem}
+.gz13-feature .gz13-birthday a{display:block;color:var(--gz-lime)!important;font-size:.8rem;
+  text-decoration:underline!important;margin-top:9px;font-weight:750}
+.gz13-birthday-empty{padding:16px;border:1px dashed #faaccd;border-radius:12px}
+.gz13-birthday-empty[hidden]{display:none}
+.gz13-wall-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:16px}
+.gz13-wall-card{border-radius:17px;border:1px solid #ad8ac2;background:#ffffff18;overflow:hidden}
+.gz13-wall-card img{display:block;width:100%;height:270px;object-fit:cover;object-position:center;
+  border-bottom:1px solid #ffffff65}
+.gz13-wall-info{padding:13px;display:flex;flex-direction:column;gap:8px}
+.gz13-wall-info strong{font-size:1rem;color:white}
+.gz13-wall-info span{font-size:.78rem;color:#e1d0ee}
+.gz13-wall-info .gz13-action{width:100%;font-size:.78rem;padding:9px 10px;margin-top:6px;min-height:38px}
+.gz13-oroscopo{background:radial-gradient(ellipse at 95% 12%,#d5a9ff77,transparent 36%),
+  linear-gradient(133deg,#270c4f,#5d2b91 60%,#391354)}
+.gz13-oroscopo::before{content:"☾";right:38px;top:-12px;font-size:110px;color:#faf2ff39}
+.gz13-quiz{border-color:#dcff60}
+.gz13-wallpaper{border-color:#ff82ca}
+.gz13-compleanni{border-color:#9ee7f9}
+.gz13-posta{border-color:#ff81cb}
+@media(max-width:650px){
+  .gz13-feature{padding:17px;border-radius:18px;margin:12px auto}
+  .gz13-astro-form,.gz13-birthday-search{grid-template-columns:1fr}
+  .gz13-wall-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .gz13-wall-card img{height:205px}
+  .gz13-wall-info{padding:9px}
+  .gz13-feature .gz13-action{min-height:45px}
+  .gz13-birthday-grid{grid-template-columns:1fr}
+  .gz13-feature::before{opacity:.4}
+}
+@media(prefers-reduced-motion:reduce){.gz13-feature .gz13-action{transition:none}}
