@@ -146,11 +146,68 @@ def media_issues(media):
                 problems.append(prefix + "official account not confirmed")
             if not str(item.get("title", "")).strip():
                 problems.append(prefix + "missing title")
+            if kind == "official_video":
+                if item.get("display", "link") not in ("link", "embed"):
+                    problems.append(prefix + "invalid video display")
+                if item.get("presentation", "landscape") not in ("landscape", "reel"):
+                    problems.append(prefix + "invalid video presentation")
         # Every authorized media kind can be placed among paragraphs.
         place = item.get("placement", "after_paragraph_1" if kind == "inline_image" else "end")
         if place != "end" and not PLACEMENT.fullmatch(str(place)):
             problems.append(prefix + "invalid media placement")
     return problems
+
+
+def official_embed_url(provider, url):
+    """Allowlisted provider embed URLs, used ONLY after a reader clicks."""
+    from urllib.parse import parse_qs
+    parsed = urlsplit(url)
+    parts = [p for p in parsed.path.split("/") if p]
+    if provider == "youtube":
+        if parsed.hostname == "youtu.be":
+            vid = parts[0]
+        elif len(parts) == 1 and parts[0] == "watch":
+            vid = parse_qs(parsed.query)["v"][0]
+        else:
+            vid = parts[-1]
+        return "https://www.youtube-nocookie.com/embed/" + vid
+    if provider == "vimeo":
+        return "https://player.vimeo.com/video/" + parts[0]
+    if provider == "tiktok":
+        return "https://www.tiktok.com/embed/v2/" + parts[2]
+    if provider == "instagram":
+        return "https://www.instagram.com/" + parts[0] + "/" + parts[1] + "/embed/"
+    raise RuntimeError("No supported embed for provider")
+
+
+def click_to_load_player(item):
+    """Zero external requests until the user clicks inside the srcdoc frame.
+
+    WordPress themes may filter iframe/srcdoc; the adjacent official link is
+    the guaranteed fallback in that case.
+    """
+    provider = item["provider"]
+    target = official_embed_url(provider, item["url"])
+    label = esc(item["title"])
+    portrait = item.get("presentation") == "reel" or provider in ("tiktok", "instagram")
+    ratio = "9 / 16" if portrait else "16 / 9"
+    maxwidth = "340px" if portrait else "740px"
+    frame_document = ('<!doctype html><html><head><meta charset="utf-8">'
+                      '<style>body{margin:0;background:#22122d;color:#fff;'
+                      'font:700 17px system-ui;display:grid;place-items:center;'
+                      'height:100vh}a{color:#d7fb63;text-align:center;'
+                      'border:2px solid #d7fb63;padding:1.1em;'
+                      'text-decoration:none;border-radius:1em}</style></head>'
+                      '<body><a href="' + esc(target) +
+                      '" target="_self">▶ Tocca per riprodurre</a></body></html>')
+    return ('<div class="genzone-click-to-load" style="width:100%;'
+            'max-width:' + maxwidth + ';aspect-ratio:' + ratio + '">'
+            '<iframe title="' + label + '" srcdoc="' + esc(frame_document) +
+            '" sandbox="allow-scripts allow-same-origin allow-presentation '
+            'allow-popups" allow="fullscreen; encrypted-media; picture-in-picture" '
+            'loading="lazy" referrerpolicy="no-referrer" '
+            'style="width:100%;height:100%;border:0;border-radius:1em" '
+            'allowfullscreen></iframe></div>')
 
 
 def pending_media(media):
@@ -227,15 +284,18 @@ def media_markup(wp, item):
                 'Guarda il video</video><figcaption>' +
                 attribution(item) + '</figcaption></figure>')
     word = "Guarda" if kind == "official_video" else "Ascolta"
-    # External media is an explicit click-through to the official platform,
-    # NOT an iframe / autoplay / copied audio.
+    embed = ""
+    if kind == "official_video" and item.get("display") == "embed":
+        embed = click_to_load_player(item)
+    # The official source remains linked in case external embedding is refused
+    # by a platform or WordPress filters srcdoc.
     return ('<aside class="genzone-media genzone-official-link" '
             'style="padding:.8em 1em;border-left:4px solid #ec4fbd;margin:1.3em 0">'
             '<strong>' + word + ' il contenuto ufficiale: ' +
-            esc(item["title"]) + '</strong> '
-            '<a href="' + esc(item["url"]) +
-            '" target="_blank" rel="noopener noreferrer">' +
-            esc(item["provider"]) + '</a></aside>')
+            esc(item["title"]) + '</strong>' + embed +
+            '<p><a href="' + esc(item["url"]) +
+            '" target="_blank" rel="noopener noreferrer">Apri su ' +
+            esc(item["provider"]) + '</a></p></aside>')
 
 
 def media_blocks(wp, article):
