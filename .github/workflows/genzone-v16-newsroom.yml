@@ -44,7 +44,7 @@ jobs:
             gh run download "$prev" --name genzone-v16-newsroom-history --dir previous || true
           fi
       - name: Raccogli soltanto metadati di notizie attuali
-        run: python scripts/newsroom.py --feeds config/feeds.json --previous previous/history.json --pool-limit 180 --per-category-limit 30 --output build/v16-newsroom
+        run: python scripts/newsroom.py --feeds config/feeds.json --previous previous/history.json --pool-limit 180 --per-category-limit 30 --research-mode --output build/v16-newsroom
       - name: Priorita VIP Amici reality creator flirt
         run: python scripts/v16_select_news.py --input build/v16-newsroom/queue.json --output build/v16-plan
       - name: Cerca media potenziali presso le fonti dei candidati senza copiarli
