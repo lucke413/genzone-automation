@@ -1,0 +1,54 @@
+name: GENZONE V10 recupero media e card recenti
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/localwp_v10_restore.py
+      - tests/test_localwp_v10_restore.py
+      - wordpress/mu-plugins/genzone-v10-magazine-cards.php
+      - wordpress/mu-plugins/genzone-v10-social-embeds.php
+      - tools/localwp-v10-restore.ps1
+      - tools/install-v10-restore.ps1
+      - RIPRISTINA-MEDIA-GENZONE.cmd
+      - INSTALLA-GENZONE-V10-RIPRISTINO.cmd
+      - config/media_policy.json
+      - .github/workflows/build-localwp-v10-restore.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test Python, recupero contenuti e articoli
+        run: python -m unittest discover -s tests -v
+      - name: Verifica sintassi PHP
+        shell: bash
+        run: |
+          php -l wordpress/mu-plugins/genzone-v10-magazine-cards.php
+          php -l wordpress/mu-plugins/genzone-v10-social-embeds.php
+          php -l wordpress/mu-plugins/genzone-local-interactions.php
+      - name: Crea pacchetto mirato LocalWP
+        shell: bash
+        run: |
+          mkdir -p package/files/scripts package/files/config package/files/tools package/tools package/wordpress/mu-plugins
+          cp scripts/localwp_v10_restore.py package/files/scripts/
+          cp config/media_policy.json package/files/config/
+          cp tools/localwp-v10-restore.ps1 package/files/tools/
+          cp RIPRISTINA-MEDIA-GENZONE.cmd package/files/
+          cp tools/install-v10-restore.ps1 package/tools/
+          cp INSTALLA-GENZONE-V10-RIPRISTINO.cmd package/
+          cp wordpress/mu-plugins/genzone-v10-magazine-cards.php wordpress/mu-plugins/genzone-v10-social-embeds.php package/wordpress/mu-plugins/
+      - name: Pubblica ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-V10-RIPRISTINO-FOTO-VIDEO-ARTICOLI
+          path: package/
+          retention-days: 30
