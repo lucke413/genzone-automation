@@ -79,6 +79,21 @@
     "credits_only": "Nessuna didascalia sotto le foto salvo obblighi di licenza/attribuzione o reale necessità editoriale; conservare alt e metadata interni.",
     "rights": "Niente download e ri-caricamento di post social o fotografie protette senza autorizzazione; preferire incorporamenti ufficiali del post pertinente.",
     "fallback": "Se mancano immagini pertinenti autorizzate, l'articolo viene pubblicato/mostrato senza foto; mai con una foto sbagliata.",
-    "applicability": "Regola editoriale permanente per tutti gli articoli nuovi ed esistenti di GENZONE, incluso LocalWP e produzione."
+    "applicability": "Regola editoriale permanente per tutti gli articoli nuovi ed esistenti di GENZONE, incluso LocalWP e produzione.",
+    "workflow_photo_search_required": [
+      "1. Cercare sempre fotografie o locandine ufficiali relative al titolo, al personaggio, all'evento o al soggetto esatto.",
+      "2. Cercare tra Media Center, press kit, immagini originali dei social verificati, agenzie/licenze editoriali e Wikimedia Commons pertinente.",
+      "3. Verificare quale utilizzo è realmente autorizzato (upload, embed ufficiale, preview locale) senza confondere disponibilità online e permesso di riutilizzo.",
+      "4. Se manca un file utilizzabile, registrare la fonte e lo stato delle richieste di autorizzazione e usare un'immagine grafica editoriale chiaramente non fotografica solo come ultima soluzione di impaginazione.",
+      "5. Non utilizzare foto di televisori, eventi o persone non corrispondenti come surrogati."
+    ],
+    "no_photo_is_temporary": "Un articolo senza copertina è un fallback eccezionale TEMPORANEO dopo ricerca approfondita, non la scelta editoriale desiderata. Evitare anche tessere anonime se è disponibile materiale fotografico ufficiale idoneo.",
+    "example_the_body": {
+      "official_subject": "The Body (serie Netflix del 2026, ID Netflix 81983578)",
+      "official_key_art": "https://www.netflix.com/tudum/the-body",
+      "official_press": "https://media.netflix.com/en/only-on-netflix/81983578",
+      "press_application": "https://media.netflix.com/en/apply",
+      "rule": "Usare poster o still ufficiali solo con diritti o permessi applicabili; NON prendere screenshot, immagini Netflix casuali o la foto della partita."
+    }
   }
 }
