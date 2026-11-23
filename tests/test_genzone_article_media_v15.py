@@ -22,7 +22,9 @@ class ArticleMediaUX(unittest.TestCase):
         for name in ("youtube.com","youtu.be","instagram.com","tiktok.com","vimeo.com"):
             self.assertIn(name,self.php)
         self.assertIn("youtube-nocookie.com",self.js)
-        self.assertIn("gzmedia-play",self.js)
+        self.assertIn("button.gzmedia-play",self.js)
+        self.assertIn("instagram.com",self.js)
+        self.assertIn("tiktok.com",self.js)
         self.assertIn("addEventListener('click'",self.js)
     def test_editor_can_select_from_media_library(self):
         self.assertIn("wp_enqueue_media",self.php)
@@ -31,7 +33,9 @@ class ArticleMediaUX(unittest.TestCase):
     def test_audit_and_visual(self):
         self.assertIn("add_management_page",self.php)
         self.assertIn("gzmedia_audit_page",self.php)
-        self.assertIn("after",self.php.lower())
+        self.assertIn("PREG_SPLIT_DELIM_CAPTURE",self.php)
+        self.assertIn("++$count===2",self.php)
+        self.assertIn("data-gzmedia-inline",self.php)
         self.assertIn("@media",self.css) if "@media" in self.css else self.assertIn("max-width",self.css)
     def test_authenticated_media_automation(self):
         self.assertIn("register_rest_route('genzone/v1'",self.php)
