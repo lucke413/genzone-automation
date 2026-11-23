@@ -1,0 +1,51 @@
+{
+  "id": "xbox-game-pass-novembre-2026-seconda-ondata",
+  "type": "news",
+  "category": "Game & Tech",
+  "subcategory": "Videogiochi",
+  "slot": "lifestyle",
+  "backup": false,
+  "headline": "Xbox Game Pass, la seconda ondata di novembre: cosa arriva e come controllare il catalogo",
+  "headline_alternatives": [
+    "Xbox Game Pass, la seconda ondata di novembre: cosa arriva e come controllare il catalogo"
+  ],
+  "seo_title": "Xbox Game Pass, la seconda ondata di novembre: cosa arriva e come controllare il catalogo",
+  "excerpt": "Xbox Wire ha presentato il 17 novembre 2026 una nuova tornata di giochi. Prima di scaricarli, controlla piattaforma, piano e disponibilità.",
+  "sources": [
+    {
+      "name": "Xbox Wire — Game Pass novembre wave 2, 17 novembre 2026",
+      "url": "https://news.xbox.com/en-us/2026/11/17/xbox-game-pass-november-2026-wave-2/",
+      "role": "primary"
+    }
+  ],
+  "photo": {
+    "status": "none",
+    "note": "Grafica editoriale originale per l'anteprima locale; usare solo una fotografia effettivamente pertinente se disponibile con licenza verificata."
+  },
+  "body": "# Xbox Game Pass, la seconda ondata di novembre: cosa arriva e come controllare il catalogo\n\nUna notifica su Game Pass può far sembrare che tutti i giochi siano disponibili ovunque, ma il catalogo dipende dal dispositivo e dal piano. Il 17 novembre 2026 Xbox Wire ha pubblicato la seconda selezione di titoli del mese, tra nuove aggiunte e date da segnare. Prima di fare spazio sul disco, è utile capire cosa si sta realmente annunciando.\n\n## Il calendario ufficiale è il riferimento\n\nNel [[source:0|post di Xbox Wire]] compare il calendario delle novità, con indicazioni sulle piattaforme supportate. Tra i titoli citati figurano *Hela: of Mice & Magic*, *The Outlast Trials* e altri giochi indicati nell’aggiornamento del servizio.\n\nLe liste condivise dagli utenti possono omettere un dettaglio importante: cloud, console, PC e dispositivi portatili non hanno sempre la stessa disponibilità.\n\n## Nuovo nel catalogo non significa gratuito per tutti\n\nL’accesso è collegato alla tipologia di abbonamento; alcune novità arrivano in piani specifici o seguono date differenti. Anche un contenuto aggiunto temporaneamente non è necessariamente destinato a rimanere per sempre.\n\nPer evitare sorprese, verifica l’etichetta del gioco direttamente nell’app o sul sito ufficiale prima di avviare il download.\n\n## Come scegliere cosa provare\n\nSe hai poco tempo, parti dal genere e dalla durata delle sessioni. Un gioco cooperativo, un’esperienza horror e un titolo narrativo non richiedono lo stesso tipo di impegno.\n\nControlla classificazione per età e funzioni online, specialmente se prevedi di giocare con amici più giovani o condividere chat vocali.\n\n## Risparmiare spazio e tempo\n\nPrima di installare molti titoli, verifica se la tua connessione e il dispositivo permettono il gioco in cloud, quando compreso nel piano. Può essere un modo per provare un’esperienza senza saturare subito la memoria.\n\nLa regola utile è confrontare il catalogo effettivo del proprio account con l’annuncio ufficiale: solo così si evita di trattare indiscrezioni o vecchi elenchi come novità del giorno.\n\n## Il punto di GENZONE\n\nUna notizia è utile quando permette di distinguere le informazioni confermate dalle interpretazioni. Per approfondire, apri la fonte ufficiale indicata nel testo e controlla le disponibilità aggiornate prima di condividere.",
+  "publication": {
+    "status": "draft",
+    "approved_at": null
+  },
+  "review": {
+    "facts_checked": false,
+    "originality_checked": false,
+    "rights_checked": false,
+    "title_checked": false,
+    "editor_approved": false
+  },
+  "media": [],
+  "created_at": "2026-11-23",
+  "notes": "Contenuto originale per prova visiva SOLO LOCALWP. Notizie fondate sulle fonti ufficiali indicate, da ricontrollare prima del lancio pubblico.",
+  "recommendations": {
+    "max_related": 3,
+    "auto_same_category": true,
+    "related_slugs": [],
+    "highlight_slugs": []
+  },
+  "editorial_art": {
+    "style": "genzone-pop-2026",
+    "motif": "controller",
+    "kind": "original_editorial_graphic_not_press_photo"
+  }
+}
