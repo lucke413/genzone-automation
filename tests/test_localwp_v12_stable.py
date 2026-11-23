@@ -42,7 +42,7 @@ class StableTests(unittest.TestCase):
         self.assertIn("<p>Uno</p>", one)
         self.assertIn("<p>Due</p>", one)
         self.assertIn("<p>Tre</p>", one)
-        self.assertIn("gz-v12", one)
+        self.assertIn("genzone-v12-original-visual", one)
         self.assertEqual(one.count("<figure"), 1)
         again, changed2 = intro_inline(one, "http://genzone-test.local/wp-content/uploads/inside.png", "example")
         self.assertFalse(changed2)
