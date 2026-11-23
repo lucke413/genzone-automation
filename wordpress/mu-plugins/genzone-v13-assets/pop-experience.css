@@ -17,3 +17,11 @@
 @media(max-width:700px){.gzpop-cards{grid-template-columns:1fr 1fr;gap:10px}.gzpop-match-form{grid-template-columns:1fr}.gzpop-ad-mobile{display:block}}
 @media(max-width:460px){.gzpop-cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.gzpop-story,.gzpop-match-btn{transition:none}.gzpop-story:hover,.gzpop-match-btn:hover{transform:none}}
+
+.gzpop-home-showcase{max-width:1200px;margin:20px auto 36px;padding:0 16px;clear:both}
+.gzpop-home-showcase .gzpop-panel{margin:18px auto}
+.gzpop-home-links{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 26px}
+.gzpop-home-links a{display:inline-flex;align-items:center;min-height:42px;padding:10px 16px;background:#250e39;color:#fff!important;border:1px solid #a950d6;border-radius:100px;font-weight:850;text-decoration:none!important;transition:background .2s,transform .2s}
+.gzpop-home-links a:hover{background:#6517a0;transform:translateY(-2px)}
+.gzpop-home-links a:focus-visible{outline:3px solid #ddff62;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.gzpop-home-links a{transition:none}.gzpop-home-links a:hover{transform:none}}
