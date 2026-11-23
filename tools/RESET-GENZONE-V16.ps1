@@ -7,21 +7,31 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 function Fail([string]$message) { throw "GENZONE RESET BLOCCATO: $message" }
-function WP([string[]]$arguments) {
-    $output = & wp "--path=$WpPath" @arguments 2>&1
-    if ($LASTEXITCODE -ne 0) { Fail ("WP-CLI " + ($arguments -join ' ') + ": " + ($output -join ' ')) }
+# PowerShell is case-insensitive: a function named WP shadows the wp executable.
+# Resolve an external application explicitly before any query or deletion.
+function Invoke-GzWpCli([string[]]$CliArguments) {
+    if (-not $script:WpCliExecutable) { Fail "WP-CLI executable non individuato." }
+    $output = & $script:WpCliExecutable "--path=$WpPath" @CliArguments 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail ("WP-CLI " + ($CliArguments -join ' ') + ": " + ($output -join ' '))
+    }
     return @($output)
 }
 try {
   $WpPath=[IO.Path]::GetFullPath($WpPath)
   if ($WpPath -notmatch '(?i)[\\/]genzone-test[\\/]app[\\/]public$') { Fail "Percorso non appartenente a genzone-test di LocalWP" }
   if (-not (Test-Path (Join-Path $WpPath "wp-config.php") -PathType Leaf)) { Fail "wp-config.php assente" }
-  if (-not (Get-Command wp -ErrorAction SilentlyContinue)) { Fail "wp-cli assente. Aprire 'Open Site Shell' di LocalWP." }
-  $url=((WP @('option','get','siteurl')) -join '').TrimEnd('/')
+  $wpCommand = Get-Command -Name 'wp', 'wp.cmd', 'wp.bat', 'wp.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $wpCommand -or -not $wpCommand.Source) {
+    Fail "Eseguibile WP-CLI non trovato. Aprire 'Open Site Shell' di LocalWP."
+  }
+  $script:WpCliExecutable = $wpCommand.Source
+  Write-Host ("WP-CLI esterno: " + $script:WpCliExecutable)
+  $url=((Invoke-GzWpCli @('option','get','siteurl')) -join '').TrimEnd('/')
   if ($url -notin @('http://genzone-test.local','https://genzone-test.local')) { Fail "Sito inaspettato: $url" }
-  $type=((WP @('option','get','blogname')) -join '').Trim()
-  $postIDs=@((WP @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
-  $mediaIDs=@((WP @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
+  $type=((Invoke-GzWpCli @('option','get','blogname')) -join '').Trim()
+  $postIDs=@((Invoke-GzWpCli @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
+  $mediaIDs=@((Invoke-GzWpCli @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'} | Sort-Object -Unique)
   Write-Host "Sito confermato: $url ($type)" -ForegroundColor Cyan
   Write-Host ("Articoli da eliminare definitivamente: " + $postIDs.Count)
   Write-Host ("Allegati Libreria Media da eliminare definitivamente: " + $mediaIDs.Count)
@@ -41,7 +51,7 @@ try {
   New-Item -Path $backupBase -ItemType Directory -Force | Out-Null
   $dbBackup=Join-Path $backupBase 'database-completo.sql'
   Write-Host "Salvo il DATABASE COMPLETO fuori dalla Libreria Media..."
-  WP @('db','export',$dbBackup) | Out-Null
+  Invoke-GzWpCli @('db','export',$dbBackup) | Out-Null
   if (-not (Test-Path $dbBackup -PathType Leaf) -or (Get-Item $dbBackup).Length -lt 1024) {
      Fail "Backup database mancante o sospetto. Nessuna cancellazione."
   }
@@ -66,10 +76,10 @@ try {
      Set-Content -LiteralPath (Join-Path $backupBase 'hash-sha256.txt') -Encoding UTF8
   Write-Host "BACKUP VERIFICATI: $backupBase" -ForegroundColor Green
   Write-Host "Elimino i soli post_type=post e post_type=attachment selezionati..."
-  foreach ($id in $postIDs) { WP @('post','delete',$id,'--force') | Out-Null }
-  foreach ($id in $mediaIDs) { WP @('post','delete',$id,'--force') | Out-Null }
-  $remainingPosts=@((WP @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
-  $remainingMedia=@((WP @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
+  foreach ($id in $postIDs) { Invoke-GzWpCli @('post','delete',$id,'--force') | Out-Null }
+  foreach ($id in $mediaIDs) { Invoke-GzWpCli @('post','delete',$id,'--force') | Out-Null }
+  $remainingPosts=@((Invoke-GzWpCli @('post','list','--post_type=post','--post_status=publish,future,draft,pending,private,trash,auto-draft,inherit','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
+  $remainingMedia=@((Invoke-GzWpCli @('post','list','--post_type=attachment','--post_status=inherit,private,trash,publish,future,draft,pending','--format=ids')) -join ' ' -split '\s+' | Where-Object {$_ -match '^\d+$'})
   if ($remainingPosts.Count -gt 0 -or $remainingMedia.Count -gt 0) {
       Fail ("Rimangono " + $remainingPosts.Count + " articoli e " + $remainingMedia.Count + " allegati. Backup disponibile: " + $backupBase)
   }
