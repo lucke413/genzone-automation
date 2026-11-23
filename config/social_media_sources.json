@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "updated": "2026-11-23",
+  "purpose": "Ricerca di media e notizie per GENZONE, non autorizzazione al riutilizzo dei file",
+  "platforms": [
+    "Instagram",
+    "TikTok",
+    "YouTube",
+    "Facebook",
+    "RaiPlay",
+    "RaiNews",
+    "Mediaset Infinity",
+    "Netflix Tudum",
+    "Spotify",
+    "SoundCloud"
+  ],
+  "priorities": [
+    {
+      "kind": "original_post",
+      "verify": "Account del protagonista o programma e permalink al singolo contenuto",
+      "usage": "Embed ufficiale click-to-load o link, niente download né reupload"
+    },
+    {
+      "kind": "official_video",
+      "verify": "Canale ufficiale o sito dell'emittente, data e pertinenza",
+      "usage": "Player ufficiale solo se consentito, altrimenti link"
+    },
+    {
+      "kind": "interview",
+      "verify": "Registrazione autentica, identità e contesto, eventuale diritto di incorporamento",
+      "usage": "Embed/link autorizzato; nessuna voce sintetica attribuita a persone reali"
+    },
+    {
+      "kind": "photo",
+      "verify": "Fotografo e licenza esplicita o autorizzazione scritta",
+      "usage": "Caricare solo materiale autorizzato in WordPress; dai social non basta che sia pubblico"
+    }
+  ],
+  "verified_examples": [
+    {
+      "topic": "Samurai Jay e Isobel Kinnear",
+      "provider": "instagram",
+      "url": "https://www.instagram.com/p/Df2VpF-CraN/",
+      "account": "@isobel_kinnear",
+      "evidence": "https://www.105.net/isobel-kinnear-e-samurai-jay-e-ufficiale-la-prima-foto-insieme/",
+      "kind": "original_post",
+      "disposition": "approved_link_only_or_official_embed"
+    },
+    {
+      "topic": "Samurai Jay",
+      "provider": "instagram",
+      "url": "https://www.instagram.com/p/DfMrjPlDM6z/",
+      "account": "@samuraijay",
+      "evidence": "https://www.105.net/isobel-kinnear-e-samurai-jay-e-ufficiale-la-prima-foto-insieme/",
+      "kind": "original_post",
+      "disposition": "approved_link_only_or_official_embed"
+    },
+    {
+      "topic": "Sanremo Giovani 2026 finalisti",
+      "provider": "rainews",
+      "url": "https://www.rainews.it/tgr/liguria/video/2026/11/sanremo-selezionati-i-sei-giovani-che-si-contenderanno-un-posto-al-festival-09f0f4f2-1628-446d-b9d4-ad80aca4880c.html",
+      "evidence": "https://www.rainews.it/tgr/liguria/video/2026/11/sanremo-selezionati-i-sei-giovani-che-si-contenderanno-un-posto-al-festival-09f0f4f2-1628-446d-b9d4-ad80aca4880c.html",
+      "kind": "official_interview_video",
+      "disposition": "link_to_primary"
+    }
+  ],
+  "rules": {
+    "prefer_source_of_event": true,
+    "no_fixed_media_quota": true,
+    "do_not_reuse_old_social_posts_as_fresh_news": true,
+    "retain_source_and_pub_date": true,
+    "verify_rights_separately": true,
+    "privacy_underage_moderation": true,
+    "social_only_not_enough_for_allegation": true,
+    "no_fake_audio_interviews": true
+  }
+}
