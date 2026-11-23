@@ -239,34 +239,40 @@ function gzpop_retired_posta_ui() {
     ?>
 <script>
 (function () {
+  'use strict';
   const loveUrl = <?php echo wp_json_encode($url); ?>;
-  const retired = /\\/(?:posta-del-cuore|genzone-amore-vita-posta-del-cuore)(?:\\/|$)/i;
-  function render() {
+  const retiredPath = /\/(?:posta-del-cuore|genzone-amore-vita-posta-del-cuore)(?:\/|$)/i;
+  const retiredLabel = /posta\s+del\s+cuore/i;
+  function fix() {
     document.querySelectorAll('a[href]').forEach(function (a) {
-      let url; try { url = new URL(a.href, location.href); } catch(e) { return; }
-      if (url.origin !== location.origin || !retired.test(url.pathname)) return;
-      const isCard = !!a.closest('.pz-rubric-card,.pz-rubric-tile,.pz-feature-card,.pz-home-rubric')
-         || (document.body.classList.contains('home') && a.textContent.toLowerCase().includes('posta'));
-      if (isCard) {
+      let oldUrl = false;
+      try { const u = new URL(a.href, location.href);
+        oldUrl = u.origin === location.origin && retiredPath.test(u.pathname);
+      } catch (_) {}
+      const oldText = retiredLabel.test(a.textContent || '');
+      if (!oldUrl && !oldText) return;
+      const withinNav = !!a.closest('nav,header,.menu,.wp-block-navigation');
+      const card = a.closest('.pz-rubric-card,.pz-rubric-tile,.pz-feature-card,.pz-home-rubric,.pz-card,article,section');
+      if (!withinNav && card) {
         a.href = loveUrl;
         const iter = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
         let node;
         while ((node = iter.nextNode())) {
-          node.textContent = node.textContent.replace(/POSTA/gi,'POP')
-            .replace(/del cuore/gi,'LOVE').replace(/RACCONTACI/gi,'AMORI & FLIRT')
-            .replace(/Le storie dei lettori/gi,'Coppie, gossip e nuovi flirt');
+          node.textContent = node.textContent.replace(/posta\s+del\s+cuore/gi,'POP LOVE')
+            .replace(/raccontaci/gi,'Amori & flirt')
+            .replace(/le storie dei lettori/gi,'Gossip, coppie e relazioni VIP');
         }
-        a.setAttribute('aria-label','POP LOVE – amori e flirt dei VIP');
-      } else {
-        // Hide retired parent and its submenu entries, not unrelated sections.
-        const item = a.closest('li,.wp-block-navigation-item');
-        if (item && item.querySelectorAll('a[href]').length === 1) item.remove();
-        else a.remove();
+        a.setAttribute('aria-label','POP LOVE – coppie e relazioni VIP');
+        return;
       }
+      // Remove obsolete menu parent WITH any nested submenu in one step.
+      const menuItem = a.closest('li,.wp-block-navigation-item,.menu-item');
+      if (menuItem) menuItem.remove();
+      else a.remove();
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',render,{once:true});
-  else render();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',fix,{once:true});
+  else fix();
 })();
 </script>
 <?php
