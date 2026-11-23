@@ -33,7 +33,7 @@ TARGETS={
  "Amore & Vita": 2,
 }
 POP=re.compile(r"\b(?:amici|reality|grande fratello|creator|tiktoker|influencer|fidanzat|bacio|flirt|coppia|crisi|talent|festival|sanremo|cantante|vip)\b",re.I)
-MAX_LEADS=18
+MAX_LEADS=180
 
 def shortlist(queue):
     if not isinstance(queue,list):raise ValueError("Queue must be a list")
@@ -85,6 +85,6 @@ def main():
                   "Da verificare: fonte primaria, protagonisti, immagini autorizzate, eventuale video/Reel ufficiale e conferma indipendente.", ""]
     if not leads:lines.append("Nessuna notizia confermata o recente: non creare titoli inventati.")
     (x.output/"v16-piano-redazione.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
-    print(f"GENZONE V16: {len(leads)} segnalazioni; 0 articoli pubblicati.")
+    print(f"GENZONE V16: {len(leads)} segnalazioni candidate; zero articoli automaticamente pubblicati.")
 
 if __name__=="__main__":main()
