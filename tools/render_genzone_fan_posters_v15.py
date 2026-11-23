@@ -26,21 +26,6 @@ SOURCES = (
          author="Csab6482", license="CC0 1.0",
          license_url="https://creativecommons.org/publicdomain/zero/1.0/",
          primary="#cbf451"),
-    dict(key="sabrina-carpenter", person="Sabrina Carpenter",
-         file="Sabrina Carpenter en Coachella 01.jpg",
-         author="Autore indicato su Wikimedia Commons", license="CC BY 3.0",
-         license_url="https://creativecommons.org/licenses/by/3.0/",
-         primary="#ff6bdc"),
-    dict(key="dua-lipa", person="Dua Lipa",
-         file="Dua Lipa at Future Nostalgia Tour 2.jpg",
-         author="Autore indicato su Wikimedia Commons", license="CC BY 3.0",
-         license_url="https://creativecommons.org/licenses/by/3.0/",
-         primary="#caff60"),
-    dict(key="ariana-grande", person="Ariana Grande",
-         file="Ariana Grande Eternal Sunshine Tour on Stage.jpg",
-         author="Autore indicato su Wikimedia Commons", license="CC BY 4.0",
-         license_url="https://creativecommons.org/licenses/by/4.0/",
-         primary="#bd8fff"),
     dict(key="taylor-swift", person="Taylor Swift",
          file="Taylor swift.jpg",
          author="Emazasm", license="CC BY 4.0",
@@ -157,7 +142,7 @@ def main():
             width=W,height=H))
         print("VERIFIED AND RENDERED", info["person"], target)
     (OUT/"gz15-fan-credits.json").write_text(json.dumps(published,ensure_ascii=False,indent=2),encoding="utf-8")
-    assert len(published)==6
+    assert len(published)==3
 
 if __name__ == "__main__":
     main()
