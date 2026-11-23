@@ -47,6 +47,10 @@ class ShowCaseTests(unittest.TestCase):
         self.assertEqual(set(config["photos"]), names)
         self.assertEqual(len(names), 7)
         for slug, images in config["photos"].items():
+            # Exact-title image policy: The Body remains without an unrelated cover.
+            if slug == "the-body-top10-netflix-novembre-2026":
+                self.assertEqual(images, [])
+                continue
             self.assertTrue(images)
             self.assertEqual(images[0]["placement"], "cover")
             self.assertLessEqual(len(images), 3)
