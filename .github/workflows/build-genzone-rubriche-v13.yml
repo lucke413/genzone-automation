@@ -17,6 +17,7 @@ on:
       - tests/wp_pop_v14_smoke.php
       - tests/test_genzone_pop_experience.py
       - tests/test_genzone_article_media_v15.py
+      - tests/test_genzone_media_ingest_v15.py
       - tools/enrich_localwp_media_v15.py
       - docs/GENZONE-V13-RUBRICHE.md
       - README.md
