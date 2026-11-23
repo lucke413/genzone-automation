@@ -105,7 +105,9 @@ add_shortcode('gz_ad_slot','gzpop_ad_shortcode');
  */
 function gzpop_home_showcase() {
     return '<div class="gzpop-home-showcase" aria-label="GENZONE rubriche">' .
+        do_shortcode('[gz_ad_slot position="top"]') .
         do_shortcode('[gz_pop_love]') .
+        do_shortcode('[gz_ad_slot position="mobile"]') .
         do_shortcode('[gz_pop_battle]') .
         '<nav class="gzpop-home-links" aria-label="Esplora GENZONE">' .
         '<a href="' . esc_url(gzpop_existing_category_url('oroscopo')) . '">Oroscopo e Love Match</a>' .
