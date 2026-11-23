@@ -260,6 +260,66 @@ def inline_exact_photos(wp, post, manifest_photos, by_id):
     return result
 
 
+def sourced_social_embeds(post, existing, article):
+    """Show only exact, reviewed original post IDs; never show a random feed."""
+    from article_media import supported_provider_url
+    additions = []
+    for item in article.get("media", []):
+        if not isinstance(item, dict):
+            continue
+        provider = item.get("provider")
+        if (item.get("status") != "reviewed" or
+                item.get("official_account_confirmed") is not True or
+                provider not in ("instagram", "tiktok", "youtube")):
+            continue
+        url = item.get("url", "")
+        if not supported_provider_url(provider, url):
+            continue
+        # The post must already be cited in this very article's rendered HTML.
+        # Do not add a media block merely because a URL exists in a JSON dossier.
+        if url.replace("&", "&amp;") not in existing and url not in existing:
+            continue
+        path = urlsplit(url).path.strip("/").split("/")
+        if provider == "instagram":
+            kind, media_id = path
+        elif provider == "tiktok":
+            kind, media_id = "video", path[-1]
+        else:
+            kind, media_id = "video", path[-1] if path[0] != "watch" else ""
+        if provider == "youtube":
+            from urllib.parse import parse_qs
+            if path[0] == "watch":
+                media_id = parse_qs(urlsplit(url).query).get("v", [""])[0]
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{4,80}", media_id):
+            continue
+        token = "genzone-social-player-" + provider + "-" + media_id
+        if token in existing:
+            continue
+        title = re.sub(r"[\[\]\x00-\x1f]", "", str(item.get("title", "Post ufficiale")))[:100]
+        # Simple attribute syntax; no arbitrary HTML from external sources.
+        shortcode = (
+            "<!-- " + token + " -->\n[genzone_media_embed platform=\"" +
+            provider + "\" id=\"" + media_id + "\" type=\"" + kind +
+            "\" title=\"" + title.replace('"', "'") + "\"]"
+        )
+        additions.append({"html": shortcode, "type": "social", "source": url,
+                          "id": media_id, "url": url})
+    return additions
+
+
+def insert_social_near_source(content, media):
+    """Keep a real post alongside the EXACT existing source hyperlink."""
+    raw_url = media.get("url", "")
+    blocks = list(MEDIA_BLOCK.finditer(content))
+    for match in blocks:
+        block = match.group(0)
+        if "genzone-official-link" not in match.group("attrs"):
+            continue
+        if raw_url in block or raw_url.replace("&", "&amp;") in block:
+            return content[:match.start()] + "\n" + media["html"] + "\n" + content[match.start():]
+    return insert_before_end(content, media["html"])
+
+
 def insert_before_end(content, markup):
     # Preserve existing article and link sections. Put media above the poll
     # so the final section still reads naturally.
@@ -313,6 +373,11 @@ def make_plan(wp, docs=None):
         matched_cover = historical_cover(wp, post, photos, media_id, originals)
         images = inline_exact_photos(wp, post, photos, media_id)
         earlier = trusted_native_blocks(wp, post, history, media_paths)
+        article_path = ROOT / "content" / "drafts" / (slug + ".json")
+        if not article_path.is_file():
+            article_path = ROOT / "content" / "localwp_showcase_additions" / (slug + ".json")
+        source = load(article_path) if article_path.is_file() else {"media": []}
+        official = sourced_social_embeds(post, content_raw(post), source)
         current_cover = int(post.get("featured_media") or 0)
         new_cover = current_cover
         if matched_cover and current_cover != matched_cover["wp_media_id"]:
@@ -328,6 +393,8 @@ def make_plan(wp, docs=None):
             new_content = insert_at_paragraph(new_content, media["placement"], media["html"])
         for media in earlier:
             new_content = insert_before_end(new_content, media["html"])
+        for media in official:
+            new_content = insert_social_near_source(new_content, media)
         row = {
             "slug": slug, "wp_id": post["id"],
             "headline": html.unescape(str(post.get("title", {}).get("rendered", slug))),
@@ -336,7 +403,7 @@ def make_plan(wp, docs=None):
                        "audio": len(re.findall(r"<audio\b", content_raw(post), re.I)),
                        "video": len(re.findall(r"<video\b", content_raw(post), re.I))},
             "source_media": [{"source": m["source"], "type": m["type"], "id": m["id"]}
-                             for m in images + earlier],
+                             for m in images + earlier + official],
             "after": {"featured_media": new_cover,
                       "images": len(INLINE_IMG.findall(new_content)),
                       "audio": len(re.findall(r"<audio\b", new_content, re.I)),
