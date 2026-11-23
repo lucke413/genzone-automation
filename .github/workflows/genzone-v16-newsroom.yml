@@ -1,0 +1,59 @@
+name: GENZONE V16 - scouting gossip creator e reality
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 7,15 * * *'
+  push:
+    paths:
+      - scripts/v16_select_news.py
+      - scripts/newsroom.py
+      - config/feeds.json
+      - .github/workflows/genzone-v16-newsroom.yml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: genzone-v16-pop-newsroom
+  cancel-in-progress: false
+
+jobs:
+  collect-and-prioritize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifica editoriale e selettore V16
+        run: |
+          python -m unittest discover -s tests -v
+          python -m py_compile scripts/newsroom.py scripts/v16_select_news.py
+      - name: Recupera storico deduplicazione V16
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p previous
+          prev=$(gh run list --workflow genzone-v16-newsroom.yml --status success --limit 10 --json databaseId -q '.[0].databaseId' || true)
+          if [ -n "$prev" ]; then
+            gh run download "$prev" --name genzone-v16-newsroom-history --dir previous || true
+          fi
+      - name: Raccogli soltanto metadati di notizie attuali
+        run: python scripts/newsroom.py --feeds config/feeds.json --previous previous/history.json --output build/v16-newsroom
+      - name: Priorita VIP Amici reality creator flirt
+        run: python scripts/v16_select_news.py --input build/v16-newsroom/queue.json --output build/v16-plan
+      - name: Pubblica SOLO dossier interni non pubblicabili
+        uses: actions/upload-artifact@v4
+        with:
+          name: genzone-v16-proposte-redazionali
+          path: build/v16-plan/
+          retention-days: 7
+      - name: Storico deduplicazione
+        uses: actions/upload-artifact@v4
+        with:
+          name: genzone-v16-newsroom-history
+          path: build/v16-newsroom/history.json
+          retention-days: 7
