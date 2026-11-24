@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.2.0
+ * Version: 18.3.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -85,8 +85,7 @@ function gz18_article_aside_html($post_id) {
         $out.='<section class="gz18-sidebar-poll" aria-label="Sondaggio POP"><h2>Sondaggio POP</h2>'.
           do_shortcode('[genzone_poll id="magazine"]').'</section>';
     }
-    $ad=shortcode_exists('gz_ad_slot') ? do_shortcode('[gz_ad_slot position="sidebar"]') : '';
-    if ($ad && strpos($ad,'gzpop-ad-preview')===false) $out.=$ad;
+    // Google AdSense Auto ads owns placement. No manual/legacy ad slot.
     $out.=gz18_social_widget();
     $out.='<nav class="gz18-sidebar-explore" aria-label="Scopri le rubriche"><h2>Esplora GenZone</h2>'.
       '<a href="'.esc_url(home_url('/quiz-del-giorno/')).'">Quiz del giorno</a>'.
@@ -172,8 +171,8 @@ function gz18_special_extras($content) {
        'gossip-vip','reality-talent','creator-social','musica-pop','tv-serie','trend-virali',
        'moda-beauty','gaming-tech'),true)) return $content;
     if (strpos($content,'gz18-special-latest')!==false) return $content;
-    $ad=shortcode_exists('gz_ad_slot')?do_shortcode('[gz_ad_slot position="inline"]'):'';
-    return $content.$ad.'<div class="gz18-special-latest">'.gz18_latest_html(4,0,true).'</div>';
+    // Do not duplicate automatic Google AdSense placements.
+    return $content.'<div class="gz18-special-latest">'.gz18_latest_html(4,0,true).'</div>';
 }
 add_filter('the_content','gz18_special_extras',121);
 
@@ -195,6 +194,7 @@ function gz18_lookbook() {
         $out.='<a class="gz18-look-link" href="'.esc_url($item[2]).'"><strong>'.esc_html($item[0]).'</strong><small>'.esc_html($item[1]).'</small></a>';
     }
     $out.='</div>';
+    $out=apply_filters('gz18_lookbook_extra',$out);
     // Use only editorial photos from approved, relevant fashion and beauty articles.
     $cat_ids=array_values(array_filter(array($m ? (int)$m->term_id : 0,$b ? (int)$b->term_id : 0)));
     if ($cat_ids) {
