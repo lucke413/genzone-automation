@@ -38,6 +38,22 @@ function gzbr_poll_install($post_id, $poll) {
     return true;
 }
 
+/**
+ * One existing signed pilot becomes a live poll example after plugin update.
+ * The seed runs once and never overwrites an editor's saved poll or votes.
+ */
+function gzbr_pilot_poll_seed() {
+    if (!function_exists('gzbr_allowed_site') || !gzbr_allowed_site()) return;
+    if (get_post_status(61)!=='publish' ||
+        get_post_meta(61,'_gzbr_editorial_release',true)!=='approved-hmac' ||
+        get_post_meta(61,'_gzbr_poll',true)!=='') return;
+    gzbr_poll_install(61,array(
+      'question'=>'Quale aspetto di Amici 26 vuoi vedere più spesso su GENZONE?',
+      'options'=>array('Backstage e foto social','Esibizioni e musica','Storie dei protagonisti')
+    ));
+}
+add_action('init','gzbr_pilot_poll_seed',20);
+
 function gzbr_poll_data($post_id) {
     if ($post_id<1 || get_post_status($post_id)!=='publish' ||
         get_post_meta($post_id,'_gzbr_editorial_release',true)!=='approved-hmac') return false;
