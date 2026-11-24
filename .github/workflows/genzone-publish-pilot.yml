@@ -1,5 +1,10 @@
 name: GENZONE — articolo pilota pubblico verificato
 on:
+  push:
+    paths:
+      - .github/workflows/genzone-publish-pilot.yml
+      - scripts/genzone_publish_pilot.py
+      - editorial/pilot/**
   workflow_dispatch:
     inputs:
       mode:
@@ -32,4 +37,4 @@ jobs:
           MODE: ${{ inputs.mode }}
           CONFIRM: ${{ inputs.confirm_live }}
         run: |
-          python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/samurai-jay-isobel-amici-26.json --mode "$MODE" --confirm-live "$CONFIRM"
+          python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/samurai-jay-isobel-amici-26.json --mode "${MODE:-check}" --confirm-live "$CONFIRM"
