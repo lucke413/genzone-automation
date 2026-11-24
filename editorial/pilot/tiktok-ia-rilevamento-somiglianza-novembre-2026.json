@@ -1,0 +1,104 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "tiktok-ai-2026-riconoscere-video-generati-intelligenza-artificiale",
+  "category_slug": "trend-viral",
+  "title": "TikTok cambia le regole dell'IA: ora puoi controllare se un video è stato generato",
+  "excerpt": "Dal 20 novembre 2026 TikTok introduce strumenti per verificare contenuti creati con IA e aiutare i creator contro l'uso della propria immagine senza consenso.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "TikTok Newsroom Italia — nuovi strumenti IA, 20 novembre 2026",
+      "url": "https://newsroom.tiktok.com/strumenti-chiarezza-e-controllo-contenuti-ia?lang=it-IT"
+    },
+    {
+      "name": "TikTok Support — informazioni sui video creati con IA",
+      "url": "https://support.tiktok.com/it/using-tiktok/creating-videos/ai-generated-content"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "**Un video sembra vero, ma è stato creato con l'intelligenza artificiale?** TikTok ha annunciato il 20 novembre 2026 due novità pensate per rendere più trasparente l'uso dell'IA: uno strumento pubblico per controllare come sono stati generati determinati contenuti e una funzione di rilevamento delle somiglianze dedicata ai creator idonei. Per chi passa molto tempo nel feed, è un aggiornamento da conoscere."
+    },
+    {
+      "type": "paragraph",
+      "text": "La piattaforma spiega di aver già applicato etichette a miliardi di contenuti AI e di utilizzare standard come le Content Credentials C2PA. Si tratta di dati che possono accompagnare immagini e video per comunicare informazioni sulla loro origine. Quando un file viene scaricato, modificato o ripubblicato, però, non è garantito che tutte le indicazioni restino disponibili."
+    },
+    {
+      "type": "h2",
+      "text": "Come funziona il nuovo controllo sui video"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nel nuovo sistema annunciato da TikTok, chiunque può caricare un'immagine o un video per verificare se è stato realizzato o modificato attraverso strumenti di creazione IA della piattaforma. L'accesso è previsto anche per persone che non possiedono un account TikTok. Il controllo cerca indizi come Content Credentials e il watermark invisibile proprietario che TikTok chiama VeraDura."
+    },
+    {
+      "type": "paragraph",
+      "text": "**Attenzione al limite più importante:** un esito negativo non dimostra automaticamente che ogni immagine sia autentica. Lo strumento descritto dalla piattaforma è progettato per riconoscere determinate tecniche e segnali legati ai suoi sistemi, non tutte le immagini sintetiche prodotte da qualunque servizio online. Se un contenuto riguarda una notizia seria, servono anche fonte originale e verifiche indipendenti."
+    },
+    {
+      "type": "h2",
+      "text": "Il Rilevamento di somiglianza per i creator"
+    },
+    {
+      "type": "paragraph",
+      "text": "La seconda novità riguarda l'uso dell'immagine personale. TikTok ha annunciato un Rilevamento di somiglianza attivabile, destinato a creator idonei e personaggi pubblici. Dopo una verifica dell'identità effettuata con un partner, gli utenti possono essere avvisati quando vengono individuati video o account che potrebbero riprodurre la loro immagine con l'IA senza consenso."
+    },
+    {
+      "type": "paragraph",
+      "text": "La funzione permette poi di esaminare e segnalare ciò che viene trovato. Non significa che ogni video con un volto famoso venga automaticamente cancellato: il sistema deve distinguere tra usi consentiti, parodie, contenuti contestuali e violazioni delle regole. Nel comunicato TikTok ribadisce di applicare le linee guida contro le rappresentazioni dannose o fuorvianti."
+    },
+    {
+      "type": "h2",
+      "text": "Tre accorgimenti prima di condividere un video virale"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il primo è cercare chi abbia pubblicato il contenuto originale, non affidarsi al primo repost. Il secondo è confrontare titolo, data e contesto: un filmato autentico può diventare ingannevole se viene presentato come prova di un evento diverso. Il terzo è controllare etichette e dichiarazioni di creazione, senza considerarle l'unico strumento di verifica. La prudenza è utile soprattutto quando compaiono volti o voci riconoscibili."
+    },
+    {
+      "type": "paragraph",
+      "text": "Le fotografie della pagina mostrano **l'utilizzo di smartphone reali**, non schermate ufficiali dell'app e non un esempio di video sintetico. I dettagli dei nuovi strumenti sono ricavati dal comunicato TikTok del 20 novembre; non attribuiamo fotografie generiche a creator o persone che non c'entrano con la notizia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Che cosa vorresti capire meglio sull'IA nei social? Rispondi al sondaggio editoriale: i voti permettono alla community di scegliere i prossimi approfondimenti, senza raccogliere identità o esperienze private."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Smartphone photography.jpg",
+      "credit": "Kskhh",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Una persona fotografa con smartphone reale, illustrazione della creazione di immagini e video mobili",
+      "filename": "tiktok-ai-smartphone-fotografia.jpg"
+    },
+    {
+      "commons_title": "File:Hand holding smartphone with blank white screen.jpg",
+      "credit": "Santeri Viinamäki",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Mano con smartphone dallo schermo bianco, immagine illustrativa del controllo dei contenuti digitali",
+      "filename": "tiktok-ai-controllo-smartphone.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Quale funzione IA dei social vorresti conoscere meglio?",
+    "options": [
+      "Come capire se un video è AI",
+      "Proteggere la propria immagine",
+      "Le etichette sui contenuti",
+      "Come segnalare deepfake"
+    ]
+  }
+}
