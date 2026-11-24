@@ -157,18 +157,19 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     if ($id < 1 || get_post_status($id) !== 'draft') {
         return new WP_Error('gzbr_draft','Bozza non creata.',array('status'=>500));
     }
-    // Safe per-paragraph social shortcode: official provider is loaded only after user click.
+    // Approved official posts render automatically inside article.
     $social_html = '';
     foreach ($embeds as $embed) {
-        // WordPress parses these shortcodes server-side. External platform code
-        // is created only by a visitor click, so no third-party scripts on load.
+        // WordPress parses these shortcodes server-side. Embeds are automatic.
         $social_html .= "\n[genzone_social provider=\"" . esc_attr($embed['provider']) .
           "\" url=\"" . esc_attr($embed['url']) . "\" title=\"" .
           esc_attr(str_replace('"','',$embed['title'])) . "\"]\n";
     }
-    $credits = '<section class="gzbr-photo-credits"><h2>Crediti fotografici</h2><p>'.
-      'Copertina: '.gzbr_attribution($cover).' · Foto adattata alle dimensioni web. '.
-      'Foto interna: '.gzbr_attribution($inside).' · Foto adattata alle dimensioni web.</p></section>';
+    // Avoid a prominent photo-sources section; keep legally required CC BY attribution.
+    $credits = '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">'.
+      '<summary>Attribuzioni immagini</summary><p>'.
+      'Copertina: '.gzbr_attribution($cover).' · '.
+      'Immagine interna: '.gzbr_attribution($inside).'</p></details>';
     $post = get_post($id);
     if (!$post) {
         return new WP_Error('gzbr_post','Articolo non disponibile.',array('status'=>500));
