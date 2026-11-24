@@ -139,6 +139,12 @@ function gzbr_publish_approved(WP_REST_Request $request) {
             return new WP_Error('gzbr_media_mismatch','Foto non presente tra le immagini Commons approvate.',array('status'=>400));
         }
     }
+    // Validate requested social blocks BEFORE creating any draft.
+    // An incorrect account or unrelated TikTok must not leave a stale post.
+    $embeds = gzbr_social_approved($p['social_embeds'] ?? array());
+    if ($embeds === false) {
+        return new WP_Error('gzbr_social_unverified','Post/Reel non verificato per questa storia.',array('status'=>400));
+    }
     // Existing validator performs fact-source, original copy, body length,
     // photo existence and duplicate checks. It can ONLY create a draft.
     $created = gzbr_create_draft($request);
@@ -151,12 +157,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     if ($id < 1 || get_post_status($id) !== 'draft') {
         return new WP_Error('gzbr_draft','Bozza non creata.',array('status'=>500));
     }
-    // Posts/Reels must be real, public, exact-story originals. Never guess a
-    // TikTok ID or replace a missing Instagram post with random social media.
-    $embeds = gzbr_social_approved($p['social_embeds'] ?? array());
-    if ($embeds === false) {
-        return new WP_Error('gzbr_social_unverified','Post/Reel non verificato per questa storia.',array('status'=>400));
-    }
+    // Safe per-paragraph social shortcode: official provider is loaded only after user click.
     $social_html = '';
     foreach ($embeds as $embed) {
         // WordPress parses these shortcodes server-side. External platform code
@@ -172,7 +173,19 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     if (!$post) {
         return new WP_Error('gzbr_post','Articolo non disponibile.',array('status'=>500));
     }
-    wp_update_post(array('ID'=>$id,'post_content'=>$post->post_content.$social_html.$credits));
+    $post_html = $post->post_content;
+    if ($social_html !== '') {
+        // Place the original post where the story develops, not after the footer.
+        $third = 0; $offset = 0; $at = false;
+        while ($third < 3 && ($found = strpos($post_html,'</p>', $offset)) !== false) {
+            $at = $found + strlen('</p>');
+            $offset = $at;
+            $third++;
+        }
+        if ($at === false) $post_html .= $social_html;
+        else $post_html = substr($post_html,0,$at).$social_html.substr($post_html,$at);
+    }
+    wp_update_post(array('ID'=>$id,'post_content'=>$post_html.$credits));
     // Optional category slug must refer to a category already present;
     // never create categories through an authenticated write endpoint.
     $slug = isset($p['category_slug']) && is_string($p['category_slug']) ? $p['category_slug'] : '';
