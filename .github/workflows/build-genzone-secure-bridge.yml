@@ -17,13 +17,14 @@ jobs:
       - name: PHP syntax and signed request security tests
         run: |
           php -l wordpress/genzone-secure-bridge/genzone-secure-bridge.php
+          php -l wordpress/genzone-secure-bridge/genzone-publication.php
           python3 -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
       - name: Verify WordPress plugin folder and PHP header
         run: |
           test -f wordpress/genzone-secure-bridge/genzone-secure-bridge.php
           grep -q 'Plugin Name: GENZONE Secure Bridge' wordpress/genzone-secure-bridge/genzone-secure-bridge.php
           mkdir -p build/genzone-secure-bridge
-          cp wordpress/genzone-secure-bridge/genzone-secure-bridge.php build/genzone-secure-bridge/
+          cp wordpress/genzone-secure-bridge/genzone-secure-bridge.php wordpress/genzone-secure-bridge/genzone-publication.php build/genzone-secure-bridge/
       - name: Download the WordPress-installable plugin ZIP
         uses: actions/upload-artifact@v4
         with:
