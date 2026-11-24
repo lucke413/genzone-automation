@@ -71,6 +71,8 @@ def main():
     if ".gzbr-social-stage iframe{width:min(100%,410px);height:675px" in page:
         raise RuntimeError("Old fixed 675px iframe style still active")
     if "<h2>Crediti fotografici</h2>" in page:
+        pos=page.find("<h2>Crediti fotografici</h2>")
+        print("LEGACY CREDITS HTML:",re.sub(r"\\s+"," ",page[max(0,pos-300):pos+460]))
         raise RuntimeError("Prominent old photo credits heading still visible on public frontend")
     print("AUTOMATIC SOCIAL ON PAGE LOAD: VERIFIED IN HTML (browser/network rendering not yet verified)")
     print("PHOTO CREDITS: NO PROMINENT OLD HEADING")
