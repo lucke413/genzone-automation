@@ -128,8 +128,7 @@ function gzpop_home_showcase() {
         do_shortcode('[gz_pop_battle]') .
         '<nav class="gzpop-home-links" aria-label="Esplora GENZONE">' .
         '<a href="' . esc_url(gzpop_existing_category_url('oroscopo')) . '">Oroscopo e Love Match</a>' .
-        '<a href="' . esc_url(gzpop_existing_category_url('poster-wallpaper')) . '">Poster & Wallpaper</a>' .
-        '<a href="' . esc_url(gzpop_existing_category_url('compleanni')) . '">Compleanni</a>' .
+        '' .
         '</nav></div>';
 }
 function gzpop_existing_category_url($slug) {
