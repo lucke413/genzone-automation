@@ -5,7 +5,8 @@
  * Version: 1.0.0
  */
 if (!defined('ABSPATH')) { exit; }
-if (wp_parse_url(home_url(), PHP_URL_HOST) !== 'genzone-test.local') { return; }
+if (!in_array(wp_parse_url(home_url(), PHP_URL_HOST),
+              array('genzone-test.local', 'genzone.altervista.org'), true)) { return; }
 
 function genzone_v10_social_shortcode($atts) {
     $a = shortcode_atts(array('platform'=>'', 'id'=>'', 'type'=>'reel', 'title'=>'Post originale'), $atts, 'genzone_media_embed');
