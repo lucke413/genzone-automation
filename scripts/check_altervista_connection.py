@@ -91,6 +91,9 @@ def main():
             if not isinstance(posts, list):
                 raise RuntimeError("Posts endpoint returned non-list JSON")
             print("PUBLIC REST DISCOVERY: OK on", discovery)
+            providers = root.get("authentication")
+            auth_enabled = isinstance(providers, dict) and "application-passwords" in providers
+            print("APPLICATION PASSWORD DISCOVERY:", "ADVERTISED" if auth_enabled else "NOT ADVERTISED (not conclusive)")
             print("PUBLIC POSTS READ: OK")
             selected = user_route
             break
