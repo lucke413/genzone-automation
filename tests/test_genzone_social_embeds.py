@@ -25,7 +25,7 @@ class GenZoneSocialTests(unittest.TestCase):
                   "www.tiktok.com/player/v1/","autoplay=0",
                   "document.addEventListener('DOMContentLoaded'","'@'.strtolower($tt_user)"):
             self.assertIn(t,s)
-        self.assertIn("document.querySelectorAll('.gzbr-social-player').forEach(renderPost)",s)
+        self.assertIn("document.querySelectorAll('.gzbr-social-player').forEach(function(box)",s)
         self.assertNotIn("Carica il post Instagram qui",s)
         self.assertNotIn("gzbr-social-activate",s)
         self.assertIn("Apri il contenuto originale su",s)
