@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.4.0
+ * Version: 18.6.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -210,7 +210,11 @@ function gz183_auto_box($content) {
 }
 add_filter('the_content','gz183_auto_box',18);
 function gz183_widget_lookbook($html) {
-    if (gz183_tag()==='') return $html;
+    // This particular GENZONE site must never publish another affiliate's tag.
+    // The normal Amazon settings remain the only place where the owner saves it.
+    // If the option is wrong, suppress all shopping links rather than substitute.
+    if (gz183_tag()!=='lavocdelweb-21') return '';
+
     $sets=array(
       'Streetwear'=>array(
         array('label'=>'Sneakers casual','query'=>'sneakers streetwear donna','reason'=>'Per uno stile urbano'),
@@ -225,8 +229,8 @@ function gz183_widget_lookbook($html) {
         array('label'=>'Palette ombretti','query'=>'palette ombretti azzurro','reason'=>'Per provare il trend ghiaccio'),
         array('label'=>'Smalti creativi','query'=>'smalti nail art','reason'=>'Per personalizzare la manicure'))
     );
-    $out='<section class="gz183-lookbook-shopping" aria-label="Acquista il look su Amazon">'.
-      '<h3>SHOP THE LOOK <span>✦</span></h3><p>Scegli uno stile e scopri prodotti da confrontare su Amazon.</p>'.
+    $out='<section class="gz183-lookbook-shopping" aria-label="Crea la tua Moda">'.
+      '<h2>Crea la tua Moda <span>✦</span></h2><p>Scegli uno stile e scopri prodotti da confrontare su Amazon.</p>'.
       '<div class="gz183-style-tabs" role="tablist" aria-label="Scegli stile">';
     $keys=array_keys($sets);
     foreach ($keys as $idx=>$name) {
@@ -243,7 +247,7 @@ function gz183_widget_lookbook($html) {
        foreach ($offers as $spec) $out.=gz183_link($spec,'gz183-look-item');
        $out.='</div>';
     }
-    return $html.$out.'<p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p></section>';
+    return $out.'<p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p></section>';
 }
 add_filter('gz18_lookbook_extra','gz183_widget_lookbook',10,1);
 function gz183_front_assets() {
@@ -251,7 +255,7 @@ function gz183_front_assets() {
     wp_register_style('gz183-amazon',false,array(),'18.3.0');wp_enqueue_style('gz183-amazon');
     $css=<<<'CSS'
 .gz183-auto-affiliate,.gz183-lookbook-shopping{box-sizing:border-box;color:#fff;background:linear-gradient(135deg,#241034,#451560);border:1px solid #a45bc5;border-radius:17px;padding:20px;margin:28px 0}
-.gz183-auto-affiliate h2,.gz183-lookbook-shopping h3{color:#fff!important;margin:8px 0!important;line-height:1.2!important}
+.gz183-auto-affiliate h2,.gz183-lookbook-shopping h2{color:#fff!important;margin:8px 0!important;line-height:1.2!important}
 .gz183-auto-affiliate h2{font-size:1.38rem!important}
 .gz183-inline-affiliate{margin:12px 0 22px;padding:14px 16px;border-radius:13px}
 .gz183-inline-affiliate h2{font-size:1.06rem!important}
@@ -267,8 +271,8 @@ function gz183_front_assets() {
 .gz183-buy-link>strong,.gz183-look-item>strong{color:#d9ff6c;margin-top:auto;font-size:.78rem}
 .gz183-disclosure{font-size:.72rem!important;color:#e6daf2!important;margin:9px 0 0!important;line-height:1.4}
 .gz183-lookbook-shopping{padding:14px 12px;margin:14px 0 0;border-color:#d9ff6c6c;background:#180d28}
-.gz183-lookbook-shopping h3{font-size:1.08rem!important;letter-spacing:.01em}
-.gz183-lookbook-shopping h3 span{color:#d9ff6c}
+.gz183-lookbook-shopping h2{font-size:1.2rem!important;letter-spacing:.01em}
+.gz183-lookbook-shopping h2 span{color:#d9ff6c}
 .gz183-style-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 10px}
 .gz183-style-tabs button{padding:9px 5px;font-weight:800;font-size:.77rem;color:#fff;background:#5b267a;border:1px solid #ffffff77;border-radius:9px;cursor:pointer;min-height:42px}
 .gz183-style-tabs button[aria-selected="true"]{background:#dcff64;color:#28143b;border-color:#dcff64}
