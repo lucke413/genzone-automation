@@ -12,6 +12,7 @@ on:
       - wordpress/mu-plugins/genzone-v17-magazine-style.php
       - wordpress/mu-plugins/genzone-v13-assets/**
       - tools/render_genzone_wallpapers_v13.py
+      - scripts/build_altervista_plugin.py
       - tests/test_genzone_altervista_suite.py
       - .github/workflows/build-genzone-altervista-suite.yml
 permissions:
@@ -57,7 +58,11 @@ jobs:
           test -f "$dest/modules/genzone-v13-assets/gz13-oroscopo.png" || test "$(find "$dest/modules/genzone-v13-assets" -name 'gz13-*.png' | wc -l)" -eq 5
           test -f "$dest/genzone-altervista-suite.php"
           test -f "$dest/genzone-site-setup.php"
-          echo "GENZONE Altervista: plugin pronto. Non include il tema locale Popzine, database, articoli o immagini precedenti."
+          python scripts/build_altervista_plugin.py
+          for f in "$dest"/*.php "$dest"/modules/*.php; do
+            php -l "$f"
+          done
+          echo "GENZONE Altervista: un solo Plugin Name nello ZIP. Non include tema Popzine, database, articoli o immagini precedenti."
       - name: Download diretto come plugin ZIP WordPress
         uses: actions/upload-artifact@v4
         with:
