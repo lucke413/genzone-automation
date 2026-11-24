@@ -6,6 +6,8 @@ on:
       - wordpress/genzone-secure-bridge/**
       - config/source_catalog.json
       - tests/test_genzone_social_embeds.py
+      - tests/test_genzone_social_runtime.php
+      - tests/test_genzone_photo_credits_runtime.php
       - scripts/genzone_bridge.py
       - tests/test_genzone_bridge.py
       - .github/workflows/build-genzone-secure-bridge.yml
