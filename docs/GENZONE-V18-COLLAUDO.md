@@ -161,3 +161,15 @@ Prima di dichiarare **rilascio completato** occorrono: test GitHub verdi, backup
 - Nessuna modifica ai link contestuali Amazon degli articoli, ai 33 post pubblicati, alle rubriche, al tema originale o agli URL, al sistema AdSense o ai file `ads.txt`.
 - L'ID publisher AdSense è stato confermato come `pub-7248850124367665`. L'ultimo audit pubblico segnala ancora assenza della riga nel file `ads.txt` servito da AlterVista; non tentare di sovrascrivere il file gestito dalla piattaforma. Richiedere a AlterVista verifica dell'account collegato e della riga corretta.
 - Installazione manuale, dopo backup, dello ZIP interno `genzone-altervista-suite-v18-6.zip` estratto dall'artefatto `GENZONE-ALTERVISTA-SUITE-V18-6`; svuotare le cache del sito/browser e verificare i link nel widget pubblico.
+
+
+## V18.7 — pagine legali blog personale e privacy del titolare
+
+- Il titolare ha confermato: GENZONE è un **blog personale indipendente**, gestito da persona privata e **non una testata giornalistica registrata**.
+- Nel modulo `Impostazioni → GENZONE — Pagine legali` il recapito postale/professionale diventa **facoltativo**; non richiedere né pubblicare il domicilio privato per il solo fatto di gestire un blog. Non inventare indirizzi di sede legale.
+- Rimangono campi obbligatori **identità reale**, **email valida per privacy e rettifiche**, **finalità/basi giuridiche**, **conservazione**, **fornitori e trasferimenti**, **inventario effettivo dei cookie e tracker**, **sistema di consenso e revoca**. La funzione `gz18_legal_complete()` conserva questi controlli.
+- Nessuna pagina è pubblicata o aggiornata automaticamente. Il pulsante esistente permette di salvare **solo bozze**, oppure pubblicare tutte e tre le pagine soltanto dopo compilazione e conferma esplicita. Le pagine personalizzate dal proprietario non vengono sovrascritte.
+- Le **Note legali** descrivono con chiarezza il blog indipendente e la mancanza di registrazione giornalistica, ma non dichiarano una periodicità che non sia stata effettivamente verificata.
+- Cookie: non dare per attivo AdSense, ancora bloccato dal requisito visite AlterVista. Confrontare servizio e banner effettivi; cookie tecnici richiedono informativa, tracker non tecnici richiedono, ove applicabile, consenso preventivo e revocabile.
+- La presenza del wizard non costituisce una certificazione legale: serve verifica effettiva del comportamento del browser e dei servizi; consigliata revisione professionale per casi complessi.
+- I 33 post pubblicati, il tema, widget Amazon, link con `lavocdelweb-21`, SEO, file `ads.txt` e le impostazioni di collegamento AdSense non vengono modificati.
