@@ -5,7 +5,8 @@
  * Version: 14.0.0
  */
 if (!defined('ABSPATH')) { exit; }
-if (wp_parse_url(home_url('/'), PHP_URL_HOST) !== 'genzone-test.local') { return; }
+if (!in_array(wp_parse_url(home_url('/'), PHP_URL_HOST),
+              array('genzone-test.local', 'genzone.altervista.org'), true)) { return; }
 
 function gzpop_assets() {
     wp_enqueue_style('genzone-pop-experience', plugin_dir_url(__FILE__) . 'genzone-v13-assets/pop-experience.css', array(), '14.0.0');
