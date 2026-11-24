@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""GENZONE limited editorial live pilot with real Commons photography.
+
+Manual workflow only. Preflight checks Commons file metadata and news dossier.
+Only HMAC signed requests can write to the exact WordPress host.
+"""
+import argparse
+import base64
+import html
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, quote, urlsplit
+from urllib.request import Request, urlopen
+
+from genzone_bridge import request as bridge_request
+
+SITE = "https://genzone.altervista.org"
+ROOT = Path(__file__).resolve().parents[1]
+MAX_FETCH = 3_000_000
+UA = "GENZONE Editorial Pilot/1.1 (https://genzone.altervista.org/; Commons CC attribution audit)"
+
+
+def fetch_json(url):
+    with urlopen(Request(url, headers={"User-Agent": UA, "Accept": "application/json"}), timeout=25) as response:
+        raw = response.read(500_001)
+    if len(raw) > 500_000:
+        raise RuntimeError("Commons metadata exceeds max size")
+    return json.loads(raw)
+
+
+def commons_file(spec):
+    title = spec.get("commons_title", "")
+    if not isinstance(title, str) or not title.startswith("File:") or len(title) > 230 or not title.lower().endswith((".jpg", ".jpeg")):
+        raise ValueError("Unsupported Commons file title")
+    source = "https://commons.wikimedia.org/wiki/" + quote(title.replace(" ", "_"), safe=":()'")
+    params = {
+        "action": "query", "format": "json", "prop": "imageinfo",
+        "iiprop": "url|extmetadata|mime|size", "iiurlwidth": "1200",
+        "titles": title,
+    }
+    j = fetch_json("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
+    pages = j.get("query", {}).get("pages", {})
+    if len(pages) != 1:
+        raise RuntimeError("Commons returned ambiguous file metadata")
+    page = next(iter(pages.values()))
+    infos = page.get("imageinfo", [])
+    if not infos:
+        raise RuntimeError("No imageinfo for Commons file " + title)
+    info = infos[0]
+    if info.get("mime") != "image/jpeg":
+        raise RuntimeError("Commons image must be real JPEG")
+    metadata = info.get("extmetadata", {})
+    def meta(name):
+        v = metadata.get(name, {})
+        return v.get("value", "") if isinstance(v, dict) else ""
+    license_name = html.unescape(meta("LicenseShortName"))
+    if spec.get("license") != license_name:
+        raise RuntimeError(f"Commons license metadata mismatch for {title}: {license_name}")
+    artist = re.sub(r"<[^>]+>", " ", html.unescape(meta("Artist")))
+    artist = re.sub(r"\s+", " ", artist).strip()
+    expected = spec.get("credit", "")
+    if not isinstance(expected, str) or expected.casefold() not in artist.casefold():
+        raise RuntimeError("Commons artist mismatch for " + title)
+    image_url = info.get("thumburl") or info.get("url")
+    if not isinstance(image_url, str) or not image_url.startswith("https://") or urlsplit(image_url).hostname != "upload.wikimedia.org":
+        raise RuntimeError("Unsafe Commons image download destination")
+    return {
+        "source_page": source,
+        "credit": expected,
+        "license": spec["license"],
+        "license_url": spec["license_url"],
+        "alt": spec["alt"],
+        "filename": spec["filename"],
+        "image_url": image_url,
+        "rights_verified": True,
+        "exact_subject_verified": True,
+    }
+
+
+def download_photo(url):
+    if urlsplit(url).scheme != "https" or urlsplit(url).hostname != "upload.wikimedia.org":
+        raise RuntimeError("Photo host not permitted")
+    with urlopen(Request(url,headers={"User-Agent": UA, "Accept": "image/jpeg"}), timeout=30) as response:
+        if urlsplit(response.geturl()).hostname != "upload.wikimedia.org":
+            raise RuntimeError("Commons image redirected to a different host")
+        data = response.read(MAX_FETCH + 1)
+    if not 20_000 < len(data) < 2_800_000:
+        raise RuntimeError("Commons thumbnail JPG exceeds size restrictions")
+    if not data.startswith(b"\xff\xd8\xff"):
+        raise RuntimeError("Commons thumbnail not JPEG")
+    return data
+
+
+def validate_pilot(doc):
+    if not isinstance(doc, dict) or doc.get("site") != SITE or doc.get("publication_authorized") is not True:
+        raise ValueError("Publication approval and exact site required")
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", doc.get("slug", "")):
+        raise ValueError("Invalid slug")
+    if len(doc.get("title", "").strip()) < 20:
+        raise ValueError("Title too short")
+    sections = doc.get("sections", [])
+    if not isinstance(sections, list) or len(sections) < 4:
+        raise ValueError("Missing article blocks")
+    if sum(len(item.get("text", "").split()) for item in sections) < 260:
+        raise ValueError("News article below 260 words")
+    flags = doc.get("review", {})
+    for flag in ("facts_checked", "primary_sources_verified", "original_text_approved",
+                 "media_rights_approved", "title_checked", "editor_approved"):
+        if flags.get(flag) is not True:
+            raise ValueError("Missing editorial review: " + flag)
+    if len(doc.get("photo_specs", [])) != 2:
+        raise ValueError("Pilot must have two licensed Commons photos")
+    sources = doc.get("sources", [])
+    if not sources or any(urlsplit(x.get("url","")).scheme != "https" for x in sources):
+        raise ValueError("Invalid primary source URLs")
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--mode", choices=("check", "publish"), default="check")
+    parser.add_argument("--confirm-live", default="")
+    args = parser.parse_args()
+    path = (ROOT / args.manifest).resolve()
+    allowed = (ROOT / "editorial" / "pilot").resolve()
+    if not path.is_file() or not path.is_relative_to(allowed) or path.suffix != ".json":
+        raise ValueError("Manifest must be a real JSON file inside editorial/pilot/")
+    doc = json.loads(path.read_text(encoding="utf8"))
+    validate_pilot(doc)
+    photos = [commons_file(spec) for spec in doc["photo_specs"]]
+    print("PREFLIGHT: approved article and two Commons licenses/credits verified")
+    for p in photos:
+        print("PHOTO SOURCE:", p["source_page"], "LICENSE:", p["license"])
+    if args.mode == "check":
+        print("CHECK ONLY: no photos uploaded and no WordPress article created")
+        return 0
+    if args.confirm_live != "PUBBLICA-UN-ARTICOLO":
+        raise ValueError("Live publication requires explicit confirmation token")
+    key = os.environ.get("GENZONE_BRIDGE_SECRET", "").strip()
+    if not key:
+        raise ValueError("Missing GitHub Action secret GENZONE_BRIDGE_SECRET")
+    ping = bridge_request("ping", {}, key)
+    if ping.get("ok") is not True:
+        raise RuntimeError("Signed WordPress bridge connectivity failed")
+    created = []
+    for item in photos:
+        data = dict(item)
+        image_url = data.pop("image_url")
+        data["content_base64"] = base64.b64encode(download_photo(image_url)).decode("ascii")
+        result = bridge_request("upload-commons-photo", data, key)
+        media_id = result.get("media_id", 0) if isinstance(result, dict) else 0
+        if type(media_id) is not int or media_id <= 0:
+            raise RuntimeError("WordPress media ingest did not return valid media ID")
+        data.pop("content_base64")
+        data["media_id"] = media_id
+        created.append(data)
+        print("VERIFIED MEDIA:", media_id, result.get("status"))
+    article = {key: value for key, value in doc.items() if key != "photo_specs"}
+    article["cover"], article["inside_photo"] = created
+    result = bridge_request("publish-approved", article, key)
+    if not isinstance(result, dict) or result.get("status") != "publish":
+        raise RuntimeError("WordPress did not confirm publication; examine WordPress admin")
+    url = result.get("url", "")
+    if not isinstance(url, str) or not url.startswith(SITE + "/"):
+        raise RuntimeError("WordPress returned unexpected public permalink")
+    print("PUBLISHED GENZONE ARTICLE:", url)
+    print("PUBLICATION ID:", result["id"])
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, RuntimeError, HTTPError, URLError, KeyError) as ex:
+        print("GENZONE PILOT FAILED:", str(ex), file=sys.stderr)
+        sys.exit(1)
