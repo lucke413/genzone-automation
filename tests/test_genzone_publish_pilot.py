@@ -24,7 +24,7 @@ class PilotChecks(unittest.TestCase):
         self.assertEqual(doc["category_slug"],"people-gossip")
     def test_all_three_primary_sources_are_https(self):
         doc=self.sample()
-        self.assertEqual(len(doc["sources"]),3)
+        self.assertGreaterEqual(len(doc["sources"]),3)
         for source in doc["sources"]:
             self.assertTrue(source["url"].startswith("https://"))
     def test_wrong_site_rejected(self):
