@@ -62,7 +62,18 @@ def get_json(path, credentials=None):
                     raise RuntimeError("WordPress REST returned a redirect loop") from None
                 url = target
                 continue
-            raise RuntimeError(f"HTTP {ex.code} on {path}; check REST and hosting settings") from None
+            # Display only the REST error code, not the message or any secret.
+            # rest_not_logged_in suggests WordPress never authenticated the request;
+            # incorrect_password / invalid_username signal credentials.
+            wp_code = "unknown"
+            try:
+                diagnostic = json.loads(ex.read(4096))
+                raw_code = diagnostic.get("code", "")
+                if isinstance(raw_code, str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,80}", raw_code):
+                    wp_code = raw_code
+            except (ValueError, TypeError, AttributeError, UnicodeDecodeError):
+                pass
+            raise RuntimeError(f"HTTP {ex.code} on {path}; wordpress_error_code={wp_code}") from None
         except URLError:
             raise RuntimeError(f"Connection error on {path}; check HTTPS/DNS, hosting firewall or server availability") from None
     raise RuntimeError(f"Too many same-origin redirects on {path}")
