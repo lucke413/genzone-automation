@@ -137,7 +137,16 @@ function gzbr_social_approved($embeds) {
             ($embed['public_post_verified']??false)!==true) return false;
         $parsed=gzbr_social_parse($embed['provider']??null,$embed['url']??null);
         $title=$embed['title']??'';
-        if (!$parsed || !is_string($title) || strlen($title)<10 || strlen($title)>160) return false;
+        $evidence=$embed['evidence_url']??'';
+        $account=$embed['account']??'';
+        if (!$parsed || !is_string($title) || strlen($title)<10 || strlen($title)>160 ||
+            !is_string($evidence) || wp_parse_url($evidence,PHP_URL_SCHEME)!=='https' ||
+            !wp_http_validate_url($evidence) ||
+            !is_string($account) || !preg_match('/^@[A-Za-z0-9._]{2,45}$/D',$account)) return false;
+        if ($parsed['provider']==='tiktok') {
+            $tt_user=explode('/video/',explode('/@',$parsed['url'])[1])[0];
+            if (strtolower($account)!=='@'.strtolower($tt_user)) return false;
+        }
         $out[]=array('provider'=>$parsed['provider'],'url'=>$parsed['url'],'title'=>sanitize_text_field($title));
     }
     return $out;
