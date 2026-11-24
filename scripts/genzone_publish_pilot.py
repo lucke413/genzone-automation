@@ -67,7 +67,8 @@ def commons_file(spec):
         raise RuntimeError("Commons artist mismatch for " + title)
     image_url = info.get("thumburl") or info.get("url")
     if not isinstance(image_url, str) or not image_url.startswith("https://") or urlsplit(image_url).hostname != "upload.wikimedia.org":
-        raise RuntimeError("Unsafe Commons image download destination")
+        host = urlsplit(image_url).hostname if isinstance(image_url, str) else "absent"
+        raise RuntimeError("Unexpected Commons thumbnail host: " + str(host))
     return {
         "source_page": source,
         "credit": expected,
