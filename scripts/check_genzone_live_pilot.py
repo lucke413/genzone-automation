@@ -75,7 +75,9 @@ def main():
         print("LEGACY CREDITS HTML:",re.sub(r"\\s+"," ",page[max(0,pos-300):pos+460]))
         raise RuntimeError("Prominent old photo credits heading still visible on public frontend")
     print("AUTOMATIC SOCIAL ON PAGE LOAD: VERIFIED IN HTML (browser/network rendering not yet verified)")
-    print("PHOTO CREDITS: NO PROMINENT OLD HEADING")
+    if 'aria-label="Autore, origine e licenza delle fotografie"' not in page:
+        raise RuntimeError("New discreet accessible photo attribution icon is missing from public article")
+    print("PHOTO CREDITS: COMPACT ACCESSIBLE ICON PRESENT; OLD HEADING ABSENT")
     if "genzone-licensed-photo" not in page:raise RuntimeError("Licensed image missing in public HTML")
     if "samurai-jay" not in page.lower():raise RuntimeError("Story missing in frontend")
     print("PUBLIC ARTICLE HTML: PASS, social player + photo rendered")
