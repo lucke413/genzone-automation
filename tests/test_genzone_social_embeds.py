@@ -16,16 +16,18 @@ class GenZoneSocialTests(unittest.TestCase):
         self.assertIn("r101.it",embeds[0]["evidence_url"])
         self.assertTrue(embeds[0]["story_match_verified"])
         self.assertTrue(embeds[0]["public_post_verified"])
-    def test_shortcodes_only_exact_official_posts_and_click_to_load(self):
+    def test_shortcodes_only_exact_official_posts_render_on_load(self):
         s=read("wordpress/genzone-secure-bridge/genzone-social-embeds.php")
         for t in ("genzone_social", "gzbr_social_parse(","gzbr_social_approved(",
                   "data-gz-url","data-gz-provider","official_account_verified",
                   "story_match_verified","public_post_verified","evidence_url",
                   "wp_http_validate_url","instagram-media","www.instagram.com/embed.js",
                   "www.tiktok.com/player/v1/","autoplay=0",
-                  "document.addEventListener('click'","'@'.strtolower($tt_user)"):
+                  "document.addEventListener('DOMContentLoaded'","'@'.strtolower($tt_user)"):
             self.assertIn(t,s)
-        self.assertIn("Il contenuto originale viene caricato dalla piattaforma solo dopo il tuo clic",s)
+        self.assertIn("document.querySelectorAll('.gzbr-social-player').forEach(renderPost)",s)
+        self.assertNotIn("Carica il post Instagram qui",s)
+        self.assertNotIn("gzbr-social-activate",s)
         self.assertIn("Apri il contenuto originale su",s)
     def test_approved_embeds_precede_draft_creation(self):
         s=read("wordpress/genzone-secure-bridge/genzone-publication.php")
