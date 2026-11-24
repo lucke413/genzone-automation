@@ -23,6 +23,13 @@ class AltervistaMigrationTest(unittest.TestCase):
         self.assertIn("function_exists('gz13_style_scripts')",plugin)
         self.assertIn("genzone.altervista.org",plugin)
         self.assertIn("genzone-test.local",plugin)
+    def test_ascii_wordpress_plugin_header(self):
+        main=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_bytes()
+        self.assertTrue(main.startswith(b"<?php\n/**\n * Plugin Name: GENZONE Suite Altervista\n"))
+        self.assertIn(b" * Text Domain: genzone-altervista-suite",main[:1024])
+        self.assertIn(b" * Version: 17.2.1",main[:1024])
+        self.assertEqual(main[:1024].count(b" * Plugin Name:"),1)
+
     def test_module_files_present(self):
         for name in MODULES:
             with self.subTest(name=name):
