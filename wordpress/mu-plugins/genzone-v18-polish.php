@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.0.0
+ * Version: 18.1.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -161,7 +161,25 @@ function gz18_lookbook() {
     foreach ($types as $item) {
         $out.='<a class="gz18-look-link" href="'.esc_url($item[2]).'"><strong>'.esc_html($item[0]).'</strong><small>'.esc_html($item[1]).'</small></a>';
     }
-    return $out.'</div><small class="gz18-look-note">I collegamenti affiliati saranno disponibili solo dopo l’attivazione ufficiale.</small></section>';
+    $out.='</div>';
+    // Use only editorial photos from approved, relevant fashion and beauty articles.
+    $cat_ids=array_values(array_filter(array($m ? (int)$m->term_id : 0,$b ? (int)$b->term_id : 0)));
+    if ($cat_ids) {
+        $stories=get_posts(array('post_type'=>'post','post_status'=>'publish',
+          'category__in'=>$cat_ids,'posts_per_page'=>2,'ignore_sticky_posts'=>true,
+          'meta_query'=>array(array('key'=>'_thumbnail_id','compare'=>'EXISTS'))));
+        if ($stories) {
+            $out.='<h3 class="gz18-inspo-title">Ispirazioni dal magazine</h3><div class="gz18-inspo-grid">';
+            foreach ($stories as $story) {
+                if (!has_post_thumbnail($story)) continue;
+                $out.='<a href="'.esc_url(get_permalink($story)).'" class="gz18-inspo-card">'.
+                  get_the_post_thumbnail($story,'medium',array('loading'=>'lazy','decoding'=>'async')).
+                  '<span>'.esc_html(get_the_title($story)).'</span></a>';
+            }
+            $out.='</div>';
+        }
+    }
+    return $out.'<small class="gz18-look-note">I collegamenti affiliati saranno disponibili solo dopo l’attivazione ufficiale.</small></section>';
 }
 add_shortcode('gz18_lookbook','gz18_lookbook');
 function gz18_front_lookbook_template() {
@@ -308,6 +326,12 @@ function gz18_assets() {
 .gz18-look-link{display:flex;flex-direction:column;justify-content:center;padding:15px 11px;min-height:95px;background:#ffffff12;border:1px solid #d8ff6770;border-radius:13px;color:#fff!important;text-decoration:none!important}
 .gz18-look-link strong{color:#d9ff67;font-size:1.07rem}.gz18-look-link small{color:#eee4fa;font-size:.73rem;margin-top:5px}
 .gz18-look-note{display:block;margin-top:12px;color:#f0dff8}
+.gz18-inspo-title{font-size:1rem!important;color:#fff!important;margin:17px 0 10px!important}
+.gz18-inspo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gz18-inspo-card{display:block;overflow:hidden;border:1px solid #ffffff40;border-radius:11px;color:#fff!important;text-decoration:none!important;background:#190d2a}
+.gz18-inspo-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#140b23}
+.gz18-inspo-card span{display:block;padding:9px;font-size:.77rem;font-weight:750;line-height:1.35}
+.gz18-mobile-lookbook{margin:20px auto 32px;width:min(100%,1050px)}
 .gz18-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
 .gz18-hub-grid a{display:block;border:1px solid #e6d1f0;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit}
 .gz18-hub-grid img{aspect-ratio:16/10;background:#271039}
@@ -383,6 +407,21 @@ function init(){
    if(target && template){
      if(old && old!==target && !old.contains(target))old.remove();
      target.replaceWith(template.content.cloneNode(true));
+   }
+   // The theme hides its magazine sidebar on mobile. Move this one component
+   // below the homepage story grid when the original position is hidden.
+   if(window.matchMedia('(max-width:700px)').matches){
+     var main=document.querySelector('main')||document.querySelector('#content');
+     var existing=document.querySelector('.gz18-lookbook');
+     if(main && existing && existing.getBoundingClientRect().width===0){
+       main.appendChild(existing);
+       existing.classList.add('gz18-mobile-lookbook');
+     }else if(main && !existing && template){
+       var clone=template.content.cloneNode(true);
+       var el=clone.querySelector('.gz18-lookbook');
+       if(el)el.classList.add('gz18-mobile-lookbook');
+       main.appendChild(clone);
+     }
    }
  }
 }
