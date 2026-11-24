@@ -24,6 +24,7 @@ function get_the_ID(){return 1729;}
 function get_post($id){return $GLOBALS['gz183_post'];}
 function get_post_meta($id,$key,$single){return '';}
 function wp_get_post_terms($id,$tax,$args){return $GLOBALS['gz183_categories'];}
+function is_wp_error($obj){return false;}
 class WP_Post {
     public $ID=1729,$post_type='post',$post_status='publish',$post_name,$post_title;
     function __construct($slug,$title){$this->post_name=$slug;$this->post_title=$title;}
