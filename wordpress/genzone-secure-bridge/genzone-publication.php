@@ -167,7 +167,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     }
     // Avoid a prominent photo-sources section; keep legally required CC BY attribution.
     $credits = '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">'.
-      '<summary>Attribuzioni immagini</summary><p>'.
+      '<summary aria-label="Autore, origine e licenza delle fotografie" title="Informazioni sulle immagini" style="font-size:1rem;cursor:pointer">ⓘ</summary><p>'.
       'Copertina: '.gzbr_attribution($cover).' · '.
       'Immagine interna: '.gzbr_attribution($inside).'</p></details>';
     $post = get_post($id);
@@ -229,7 +229,7 @@ function gzbr_compact_legacy_photo_credits($content) {
     $pattern = '~<section class="gzbr-photo-credits">\\s*<h2>Crediti fotografici</h2>\\s*(<p>.*?</p>)\s*</section>~si';
     $updated = preg_replace_callback($pattern, static function($match) {
         return '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">' .
-               '<summary>Attribuzioni immagini</summary>' . $match[1] . '</details>';
+               '<summary aria-label="Autore, origine e licenza delle fotografie" title="Informazioni sulle immagini" style="font-size:1rem;cursor:pointer">ⓘ</summary>' . $match[1] . '</details>';
     }, $content);
     return is_string($updated) ? $updated : $content;
 }
