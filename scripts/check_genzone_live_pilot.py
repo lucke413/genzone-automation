@@ -47,7 +47,7 @@ def main():
     print("REST SOCIAL CHECK:", "Carica il post Instagram qui" in content)
     if "genzone-licensed-photo" not in content:raise RuntimeError("Licensed inline image missing")
     if "Crediti fotografici" not in content:raise RuntimeError("Attribution section missing")
-    print("SOCIAL EMBED RENDERED: YES, Instagram original post and click-to-load")
+    print("REST SOCIAL STATUS: check real public frontend below")
     print("LICENSED INLINE PHOTO AND CREDITS: YES")
     print("ARTICLE URL:",data.get("link"))
     try:
@@ -59,6 +59,8 @@ def main():
     if pos>=0:
         print("PUBLIC PLAYER MARKUP:",re.sub(r"\\s+"," ",page[max(0,pos-80):pos+440]))
     print("PLAYER DATA IDs:", re.findall(r'data-gz-id="([A-Za-z0-9_-]{0,40})"',page)[:10])
+    if 'data-gz-id="DgC3NffiKGN"' not in page:
+        raise RuntimeError("Official Samurai Jay Instagram post missing from public HTML; plugin repair required")
     if "gzbr-social-player" not in page:raise RuntimeError("Social embed missing in public HTML")
     if "www.instagram.com/embed.js" not in page:
         raise RuntimeError("Instagram native click-to-load JS not present")
