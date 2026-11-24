@@ -64,6 +64,10 @@ def inspect_article(post):
         row["canonical"]=bool(re.search(r'<link[^>]+rel=["\x27]canonical',html,re.I))
         row["og_image"]=bool(re.search(r'<meta[^>]+property=["\x27]og:image',html,re.I))
         row["title"]=bool(re.search(r"<title\b",html,re.I))
+        row["v18_plugin_styles"]=("gz18-polish-inline-css" in html)
+        row["v18_related_articles"]=("gz18-related" in html)
+        row["v18_share_toolbar"]=("gz18-share" in html)
+        row["v18_social_widget"]=("gz18-follow-widget" in html)
         if not row["h1"]: row["issues"].append("H1 missing")
         if row["images_in_main"]<1: row["issues"].append("no image detected in main")
         if not row["title"]: row["issues"].append("HTML title missing")
@@ -95,8 +99,14 @@ def inspect_homepage():
             hits.append(tag_matches[-1].group(0)[:210] if tag_matches else "")
         seen[needle]={"count":len(matches),"nearby_tag":hits}
     print("HOME STRUCTURE HEADINGS:",json.dumps(headings[:65],ensure_ascii=False),flush=True)
+    v18={"follow_bar":'gz18-follow-bar' in html,
+         "style_loaded":'gz18-polish-inline-css' in html,
+         "social_links":'gz18-social-links' in html,
+         "lookbook_template":'gz18-lookbook-template' in html,
+         "social_options":'gz18-social-link' in html}
+    print("V18 FRONTEND INDICATORS:",json.dumps(v18,ensure_ascii=False),flush=True)
     print("HOME STRUCTURE MARKERS:",json.dumps(seen,ensure_ascii=False),flush=True)
-    return {"status":status,"headings":headings[:90],"markers":seen}
+    return {"status":status,"headings":headings[:90],"markers":seen,"v18":v18}
 
 
 def check_pages():
@@ -137,6 +147,7 @@ def run():
     OUTPUT.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print("SUMMARY:",len(report["issues"]),"articles needing inspection;",
           len(report["warnings"]),"article warnings; report:",OUTPUT,flush=True)
+    print("V18 ARTICLE MARKERS:",json.dumps({key:sum(int(bool(p.get(key))) for p in report["posts"]) for key in ("v18_plugin_styles","v18_related_articles","v18_share_toolbar","v18_social_widget")},ensure_ascii=False),flush=True)
     print("LEGAL PAGES:",json.dumps(report["pages"],ensure_ascii=False),flush=True)
     print("SITEMAPS:",json.dumps(report["sitemap"],ensure_ascii=False),flush=True)
     # If existing visual content differs from the detector, report it; never delete posts.
