@@ -151,6 +151,20 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     if ($id < 1 || get_post_status($id) !== 'draft') {
         return new WP_Error('gzbr_draft','Bozza non creata.',array('status'=>500));
     }
+    // Posts/Reels must be real, public, exact-story originals. Never guess a
+    // TikTok ID or replace a missing Instagram post with random social media.
+    $embeds = gzbr_social_approved($p['social_embeds'] ?? array());
+    if ($embeds === false) {
+        return new WP_Error('gzbr_social_unverified','Post/Reel non verificato per questa storia.',array('status'=>400));
+    }
+    $social_html = '';
+    foreach ($embeds as $embed) {
+        // WordPress parses these shortcodes server-side. External platform code
+        // is created only by a visitor click, so no third-party scripts on load.
+        $social_html .= "\n[genzone_social provider=\"" . esc_attr($embed['provider']) .
+          "\" url=\"" . esc_attr($embed['url']) . "\" title=\"" .
+          esc_attr(str_replace('"','',$embed['title'])) . "\"]\n";
+    }
     $credits = '<section class="gzbr-photo-credits"><h2>Crediti fotografici</h2><p>'.
       'Copertina: '.gzbr_attribution($cover).' · Foto adattata alle dimensioni web. '.
       'Foto interna: '.gzbr_attribution($inside).' · Foto adattata alle dimensioni web.</p></section>';
@@ -158,7 +172,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     if (!$post) {
         return new WP_Error('gzbr_post','Articolo non disponibile.',array('status'=>500));
     }
-    wp_update_post(array('ID'=>$id,'post_content'=>$post->post_content.$credits));
+    wp_update_post(array('ID'=>$id,'post_content'=>$post->post_content.$social_html.$credits));
     // Optional category slug must refer to a category already present;
     // never create categories through an authenticated write endpoint.
     $slug = isset($p['category_slug']) && is_string($p['category_slug']) ? $p['category_slug'] : '';
