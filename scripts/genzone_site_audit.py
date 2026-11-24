@@ -79,7 +79,7 @@ def inspect_homepage():
     """Read-only layout inventory used to guard against duplicate widgets."""
     status,html=get(SITE+"/",2_000_000)
     headings=[]
-    pattern=r"<h([1-6])\\b[^>]*>(.*?)</h\\1>"
+    pattern=r"<h([1-6])\b[^>]*>(.*?)</h\1>"
     for m in re.finditer(pattern,html,re.I|re.S):
         title=unescape(re.sub(r"<[^>]*>"," ",m.group(2)))
         title=" ".join(title.split())
@@ -91,7 +91,7 @@ def inspect_homepage():
         hits=[]
         for match in matches[:4]:
             snippet=html[max(0,match.start()-650):match.start()]
-            tag_matches=list(re.finditer(r"<(?:div|aside|section|nav|header)\\b[^>]{0,500}>",snippet,re.I))
+            tag_matches=list(re.finditer(r"<(?:div|aside|section|nav|header)\b[^>]{0,500}>",snippet,re.I))
             hits.append(tag_matches[-1].group(0)[:210] if tag_matches else "")
         seen[needle]={"count":len(matches),"nearby_tag":hits}
     print("HOME STRUCTURE HEADINGS:",json.dumps(headings[:65],ensure_ascii=False),flush=True)
