@@ -1,0 +1,26 @@
+name: GENZONE — ripara post Instagram ufficiale nel primo articolo
+on:
+  push:
+    paths:
+      - editorial/pilot/repair-social-v13-trigger.json
+permissions:
+  contents: read
+jobs:
+  repair-exact-approved-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica che il trigger autorizzi solo l'articolo 61
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('editorial/pilot/repair-social-v13-trigger.json').read_text())
+          assert data == {'post_id':61,'slug':'samurai-jay-isobel-foto-coppia-battuta-maria-amici-26','repair':'instagram-official-only'}
+          print('Authorized single social repair, no post publication')
+          PY
+      - name: Ripristina post Instagram verificato via firma HMAC
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/repair_genzone_live_social.py
