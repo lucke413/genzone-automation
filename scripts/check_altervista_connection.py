@@ -120,9 +120,24 @@ def main():
         return 0
     if not username or not password:
         raise RuntimeError("WP_USERNAME and WP_APP_PASSWORD must both be configured as Actions secrets")
-    user = get_json(selected, (username, password))
-    if not isinstance(user, dict) or not isinstance(user.get("id"), int):
-        raise RuntimeError("WordPress authentication did not return an expected user response")
+    # Test both equivalent REST paths with the exact same safe GET.
+    # Some servers preserve Authorization only when a rewrite is avoided.
+    paths = [selected, "/?rest_route=%2Fwp%2Fv2%2Fusers%2Fme&context=edit"]
+    paths = list(dict.fromkeys(paths))
+    auth_errors = []
+    user = None
+    for path in paths:
+        try:
+            candidate_user = get_json(path, (username, password))
+            if isinstance(candidate_user, dict) and isinstance(candidate_user.get("id"), int):
+                user = candidate_user
+                print("APPLICATION PASSWORD AUTH ROUTE: OK on", path)
+                break
+            auth_errors.append("Unexpected authenticated JSON on " + path)
+        except RuntimeError as ex:
+            auth_errors.append(str(ex))
+    if user is None:
+        raise RuntimeError("Application Password authentication failed via both REST paths: " + " | ".join(auth_errors))
     capabilities = user.get("capabilities", {})
     can_edit = isinstance(capabilities, dict) and (
         bool(capabilities.get("edit_posts")) or bool(capabilities.get("edit_others_posts"))
