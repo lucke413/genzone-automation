@@ -13,6 +13,7 @@ function esc_url($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
 function is_singular($type){return $type==='post';}
 function in_the_loop(){return true;}
 function is_main_query(){return true;}
+function get_queried_object_id(){return 61;}
 function get_post(){return (object)array('ID'=>61);}
 function get_post_meta($id,$name,$single){
     if ($id!==61) return '';
@@ -39,4 +40,10 @@ $added=gzbr_social_from_signed_meta($html);
 insist(strpos($added,'data-gz-id="DgC3NffiKGN"')!==false,'Missing Instagram markup injected from verified metadata');
 insist(strpos($added,'gzbr-social-stage')!==false,'Missing automatic inline player container');
 insist(gzbr_social_from_signed_meta($added)===$added,'Duplicate player on repeated the_content filtering');
+$hero=gzbr_exact_story_social_hero('<img src="archive.jpg">',61);
+insist(strpos($hero,'gzbr-social-hero')!==false,'Official couple post not promoted to hero');
+insist(strpos($hero,'data-gz-id="DgC3NffiKGN"')!==false,'Hero lacks exact Instagram post');
+insist(strpos($hero,'archive.jpg')===false,'Archive photo was not replaced in article hero');
+insist(gzbr_exact_story_social_hero('<img src="unrelated.jpg">',62)==='<img src="unrelated.jpg">','Other articles modified');
+insist(gzbr_social_from_signed_meta($html)===$html,'Double Instagram embed after hero rendering');
 echo "GENZONE Instagram and TikTok official renderer runtime: PASS\n";
