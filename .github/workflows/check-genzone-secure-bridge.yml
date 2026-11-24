@@ -1,6 +1,9 @@
 name: GENZONE — test collegamento firmato WordPress
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/check-genzone-secure-bridge.yml
 permissions:
   contents: read
 jobs:
