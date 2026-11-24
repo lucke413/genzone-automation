@@ -30,6 +30,14 @@ const url='https://genzone.altervista.org/samurai-jay-isobel-foto-coppia-battuta
       console.log('INSTAGRAM FRAME CONTENT:',JSON.stringify({images:pictures,height:height,text:body.slice(0,220)}));
     }catch(e){console.log('INSTAGRAM FRAME CHECK:',e.name);}
   }
+  if(process.env.DRY_RUN_CSS==='1'){
+    await page.addStyleTag({content:'.gzbr-social-player[data-gz-provider="instagram"][data-gz-kind="p"] .gzbr-social-stage iframe,.gzbr-social-player[data-gz-provider="instagram"] .gzbr-social-stage iframe{height:clamp(760px,106vw,860px)!important;min-height:clamp(760px,106vw,860px)!important;max-height:none!important}'});
+    await page.waitForTimeout(600);
+    const fittedHeight=await box.locator('iframe').evaluate(el=>el.getBoundingClientRect().height);
+    const contentHeight=await instagramFrames[0].evaluate(()=>document.documentElement.scrollHeight);
+    console.log('RESPONSIVE CSS DRY RUN:',JSON.stringify({fittedHeight,contentHeight,fullImageVisible:fittedHeight>=contentHeight}));
+    if(fittedHeight < contentHeight)throw Error('Carousel still clipped after responsive CSS adjustment');
+  }
   await page.screenshot({path:'genzone-social-live-browser.png',fullPage:false});
   if(!output.playerFound||output.legacyClickButton)throw Error('Instagram player missing or click required');
   if(!output.instagramNative)throw Error('Instagram did not render native iframe in actual browser');
