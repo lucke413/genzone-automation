@@ -52,6 +52,7 @@ function gzav_boot_modules() {
     }
 }
 add_action('plugins_loaded','gzav_boot_modules',0);
+require_once plugin_dir_path(__FILE__).'genzone-site-setup.php';
 
 function gzav_admin_page() {
     if (!current_user_can('manage_options')) { wp_die('Non autorizzato.'); }
@@ -77,6 +78,7 @@ function gzav_admin_page() {
         echo '<tr><td>'.esc_html($label).'</td><td><strong>'.($ok?'OK':'DA CONTROLLARE').'</strong></td></tr>';
     }
     echo '</tbody></table>';
+    echo '<p><a class="button button-primary" href="'.esc_url(admin_url('tools.php?page=genzone-site-setup')).'">Configura tutte le pagine, i menu e i widget</a></p>';
     echo '<p>Per recuperare layout, menu, opzioni, immagini e voti dal vecchio sito serve una migrazione dei contenuti: questa Suite contiene soltanto il codice dei moduli.</p>';
     echo '<p><strong>Importante:</strong> il controllo non certifica licenze fotografiche, il funzionamento degli iframe social né la pubblicazione automatica.</p></div>';
 }
