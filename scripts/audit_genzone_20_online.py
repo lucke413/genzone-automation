@@ -36,13 +36,13 @@ for index,slug in enumerate(SLUGS,1):
         with urlopen(req,timeout=25) as res:
             status=res.status
             html=res.read(1000000).decode('utf-8','replace')
-        main=(re.search(r'<main\\b[\\s\\S]*?</main>',html,re.I) or [html])[0]
+        main=(re.search(r'<main\b[\s\S]*?</main>',html,re.I) or [html])[0]
         poll='<form class="gzbr-poll-form"' in html
-        heading=bool(re.search(r'<h1\\b',html,re.I))
+        heading=bool(re.search(r'<h1\b',html,re.I))
         attributed='aria-label="Autore, origine e licenza delle fotografie"' in html
         old_heading='<h2>Crediti fotografici</h2>' in html
-        captions=bool(re.search(r'<figcaption\\b',main,re.I))
-        images=len(re.findall(r'<img\\b',main,re.I))
+        captions=bool(re.search(r'<figcaption\b',main,re.I))
+        images=len(re.findall(r'<img\b',main,re.I))
         entry={'n':index,'slug':slug,'url':url,'status':status,'h1':heading,'poll':poll,'credits_icon':attributed,
                'old_photo_heading':old_heading,'visible_figcaption':captions,'main_images':images}
         failed=[k for k,v in [('http',status!=200),('h1',not heading),('poll',not poll),

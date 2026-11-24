@@ -1,0 +1,27 @@
+name: GENZONE — controllo quotidiano sito e SEO
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 5 * * *'
+  push:
+    paths:
+      - scripts/genzone_site_audit.py
+      - .github/workflows/genzone-site-audit.yml
+permissions:
+  contents: read
+jobs:
+  read-only-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check all live posts, photos, H1 and legal pages (no writes)
+        run: python3 scripts/genzone_site_audit.py
+      - name: Save complete read-only report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-REPORT-SEO-E-ARTICOLI
+          path: build/genzone-site-audit.json
+          retention-days: 30
+          if-no-files-found: warn

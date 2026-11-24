@@ -399,8 +399,8 @@ def run(args):
     rules = load(ROOT / "config/content_policy.json")
     policy = cfg["publication"]
     limit = policy["max_articles_per_day"]
-    if limit != 6:
-        raise RuntimeError("Expected editorial limit: 6")
+    if limit != 15:
+        raise RuntimeError("Expected editorial limit: 15")
     preview = list(eligible(args.drafts, rules, "draft"))
     approved = list(eligible(args.drafts, rules, "publish"))
     if args.mode == "check":

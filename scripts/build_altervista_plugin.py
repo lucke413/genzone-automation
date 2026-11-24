@@ -18,6 +18,7 @@ MODULES = (
     "genzone-media-editor-v15.php",
     "genzone-v16-amazon.php",
     "genzone-v17-magazine-style.php",
+    "genzone-v18-polish.php",
 )
 HEADER = re.compile(r"(?m)^[ \t]*\*[ \t]*Plugin Name:[ \t]*[^\r\n]*(?:\r?\n|$)")
 
@@ -42,7 +43,7 @@ def main():
     if "Plugin Name: GENZONE Suite Altervista" not in actual[:8192]:
         raise SystemExit("Intestazione principale GENZONE assente")
     print("GENZONE: pacchetto verificato. Un solo Plugin Name in", MAIN)
-    print("6 moduli integrati senza intestazioni da plugin indipendenti.")
+    print("7 moduli integrati senza intestazioni da plugin indipendenti.")
     return 0
 
 if __name__ == "__main__":
