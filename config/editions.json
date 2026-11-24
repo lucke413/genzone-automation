@@ -59,13 +59,13 @@
     "archive_keeps_existing_urls": true
   },
   "publication": {
-    "mode": "CONTROLLED_AUTOMATIC_PREPARATION",
+    "mode": "SCHEDULED_APPROVED_QUEUE",
     "localwp_unreachable": true,
     "publish_only_after_manual_approval": true,
     "must_have_verified_primary_sources": true,
     "must_have_licensed_media_or_no_media": true,
     "adsense_approval_not_guaranteed": true,
-    "max_articles_per_day": 6,
+    "max_articles_per_day": 15,
     "timezone": "Europe/Rome",
     "daily_limit_scope": "wordpress_site_all_published_posts",
     "require_explicit_transport_enable": true,
@@ -76,7 +76,26 @@
     "require_editor_approval": true,
     "media_without_clearance": "block",
     "pending_review_behavior": "never_publish",
-    "status": "NOT_CONNECTED_TO_WORDPRESS"
+    "status": "SIGNED_BRIDGE_READY_APPROVED_QUEUE_CURRENTLY_EMPTY",
+    "workflow": ".github/workflows/genzone-publish-now.yml",
+    "daily_slots_rome": [
+      "09:30",
+      "10:15",
+      "11:00",
+      "11:45",
+      "12:30",
+      "13:15",
+      "14:00",
+      "14:45",
+      "15:30",
+      "16:15",
+      "17:30",
+      "18:30",
+      "19:30",
+      "20:30",
+      "21:30"
+    ],
+    "emergency_release": "manual verified approved queue only"
   },
   "media": {
     "image_license_audit_required": true,
