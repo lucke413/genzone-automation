@@ -10,11 +10,14 @@ L'esecuzione reale [GENZONE #45399184403](https://github.com/lucke413/genzone-au
 - Post WordPress #61 stato **publish**, link pubblico restituito da WordPress.
 - L'originale post Instagram @samuraijay `https://www.instagram.com/p/DgC3NffiKGN/` è riferito nella scheda editoriale e documentato da R101.
 
-**Problema riscontrato nel collaudo frontend:** la versione 1.2 installata ha pubblicato testo e foto, ma la scheda social non è stata visualizzata. Verifica tramite GitHub Actions: lo stylesheet del player è presente, ma il token `data-gz-id="DgC3NffiKGN"` è assente. Non confondere la presenza del CSS con la presenza del player. Nessun collaudo del click può essere considerato superato finché l'ID originale non compare nella pagina.
+**Difetto del player Instagram individuato e risolto nella versione 1.3.** Il post originale era assente nel markup perché il shortcode non veniva mantenuto nella pagina pubblica; ora il Bridge salva l'URL originale verificato nei postmeta e genera il player nel frontend.
 
-## Correzione preparata (Bridge 1.3)
+## Correzione applicata e verificata — 24 novembre 2026
 
-Il plugin GENZONE Secure Bridge 1.3 salva l'elenco social verificato nei postmeta del singolo articolo, e rende dinamicamente la scheda ufficiale nel corpo dell'articolo. Il nuovo endpoint HMAC **`repair-social`** permette di aggiungere all'articolo #61 solo il post originale già verificato, senza riscrivere testo, media, titolo, permalink o data. È stato predisposto il workflow `GENZONE — ripara post Instagram ufficiale nel primo articolo`, che deve essere attivato **solo dopo che l'utente ha installato la v1.3**. È ancora da eseguire: non affermare che Instagram sia visibile prima del test positivo.
+- L'utente ha installato il plugin **GENZONE Secure Bridge 1.3**.
+- La riparazione firmata HMAC [run #45402137050](https://github.com/lucke413/genzone-automation/actions/runs/45402137050) è riuscita: metadata originale Instagram aggiunto solo all'articolo #61, senza duplicare post o cambiare il testo.
+- Il controllo frontend pubblico [run #45401071929, tentativo 2](https://github.com/lucke413/genzone-automation/actions/runs/45401071929) è passato con `data-gz-id="DgC3NffiKGN"` presente nel **vero HTML dell'articolo** insieme allo script Instagram ufficiale, alla fotografia interna e ai crediti.
+- Il codice del player e la scheda cliccabile sono verificati nel sorgente pubblico; resta da provare manualmente il clic e il caricamento del contenuto Instagram su browser reale (può dipendere dalle policy della piattaforma e dai consensi).
 
 ## Mancano 14 articoli per la richiesta di 15
 
@@ -26,4 +29,4 @@ Il plugin GENZONE Secure Bridge 1.3 salva l'elenco social verificato nei postmet
 
 ## Traguardo corretto
 
-Aggiornare il Bridge alla v1.3; attivare `repair-social` per l'articolo #61 con firma GitHub; eseguire `scripts/check_genzone_live_pilot.py` per verificare *la vera scheda con l'ID Instagram originale nell'HTML pubblico* e le due foto. Solo allora utilizzare lo stesso processo per altri articoli che superano i controlli, con massimo **15 pubblicazioni reali**, non mock.
+Prima verifica completata: il markup del post ufficiale compare nella pagina pubblica e le due fotografie sono presenti. Prossimi passi: test manuale del click-to-load su desktop e smartphone e raccolta/verifica dei 14 ulteriori dossier con media pertinenti e diritti chiari. Pubblicare soltanto articoli che superano tali verifiche; non creare contenuti dimostrativi per raggiungere il numero 15.
