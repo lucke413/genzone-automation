@@ -128,6 +128,7 @@ function gz18_post_extras($content) {
     $id=get_the_ID();
     $out='<div class="gz18-post-extras">'.gz18_share_html($id);
     $out.=gz18_latest_html(4,$id,true);
+    $out.=gz18_social_widget(); // fallback if the theme has no dynamic sidebar
     $out.='</div>';
     return $content.$out;
 }
@@ -319,7 +320,7 @@ CSS;
 function normalized(value){return (value||'').toLowerCase().replace(/[’']/g,'').replace(/\s+/g,' ').trim();}
 function moduleBox(el) {
   if(!el)return null;
-  return el.closest('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.card,aside,section') || el.parentElement;
+  return el.closest('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.card') || null;
 }
 function init(){
  document.querySelectorAll('.gz18-copy-link').forEach(function(button){
@@ -331,6 +332,16 @@ function init(){
  });
  document.querySelectorAll('h2,h3,h4').forEach(function(h){
    if(normalized(h.textContent)==='ancora un po di pop')h.remove();
+ });
+ // Keep a single follow widget: prefer the actual sidebar over the fallback after content.
+ if(document.querySelector('.gz18-follow-widget:not(.gz18-post-extras .gz18-follow-widget)')) {
+   document.querySelectorAll('.gz18-post-extras .gz18-follow-widget').forEach(function(w){w.remove();});
+ }
+ // Never show advertising placeholders as if they were real paid advertisements.
+ document.querySelectorAll('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.gzpop-ad-preview').forEach(function(w){
+   if(w.querySelector('iframe,ins.adsbygoogle,script[src*="ads"],.gzpop-ad-widget iframe'))return;
+   var t=normalized(w.textContent);
+   if(t==='spazio pubblicitario'||t==='banner pubblicitario'||t==='pubblicita qui'||w.classList.contains('gzpop-ad-preview'))w.remove();
  });
  if(document.body.classList.contains('home')||document.body.classList.contains('page-template')){
    var headings=[].slice.call(document.querySelectorAll('h2,h3,h4'));
