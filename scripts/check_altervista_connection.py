@@ -22,6 +22,7 @@ class DenyRedirect(HTTPRedirectHandler):
 
 
 ROOT = "https://genzone.altervista.org"
+MAX_JSON_BYTES = 8 * 1024 * 1024
 CLIENT = build_opener(DenyRedirect())
 
 
@@ -35,8 +36,10 @@ def get_json(path, credentials=None):
     for redirect_count in range(4):
         try:
             with CLIENT.open(Request(url, headers=headers, method="GET"), timeout=20) as response:
-                blob = response.read(192000)
+                blob = response.read(MAX_JSON_BYTES + 1)
                 content_type = response.headers.get("Content-Type", "not-provided").split(";")[0].strip()[:60]
+                if len(blob) > MAX_JSON_BYTES:
+                    raise RuntimeError(f"WordPress JSON exceeds safe max length {MAX_JSON_BYTES} bytes on {path}")
             try:
                 return json.loads(blob)
             except (ValueError, UnicodeDecodeError):
