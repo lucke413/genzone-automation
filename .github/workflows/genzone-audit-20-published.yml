@@ -1,0 +1,24 @@
+name: GENZONE - controllo pubblico finale 20 articoli
+on:
+  push:
+    paths:
+      - scripts/audit_genzone_20_online.py
+      - .github/workflows/genzone-audit-20-published.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify real live public articles and polls
+        run: python3 scripts/audit_genzone_20_online.py
+      - name: Save live audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-20-PUBBLICATI-VERIFICA
+          path: build/20-online-audit.json
+          retention-days: 7
