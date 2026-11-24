@@ -199,6 +199,15 @@ def main(argv=None):
     if opts.mode == "check":
         print("DRY RUN: no site requests; no WordPress posts or media modified.")
         return 0
+    bridge_key = os.getenv("GENZONE_BRIDGE_SECRET", "").strip()
+    if bridge_key:
+        from genzone_bridge import request as signed_bridge_request
+        result = signed_bridge_request("create-draft", doc, bridge_key)
+        require(isinstance(result, dict) and result.get("status") == "draft" and
+                type(result.get("id")) is int, "WordPress Bridge did not confirm a private draft")
+        print("SIGNED BRIDGE DRAFT CREATED:", json.dumps(result))
+        print("WordPress public publishing remains disabled.")
+        return 0
     wp = WordPressClient(os.getenv("WP_USERNAME", ""), os.getenv("WP_APP_PASSWORD", ""))
     cover_url = wp.confirm_image(doc["cover"])
     inline_url = wp.confirm_image(doc["inside_photo"])
