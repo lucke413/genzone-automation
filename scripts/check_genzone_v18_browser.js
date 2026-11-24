@@ -34,25 +34,32 @@ async function check(browser,url,label,viewport){
    };
   });
   console.log('GENZONE LIVE '+label+' '+JSON.stringify({url,status:response.status(),data,errors}));
-  const structure=await page.evaluate(()=>{
-    const info=e=>!e?null:{tag:e.tagName,cls:(e.className||'').toString().slice(0,210),id:e.id||'',
-      children:e.children.length,width:Math.round(e.getBoundingClientRect().width),
-      display:getComputedStyle(e).display,outer:e.outerHTML.slice(0,410)};
-    const article=document.querySelector('.gz18-post-extras');
-    const ancestors=[];let p=article;
-    for(let i=0;p&&i<8;i++,p=p.parentElement)ancestors.push(info(p));
-    const main=document.querySelector('main');
-    const themeSide=[...document.querySelectorAll('aside, [class*=sidebar], [class*=widget], [class*=single], [class*=article]')]
-      .filter(e=>e.tagName==='ASIDE'||/pz-|gzav-/.test((e.className||'').toString()))
-      .slice(0,35).map(info);
-    const tile=[...document.querySelectorAll('a,section,div')].find(e=>e.children.length<6&&/poster\s*(?:&|e)\s*wallpaper/i.test((e.textContent||'').trim())&&(e.textContent||'').length<120);
-    const poster=[];let v=tile;for(let i=0;v&&i<5;i++,v=v.parentElement)poster.push(info(v));
-    return {main:info(main),mainChildren:main?[...main.children].slice(0,18).map(info):[],
-     postAncestors:ancestors,sidebarExamples:themeSide,posterAncestors:poster,
-     bodyClass:document.body.className};
+  const repair=await page.evaluate(()=>{
+    const v182=(document.querySelector('#gz18-polish-inline-css')?.textContent||'').includes('gz18-article-aside-ready');
+    const aside=document.querySelector('.pz-article-aside');
+    const related=document.querySelector('.gz18-post-extras .gz18-related');
+    const visible=el=>{if(!el)return false;const r=el.getBoundingClientRect(),st=getComputedStyle(el);return r.width>0&&r.height>0&&st.display!=='none'&&st.visibility!=='hidden'};
+    return {v182,posterRemaining:document.querySelectorAll('.pz-playful-row > a.pz-rubric-poster').length,
+      promotionalCards:document.querySelectorAll('.pz-playful-row > a.pz-rubric').length,
+      asideAvailable:!!aside,asideVisible:visible(aside),
+      articleAsideEnhanced:!!aside?.classList.contains('gz18-article-aside-ready'),
+      asideLatest:aside?.querySelectorAll('.gz18-side-news .gz18-news-item').length||0,
+      asidePoll:!!aside?.querySelector('.gz18-sidebar-poll'),
+      asideSocial:!!aside?.querySelector('.gz18-follow-widget'),
+      relatedVisible:visible(related),
+      relatedCount:related?.querySelectorAll('a.gz18-news-item').length||0};
   });
-  console.log('GENZONE DOM '+label+': '+JSON.stringify(structure).slice(0,17000));
-
+  console.log('GENZONE V18.2 OBSERVED '+label+' '+JSON.stringify(repair));
+  if(repair.v182){
+    if(label.startsWith('home')&&(repair.posterRemaining!==0||repair.promotionalCards!==3)){
+      throw Error(label+' poster not removed cleanly: '+JSON.stringify(repair));
+    }
+    if(label.startsWith('article')&&(!repair.asideAvailable||!repair.asideVisible||
+      !repair.articleAsideEnhanced||repair.asideLatest!==4||!repair.asidePoll||!repair.asideSocial||
+      !repair.relatedVisible||repair.relatedCount!==4)){
+      throw Error(label+' aside/related failed: '+JSON.stringify(repair));
+    }
+  }
   if(response.status()!==200)throw Error(label+' HTTP '+response.status());
   if(!data.style)throw Error(label+' missing V18 CSS');
   if(data.docWidth>data.width+14)throw Error(label+' horizontal overflow '+data.docWidth+' > '+data.width);
