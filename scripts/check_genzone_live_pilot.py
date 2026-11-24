@@ -59,6 +59,10 @@ def main():
     if pos>=0:
         print("PUBLIC PLAYER MARKUP:",re.sub(r"\\s+"," ",page[max(0,pos-80):pos+440]))
     print("PLAYER DATA IDs:", re.findall(r'data-gz-id="([A-Za-z0-9_-]{0,40})"',page)[:10])
+    image_tags = re.findall(r'<img\\b[^>]{0,1600}>', page, re.I)
+    for img in image_tags[:12]:
+        if 'samurai' in img.lower() or 'wp-post-image' in img or 'featured' in img.lower():
+            print("LIVE FEATURED IMAGE TAG:",re.sub(r"\\s+"," ",img)[:900])
     if 'data-gz-id="DgC3NffiKGN"' not in page:
         raise RuntimeError("Official Samurai Jay Instagram post missing from public HTML; plugin repair required")
     if "gzbr-social-player" not in page:raise RuntimeError("Social embed missing in public HTML")
