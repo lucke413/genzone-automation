@@ -1,4 +1,5 @@
 name: GENZONE — controlla collegamento WordPress Altervista
+# 2026-11-24: recheck application password availability before any signed edit
 on:
   workflow_dispatch:
   push:
