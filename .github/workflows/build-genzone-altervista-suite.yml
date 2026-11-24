@@ -30,6 +30,7 @@ jobs:
       - name: Controllo sintassi PHP
         run: |
           php -l wordpress/altervista-suite/genzone-altervista-suite.php
+          php -l wordpress/altervista-suite/genzone-site-setup.php
           for f in genzone-local-interactions.php genzone-rubriche-v13.php genzone-pop-experience-v14.php genzone-media-editor-v15.php genzone-v16-amazon.php genzone-v17-magazine-style.php; do
             php -l "wordpress/mu-plugins/$f"
           done
@@ -48,13 +49,14 @@ jobs:
           set -euo pipefail
           dest=build/altervista-plugin/genzone-altervista-suite
           mkdir -p "$dest/modules/genzone-v13-assets"
-          cp wordpress/altervista-suite/genzone-altervista-suite.php "$dest/"
+          cp wordpress/altervista-suite/genzone-altervista-suite.php wordpress/altervista-suite/genzone-site-setup.php "$dest/"
           cp wordpress/mu-plugins/genzone-local-interactions.php wordpress/mu-plugins/genzone-rubriche-v13.php wordpress/mu-plugins/genzone-pop-experience-v14.php wordpress/mu-plugins/genzone-media-editor-v15.php wordpress/mu-plugins/genzone-v16-amazon.php wordpress/mu-plugins/genzone-v17-magazine-style.php "$dest/modules/"
           cp wordpress/mu-plugins/genzone-v13-assets/*.js wordpress/mu-plugins/genzone-v13-assets/*.css wordpress/mu-plugins/genzone-v13-assets/category-rubric.php "$dest/modules/genzone-v13-assets/"
           cp build/genzone-v13-assets/gz13-*.png "$dest/modules/genzone-v13-assets/"
           test -f "$dest/modules/genzone-v13-assets/article-media.js"
           test -f "$dest/modules/genzone-v13-assets/gz13-oroscopo.png" || test "$(find "$dest/modules/genzone-v13-assets" -name 'gz13-*.png' | wc -l)" -eq 5
           test -f "$dest/genzone-altervista-suite.php"
+          test -f "$dest/genzone-site-setup.php"
           echo "GENZONE Altervista: plugin pronto. Non include il tema locale Popzine, database, articoli o immagini precedenti."
       - name: Download diretto come plugin ZIP WordPress
         uses: actions/upload-artifact@v4
