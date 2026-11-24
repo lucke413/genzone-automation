@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.1.0
+ * Version: 18.2.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -73,6 +73,35 @@ function gz18_sidebar_social($index) {
 }
 add_action('dynamic_sidebar_after','gz18_sidebar_social',20,1);
 
+/**
+ * Popzine contains a real .pz-article-aside but does not invoke dynamic_sidebar
+ * in single posts. Populate it non-destructively from vetted, server-rendered WP
+ * widgets. No artificial advertising blocks or raw third-party scripts.
+ */
+function gz18_article_aside_html($post_id) {
+    $out='<div class="gz18-article-aside-panel"><span class="gz18-eyebrow">NON PERDERTI IL MEGLIO</span>'.
+      gz18_latest_html(4,(int)$post_id,false);
+    if (shortcode_exists('genzone_poll')) {
+        $out.='<section class="gz18-sidebar-poll" aria-label="Sondaggio POP"><h2>Sondaggio POP</h2>'.
+          do_shortcode('[genzone_poll id="magazine"]').'</section>';
+    }
+    $ad=shortcode_exists('gz_ad_slot') ? do_shortcode('[gz_ad_slot position="sidebar"]') : '';
+    if ($ad && strpos($ad,'gzpop-ad-preview')===false) $out.=$ad;
+    $out.=gz18_social_widget();
+    $out.='<nav class="gz18-sidebar-explore" aria-label="Scopri le rubriche"><h2>Esplora GenZone</h2>'.
+      '<a href="'.esc_url(home_url('/quiz-del-giorno/')).'">Quiz del giorno</a>'.
+      '<a href="'.esc_url(home_url('/oroscopo/')).'">Oroscopo</a>'.
+      '<a href="'.esc_url(home_url('/pop-love/')).'">POP LOVE</a></nav>';
+    return $out.'</div>';
+}
+function gz18_article_aside_template() {
+    if (is_admin() || !is_singular('post') || !get_queried_object_id()) return;
+    echo '<template id="gz18-article-aside-template">'.
+      gz18_article_aside_html(get_queried_object_id()).'</template>';
+}
+add_action('wp_footer','gz18_article_aside_template',72);
+
+
 function gz18_latest_html($count=4,$exclude=0,$related=false) {
     $count=max(1,min(4,(int)$count));
     $args=array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>$count,
@@ -128,7 +157,9 @@ function gz18_post_extras($content) {
     $id=get_the_ID();
     $out='<div class="gz18-post-extras">'.gz18_share_html($id);
     $out.=gz18_latest_html(4,$id,true);
-    $out.=gz18_social_widget(); // fallback if the theme has no dynamic sidebar
+    // The article right column owns the follow widget. Keep one below content
+    // only for themes without an aside (removed by the JS if the aside exists).
+    $out.=gz18_social_widget();
     $out.='</div>';
     return $content.$out;
 }
@@ -137,10 +168,12 @@ add_filter('the_content','gz18_post_extras',120);
 function gz18_special_extras($content) {
     if (is_admin() || is_feed() || !is_page() || !in_the_loop() || !is_main_query()) return $content;
     $page=get_post_field('post_name',get_the_ID());
-    if (!in_array($page,array('oroscopo','sondaggi-pop','quiz-del-giorno','pop-love','cuori-consigli','community-genzone'),true)) return $content;
+    if (!in_array($page,array('oroscopo','sondaggi-pop','quiz-del-giorno','pop-love','cuori-consigli','community-genzone',
+       'gossip-vip','reality-talent','creator-social','musica-pop','tv-serie','trend-virali',
+       'moda-beauty','gaming-tech'),true)) return $content;
     if (strpos($content,'gz18-special-latest')!==false) return $content;
     $ad=shortcode_exists('gz_ad_slot')?do_shortcode('[gz_ad_slot position="inline"]'):'';
-    return $content.$ad.'<div class="gz18-special-latest">'.gz18_latest_html(4).'</div>';
+    return $content.$ad.'<div class="gz18-special-latest">'.gz18_latest_html(4,0,true).'</div>';
 }
 add_filter('the_content','gz18_special_extras',121);
 
@@ -332,6 +365,39 @@ function gz18_assets() {
 .gz18-inspo-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#140b23}
 .gz18-inspo-card span{display:block;padding:9px;font-size:.77rem;font-weight:750;line-height:1.35}
 .gz18-mobile-lookbook{margin:20px auto 32px;width:min(100%,1050px)}
+/* Retire precisely the theme-controlled poster card; keep the other three. */
+body.home .pz-rubric-poster{display:none!important}
+body.home .pz-playful-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* The Popzine article has a pre-existing right-hand column. */
+body.single-post .pz-article-columns{grid-template-columns:minmax(0,1fr) minmax(245px,275px);gap:28px}
+body.single-post .pz-article-prose{min-width:0}
+body.single-post .pz-article-aside.gz18-article-aside-ready{
+   display:block!important;align-self:start;min-width:0;position:sticky;top:88px
+}
+.gz18-article-aside-panel{display:grid;gap:15px}
+.gz18-article-aside-panel .gz18-newsbox,.gz18-article-aside-panel .gz18-follow-widget{
+   margin:0;padding:15px;border-radius:16px
+}
+.gz18-article-aside-panel .gz18-side-news{position:static!important}
+.gz18-article-aside-panel .gz18-news-item{padding:7px}
+.gz18-article-aside-panel .gz18-news-thumb{flex-basis:64px;width:64px;height:64px}
+.gz18-article-aside-panel .gz18-news-copy strong{font-size:.78rem}
+.gz18-sidebar-poll,.gz18-sidebar-explore{background:linear-gradient(135deg,#26103e,#41145a);color:#fff;border:1px solid #aa58ce;border-radius:17px;padding:15px}
+.gz18-sidebar-poll h2,.gz18-sidebar-explore h2{font-size:1.16rem!important;color:#fff!important;margin:0 0 10px!important}
+.gz18-sidebar-poll .gz-box{margin:0!important;padding:9px!important;border:0!important;box-shadow:none!important}
+.gz18-sidebar-explore a{display:block;color:#d9ff67!important;font-weight:800;padding:7px 0;text-decoration:none!important}
+.gz18-post-extras .gz18-related{display:block!important;visibility:visible}
+@media(max-width:820px){
+ body.home .pz-playful-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.single-post .pz-article-columns{grid-template-columns:1fr!important}
+ body.single-post .pz-article-aside.gz18-article-aside-ready{
+   display:block!important;position:static!important;top:auto!important;width:100%;margin:20px 0
+ }
+}
+@media(max-width:520px){
+ body.home .pz-playful-row{grid-template-columns:1fr!important}
+}
+
 .gz18-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
 .gz18-hub-grid a{display:block;border:1px solid #e6d1f0;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit}
 .gz18-hub-grid img{aspect-ratio:16/10;background:#271039}
@@ -379,6 +445,29 @@ function init(){
      freshBar.remove();
    }
  }
+ // The fourth playful card is hardcoded by Popzine (not a managed WP page).
+ // Remove exactly that card, never the whole section.
+ var oldPoster=document.querySelector('body.home .pz-playful-row > a.pz-rubric-poster');
+ if(oldPoster)oldPoster.remove();
+ // Popzine's native article aside is intentionally present but contains a
+ // static placeholder. Fill it with real, non-duplicated article widgets.
+ if(document.body.classList.contains('single-post')){
+   var aside=document.querySelector('.pz-article-columns > .pz-article-aside');
+   var cols=document.querySelector('.pz-article-columns');
+   if(!aside && cols){
+     aside=document.createElement('aside');
+     aside.className='pz-article-aside';
+     aside.setAttribute('aria-label','Ultime notizie e rubriche');
+     cols.appendChild(aside);
+   }
+   var source=document.querySelector('#gz18-article-aside-template');
+   if(aside && source){
+     aside.replaceChildren(source.content.cloneNode(true));
+     aside.classList.add('gz18-article-aside-ready');
+     document.querySelectorAll('.gz18-post-extras > .gz18-follow-widget').forEach(function(w){w.remove();});
+   }
+ }
+
  document.querySelectorAll('h2,h3,h4').forEach(function(h){
    if(normalized(h.textContent)==='ancora un po di pop')h.remove();
  });
