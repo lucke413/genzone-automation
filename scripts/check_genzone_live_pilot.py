@@ -32,7 +32,13 @@ def main():
     content=data.get("content",{}).get("rendered","")
     if not isinstance(content,str): raise RuntimeError("WP content is missing")
     if "Samurai" not in content:raise RuntimeError("Article copy unexpectedly absent")
-    if "gzbr-social-player" not in content:raise RuntimeError("Official social embed shortcode not rendered")
+    print("CONTENT LENGTH:",len(content),"SHORTCODE LITERAL:", "[genzone_social" in content,
+          "INSTAGRAM URL:", "DgC3NffiKGN" in content, "LICENSED PHOTO:", "genzone-licensed-photo" in content,
+          "CREDITS:", "Crediti fotografici" in content)
+    if "gzbr-social-player" not in content:
+        # Public-only diagnostic, do not print the article or any private data.
+        print("SOCIAL MARKERS:",{w:content.lower().find(w.lower()) for w in ("instagram","genzone_social","samurai","Crediti fotografici")})
+        raise RuntimeError("Official social embed shortcode not rendered")
     if "DgC3NffiKGN" not in content:raise RuntimeError("Instagram original post missing")
     if "Carica il post Instagram qui" not in content:raise RuntimeError("Instagram click-to-load missing")
     if "genzone-licensed-photo" not in content:raise RuntimeError("Licensed inline image missing")
