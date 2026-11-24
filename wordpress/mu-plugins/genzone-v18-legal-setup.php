@@ -11,7 +11,7 @@ if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista
 function gz18_legal_fields() {
     return array(
       'owner' => array('Titolare del sito e del trattamento','text'),
-      'address' => array('Sede o indirizzo del titolare da pubblicare','text'),
+      'address' => array('Recapito postale o professionale (facoltativo per il blog personale; NON inserire il domicilio se non necessario)','text'),
       'email' => array('Email di contatto per privacy e rettifiche','email'),
       'legal_bases' => array('Finalità e basi giuridiche effettive (navigazione, contatti, analytics, advertising ecc.)','textarea'),
       'retention' => array('Tempi di conservazione o criteri di cancellazione (log, modulo contatti ecc.)','textarea'),
@@ -26,12 +26,17 @@ function gz18_legal_data() {
 }
 function gz18_legal_complete($v) {
     foreach (array_keys(gz18_legal_fields()) as $key) {
+        // Art. 13 GDPR: identita e contatti effettivi, non obbligo generalizzato
+        // di diffondere il domicilio privato. Un recapito postale e facoltativo.
+        if ($key==='address') continue;
         if (!isset($v[$key]) || !is_string($v[$key]) || trim($v[$key])==='') return false;
     }
     return (bool)is_email($v['email']);
 }
 function gz18_legal_markup($slug,$v) {
-    $owner=esc_html($v['owner']); $address=esc_html($v['address']);
+    $owner=esc_html($v['owner']);
+    $address=isset($v['address']) && is_string($v['address']) ? esc_html(trim($v['address'])) : '';
+    $address_suffix=$address!=='' ? ', '.$address : '';
     $email=antispambot(esc_html($v['email']));
     $contact='<a href="mailto:'.esc_attr($v['email']).'">'.$email.'</a>';
     $providers=nl2br(esc_html($v['providers']));
@@ -44,7 +49,7 @@ function gz18_legal_markup($slug,$v) {
     if ($slug==='privacy-policy') {
         return '<h2>Informativa sul trattamento dei dati personali</h2>'.
           '<p>Questa informativa riguarda il sito <strong>GenZone</strong> ('.esc_html(home_url('/')).') e i trattamenti effettivamente svolti durante la navigazione e l’utilizzo dei servizi.</p>'.
-          '<h2>Titolare del trattamento</h2><p><strong>'.$owner.'</strong>, '.$address.'. Contatto privacy: '.$contact.'.</p>'.
+          '<h2>Titolare del trattamento</h2><p><strong>'.$owner.'</strong>'.$address_suffix.'. Contatto privacy: '.$contact.'.</p>'.
           '<h2>Tipologie di dati e finalità</h2><p>Durante la navigazione possono essere trattati dati tecnici necessari al funzionamento del sito, fra cui richieste al server, indirizzo IP e informazioni sul dispositivo. Qualora siano abilitati moduli di contatto, i dati inseriti volontariamente (come nome, indirizzo email e contenuto del messaggio) possono essere utilizzati per rispondere alla richiesta. Eventuali misurazioni, inserzioni e contenuti incorporati da piattaforme esterne sono descritti nelle sezioni pertinenti e nell’<a href="'.$cookie.'">informativa cookie</a>.</p>'.
           '<h2>Finalità e basi giuridiche verificate</h2><p>'.$basis.'</p>'.
           '<h2>Fornitori, destinatari e trasferimenti</h2><p>'.$providers.'</p>'.
@@ -56,7 +61,7 @@ function gz18_legal_markup($slug,$v) {
     if ($slug==='cookie-policy') {
         return '<h2>Informativa cookie e strumenti di tracciamento</h2>'.
           '<p>Questo sito utilizza le funzionalità effettivamente configurate su WordPress/AlterVista e può incorporare contenuti di servizi esterni. Non tutte le categorie di cookie sono necessariamente presenti: fa fede l’inventario verificato qui sotto.</p>'.
-          '<h2>Titolare e contatti</h2><p>'.$owner.', '.$address.'. Email: '.$contact.'.</p>'.
+          '<h2>Titolare e contatti</h2><p>'.$owner.$address_suffix.'. Email: '.$contact.'.</p>'.
           '<h2>Inventario verificato di cookie e tracker</h2><p>'.$inventory.'</p>'.
           '<h2>Consenso e modifica delle preferenze</h2><p>'.$consent.'</p>'.
           '<h2>Cookie tecnici, misurazione e profilazione</h2><p>I cookie strettamente necessari al funzionamento sono distinti da quelli non essenziali. Dove richiesto dalla legge, le tecnologie non essenziali devono essere bloccate fino alla scelta dell’utente. La presenza di un banner non basta, da sola, a dimostrare il corretto blocco preventivo; le impostazioni di consenso devono essere verificate nel browser.</p>'.
@@ -66,8 +71,8 @@ function gz18_legal_markup($slug,$v) {
     }
     if ($slug==='note-legali') {
         return '<h2>Note legali e informazioni editoriali</h2>'.
-          '<p>Il magazine digitale <strong>GenZone</strong> è disponibile all’indirizzo '.esc_html(home_url('/')).'.</p>'.
-          '<h2>Gestore del sito</h2><p>'.$owner.'. Sede/recapito: '.$address.'. Email: '.$contact.'.</p>'.
+          '<p>Il blog personale indipendente <strong>GenZone</strong> è disponibile all’indirizzo '.esc_html(home_url('/')).'. Il sito non è una testata giornalistica registrata.</p>'.
+          '<h2>Gestore del sito</h2><p>'.$owner.'. '.($address!=='' ? 'Recapito postale: '.$address.'. ' : '').'Email: '.$contact.'.</p>'.
           '<h2>Contenuti editoriali</h2><p>GenZone pubblica testi e materiali editoriali originali, basati su fonti identificabili e su verifiche redazionali. Titoli, fotografie, video e materiali di terze parti restano soggetti ai relativi diritti e alle condizioni delle rispettive licenze. Non è consentito presumere che l’incorporamento di un post social autorizzi a scaricarlo o ripubblicarlo altrove.</p>'.
           '<h2>Segnalazioni, rettifiche e diritti</h2><p>Per segnalare un errore, chiedere una rettifica o comunicare una contestazione sui diritti dei contenuti scrivere a '.$contact.'. La segnalazione dovrà identificare il contenuto e il motivo della richiesta.</p>'.
           '<h2>Pubblicità e contenuti sponsorizzati</h2><p>Qualora vengano attivati spazi pubblicitari o link di affiliazione, i relativi contenuti saranno riconoscibili e gestiti secondo le condizioni dei rispettivi circuiti.</p>'.
@@ -80,7 +85,7 @@ function gz18_legal_page() {
     if (!current_user_can('manage_options')) wp_die('Non autorizzato.');
     $stored=gz18_legal_data();
     echo '<div class="wrap"><h1>GENZONE — Completa le tre pagine legali</h1>'.
-      '<p>Compila con informazioni reali del titolare, dell’hosting e dei tracker effettivamente presenti. Il sito mostra già chiamate pubblicitarie e incorporate: verificare il CMP prima della pubblicazione.</p>';
+      '<p>GenZone è un blog personale indipendente, non una testata giornalistica registrata. Inserisci identità e contatti reali senza pubblicare inutilmente il domicilio privato. Prima di pubblicare, verifica l’inventario dei tracker e il sistema di consenso effettivamente attivo.</p>';
     $notice=get_transient('gz18_legal_result_'.get_current_user_id());
     if ($notice) {echo '<div class="notice notice-info"><p>'.esc_html($notice).'</p></div>';delete_transient('gz18_legal_result_'.get_current_user_id());}
     echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="gz18_legal_save">';
@@ -92,7 +97,7 @@ function gz18_legal_page() {
         if ($spec[1]==='textarea') {
             echo '<textarea id="gz18-legal-'.esc_attr($key).'" name="gz18_legal['.esc_attr($key).']" rows="4" class="large-text" required>'.esc_textarea($val).'</textarea>';
         } else {
-            echo '<input id="gz18-legal-'.esc_attr($key).'" type="'.esc_attr($spec[1]).'" name="gz18_legal['.esc_attr($key).']" value="'.esc_attr($val).'" class="regular-text" required>';
+            echo '<input id="gz18-legal-'.esc_attr($key).'" type="'.esc_attr($spec[1]).'" name="gz18_legal['.esc_attr($key).']" value="'.esc_attr($val).'" class="regular-text"'.($key==='address'?'':' required').'>';
         }
         echo '</td></tr>';
     }
@@ -156,7 +161,7 @@ function gz18_legal_save() {
         }
     }
     $message='Pagine aggiornate: '.$updated.'; stato: '.($publish?'pubblicate su autorizzazione':'bozza').'.';
-    if (!gz18_legal_complete($data)) $message.=' Prima di pubblicare, compilare tutti i campi e inserire una email valida.';
+    if (!gz18_legal_complete($data)) $message.=' Prima di pubblicare, compilare i campi obbligatori e inserire una email valida. Il recapito postale è facoltativo.';
     if ($skipped) $message.=' Verifiche: '.implode('; ',$skipped);
     set_transient('gz18_legal_result_'.get_current_user_id(),$message,5*MINUTE_IN_SECONDS);
     wp_safe_redirect(admin_url('options-general.php?page=gz18-legal'));exit;
