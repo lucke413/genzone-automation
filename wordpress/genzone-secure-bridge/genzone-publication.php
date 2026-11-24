@@ -226,7 +226,7 @@ function gzbr_compact_legacy_photo_credits($content) {
     if (!is_string($content) || !is_singular('post') ||
         !in_the_loop() || !is_main_query() ||
         strpos($content, 'gzbr-photo-credits') === false) return $content;
-    $pattern = '~<section class="gzbr-photo-credits">\\s*<h2>Crediti fotografici</h2>\\s*(<p>.*?</p>)</section>~si';
+    $pattern = '~<section class="gzbr-photo-credits">\\s*<h2>Crediti fotografici</h2>\\s*(<p>.*?</p>)\s*</section>~si';
     $updated = preg_replace_callback($pattern, static function($match) {
         return '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">' .
                '<summary>Attribuzioni immagini</summary>' . $match[1] . '</details>';
