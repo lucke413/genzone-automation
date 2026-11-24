@@ -5,6 +5,18 @@
  */
 if (!defined('ABSPATH')) { exit; }
 
+/** Escaped light editorial accents; no HTML from dossier text is trusted. */
+function gzbr_inline_emphasis($text) {
+    $safe = esc_html((string)$text);
+    // Strong facts, highlighted takeaways and optional fuchsia underline.
+    $safe = preg_replace('~\*\*([^*]{2,140})\*\*~u', '<strong>$1</strong>', $safe);
+    $safe = preg_replace('~==([^=]{2,140})==~u',
+       '<mark style="background:#d9ff67;color:#261238;padding:0 .15em">$1</mark>', $safe);
+    $safe = preg_replace('~__([^_]{2,140})__~u',
+       '<u style="text-decoration-color:#ff4fc3;text-decoration-thickness:3px;text-underline-offset:3px">$1</u>', $safe);
+    return $safe;
+}
+
 /** Only canonical Commons file URLs, never an arbitrary host or download URL. */
 function gzbr_commons_source($src) {
     if (!is_string($src) || strlen($src) > 500) return false;
