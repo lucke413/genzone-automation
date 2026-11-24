@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: GENZONE local interactions
- * Description: LocalWP-only polls and Instagram/TikTok showcase widgets, no provider credentials.
+ * Description: Real anonymous polls and honest Instagram/TikTok showcase widgets, no provider credentials.
  * Version: 0.1.0
  */
 if (!defined('ABSPATH')) { exit; }
@@ -88,7 +88,7 @@ function genzone_poll_shortcode($atts) {
     }
     $html .= '</div><button type="button" class="gz-vote">Vota</button>' .
        '<p class="gz-msg" role="status" aria-live="polite"></p><div class="gz-results" hidden></div>' .
-       '<p style="font-size:.76rem;margin-top:18px;color:#e8d5f4">Voto anonimo dimostrativo su LocalWP. Una scelta per browser; non si raccolgono nomi o indirizzi IP.</p></section>';
+       '<p style="font-size:.76rem;margin-top:18px;color:#e8d5f4">Sondaggio GENZONE: una scelta per browser per 90 giorni. I risultati mostrano soltanto voti realmente registrati; nessun account richiesto.</p></section>';
     return $html;
 }
 add_shortcode('genzone_poll','genzone_poll_shortcode');
@@ -168,7 +168,7 @@ function genzone_local_poll_script() {
             });
             result.hidden=false;box.querySelector(".gz-choices").hidden=true;
             vote.hidden=true;msg.textContent=(data.data.already_voted?"Voto già registrato. ":"Grazie per aver votato! ") +
-              total+" voti totali di prova.";
+              total+" voti totali.";
           }catch(err){msg.textContent=err.message||"Errore.";vote.disabled=false;}
         });
       });
