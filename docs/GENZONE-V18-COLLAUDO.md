@@ -139,3 +139,14 @@ Prima di dichiarare **rilascio completato** occorrono: test GitHub verdi, backup
 - Nessuna migrazione database, riscrittura dei 33 articoli, modifica dei permalink o cambio del tema.
 - Rilascio: pacchetto WordPress interno genzone-altervista-suite-v18-4.zip dall'artefatto GENZONE-ALTERVISTA-SUITE-V18-4. La sola modifica su GitHub non aggiorna il sito: occorre sostituire la Suite da WordPress dopo backup.
 - Test post installazione: aprire un articolo Moda con due prodotti separati, uno Beauty e uno Regali, verificare il tag Amazon salvato, l'assenza di duplicati e la posizione del box prima di "Potrebbe interessarti anche".
+
+
+## GENZONE V18.5 — audit categoria Reality, player social e AdSense
+
+- Il controllo pubblico eseguito il 24/11/2026 rileva 33 articoli, 0 assegnati a `reality-talent` (categoria reale esistente).
+- La pagina Reality/Talent aggrega **senza duplicare e senza spostare articoli nel database** i post già pubblicati che riguardano esattamente Grande Fratello, Amici televisivo, Sanremo Giovani e altri programmi esplicitamente elencati nel codice. Gli altri argomenti Gossip/Musica rimangono esclusi.
+- L'archivio mostrerà automaticamente le future notizie realmente pubblicate nella categoria `reality-talent`; non promettere nuove pubblicazioni quando `editorial/approved/queue.json` è vuoto.
+- Audit pubblico permanente, solo lettura: `.github/workflows/genzone-reality-social-ads-audit.yml` e `scripts/genzone_reality_social_ads_audit.py`; conserva report JSON e non modifica il sito.
+- Risultato del controllo social: JavaScript `article-media.js` disponibile, ma 0 `data-gzmedia-embed` nei 33 post: servono URL reali, media verificati e dati dell'autore. Non creare Reel fittizi o attribuire video a soggetti sbagliati.
+- File `ads.txt` esistente (HTTP 200, 890 righe venditore, 45 righe Google), ma l'ID presente nello script audit `pub-7248850124367665` NON figura tra le righe Google. Prima verificare che corrisponda all'ID attuale dell'account; su AlterVista non sovrascrivere ads.txt gestito dall'hosting. Seguire la procedura AlterVista/Google dopo verifica dell'account.
+- Suite interna `genzone-altervista-suite-v18-5.zip` disponibile dopo build verde, da sostituire manualmente (backup + verifica sezione Reality); nessuna modifica automatica sul sito.
