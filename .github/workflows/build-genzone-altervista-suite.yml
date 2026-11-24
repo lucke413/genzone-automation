@@ -17,6 +17,7 @@ on:
       - tools/render_genzone_wallpapers_v13.py
       - scripts/build_altervista_plugin.py
       - tests/test_genzone_altervista_suite.py
+      - tests/wp_amazon_v18_3_smoke.php
       - docs/GENZONE-V18-COLLAUDO.md
       - .github/workflows/build-genzone-altervista-suite.yml
 permissions:
@@ -39,6 +40,8 @@ jobs:
           for f in genzone-local-interactions.php genzone-rubriche-v13.php genzone-pop-experience-v14.php genzone-media-editor-v15.php genzone-v16-amazon.php genzone-v17-magazine-style.php genzone-v18-polish.php genzone-v18-legal-setup.php genzone-v18-3-amazon-engine.php; do
             php -l "wordpress/mu-plugins/$f"
           done
+      - name: Test PHP Amazon con account simulato (nessuna rete, nessuna pubblicazione)
+        run: php tests/wp_amazon_v18_3_smoke.php
       - name: Verifica JavaScript rubriche, foto e player
         run: |
           node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
