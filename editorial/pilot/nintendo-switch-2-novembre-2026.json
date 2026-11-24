@@ -1,0 +1,104 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "slug": "nintendo-switch-2-giochi-novembre-2026-pikmin-zelda-metaphor",
+  "category_slug": "game-tech",
+  "title": "Nintendo Switch 2, tutti i giochi di novembre: da Zelda a Pikmin 4 e Metaphor",
+  "excerpt": "Nintendo conferma il calendario dei giochi di novembre 2026 su Switch 2: le uscite, le differenze tra i generi e le novità più interessanti.",
+  "sources": [
+    {
+      "name": "Nintendo Italia — giochi in arrivo novembre 2026",
+      "url": "https://www.nintendo.com/it-it/Notizie/2026/Novembre/Giochi-in-arrivo-Novembre-2026-3229019.html"
+    },
+    {
+      "name": "Nintendo Italia — novità eShop e console",
+      "url": "https://www.nintendo.com/it-it/Notizie/Notizie-e-aggiornamenti-11145.html"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "**Novembre 2026 è uno dei mesi più ricchi per chi gioca su Nintendo Switch 2.** Il calendario ufficiale Nintendo mette vicini avventure classiche reinventate, giochi cooperativi e RPG impegnativi. Una selezione così ampia rischia di trasformarsi in una lista interminabile: per questo abbiamo diviso le novità per tipo di esperienza, così da capire quali giochi possono interessare davvero e quali conviene approfondire prima dell'acquisto."
+    },
+    {
+      "type": "paragraph",
+      "text": "Il 5 novembre è arrivato The Legend of Zelda: Ocarina of Time, riproposto con un lavoro di aggiornamento grafico e musicale per la nuova console. Non è soltanto una citazione nostalgica per chi lo conosceva già: Nintendo presenta questa edizione come un modo per avvicinare una nuova generazione di giocatori a uno dei capitoli più conosciuti della serie."
+    },
+    {
+      "type": "h2",
+      "text": "Pikmin 4 e il ritorno del Dandori"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il 12 novembre spicca **Pikmin 4 – Nintendo Switch 2 Edition + Accademia Dandori**. Il gioco aggiunge una modalità dedicata all'organizzazione delle attività e sfrutta nuove possibilità della console, incluso l'uso del microfono integrato per impartire comandi a Occin. È una proposta interessante per chi ama pianificare, esplorare e migliorare le proprie strategie anziché affidarsi soltanto alla rapidità dei riflessi."
+    },
+    {
+      "type": "paragraph",
+      "text": "Lo stesso giorno Nintendo segnala anche Metaphor: ReFantazio, RPG che combina esplorazione, relazioni tra personaggi e combattimenti. I due giochi dimostrano bene quante esperienze differenti convivano nello stesso catalogo: Pikmin gioca con creature colorate e gestione intelligente delle risorse; Metaphor punta invece su storia, decisioni e avventura fantasy."
+    },
+    {
+      "type": "h2",
+      "text": "Cooperazione, azione e sfide più impegnative"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tra le altre novità del mese, SONIC PICO PARK invita a collaborare con un gruppo di amici, mentre The Binding of Isaac: Repentance+ è una proposta più difficile e orientata alla rigiocabilità. Il 5 novembre è inoltre presente Stellar Blade Complete Edition, che punta sull'azione e sui combattimenti contro i boss. Non sono titoli equivalenti: età consigliata, difficoltà e modalità multiplayer vanno verificati per ciascuno."
+    },
+    {
+      "type": "paragraph",
+      "text": "Chi predilige il gioco in compagnia potrebbe partire dalle modalità cooperative, mentre gli appassionati di avventure narrative possono orientarsi verso Zelda o Metaphor. È un modo più utile di scegliere rispetto alla sola copertina: **il genere di esperienza conta più della quantità di uscite** presenti in negozio."
+    },
+    {
+      "type": "h2",
+      "text": "Prezzi, disponibilità e che cosa controllare"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il calendario ufficiale Nintendo indica i titoli e le date comunicate al momento dell'annuncio. Prezzi, disponibilità, edizioni e aggiornamenti possono cambiare: prima di acquistare è bene verificare la scheda del singolo titolo nel Nintendo eShop italiano e controllare se si tratta di gioco completo, nuova edizione o espansione."
+    },
+    {
+      "type": "paragraph",
+      "text": "Le fotografie che accompagnano l'articolo mostrano **la vera console Nintendo Switch 2**, non screenshot inventati dei videogiochi descritti. Non pretendono di rappresentare una specifica scena di Pikmin o Zelda. I trailer e le schede dei giochi sono disponibili attraverso i collegamenti ufficiali Nintendo, che rimangono il riferimento per le immagini di gioco."
+    },
+    {
+      "type": "paragraph",
+      "text": "E tu? Tra giochi cooperativi, avventure leggendarie e RPG più lunghi, quale novità ti incuriosisce di più? Rispondi al sondaggio in fondo alla pagina: è una preferenza della community, non una classifica di vendite."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Nintendo Switch 2 - 1.jpg",
+      "credit": "Kyu3a",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Console Nintendo Switch 2 fotografata nel luglio 2025, immagine reale del dispositivo",
+      "filename": "nintendo-switch-2-console-1.jpg"
+    },
+    {
+      "commons_title": "File:Nintendo Switch 2 in Docking Console.jpg",
+      "credit": "Crisco 1492",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Nintendo Switch 2 collocata nel dock, fotografia di repertorio della console",
+      "filename": "nintendo-switch-2-dock.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Quale gioco di novembre 2026 proveresti prima su Switch 2?",
+    "options": [
+      "Zelda: Ocarina of Time",
+      "Pikmin 4 + Accademia Dandori",
+      "Metaphor: ReFantazio",
+      "SONIC PICO PARK"
+    ]
+  }
+}
