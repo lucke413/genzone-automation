@@ -177,44 +177,22 @@ function gz18_special_extras($content) {
 add_filter('the_content','gz18_special_extras',121);
 
 /** Existing approved Amazon products only; no made-up catalog, prices or tags. */
+/**
+ * The homepage sidebar owns a SINGLE fashion unit. V18.6 removes the old
+ * category tiles and inspiration grid; the existing Amazon SHOP THE LOOK
+ * module supplies the only visible "Crea la tua Moda" panel.
+ */
 function gz18_lookbook() {
-    $m=get_category_by_slug('moda');
-    $b=get_category_by_slug('beauty');
-    $moda=$m?get_category_link($m):home_url('/moda-beauty/');
-    $beauty=$b?get_category_link($b):home_url('/moda-beauty/');
-    $types=array(
-        array('Streetwear','Sneakers, denim e look casual',$moda),
-        array('Cozy','Maglieria e outfit comodi',$moda),
-        array('Party','Idee e ispirazioni per uscire',$moda),
-        array('Beauty','Make-up, colori e accessori',$beauty),
-    );
-    $out='<section class="gz18-lookbook" aria-label="Crea la tua moda"><span class="gz18-eyebrow">GENZONE / STYLE</span><h2>Crea la tua moda</h2>'.
-      '<p>Esplora i look e trova le idee adatte al tuo stile.</p><div class="gz18-look-grid">';
-    foreach ($types as $item) {
-        $out.='<a class="gz18-look-link" href="'.esc_url($item[2]).'"><strong>'.esc_html($item[0]).'</strong><small>'.esc_html($item[1]).'</small></a>';
+    $shopping=apply_filters('gz18_lookbook_extra','');
+    if (!is_string($shopping) || trim($shopping)==='') {
+        // Fail closed if the configured affiliate ID is missing or incorrect.
+        // Never link a visitor to someone else's Amazon Associates account.
+        $shopping='<section class="gz183-lookbook-shopping" aria-label="Crea la tua Moda">'.
+          '<h2>Crea la tua Moda <span>✦</span></h2>'.
+          '<p>I suggerimenti Amazon non sono disponibili al momento.</p></section>';
     }
-    $out.='</div>';
-    $out=apply_filters('gz18_lookbook_extra',$out);
-    // Use only editorial photos from approved, relevant fashion and beauty articles.
-    $cat_ids=array_values(array_filter(array($m ? (int)$m->term_id : 0,$b ? (int)$b->term_id : 0)));
-    if ($cat_ids) {
-        $stories=get_posts(array('post_type'=>'post','post_status'=>'publish',
-          'category__in'=>$cat_ids,'posts_per_page'=>2,'ignore_sticky_posts'=>true,
-          'meta_query'=>array(array('key'=>'_thumbnail_id','compare'=>'EXISTS'))));
-        if ($stories) {
-            $out.='<h3 class="gz18-inspo-title">Ispirazioni dal magazine</h3><div class="gz18-inspo-grid">';
-            foreach ($stories as $story) {
-                if (!has_post_thumbnail($story)) continue;
-                $out.='<a href="'.esc_url(get_permalink($story)).'" class="gz18-inspo-card">'.
-                  get_the_post_thumbnail($story,'medium',array('loading'=>'lazy','decoding'=>'async')).
-                  '<span>'.esc_html(get_the_title($story)).'</span></a>';
-            }
-            $out.='</div>';
-        }
-    }
-    $pending=(function_exists('gz183_tag') && gz183_tag()!=='') ? '' :
-      '<small class="gz18-look-note">I suggerimenti Amazon compariranno dopo la configurazione del tracking ID.</small>';
-    return $out.$pending.'</section>';
+    return '<section class="gz18-lookbook gz18-lookbook-single" aria-label="Crea la tua Moda">'.
+        $shopping.'</section>';
 }
 add_shortcode('gz18_lookbook','gz18_lookbook');
 function gz18_front_lookbook_template() {
@@ -343,6 +321,9 @@ function gz18_assets() {
 .gz18-social-links-compact .gz18-social-link{padding:7px 9px;min-height:36px;border-radius:9px}
 .gz18-social-links-compact .gz18-social-link span{font-size:.73rem}
 .gz18-follow-widget,.gz18-newsbox,.gz18-lookbook{margin:20px 0;padding:18px;border:1px solid #ab60d5;border-radius:18px;background:linear-gradient(135deg,#241037,#42145f);color:#fff}
+/* V18.6: keep one sidebar panel, with no double border around SHOP THE LOOK. */
+.gz18-lookbook-single{padding:0;border:0;background:transparent;margin:20px 0}
+.gz18-lookbook-single>.gz183-lookbook-shopping{margin:0}
 .gz18-follow-widget h2,.gz18-newsbox h2,.gz18-lookbook h2{font-size:1.28rem!important;line-height:1.25!important;color:#fff!important;margin:8px 0 12px!important}
 .gz18-follow-widget p,.gz18-lookbook p{color:#ebddf3!important;font-size:.9rem}
 .gz18-news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
