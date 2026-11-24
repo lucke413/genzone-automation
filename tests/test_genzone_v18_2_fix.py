@@ -18,7 +18,7 @@ class V182Tests(unittest.TestCase):
         for value in ("gz18_article_aside_template","gz18_article_aside_html",
                       ".pz-article-columns > .pz-article-aside","gz18-article-aside-ready",
                       "gz18_latest_html(4,(int)$post_id,false)",
-                      "genzone_poll id=\\"magazine\\"","gz_ad_slot position=\\"sidebar\\"",
+                      'genzone_poll id="magazine"','gz_ad_slot position="sidebar"',
                       "gz18_social_widget()"):
             self.assertIn(value,self.v)
         self.assertIn("strpos($ad,'gzpop-ad-preview')===false",self.v)
