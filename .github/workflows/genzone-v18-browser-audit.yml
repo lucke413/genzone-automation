@@ -1,0 +1,32 @@
+name: GENZONE — collaudo V18 browser reale
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/check_genzone_v18_browser.js
+      - .github/workflows/genzone-v18-browser-audit.yml
+permissions:
+  contents: read
+jobs:
+  read-only-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium and Playwright
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Check V18 home, article and social hub on desktop/mobile
+        run: node scripts/check_genzone_v18_browser.js
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-V18-SCREENSHOTS
+          path: genzone-v18-*.png
+          retention-days: 7
+          if-no-files-found: warn
