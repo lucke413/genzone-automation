@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: GENZONE Secure Bridge
- * Description: Collegamento firmato GitHub-WordPress: test e creazione esclusiva di bozze editoriali.
- * Version: 1.1.0
+ * Description: Collegamento firmato GitHub, fotografie con licenza e post/Reel Instagram o TikTok integrati nel magazine.
+ * Version: 1.2.0
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */
@@ -225,3 +225,4 @@ add_action('admin_menu',static function(){
 });
 
 require_once plugin_dir_path(__FILE__) . 'genzone-publication.php';
+require_once plugin_dir_path(__FILE__) . 'genzone-social-embeds.php';
