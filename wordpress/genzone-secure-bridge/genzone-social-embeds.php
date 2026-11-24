@@ -57,8 +57,9 @@ function gzbr_social_assets() {
     wp_add_inline_style('gzbr-social-style',
       '.gzbr-social-player{max-width:590px;margin:2.2rem auto;padding:1.2rem;border:1px solid #a95aa6;border-radius:18px;background:linear-gradient(135deg,#21122e,#3d1859);color:#fff;box-shadow:0 8px 28px rgba(37,14,55,.16)}'.
       '.gzbr-social-intro{padding:.2rem .2rem .9rem}.gzbr-social-label{display:inline-block;font:800 .75rem/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;background:#d9ff67;color:#23132f;padding:.38rem .7rem;border-radius:99px}'.
-      '.gzbr-social-title{font:800 1.2rem/1.3 system-ui;margin:.9rem 0 .5rem;color:#fff}.gzbr-social-privacy{font:.9rem/1.5 system-ui;color:#f2d8ef}'.
-            '.gzbr-social-stage{display:flex;justify-content:center;max-width:100%}.gzbr-social-stage iframe{width:min(100%,410px);height:675px;border:0;border-radius:12px;background:#fff}'.
+      '.gzbr-social-title{font:800 1.2rem/1.3 system-ui;margin:.9rem 0 .5rem;color:#fff}'.
+            '.gzbr-social-stage{display:flex;justify-content:center;width:100%;max-width:100%}.gzbr-social-stage iframe{display:block;width:100%;max-width:540px;border:0;border-radius:12px;background:#fff}'.
+      '.gzbr-social-player[data-gz-provider="tiktok"] .gzbr-social-stage iframe{aspect-ratio:9/16;height:auto}'.
       '.gzbr-social-stage .instagram-media{min-width:0!important;max-width:540px!important;width:100%!important;margin:0 auto!important}'.
       '.gzbr-social-fallback{margin:1rem .2rem .25rem;font:.9rem/1.5 system-ui}'.
       '.gzbr-social-fallback a{color:#d9ff67!important;text-decoration:underline!important}'
