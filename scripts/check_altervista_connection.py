@@ -43,7 +43,8 @@ def get_json(path, credentials=None):
                 page = blob.decode("utf-8", errors="replace")
                 title_match = re.search(r"<title[^>]*>(.*?)</title>", page, flags=re.I | re.S)
                 title = re.sub(r"[^a-zA-Z0-9À-ÿ .,:;!?-]", " ", title_match.group(1) if title_match else "none")[:90]
-                raise RuntimeError(f"Non-JSON response on {path}: content_type={content_type}, title={title}") from None
+                preview = "REDACTED" if credentials else re.sub(r"[^a-zA-Z0-9À-ÿ {}\\[\\]\\\"':,./-]", " ", page[:90])
+                raise RuntimeError(f"Non-JSON response on {path}: content_type={content_type}, length={len(blob)}, title={title}, public_preview={preview}") from None
         except HTTPError as ex:
             if ex.code in (301, 302, 303, 307, 308) and ex.headers.get("Location"):
                 target = urljoin(url, ex.headers.get("Location"))
