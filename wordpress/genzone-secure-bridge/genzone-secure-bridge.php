@@ -123,7 +123,7 @@ function gzbr_create_draft(WP_REST_Request $request) {
         }
         $words += str_word_count($section['text']);
         $tag = $section['type'] === 'paragraph' ? 'p' : $section['type'];
-        $html .= '<'.$tag.'>'.esc_html($section['text']).'</'.$tag.'>';
+        $html .= '<'.$tag.'>'.(function_exists('gzbr_inline_emphasis') ? gzbr_inline_emphasis($section['text']) : esc_html($section['text'])).'</'.$tag.'>';
         if ($tag === 'p') $paragraphs++;
     }
     if ($words < 260 || $paragraphs < 3) {
