@@ -1,0 +1,20 @@
+name: GENZONE - Natale 2026 idee regalo lifestyle
+on:
+  push:
+    paths:
+      - editorial/pilot/regali-natale-2026-idee-budget-esperienze.json
+      - .github/workflows/genzone-release-natale-regali-20261124.yml
+permissions:
+  contents: read
+jobs:
+  lifestyle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify official source and signed transport validators
+        run: python3 -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
+      - name: Publish verified Christmas practical gift story with real images
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/regali-natale-2026-idee-budget-esperienze.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
