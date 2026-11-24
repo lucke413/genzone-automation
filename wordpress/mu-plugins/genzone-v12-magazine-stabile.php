@@ -5,7 +5,8 @@
  * Version: 12.0.0
  */
 if (!defined('ABSPATH')) { exit; }
-if (wp_parse_url(home_url(), PHP_URL_HOST) !== 'genzone-test.local') { return; }
+if (!in_array(wp_parse_url(home_url(), PHP_URL_HOST),
+              array('genzone-test.local', 'genzone.altervista.org'), true)) { return; }
 
 function gz12_safe_social_url($url, $platform) {
     if (!is_string($url) || !$url || strlen($url) > 500) { return ''; }
