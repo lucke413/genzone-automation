@@ -20,15 +20,13 @@ jobs:
         run: |
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
-      - name: Verify actual Instagram embed and test responsive height in Chrome
-        env:
-          DRY_RUN_CSS: '1'
+      - name: Verify live installed plugin in Chrome — desktop and mobile
         run: node scripts/check_genzone_browser.js
       - name: Save browser screenshot for editorial review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: GENZONE-LIVE-INSTAGRAM-BROWSER
-          path: genzone-social-live-browser.png
+          path: genzone-social-*.png
           if-no-files-found: ignore
           retention-days: 3
