@@ -1,0 +1,35 @@
+name: GENZONE — articolo pilota pubblico verificato
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = solo verifica fonti/foto; publish = pubblica un articolo verificato'
+        required: true
+        default: check
+        type: choice
+        options:
+          - check
+          - publish
+      confirm_live:
+        description: 'Per pubblicare digitare PUBBLICA-UN-ARTICOLO'
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test firma, pubblicazione controllata e sicurezza
+        run: |
+          python3 -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
+          python3 -m unittest discover -s tests -p 'test_genzone_publish_pilot.py' -v
+      - name: Verifica Commons o pubblica articolo autorizzato
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm_live }}
+        run: |
+          python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/samurai-jay-isobel-amici-26.json --mode "$MODE" --confirm-live "$CONFIRM"
