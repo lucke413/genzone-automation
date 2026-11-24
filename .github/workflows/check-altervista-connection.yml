@@ -1,0 +1,20 @@
+name: GENZONE — controlla collegamento WordPress Altervista
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/check_altervista_connection.py
+      - .github/workflows/check-altervista-connection.yml
+permissions:
+  contents: read
+jobs:
+  rest-connection-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica REST e autenticazione applicativa, senza pubblicare
+        env:
+          WP_USERNAME: ${{ secrets.GENZONE_WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.GENZONE_WP_APP_PASSWORD }}
+        run: python3 scripts/check_altervista_connection.py
