@@ -223,7 +223,7 @@ function gz18_seo_fallback() {
     if (!$post || $post->post_status!=='publish') return;
     $description=wp_strip_all_tags(get_the_excerpt($post));
     if (!$description) $description=wp_trim_words(wp_strip_all_tags($post->post_content),28,'…');
-    $description=mb_substr($description,0,160);
+    $description=function_exists('mb_substr') ? mb_substr($description,0,160) : substr($description,0,160);
     $image=get_the_post_thumbnail_url($id,'full');
     echo "\n<meta name=\"description\" content=\"".esc_attr($description)."\">\n";
     echo '<meta property="og:type" content="article">'."\n";
@@ -239,6 +239,21 @@ function gz18_seo_fallback() {
     echo '<script type="application/ld+json">'.wp_json_encode($json,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT|JSON_HEX_APOS).'</script>'."\n";
 }
 add_action('wp_head','gz18_seo_fallback',30);
+
+/** Preserve homepage layout; expand only latest-post counts below nine. */
+function gz18_home_query($query) {
+    if (is_admin() || !$query->is_main_query() || !($query->is_home() || $query->is_front_page())) return;
+    $n=(int)$query->get('posts_per_page');
+    if ($n > 0 && $n < 9) $query->set('posts_per_page',9);
+}
+add_action('pre_get_posts','gz18_home_query',20);
+function gz18_home_latest_block($block) {
+    if (!is_admin() && is_front_page() && ($block['blockName']??'')==='core/latest-posts') {
+        if ((int)($block['attrs']['postsToShow']??5)<9) $block['attrs']['postsToShow']=9;
+    }
+    return $block;
+}
+add_filter('render_block_data','gz18_home_latest_block',30);
 
 function gz18_assets() {
     if (is_admin()) return;
