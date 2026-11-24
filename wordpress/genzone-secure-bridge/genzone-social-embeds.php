@@ -95,7 +95,7 @@ function renderPost(box){
     iframe.setAttribute('allowfullscreen','');
     iframe.loading='lazy';
     stage.appendChild(iframe);
-  }else if(provider==='instagram' && /^https:\\/\\/www\\.instagram\\.com\\/(?:p|reel|tv)\\/[A-Za-z0-9_-]{6,30}\\/$/.test(original)){
+  }else if(provider==='instagram' && new RegExp('^https://www[.]instagram[.]com/(p|reel|tv)/[A-Za-z0-9_-]{6,30}/$').test(original)){
     var quote=document.createElement('blockquote');
     quote.className='instagram-media';
     quote.setAttribute('data-instgrm-permalink',original);
