@@ -42,6 +42,29 @@ class AltervistaMigrationTest(unittest.TestCase):
                       "rubriche.js","pop-experience.css","category-rubric.php"):
             with self.subTest(asset=asset):
                 self.assertTrue((assets/asset).is_file())
+    def test_setup_pages_categories_navigation_widgets(self):
+        source=(ROOT/"wordpress/altervista-suite/genzone-site-setup.php").read_text(encoding="utf-8")
+        for slug in ("genzone-home","ultime-notizie","gossip-vip","reality-talent",
+                     "creator-social","musica-pop","pop-love","quiz-del-giorno",
+                     "oroscopo","poster-wallpaper","compleanni-vip","sondaggi-pop",
+                     "chi-siamo","contatti","privacy-policy","cookie-policy","note-legali"):
+            self.assertIn("'"+slug+"'",source)
+        for shortcode in ("gzav_home","gzav_latest","gzav_topic","gzav_contact",
+                          "gzav_widget_area"):
+            self.assertIn("add_shortcode('"+shortcode+"'",source)
+        self.assertIn("function gzav_setup_navigation",source)
+        self.assertIn("register_widget('GZAV_Magazine_Widget')",source)
+        self.assertIn("wp_set_sidebars_widgets($areas)",source)
+        self.assertIn("check_admin_referer('gzav_site_setup'",source)
+        self.assertIn("if ($existing)",source)
+        self.assertIn("'privacy-policy' => array(",source)
+        self.assertIn(" 'draft')",source)
+        self.assertIn("get_privacy_policy_url()",source)
+        self.assertIn("get_option('gzav_contact_enabled')",source)
+    def test_suite_loads_site_setup_once(self):
+        source=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_text(encoding="utf-8")
+        self.assertIn("require_once plugin_dir_path(__FILE__).'genzone-site-setup.php'",source)
+
     def test_no_automatically_publish_post(self):
         code=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_text(encoding="utf-8")
         self.assertNotIn("wp_insert_post(",code)
