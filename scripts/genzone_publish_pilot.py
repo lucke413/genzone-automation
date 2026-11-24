@@ -66,7 +66,7 @@ def commons_file(spec):
     if not isinstance(expected, str) or expected.casefold() not in artist.casefold():
         raise RuntimeError("Commons artist mismatch for " + title)
     image_url = info.get("thumburl") or info.get("url")
-    if not isinstance(image_url, str) or not image_url.startswith("https://") or urlsplit(image_url).hostname != "upload.wikimedia.org":
+    if not isinstance(image_url, str) or not image_url.startswith("https://") or urlsplit(image_url).hostname not in ("upload.wikimedia.org","thumb.wikimedia.org"):
         host = urlsplit(image_url).hostname if isinstance(image_url, str) else "absent"
         raise RuntimeError("Unexpected Commons thumbnail host: " + str(host))
     return {
@@ -83,10 +83,10 @@ def commons_file(spec):
 
 
 def download_photo(url):
-    if urlsplit(url).scheme != "https" or urlsplit(url).hostname != "upload.wikimedia.org":
+    if urlsplit(url).scheme != "https" or urlsplit(url).hostname not in ("upload.wikimedia.org","thumb.wikimedia.org"):
         raise RuntimeError("Photo host not permitted")
     with urlopen(Request(url,headers={"User-Agent": UA, "Accept": "image/jpeg"}), timeout=30) as response:
-        if urlsplit(response.geturl()).hostname != "upload.wikimedia.org":
+        if urlsplit(response.geturl()).hostname not in ("upload.wikimedia.org","thumb.wikimedia.org"):
             raise RuntimeError("Commons image redirected to a different host")
         data = response.read(MAX_FETCH + 1)
     if not 20_000 < len(data) < 2_800_000:
