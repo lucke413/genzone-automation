@@ -65,3 +65,29 @@ Modalità: `check` (solo lettura), `one` (un nuovo articolo), `ready` (più doss
 
 ## 7. Chiusura
 Prima di dichiarare **rilascio completato** occorrono: test GitHub verdi, backup ripristinabile, ZIP V18 caricato su WordPress, verifica pubblica delle 33 pagine e dei nuovi widget, privacy/cookie/dati reali, e prova di una nuova pubblicazione controllata. Se anche una sola di queste verifiche manca, indicarla come *da completare*, non come conclusa.
+
+
+## Aggiornamento V18.2 — Poster, colonna articolo, pagine legali (24 novembre 2026)
+
+### Interventi
+- Rimossa **solo** la tessera grafica `a.pz-rubric-poster` della homepage del tema Popzine. Le tre tessere rimaste (Quiz, POP LOVE, Oroscopo) sono riorganizzate automaticamente senza lasciare un quarto spazio vuoto. Non sono cancellati articoli o immagini.
+- Gli articoli possiedono già `.pz-article-aside`: V18.2 inserisce nella **vera** colonna destra quattro ultime notizie (con foto e orario relativo), un sondaggio reale, icone social, rubriche e lo slot pubblicitario soltanto se realmente configurato. Nessun banner finto.
+- Sui telefoni la colonna viene dopo il contenuto anziché sparire. Desktop: colonna sticky contenuta all'interno della griglia degli articoli, senza invadere il footer.
+- A fine articolo rimangono quattro box “Potrebbe interessarti anche”; estesi inoltre alle principali pagine editoriali/rubriche.
+- Le vecchie pagine Privacy, Cookie e Note legali NON vengono automaticamente pubblicate con dati inventati. Una nuova schermata consente di completarli in modo controllato.
+
+### Pagine legali: procedura protetta
+1. Bacheca WordPress → **Impostazioni → GENZONE — Pagine legali**.
+2. Compilare tutte le informazioni reali: titolare, sede/recapito, email, finalità e basi giuridiche, tempi conservazione, fornitori/trasferimenti, inventario cookie con nomi e durate, gestore consenso e modalità di revoca.
+3. Non contrassegnare pubblicazione prima di avere verificato le impostazioni del CMP e l'inventario dei servizi. Il sito pubblico segnala ancora `self.__tcfapi is not a function`, che deve essere corretto nella configurazione AlterVista/consenso e NON nascosto con patch JavaScript.
+4. Salvare come bozza finché mancano informazioni. Quando tutto è verificato, selezionare **Pubblica le tre pagine** e la conferma esplicita, quindi salvare.
+5. Verificare in navigazione anonima `/privacy-policy/`, `/cookie-policy/`, `/note-legali/`. Il wizard imposta anche l'opzione privacy WordPress quando la pagina Privacy viene pubblicata.
+6. Una revisione legale rimane responsabilità del titolare; il wizard non garantisce di per sé la conformità GDPR.
+
+### Test dopo installazione
+- [ ] Desktop: nessun box “COLLEZIONA POSTER”; tre tessere nella riga rubriche senza spazi vuoti.
+- [ ] Smartphone: le stesse tre tessere distribuite correttamente senza scroll orizzontale.
+- [ ] Ogni articolo: sidebar completa “Ultime notizie”, sondaggio, social, rubriche; nessun annuncio vuoto; barra “Seguici” senza duplicati.
+- [ ] Ogni articolo: quattro correlati visibili con fotografie funzionanti. Aprire almeno una notizia Gossip, una Reality e una Amore/Tech.
+- [ ] Archivio post invariato; nessuna URL articolo cambiata; nessun contenuto cancellato.
+- [ ] Le tre pagine legali restano bozze finché il titolare non completa la configurazione.
