@@ -15,6 +15,7 @@ on:
       - tools/render_genzone_wallpapers_v13.py
       - scripts/build_altervista_plugin.py
       - tests/test_genzone_altervista_suite.py
+      - docs/GENZONE-V18-COLLAUDO.md
       - .github/workflows/build-genzone-altervista-suite.yml
 permissions:
   contents: read
