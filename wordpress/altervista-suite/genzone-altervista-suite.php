@@ -1,9 +1,12 @@
 <?php
 /**
- * Plugin Name: GENZONE — Suite magazine per Altervista
- * Description: Moduli editoriale POP, quiz, sondaggi, audio/video, media audit e stile GENZONE; controlli di migrazione.
- * Version: 17.2.0
+ * Plugin Name: GENZONE Suite Altervista
+ * Plugin URI: https://genzone.altervista.org/
+ * Description: GENZONE magazine, rubriche, widget, media e allestimento iniziale.
+ * Version: 17.2.1
+ * Requires at least: 6.0
  * Requires PHP: 8.0
+ * Text Domain: genzone-altervista-suite
  */
 if (!defined('ABSPATH')) { exit; }
 
