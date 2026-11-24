@@ -84,17 +84,56 @@ function gzav_latest_shortcode($atts=array()) {
 }
 add_shortcode('gzav_latest','gzav_latest_shortcode');
 
+/**
+ * Reality & Talent includes editorially recognizable coverage already filed
+ * under Gossip/Musica, without editing post categories or inventing content.
+ * Match exact show names in the post slug, NOT generic terms ("amici" alone).
+ */
+function gzav_is_reality_talent_story($post) {
+    if (!is_object($post) || !isset($post->post_name,$post->post_status) ||
+        $post->post_status!=='publish') return false;
+    $slug=(string)$post->post_name;
+    return (bool)preg_match(
+        '~(?:^|-)(?:grande-fratello|sanremo-giovani|x-factor|the-voice|ballando-con-le-stelle|'.
+        'isola-dei-famosi|temptation-island|uomini-e-donne|pechino-express|'.
+        'amici-(?:ricordo|serale|finale|allievi|di-maria|20[0-9]{2}))(?=-|$)~i',
+        $slug
+    );
+}
 function gzav_topic_shortcode($atts) {
     $atts=shortcode_atts(array('category'=>'people-gossip','count'=>12),$atts,'gzav_topic');
+    $slugs=array_map('sanitize_title',explode(',',(string)$atts['category']));
+    $limit=max(1,min(18,(int)$atts['count']));
     $ids=array();
-    foreach (explode(',',(string)$atts['category']) as $slug) {
-        $cat=get_category_by_slug(sanitize_title($slug));
+    foreach ($slugs as $slug) {
+        $cat=get_category_by_slug($slug);
         if ($cat) $ids[]=(int)$cat->term_id;
     }
-    if (!$ids) { return '<p class="gzav-empty">Questa rubrica è pronta; arriveranno soltanto notizie verificate.</p>'; }
-    $posts=get_posts(array('post_type'=>'post','post_status'=>'publish','category__in'=>$ids,
-        'posts_per_page'=>max(1,min(18,(int)$atts['count'])),
-        'ignore_sticky_posts'=>true,'no_found_rows'=>true));
+    $posts=$ids ? get_posts(array('post_type'=>'post','post_status'=>'publish','category__in'=>$ids,
+         'posts_per_page'=>$limit,'ignore_sticky_posts'=>true,'no_found_rows'=>true)) : array();
+
+    // The live category initially had zero articles even though three relevant
+    // posts were published under people-gossip/musica. Include them in the
+    // listing only, without writing to WordPress or creating duplicate posts.
+    if (in_array('reality-talent',$slugs,true)) {
+        $candidates=get_posts(array('post_type'=>'post','post_status'=>'publish',
+            'posts_per_page'=>150,'orderby'=>'date','order'=>'DESC',
+            'ignore_sticky_posts'=>true,'no_found_rows'=>true));
+        $seen=array();
+        foreach ($posts as $post) $seen[(int)$post->ID]=true;
+        foreach ($candidates as $post) {
+            if (!gzav_is_reality_talent_story($post) || isset($seen[(int)$post->ID])) continue;
+            $posts[]=$post;
+            $seen[(int)$post->ID]=true;
+        }
+        usort($posts,static function($a,$b) {
+            return strcmp((string)$b->post_date_gmt,(string)$a->post_date_gmt);
+        });
+        $posts=array_slice($posts,0,$limit);
+    }
+    if (!$ids && !$posts) {
+        return '<p class="gzav-empty">Questa rubrica è pronta; arriveranno soltanto notizie verificate.</p>';
+    }
     return gzav_cards_html($posts);
 }
 add_shortcode('gzav_topic','gzav_topic_shortcode');
