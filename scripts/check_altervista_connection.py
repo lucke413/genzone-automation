@@ -10,7 +10,7 @@ import json
 import os
 import sys
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -31,16 +31,32 @@ def get_json(path, credentials=None):
         token = base64.b64encode((username + ":" + app_password).encode("utf-8")).decode("ascii")
         headers["Authorization"] = "Basic " + token
     url = ROOT + path
-    try:
-        with CLIENT.open(Request(url, headers=headers, method="GET"), timeout=20) as response:
-            blob = response.read(192000)
-        return json.loads(blob)
-    except HTTPError as ex:
-        raise RuntimeError(f"HTTP {ex.code} on {path}; check REST and hosting settings") from None
-    except URLError:
-        raise RuntimeError(f"Connection error on {path}; check HTTPS/DNS, hosting firewall or server availability") from None
-    except (ValueError, UnicodeDecodeError):
-        raise RuntimeError(f"Unexpected non-JSON response on {path}") from None
+    for redirect_count in range(4):
+        try:
+            with CLIENT.open(Request(url, headers=headers, method="GET"), timeout=20) as response:
+                blob = response.read(192000)
+            try:
+                return json.loads(blob)
+            except (ValueError, UnicodeDecodeError):
+                raise RuntimeError(f"Unexpected non-JSON response on {path}") from None
+        except HTTPError as ex:
+            if ex.code in (301, 302, 303, 307, 308) and ex.headers.get("Location"):
+                target = urljoin(url, ex.headers.get("Location"))
+                parsed = urlsplit(target)
+                if (parsed.scheme != "https" or parsed.hostname != "genzone.altervista.org"
+                    or parsed.username or parsed.password or parsed.port not in (None, 443)):
+                    raise RuntimeError(
+                        f"HTTP {ex.code} redirect refused: destination {parsed.hostname or 'unknown'} "
+                        "is not the expected HTTPS WordPress host"
+                    ) from None
+                if target == url:
+                    raise RuntimeError("WordPress REST returned a redirect loop") from None
+                url = target
+                continue
+            raise RuntimeError(f"HTTP {ex.code} on {path}; check REST and hosting settings") from None
+        except URLError:
+            raise RuntimeError(f"Connection error on {path}; check HTTPS/DNS, hosting firewall or server availability") from None
+    raise RuntimeError(f"Too many same-origin redirects on {path}")
 
 
 def main():
