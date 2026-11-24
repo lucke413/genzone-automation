@@ -34,6 +34,25 @@ async function check(browser,url,label,viewport){
    };
   });
   console.log('GENZONE LIVE '+label+' '+JSON.stringify({url,status:response.status(),data,errors}));
+  const structure=await page.evaluate(()=>{
+    const info=e=>!e?null:{tag:e.tagName,cls:(e.className||'').toString().slice(0,210),id:e.id||'',
+      children:e.children.length,width:Math.round(e.getBoundingClientRect().width),
+      display:getComputedStyle(e).display,outer:e.outerHTML.slice(0,410)};
+    const article=document.querySelector('.gz18-post-extras');
+    const ancestors=[];let p=article;
+    for(let i=0;p&&i<8;i++,p=p.parentElement)ancestors.push(info(p));
+    const main=document.querySelector('main');
+    const themeSide=[...document.querySelectorAll('aside, [class*=sidebar], [class*=widget], [class*=single], [class*=article]')]
+      .filter(e=>e.tagName==='ASIDE'||/pz-|gzav-/.test((e.className||'').toString()))
+      .slice(0,35).map(info);
+    const tile=[...document.querySelectorAll('a,section,div')].find(e=>e.children.length<6&&/poster\s*(?:&|e)\s*wallpaper/i.test((e.textContent||'').trim())&&(e.textContent||'').length<120);
+    const poster=[];let v=tile;for(let i=0;v&&i<5;i++,v=v.parentElement)poster.push(info(v));
+    return {main:info(main),mainChildren:main?[...main.children].slice(0,18).map(info):[],
+     postAncestors:ancestors,sidebarExamples:themeSide,posterAncestors:poster,
+     bodyClass:document.body.className};
+  });
+  console.log('GENZONE DOM '+label+': '+JSON.stringify(structure).slice(0,17000));
+
   if(response.status()!==200)throw Error(label+' HTTP '+response.status());
   if(!data.style)throw Error(label+' missing V18 CSS');
   if(data.docWidth>data.width+14)throw Error(label+' horizontal overflow '+data.docWidth+' > '+data.width);
