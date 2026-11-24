@@ -5,7 +5,8 @@
  * Version: 15.0.0
  */
 if (!defined('ABSPATH')) { exit; }
-if (wp_parse_url(home_url('/'), PHP_URL_HOST) !== 'genzone-test.local') { return; }
+if (!in_array(wp_parse_url(home_url('/'), PHP_URL_HOST),
+              array('genzone-test.local', 'genzone.altervista.org'), true)) { return; }
 
 function gzmedia_add_editor_box() {
     add_meta_box('gzmedia-article','GENZONE · Fotografie e contenuti social verificati',
