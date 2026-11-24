@@ -1,0 +1,112 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "biglietti-concerti-truffe-social-2026-quiz-controlli-acquisto",
+  "category_slug": "quiz-curiosita",
+  "title": "Biglietti per concerti, sai riconoscere una truffa? I 5 controlli e il quiz",
+  "excerpt": "Dalle false pagine social alla rivendita di biglietti duplicati: una guida pratica per comprare in sicurezza, con fonti AGCOM, Ticketmaster e TicketOne.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "AGCOM – Il biglietto giusto e il mercato secondario",
+      "url": "https://www.agcom.it/competenze/piattaforme-online/secondary-ticketing/ilbigliettogiusto"
+    },
+    {
+      "name": "Ticketmaster – guida ufficiale all'acquisto sicuro",
+      "url": "https://blog.ticketmaster.it/ticketmaster-news/guida-sicurezza-biglietti-7717/"
+    },
+    {
+      "name": "TicketOne – comunicati contro rivendita non autorizzata",
+      "url": "https://www.ticketone.it/campaign/comunicati-stampa/"
+    },
+    {
+      "name": "Ticketmaster – rivendita autorizzata",
+      "url": "https://www.ticketmaster.it/feature/rivendita-biglietti-concerti-eventi/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "**Un concerto sold out può trasformarsi nella situazione perfetta per chi vuole vendere un biglietto falso.** I truffatori approfittano dell'urgenza di trovare un posto e diffondono annunci su social, chat o siti che sembrano servizi ufficiali. AGCOM e le piattaforme di biglietteria ricordano che un file con un QR code non dimostra, da solo, la validità del biglietto: è fondamentale verificare da dove proviene."
+    },
+    {
+      "type": "paragraph",
+      "text": "La regola più importante è acquistare attraverso il sito indicato dall'organizzatore dell'evento o attraverso un canale espressamente autorizzato. Se un profilo promette l'ultimo biglietto disponibile con uno sconto enorme e chiede di spostare subito il pagamento in una chat privata, conviene interrompere la procedura e controllare l'indirizzo ufficiale."
+    },
+    {
+      "type": "h2",
+      "text": "Primo controllo: il collegamento è davvero quello autorizzato?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Prima di cliccare da una storia Instagram o da una ricerca sponsorizzata, apri il sito ufficiale dell'artista o dell'organizzatore. Cerca lì il collegamento alla biglietteria e confronta dominio e nome dell'evento. Un account social con logo copiato, poche pubblicazioni e commenti disattivati non è automaticamente autentico: gli elementi grafici possono essere imitati."
+    },
+    {
+      "type": "paragraph",
+      "text": "Anche il prezzo va confrontato con le informazioni del circuito principale. AGCOM ricorda di verificare il valore nominale, le commissioni e l'identità del rivenditore. Una differenza significativa non dimostra sempre una truffa, ma è un motivo per fare controlli in più prima di pagare."
+    },
+    {
+      "type": "h2",
+      "text": "Secondo controllo: il biglietto è originale o una copia?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le biglietterie digitali possono associare il titolo d'ingresso a credenziali o account verificati. Uno screenshot inviato da uno sconosciuto non garantisce che lo stesso codice non sia già stato venduto ad altre persone. Ticketmaster consiglia di utilizzare l'eventuale servizio di rivendita ufficiale collegato al proprio evento, quando è disponibile, anziché trattative improvvisate."
+    },
+    {
+      "type": "paragraph",
+      "text": "Non pubblicare online il codice a barre o il QR code del tuo ingresso e non inviare a sconosciuti numero d'ordine e dati personali. Se hai già acquistato un titolo e ricevi un messaggio sulla sua presunta invalidità, controlla il problema nell'account ufficiale, non tramite il collegamento ricevuto dal mittente."
+    },
+    {
+      "type": "h2",
+      "text": "Tre domande da farti prima del pagamento"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il mini quiz è questo. **Uno:** la pagina di acquisto è raggiungibile dal sito dell'organizzatore? **Due:** puoi controllare condizioni di rivendita, cambio nominativo e rimborso direttamente nel servizio ufficiale? **Tre:** il pagamento avviene attraverso il circuito, con una ricevuta verificabile, senza richieste di bonifici personali o trasferimenti anonimi? Se una risposta è no, fermati e verifica."
+    },
+    {
+      "type": "paragraph",
+      "text": "Le fotografie dell'articolo mostrano **due veri biglietti da concerto storici**, uno per i Jethro Tull del 1971 e uno legato ad AfroNation. Non sono titoli validi per eventi del 2026 e i loro codici non sono utilizzabili: servono solo a illustrare la differenza fra un oggetto fisico e la verifica digitale richiesta oggi."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nel sondaggio GENZONE puoi indicare il controllo che ritieni più importante quando acquisti per un concerto. I risultati riflettono le risposte della community, senza creare classifiche sulla sicurezza dei singoli venditori."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Jethro Tull Ticket 1971.jpg",
+      "credit": "Chondriammos",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Fotografia reale di un biglietto storico del concerto dei Jethro Tull a Friburgo nel 1971, non utilizzabile oggi",
+      "filename": "biglietti-concerti-jethro-tull-1971.jpg"
+    },
+    {
+      "commons_title": "File:AfroNation Tickets.jpg",
+      "credit": "Chemu002",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Biglietti autentici di repertorio dell'evento AfroNation, immagine illustrativa della sicurezza acquisti",
+      "filename": "biglietti-concerti-afronation-repertorio.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Quale controllo fai prima di acquistare biglietti di un concerto?",
+    "options": [
+      "Sito del venditore ufficiale",
+      "Prezzo e commissioni",
+      "Rivendita autorizzata",
+      "Validità del codice e ricevuta"
+    ]
+  }
+}
