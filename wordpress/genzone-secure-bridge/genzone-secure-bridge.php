@@ -139,7 +139,7 @@ function gzbr_create_draft(WP_REST_Request $request) {
     // Insert the licensed second photo after the second text paragraph.
     $figure = '<figure class="wp-block-image genzone-licensed-photo">' .
         '<img src="' . esc_url($inline_url) . '" alt="' . esc_attr($inline['alt']) . '" loading="lazy">' .
-        '<figcaption>Foto: '.esc_html($inline['credit']).' · '.esc_html($inline['license']).'</figcaption></figure>';
+        '</figure>';
     $needle = '</p>';
     $pos = strpos($html, $needle);
     if ($pos !== false) $pos = strpos($html, $needle, $pos + strlen($needle));
