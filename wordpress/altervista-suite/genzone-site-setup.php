@@ -44,8 +44,6 @@ function gzav_site_pages() {
       'pop-love' => array('POP LOVE', '<p>Amori VIP, coppie e relazioni: distinguendo sempre le conferme dalle indiscrezioni.</p>[gz_pop_love][gz_love_match]', 'publish'),
       'quiz-del-giorno' => array('Quiz del giorno', '<p>Ogni giorno un nuovo modo di giocare con la tua vibe e i tuoi gusti pop. I risultati sono un gioco, non valutazioni psicologiche.</p>[gz_quiz_del_giorno]', 'publish'),
       'oroscopo' => array('Oroscopo e Love Match', '<p>Segni zodiacali, affinità e giochi romantici: contenuti di intrattenimento, non previsioni scientifiche.</p>[gz_oroscopo][gz_love_match]', 'publish'),
-      'poster-wallpaper' => array('Poster e wallpaper', '<p>Grafica originale GENZONE: sfondi per smartphone e desktop e poster da scaricare.</p>[gz_poster_wallpaper]', 'publish'),
-      'compleanni-vip' => array('Compleanni dei VIP', '<p>Quando sono nati i personaggi più seguiti? Consulta le date presenti nel nostro archivio verificato.</p>[gz_compleanni]', 'publish'),
       'sondaggi-pop' => array('Sondaggi POP', '<p>Esprimi la tua preferenza e guarda i risultati reali del sondaggio.</p>[gz_pop_battle][genzone_poll id="magazine"]', 'publish'),
       'chi-siamo' => array('Chi siamo', '<h2>GENZONE: il magazine della cultura pop</h2>'.$intro.'<p>Parliamo di gossip, televisione, creator, musica, relazioni, quiz e curiosità. I titoli possono essere vivaci, ma non attribuiamo dichiarazioni inesistenti e separiamo le notizie dalle opinioni.</p><h2>Le nostre fonti</h2><p>Privilegiamo le comunicazioni originali dei protagonisti, gli account ufficiali, le emittenti e altre fonti identificabili. Segnaliamo quando una notizia è ancora un’indiscrezione e accreditiamo i materiali fotografici quando richiesto.</p><h2>Fotografie e video</h2><p>Le fotografie sono utilizzate nel rispetto dei diritti disponibili; i post social e i video possono essere incorporati dai loro fornitori ufficiali, quando consentito. Le piattaforme esterne possono applicare proprie condizioni.</p>', 'publish'),
       'contatti' => array('Contatti', '<p>Per segnalazioni editoriali, comunicazioni, rettifiche o collaborazioni puoi utilizzare il modulo di contatto qui sotto, una volta completate le informazioni sulla privacy.</p>[gzav_contact]', 'publish'),
@@ -120,8 +118,7 @@ function gzav_home_shortcode() {
     $out.='</section><section class="gzav-section"><h2>Quiz, sondaggi e oroscopo</h2>';
     $out.='<div class="gzav-hub-links">'.gzav_page_link('quiz-del-giorno','Quiz del giorno').
       gzav_page_link('oroscopo','Oroscopo').gzav_page_link('sondaggi-pop','Sondaggi').
-      gzav_page_link('poster-wallpaper','Poster & Wallpaper').
-      gzav_page_link('compleanni-vip','Compleanni VIP').'</div>';
+      '' .'</div>';
     if (shortcode_exists('gz_pop_battle')) { $out.=do_shortcode('[gz_pop_battle]'); }
     $out.='</section><section class="gzav-section"><h2>Le rubriche GENZONE</h2><div class="gzav-hub-links">'.
          gzav_page_link('gossip-vip','Gossip e VIP').
@@ -202,7 +199,7 @@ class GZAV_Magazine_Widget extends WP_Widget {
         } elseif ($kind==='links') {
             echo '<h3>Esplora GENZONE</h3><nav class="gzav-hub-links">'.
                 gzav_page_link('quiz-del-giorno','Quiz').gzav_page_link('oroscopo','Oroscopo').
-                gzav_page_link('poster-wallpaper','Wallpaper').gzav_page_link('compleanni-vip','Compleanni').'</nav>';
+                ''.'</nav>';
         } else {
             echo '<h3>Ultime notizie</h3>'.gzav_latest_shortcode(array('count'=>3));
         }
@@ -326,7 +323,7 @@ function gzav_run_setup($make_home=false) {
     gzav_setup_navigation('GENZONE — Navigazione',array(
        'ultime-notizie','gossip-vip','reality-talent','creator-social',
        'musica-pop','tv-serie','trend-virali','pop-love','cuori-consigli','quiz-del-giorno','oroscopo',
-       'sondaggi-pop','poster-wallpaper','compleanni-vip'),
+       'sondaggi-pop'),
        array('primary','menu-1','main','header','main-menu'));
     gzav_setup_navigation('GENZONE — Footer',array('chi-siamo','contatti','community-genzone'),
        array('footer','footer-menu','secondary'));
