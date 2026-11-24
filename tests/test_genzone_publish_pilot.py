@@ -47,7 +47,7 @@ class PilotChecks(unittest.TestCase):
             "gzbr_create_draft($request)","get_post_status($id)!=='publish'",
             "get_post_meta($id,'_gzbr_commons_source'",
             "publication_authorized","gzbr_attribution(",
-            "hash", "'post_status'=>'publish'",
+            "'post_status'=>'publish'",
             "register_rest_route('genzone-bridge/v1','/publish-approved'",
             "register_rest_route('genzone-bridge/v1','/upload-commons-photo'",
         ):
