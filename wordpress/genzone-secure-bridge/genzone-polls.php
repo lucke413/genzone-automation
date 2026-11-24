@@ -78,6 +78,7 @@ function gzbr_poll_markup($post_id,$poll) {
          '<h2>'.esc_html($poll['question']).'</h2>' .
          '<form class="gzbr-poll-form" data-poll-id="'.(int)$post_id.'"' .
          ' data-poll-endpoint="'.esc_url(rest_url('genzone-bridge/v1/poll-vote')).'"' .
+         ' data-poll-state-endpoint="'.esc_url(rest_url('genzone-bridge/v1/poll-state')).'"' .
          ' data-poll-nonce="'.esc_attr(wp_create_nonce('gzbr_poll_'.$post_id)).'"' .
          ' data-poll-counts="'.esc_attr(wp_json_encode(gzbr_poll_counts($post_id,$poll['options']))).'">';
     foreach ($poll['options'] as $i=>$label) {
@@ -104,6 +105,18 @@ function gzbr_poll_in_article($content) {
     return $content.$markup;
 }
 add_filter('the_content','gzbr_poll_in_article',38);
+
+/** Fresh counts and ballot nonce; bypass page caching for real percentages. */
+function gzbr_poll_state(WP_REST_Request $request) {
+    $id=(int)$request->get_param('post_id');
+    $poll=gzbr_poll_data($id);
+    if ($poll===false) return new WP_Error('gzbr_poll_unavailable','Sondaggio non disponibile.',array('status'=>404));
+    nocache_headers();
+    return rest_ensure_response(array(
+       'ok'=>true,'counts'=>gzbr_poll_counts($id,$poll['options']),
+       'nonce'=>wp_create_nonce('gzbr_poll_'.$id)
+    ));
+}
 
 function gzbr_poll_vote(WP_REST_Request $request) {
     $data=$request->get_json_params();
@@ -143,6 +156,9 @@ function gzbr_poll_vote(WP_REST_Request $request) {
         'counts'=>gzbr_poll_counts($id,$poll['options'])));
 }
 add_action('rest_api_init',static function() {
+    register_rest_route('genzone-bridge/v1','/poll-state',array(
+        'methods'=>'GET','permission_callback'=>'__return_true','callback'=>'gzbr_poll_state',
+    ));
     register_rest_route('genzone-bridge/v1','/poll-vote',array(
         'methods'=>'POST','permission_callback'=>'__return_true','callback'=>'gzbr_poll_vote',
     ));
@@ -203,10 +219,20 @@ function gzbr_poll_assets() {
   document.querySelectorAll('.gzbr-poll-form').forEach(form=>{
     const id=form.dataset.pollId, memory=store();
     const prefix='gzbr-poll-v1-'+id;
-    if(memory?.getItem(prefix+'-voted')){
-      try{render(form,JSON.parse(form.dataset.pollCounts))}catch(e){}
-      return;
-    }
+    const stateUrl=form.dataset.pollStateEndpoint+'?post_id='+encodeURIComponent(id);
+    const statePromise=fetch(stateUrl,{credentials:'same-origin',cache:'no-store'})
+      .then(r=>r.ok?r.json():Promise.reject(new Error('state unavailable')))
+      .then(result=>{
+        if(result?.ok!==true||!Array.isArray(result.counts)||typeof result.nonce!=='string')throw new Error('state invalid');
+        form.dataset.pollCounts=JSON.stringify(result.counts);
+        form.dataset.pollNonce=result.nonce;
+        if(memory?.getItem(prefix+'-voted'))render(form,result.counts);
+      })
+      .catch(()=>{
+        // Keep normal vote form, but show a problem instead of stale percentages.
+        const status=form.querySelector('.gzbr-poll-feedback');
+        if(memory?.getItem(prefix+'-voted')&&status)status.textContent='Risultati momentaneamente non disponibili.';
+      });
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       const chosen=form.querySelector('input[type=radio]:checked');
@@ -216,6 +242,7 @@ function gzbr_poll_assets() {
       if(button)button.disabled=true;
       if(status)status.textContent='Registro il tuo voto…';
       try{
+        await statePromise;
         let token=memory?.getItem(prefix+'-token');
         if(!token){
           const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);
