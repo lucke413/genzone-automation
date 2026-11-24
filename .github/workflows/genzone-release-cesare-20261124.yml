@@ -1,0 +1,32 @@
+name: GENZONE - pubblica Cesare Cremonini AMATOUR articolo approvato
+on:
+  push:
+    paths:
+      - editorial/pilot/cesare-cremonini-amatour-palco-ancona-24-novembre-2026.json
+      - .github/workflows/genzone-release-cesare-20261124.yml
+permissions:
+  contents: read
+jobs:
+  verified-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify signed bridge transport, source metadata and article
+        run: |
+          python -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
+          python -m unittest discover -s tests -p 'test_genzone_publish_pilot.py' -v
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          d=json.loads(Path('editorial/pilot/cesare-cremonini-amatour-palco-ancona-24-novembre-2026.json').read_text())
+          assert d['slug']=='cesare-cremonini-amatour-palco-centrale-ancona-video-24-novembre-2026'
+          assert d['publication_authorized'] is True
+          assert d['poll']['question'] and len(d['poll']['options'])==4
+          assert d['social_embeds'][0]['url']=='https://www.instagram.com/reel/DgFD-Lto8_z/'
+          assert d['photo_specs'][0]['credit']==d['photo_specs'][1]['credit']=='Alicemngh'
+          PY
+      - name: Publish ONLY this exact approved story via signed WordPress bridge
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/cesare-cremonini-amatour-palco-ancona-24-novembre-2026.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
