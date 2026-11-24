@@ -44,7 +44,7 @@ def main():
     if "Plugin Name: GENZONE Suite Altervista" not in actual[:8192]:
         raise SystemExit("Intestazione principale GENZONE assente")
     print("GENZONE: pacchetto verificato. Un solo Plugin Name in", MAIN)
-    print("7 moduli integrati senza intestazioni da plugin indipendenti.")
+    print("8 moduli integrati senza intestazioni da plugin indipendenti.")
     return 0
 
 if __name__ == "__main__":
