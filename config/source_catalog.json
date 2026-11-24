@@ -71,7 +71,7 @@
       "status": "episodi di podcast e interviste tramite player ufficiale"
     }
   ],
-  "version": 2,
+  "version": 3,
   "monitoring_policy": {
     "goal": "Radar editoriale multidominio per tutte le 11 categorie, non copiare articoli o contenuti multimediali.",
     "access": "Lettura tramite feed pubblici, siti visitabili o API autorizzate; non effettuare scraping social non autorizzato.",
@@ -322,5 +322,99 @@
     "Game & Tech",
     "Manga & Libri",
     "Quiz & Curiosità"
-  ]
+  ],
+  "additional_gossip_entertainment_watchlist": [
+    {
+      "name": "Dagospia",
+      "site": "https://www.dagospia.com/",
+      "scope": "gossip vip tv dichiarazioni",
+      "access": "manual_verification"
+    },
+    {
+      "name": "Novella 2000",
+      "site": "https://www.novella2000.it/",
+      "scope": "gossip vip personaggi",
+      "access": "manual_verification"
+    },
+    {
+      "name": "Leggo — Spettacoli",
+      "site": "https://www.leggo.it/spettacoli/",
+      "scope": "gossip programmi TV vip",
+      "access": "manual_verification"
+    },
+    {
+      "name": "Caffeina Magazine",
+      "site": "https://www.caffeinamagazine.it/",
+      "scope": "gossip tv storie virali",
+      "access": "manual_verification"
+    },
+    {
+      "name": "DirettaNews",
+      "site": "https://www.direttanews.it/",
+      "scope": "gossip attualità virale",
+      "access": "manual_verification"
+    },
+    {
+      "name": "Bigodino",
+      "site": "https://www.bigodino.it/",
+      "scope": "gossip vip storie",
+      "access": "manual_verification"
+    },
+    {
+      "name": "ViaggiNews",
+      "site": "https://www.viagginews.com/",
+      "scope": "trend curiosità",
+      "access": "manual_verification"
+    },
+    {
+      "name": "TV Sorrisi e Canzoni",
+      "site": "https://www.sorrisi.com/",
+      "scope": "programmi tv talent reality",
+      "access": "manual_verification"
+    },
+    {
+      "name": "ComingSoon",
+      "site": "https://www.comingsoon.it/",
+      "scope": "serie cinema tv gossip",
+      "access": "manual_verification"
+    },
+    {
+      "name": "Rockol",
+      "site": "https://www.rockol.it/",
+      "scope": "musica artisti live",
+      "access": "manual_verification"
+    },
+    {
+      "name": "Billboard Italia",
+      "site": "https://billboard.it/",
+      "scope": "musica pop creator",
+      "access": "manual_verification"
+    },
+    {
+      "name": "Rolling Stone Italia",
+      "site": "https://www.rollingstone.it/",
+      "scope": "cultura pop musica",
+      "access": "manual_verification"
+    }
+  ],
+  "article_social_media_first": {
+    "primary_goal": "Ogni articolo deve essere multimediale, con post/video esatto del protagonista: prima verifica URL, account, contenuto e incorporabilità, poi pubblicazione.",
+    "preferred_sources": [
+      "account ufficiale protagonista Instagram e TikTok",
+      "account ufficiale del programma TV o casa discografica",
+      "Mediaset Infinity e RaiPlay",
+      "YouTube ufficiale",
+      "fonte giornalistica identificabile e indipendente"
+    ],
+    "rules": [
+      "Mai un Reel generico sotto una notizia su persone diverse",
+      "Il video o post pubblico deve essere quello esatto e avere URL stabile di singolo contenuto, non profilo",
+      "Inserire un embed ufficiale click-to-load in corpo dopo paragrafo rilevante, non link fittizio",
+      "Se non incorporabile, segnalare che la piattaforma non consente player; il link è solo fallback, non conta come media verificato",
+      "Ricerca tramite le fonti nel catalogo: una fonte solo manuale non è un RSS attivo",
+      "Fotografie ritraggono il soggetto reale e richiedono autorizzazione/licenza, con alt e credit",
+      "Rileggere e verificare la notizia al momento della pubblicazione",
+      "Non riutilizzare immagini di altre testate senza licenza"
+    ]
+  }
 }
