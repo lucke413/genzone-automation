@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Public-only WordPress article render audit, no credentials or write."""
+import json
+import re
+from html import unescape
+from html.parser import HTMLParser
+from urllib.parse import quote, urljoin
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+BASE="https://genzone.altervista.org"
+SLUG="samurai-jay-isobel-foto-coppia-battuta-maria-amici-26"
+PERMALINK=BASE+"/"+SLUG+"/"
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        return None
+
+def get(url):
+    response=build_opener(NoRedirect()).open(Request(url,headers={"User-Agent":"GENZONE-Live-QualityCheck/1.0","Accept":"text/html,application/json"}),timeout=25)
+    with response:
+        b=response.read(2000000)
+    if len(b)>1900000:raise RuntimeError("Public endpoint oversized")
+    return b.decode("utf8",errors="replace")
+
+def main():
+    posts=json.loads(get(BASE+"/wp-json/wp/v2/posts?slug="+quote(SLUG)+"&_fields=id,status,link,featured_media,content"))
+    if len(posts)!=1 or posts[0].get("status")!="publish":raise RuntimeError("Published slug not found")
+    data=posts[0]
+    print("WP POST VERIFIED: id=",data["id"],"status=publish")
+    if not data.get("featured_media"):raise RuntimeError("Missing featured photo")
+    print("WP FEATURED MEDIA ID:",data["featured_media"])
+    content=data.get("content",{}).get("rendered","")
+    if not isinstance(content,str): raise RuntimeError("WP content is missing")
+    if "Samurai" not in content:raise RuntimeError("Article copy unexpectedly absent")
+    if "gzbr-social-player" not in content:raise RuntimeError("Official social embed shortcode not rendered")
+    if "DgC3NffiKGN" not in content:raise RuntimeError("Instagram original post missing")
+    if "Carica il post Instagram qui" not in content:raise RuntimeError("Instagram click-to-load missing")
+    if "genzone-licensed-photo" not in content:raise RuntimeError("Licensed inline image missing")
+    if "Crediti fotografici" not in content:raise RuntimeError("Attribution section missing")
+    print("SOCIAL EMBED RENDERED: YES, Instagram original post and click-to-load")
+    print("LICENSED INLINE PHOTO AND CREDITS: YES")
+    print("ARTICLE URL:",data.get("link"))
+    try:
+        page=get(PERMALINK)
+    except Exception as e:
+        raise RuntimeError("Public frontend HTML unavailable: "+type(e).__name__) from None
+    if "gzbr-social-player" not in page:raise RuntimeError("Social embed missing in public HTML")
+    if "www.instagram.com/embed.js" not in page:
+        raise RuntimeError("Instagram native click-to-load JS not present")
+    if "genzone-licensed-photo" not in page:raise RuntimeError("Licensed image missing in public HTML")
+    if "samurai-jay" not in page.lower():raise RuntimeError("Story missing in frontend")
+    print("PUBLIC ARTICLE HTML: PASS, social player + photo rendered")
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())
