@@ -28,6 +28,7 @@ jobs:
         env:
           WP_USERNAME: ${{ secrets.GENZONE_WP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.GENZONE_WP_APP_PASSWORD }}
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
           GZ_MANIFEST: ${{ inputs.manifest }}
           GZ_MODE: ${{ inputs.mode }}
         run: python3 scripts/altervista_draft.py --manifest "$GZ_MANIFEST" --mode "$GZ_MODE"
