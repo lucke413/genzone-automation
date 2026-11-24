@@ -45,7 +45,9 @@ class AltervistaMigrationTest(unittest.TestCase):
     def test_setup_pages_categories_navigation_widgets(self):
         source=(ROOT/"wordpress/altervista-suite/genzone-site-setup.php").read_text(encoding="utf-8")
         for slug in ("genzone-home","ultime-notizie","gossip-vip","reality-talent",
-                     "creator-social","musica-pop","pop-love","quiz-del-giorno",
+                     "creator-social","musica-pop","tv-serie","trend-virali",
+                     "moda-beauty","gaming-tech","cuori-consigli","community-genzone",
+                     "pop-love","quiz-del-giorno",
                      "oroscopo","poster-wallpaper","compleanni-vip","sondaggi-pop",
                      "chi-siamo","contatti","privacy-policy","cookie-policy","note-legali"):
             self.assertIn("'"+slug+"'",source)
