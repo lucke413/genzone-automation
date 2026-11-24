@@ -19,6 +19,7 @@ MODULES = (
     "genzone-v16-amazon.php",
     "genzone-v17-magazine-style.php",
     "genzone-v18-polish.php",
+    "genzone-v18-legal-setup.php",
 )
 HEADER = re.compile(r"(?m)^[ \t]*\*[ \t]*Plugin Name:[ \t]*[^\r\n]*(?:\r?\n|$)")
 
