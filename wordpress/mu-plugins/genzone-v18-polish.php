@@ -212,7 +212,9 @@ function gz18_lookbook() {
             $out.='</div>';
         }
     }
-    return $out.'<small class="gz18-look-note">I collegamenti affiliati saranno disponibili solo dopo l’attivazione ufficiale.</small></section>';
+    $pending=(function_exists('gz183_tag') && gz183_tag()!=='') ? '' :
+      '<small class="gz18-look-note">I suggerimenti Amazon compariranno dopo la configurazione del tracking ID.</small>';
+    return $out.$pending.'</section>';
 }
 add_shortcode('gz18_lookbook','gz18_lookbook');
 function gz18_front_lookbook_template() {
