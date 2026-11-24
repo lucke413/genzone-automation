@@ -1,0 +1,66 @@
+"""GENZONE single-article public pilot: offline regression checks."""
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+f=ROOT/"scripts/genzone_publish_pilot.py"
+spec=importlib.util.spec_from_file_location("genzone_publish_pilot",f)
+# The pilot imports genzone_bridge from scripts; add only known local path.
+import sys
+sys.path.insert(0,str(f.parent))
+m=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+
+class PilotChecks(unittest.TestCase):
+    def sample(self):
+        return json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text(encoding="utf8"))
+    def test_approved_original_copy_and_photos(self):
+        doc=self.sample()
+        self.assertTrue(m.validate_pilot(doc))
+        self.assertEqual(len(doc["photo_specs"]),2)
+        self.assertEqual(doc["category_slug"],"people-gossip")
+    def test_all_three_primary_sources_are_https(self):
+        doc=self.sample()
+        self.assertEqual(len(doc["sources"]),3)
+        for source in doc["sources"]:
+            self.assertTrue(source["url"].startswith("https://"))
+    def test_wrong_site_rejected(self):
+        doc=self.sample()
+        doc["site"]="https://example.com"
+        with self.assertRaises(ValueError):m.validate_pilot(doc)
+    def test_unverified_text_rejected(self):
+        doc=self.sample()
+        doc["review"]["editor_approved"]=False
+        with self.assertRaises(ValueError):m.validate_pilot(doc)
+    def test_photo_wrong_count_rejected(self):
+        doc=self.sample()
+        doc["photo_specs"]=doc["photo_specs"][:1]
+        with self.assertRaises(ValueError):m.validate_pilot(doc)
+    def test_php_publish_endpoint_requires_approved_two_photo_dossier(self):
+        path=ROOT/"wordpress/genzone-secure-bridge/genzone-publication.php"
+        s=path.read_text(encoding="utf8")
+        for token in (
+            "gzbr_commons_upload(", "gzbr_publish_approved(",
+            "gzbr_create_draft($request)","get_post_status($id)!=='publish'",
+            "get_post_meta($id,'_gzbr_commons_source'",
+            "publication_authorized","gzbr_attribution(",
+            "hash", "'post_status'=>'publish'",
+            "register_rest_route('genzone-bridge/v1','/publish-approved'",
+            "register_rest_route('genzone-bridge/v1','/upload-commons-photo'",
+        ):
+            self.assertIn(token,s)
+        self.assertIn('esc_html((string)$text)',s)
+    def test_bridge_php_main_limits_large_uploads(self):
+        php=(ROOT/"wordpress/genzone-secure-bridge/genzone-secure-bridge.php").read_text(encoding="utf8")
+        self.assertIn("5000000 : 150000",php)
+        self.assertIn("require_once plugin_dir_path(__FILE__) . 'genzone-publication.php'",php)
+    def test_not_scheduled_to_publish(self):
+        yml=(ROOT/".github/workflows/genzone-publish-pilot.yml").read_text(encoding="utf8")
+        self.assertIn("  workflow_dispatch:",yml)
+        self.assertNotIn("  schedule:",yml)
+        self.assertIn("PUBBLICA-UN-ARTICOLO",yml)
+
+if __name__=="__main__": unittest.main()
