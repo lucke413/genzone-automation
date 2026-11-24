@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - .github/workflows/check-genzone-secure-bridge.yml
+      - wordpress/genzone-secure-bridge/**
 permissions:
   contents: read
 jobs:
