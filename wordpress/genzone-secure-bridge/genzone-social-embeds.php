@@ -59,7 +59,7 @@ function gzbr_social_assets() {
       '.gzbr-social-intro{padding:.2rem .2rem .9rem}.gzbr-social-label{display:inline-block;font:800 .75rem/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;background:#d9ff67;color:#23132f;padding:.38rem .7rem;border-radius:99px}'.
       '.gzbr-social-title{font:800 1.2rem/1.3 system-ui;margin:.9rem 0 .5rem;color:#fff}'.
             '.gzbr-social-stage{display:flex;justify-content:center;width:100%;max-width:100%}.gzbr-social-stage iframe{display:block;width:100%;max-width:540px;border:0;border-radius:12px;background:#fff}'.
-      '.gzbr-social-player[data-gz-provider="instagram"][data-gz-kind="p"] .gzbr-social-stage iframe{height:clamp(680px,76vw,920px)!important;min-height:clamp(680px,76vw,920px)!important;max-height:none!important}'.
+      '.gzbr-social-player[data-gz-provider="instagram"][data-gz-kind="p"] .gzbr-social-stage iframe{height:clamp(760px,106vw,860px)!important;min-height:clamp(760px,106vw,860px)!important;max-height:none!important}'.
       '.gzbr-social-player[data-gz-provider="instagram"][data-gz-kind="reel"] .gzbr-social-stage iframe,.gzbr-social-player[data-gz-provider="instagram"][data-gz-kind="tv"] .gzbr-social-stage iframe{height:clamp(850px,98vw,1160px)!important;min-height:clamp(850px,98vw,1160px)!important;max-height:none!important}'.
       '.gzbr-social-player[data-gz-provider="tiktok"] .gzbr-social-stage iframe{aspect-ratio:9/16;height:auto}'.
       '.gzbr-social-stage .instagram-media{min-width:0!important;max-width:540px!important;width:100%!important;margin:0 auto!important}'.
