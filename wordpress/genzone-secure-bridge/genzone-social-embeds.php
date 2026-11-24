@@ -95,7 +95,7 @@ function renderPost(box){
   box.dataset.gzLoaded='1';
   if(provider==='tiktok' && /^[0-9]{14,25}$/.test(id)){
     var iframe=document.createElement('iframe');
-    iframe.src='https://www.tiktok.com/player/v1/'+id+'?autoplay=0&controls=1&description=1&music_info=1';
+    iframe.src='https://www.tiktok.com/player/v1/'+id+'?autoplay=0&controls=1&description=0&music_info=0';
     iframe.title=box.getAttribute('aria-label')||'Video TikTok';
     iframe.allow='fullscreen; encrypted-media; picture-in-picture';
     iframe.setAttribute('allowfullscreen','');
@@ -192,7 +192,6 @@ function gzbr_exact_story_social_hero($html, $post_id) {
     return '<div class="gzbr-social-hero" aria-label="Post ufficiale con le foto della coppia">' .
        '<p class="gzbr-social-hero-headline">Le foto originali della coppia</p>' .
        $player .
-       '<p class="gzbr-social-hero-note">Il post ufficiale di @samuraijay mostra Samurai Jay e Isobel Kinnear insieme.</p>' .
        '</div>';
 }
 add_filter('post_thumbnail_html', 'gzbr_exact_story_social_hero', 20, 2);
