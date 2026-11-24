@@ -35,6 +35,12 @@ function gzav_site_pages() {
       'reality-talent' => array('Reality e talent', '<p>Amici, reality, talent e i momenti televisivi di cui tutti parlano: notizie verificate e aggiornamenti sui protagonisti.</p>[gzav_topic category="reality-talent"]', 'publish'),
       'creator-social' => array('Creator e social', '<p>La scena dei creator, video ufficiali, community e fenomeni social raccontati senza trasformare ogni rumor in una notizia.</p>[gzav_topic category="creator-social"]', 'publish'),
       'musica-pop' => array('Musica pop', '<p>Nuove canzoni, artisti, esibizioni, interviste e momenti live.</p>[gzav_topic category="musica"]', 'publish'),
+      'tv-serie' => array('TV e serie', '<p>Programmi TV, talent, fiction, film e serie da scoprire con notizie verificate, senza spoiler inventati.</p>[gzav_topic category="cinema-tv"]', 'publish'),
+      'trend-virali' => array('Trend e viral', '<p>Le conversazioni, i fenomeni social e gli argomenti che stanno attirando l’attenzione: fonti e contesto prima della viralità.</p>[gzav_topic category="trend-viral"]', 'publish'),
+      'moda-beauty' => array('Moda e beauty', '<p>Look, makeup, haircare e tendenze nel mondo della cultura pop: senza recensioni sponsorizzate camuffate da notizie.</p>[gzav_topic category="moda,beauty"]', 'publish'),
+      'gaming-tech' => array('Gaming e tech', '<p>Videogiochi, nuove console, gaming e innovazione per chi ama la cultura digitale.</p>[gzav_topic category="game-tech"]', 'publish'),
+      'cuori-consigli' => array('Cuori e consigli', '<h2>Amore, amicizie e relazioni: parliamone senza drammi inventati</h2><p><strong>Non tutti i silenzi significano disinteresse.</strong> Quando un messaggio rimane senza risposta, proviamo a non trasformare ogni minuto in una prova. Una conversazione calma spesso chiarisce più di cento supposizioni.</p><h2>Come riconoscere i tuoi confini</h2><p>Puoi voler bene a qualcuno e continuare ad avere bisogno dei tuoi spazi. <strong>Dire di no non è mancare di rispetto:</strong> è esprimere con chiarezza ciò che ti fa stare bene, senza imporre agli altri di provare le stesse cose.</p><h2>Il famoso ghosting</h2><p>Quando una persona interrompe i contatti senza spiegazioni può essere spiacevole. Evita di inseguire risposte a ogni costo: un messaggio rispettoso e chiaro può bastare. Se una relazione ti mette spesso a disagio, parlarne con qualcuno di fiducia può aiutarti a vedere la situazione con più lucidità.</p><h2>Tre green flag da ricordare</h2><p><strong>Ascolto, coerenza e rispetto.</strong> Una relazione sana lascia spazio alle opinioni diverse, alle amicizie e ai progetti personali. Non servono gesti grandiosi ogni giorno: il comportamento quotidiano conta molto di più.</p><h2>Love Match</h2><p>E per giocare con i segni zodiacali, ecco la nostra compatibilità pop: è intrattenimento, non un test scientifico.</p>[gz_love_match]', 'publish'),
+      'community-genzone' => array('Community GENZONE', '<h2>La tua voce conta</h2><p>Partecipa ai sondaggi su musica, reality, creator e nuove rubriche. I voti mostrati sono soltanto quelli realmente espressi: non inventiamo follower, commenti o risultati.</p>[genzone_poll id="magazine"]<h2>I nostri social</h2>[genzone_social]', 'publish'),
       'pop-love' => array('POP LOVE', '<p>Amori VIP, coppie e relazioni: distinguendo sempre le conferme dalle indiscrezioni.</p>[gz_pop_love][gz_love_match]', 'publish'),
       'quiz-del-giorno' => array('Quiz del giorno', '<p>Ogni giorno un nuovo modo di giocare con la tua vibe e i tuoi gusti pop. I risultati sono un gioco, non valutazioni psicologiche.</p>[gz_quiz_del_giorno]', 'publish'),
       'oroscopo' => array('Oroscopo e Love Match', '<p>Segni zodiacali, affinità e giochi romantici: contenuti di intrattenimento, non previsioni scientifiche.</p>[gz_oroscopo][gz_love_match]', 'publish'),
@@ -82,9 +88,13 @@ add_shortcode('gzav_latest','gzav_latest_shortcode');
 
 function gzav_topic_shortcode($atts) {
     $atts=shortcode_atts(array('category'=>'people-gossip','count'=>12),$atts,'gzav_topic');
-    $cat=get_category_by_slug(sanitize_title($atts['category']));
-    if (!$cat) { return '<p class="gzav-empty">Questa rubrica è pronta; arriveranno soltanto notizie verificate.</p>'; }
-    $posts=get_posts(array('post_type'=>'post','post_status'=>'publish','cat'=>(int)$cat->term_id,
+    $ids=array();
+    foreach (explode(',',(string)$atts['category']) as $slug) {
+        $cat=get_category_by_slug(sanitize_title($slug));
+        if ($cat) $ids[]=(int)$cat->term_id;
+    }
+    if (!$ids) { return '<p class="gzav-empty">Questa rubrica è pronta; arriveranno soltanto notizie verificate.</p>'; }
+    $posts=get_posts(array('post_type'=>'post','post_status'=>'publish','category__in'=>$ids,
         'posts_per_page'=>max(1,min(18,(int)$atts['count'])),
         'ignore_sticky_posts'=>true,'no_found_rows'=>true));
     return gzav_cards_html($posts);
@@ -117,7 +127,11 @@ function gzav_home_shortcode() {
          gzav_page_link('gossip-vip','Gossip e VIP').
          gzav_page_link('reality-talent','Reality e talent').
          gzav_page_link('creator-social','Creator e social').
-         gzav_page_link('musica-pop','Musica pop').'</div></section>';
+         gzav_page_link('musica-pop','Musica pop').
+         gzav_page_link('tv-serie','TV e serie').
+         gzav_page_link('trend-virali','Trend & Viral').
+         gzav_page_link('cuori-consigli','Cuori e consigli').
+         gzav_page_link('community-genzone','Community').'</div></section>';
     $out.='<section class="gzav-section"><h2>Da non perdere</h2>[gzav_widget_area]</section></main>';
     return do_shortcode($out);
 }
@@ -311,10 +325,10 @@ function gzav_run_setup($make_home=false) {
     gzav_setup_widgets();
     gzav_setup_navigation('GENZONE — Navigazione',array(
        'ultime-notizie','gossip-vip','reality-talent','creator-social',
-       'musica-pop','pop-love','quiz-del-giorno','oroscopo',
+       'musica-pop','tv-serie','trend-virali','pop-love','cuori-consigli','quiz-del-giorno','oroscopo',
        'sondaggi-pop','poster-wallpaper','compleanni-vip'),
        array('primary','menu-1','main','header','main-menu'));
-    gzav_setup_navigation('GENZONE — Footer',array('chi-siamo','contatti'),
+    gzav_setup_navigation('GENZONE — Footer',array('chi-siamo','contatti','community-genzone'),
        array('footer','footer-menu','secondary'));
     if ($make_home && (int)get_option('page_on_front')===0 && get_option('show_on_front')==='posts') {
         $home=gzav_get_page('genzone-home');
