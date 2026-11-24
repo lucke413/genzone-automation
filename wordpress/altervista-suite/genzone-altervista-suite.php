@@ -25,30 +25,25 @@ function gzav_boot_modules() {
         gzav_admin_warning('Suite non attivata: dominio non autorizzato. Controllare l’indirizzo WordPress.');
         return;
     }
-    // MU-plugins are loaded before regular plugins. Never redeclare their functions.
-    if (function_exists('gz13_style_scripts') || function_exists('gzpop_assets') ||
-        function_exists('gzmedia_add_editor_box') || function_exists('gz17_magazine_css')) {
-        gzav_admin_warning('Trovati moduli GENZONE installati come MU-plugin: evitare di installare anche la Suite. Disattivare questo plugin oppure rimuovere prima i doppioni.');
-        return;
-    }
+    // A LocalWP full-site migration may also carry MU-plugins. Load only the
+    // missing modules; do not redeclare a function and crash WordPress.
     $dir = plugin_dir_path(__FILE__).'modules/';
     $modules = array(
-        'genzone-local-interactions.php',
-        'genzone-rubriche-v13.php',
-        'genzone-pop-experience-v14.php',
-        'genzone-media-editor-v15.php',
-        'genzone-v16-amazon.php',
-        'genzone-v17-magazine-style.php',
+        'genzone-local-interactions.php' => 'genzone_poll_shortcode',
+        'genzone-rubriche-v13.php' => 'gz13_style_scripts',
+        'genzone-pop-experience-v14.php' => 'gzpop_assets',
+        'genzone-media-editor-v15.php' => 'gzmedia_add_editor_box',
+        'genzone-v16-amazon.php' => 'gz16_amazon_pick_shortcode',
+        'genzone-v17-magazine-style.php' => 'gz17_magazine_css',
     );
-    foreach ($modules as $module) {
+    foreach ($modules as $module => $fingerprint) {
+        if (function_exists($fingerprint)) { continue; }
         $path = $dir.$module;
         if (!is_file($path)) {
             gzav_admin_warning('Pacchetto incompleto: manca '.$module);
-            return;
+            continue;
         }
-    }
-    foreach ($modules as $module) {
-        require_once $dir.$module;
+        require_once $path;
     }
 }
 add_action('plugins_loaded','gzav_boot_modules',0);
