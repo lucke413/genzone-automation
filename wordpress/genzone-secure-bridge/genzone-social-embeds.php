@@ -198,6 +198,30 @@ function gzbr_exact_story_social_hero($html, $post_id) {
 add_filter('post_thumbnail_html', 'gzbr_exact_story_social_hero', 20, 2);
 
 /**
+ * Update the dated archive-photo explanation on this exact, signed article at
+ * render time. The opening official post now shows the couple; the two Commons
+ * photographs still show only Samurai Jay at Sanremo 2026.
+ */
+function gzbr_pilot_media_explanation($content) {
+    if (!is_string($content) || !is_singular('post') ||
+        !in_the_loop() || !is_main_query()) return $content;
+    $post=get_post();
+    if (!$post || (int)$post->ID!==61 ||
+        get_post_meta(61, '_gzbr_editorial_release', true)!=='approved-hmac') return $content;
+    $old='Le fotografie presenti in questa pagina ritraggono Samurai Jay durante il Festival di Sanremo 2026';
+    if (strpos($content,$old)===false) return $content;
+    $replacement='<p>Le fotografie di repertorio presenti nel corpo di questo articolo mostrano Samurai Jay al Festival di Sanremo 2026: non documentano la storia con Isobel Kinnear. ' .
+       '<strong>Le immagini autentiche della coppia sono nel post Instagram originale di @samuraijay, mostrato in apertura.</strong> ' .
+       'Il carosello resta ospitato da Instagram; le fotografie di repertorio sono attribuite al loro autore con la relativa licenza.</p>';
+    $content=str_replace('<h2>Le immagini di questo articolo</h2>',
+       '<h2>Foto originali e immagini di repertorio</h2>',$content);
+    $result=preg_replace('~<p>\\s*Le fotografie presenti in questa pagina ritraggono Samurai Jay durante il Festival di Sanremo 2026.*?</p>~si',
+       $replacement,$content,1);
+    return is_string($result) ? $result : $content;
+}
+add_filter('the_content','gzbr_pilot_media_explanation',30);
+
+/**
  * Render the verified exact-story social post from signed WordPress postmeta.
  * Some managed WordPress setups remove custom shortcodes when saved by REST;
  * server-side rendering from reviewed metadata bypasses that loss safely.
