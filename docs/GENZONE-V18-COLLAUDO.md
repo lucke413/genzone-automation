@@ -150,3 +150,14 @@ Prima di dichiarare **rilascio completato** occorrono: test GitHub verdi, backup
 - Risultato del controllo social: JavaScript `article-media.js` disponibile, ma 0 `data-gzmedia-embed` nei 33 post: servono URL reali, media verificati e dati dell'autore. Non creare Reel fittizi o attribuire video a soggetti sbagliati.
 - File `ads.txt` esistente (HTTP 200, 890 righe venditore, 45 righe Google), ma l'ID presente nello script audit `pub-7248850124367665` NON figura tra le righe Google. Prima verificare che corrisponda all'ID attuale dell'account; su AlterVista non sovrascrivere ads.txt gestito dall'hosting. Seguire la procedura AlterVista/Google dopo verifica dell'account.
 - Suite interna `genzone-altervista-suite-v18-5.zip` disponibile dopo build verde, da sostituire manualmente (backup + verifica sezione Reality); nessuna modifica automatica sul sito.
+
+
+## V18.6 — solo Crea la tua Moda nella sidebar, 24 novembre 2026
+
+- Rimuove esclusivamente le vecchie quattro schede moda locali (Streetwear/Cozy/Party/Beauty) e la sottosezione ispirazioni editoriali dal widget della homepage.
+- Mantiene il componente interattivo già chiamato SHOP THE LOOK (quattro tab Streetwear, Cozy, Party e Beauty, 8 ricerche totali), ora rinominato **Crea la tua Moda ✦**. Una sola intestazione e un solo riquadro, senza doppio bordo.
+- I link della sezione moda sono generati usando le impostazioni Amazon esistenti, ma SOLO se il tag salvato coincide esattamente con `lavocdelweb-21`, il tag confermato dal titolare. Non viene scritto un secondo tracking ID nelle opzioni.
+- Se il tracking ID è errato, assente o l'affiliazione è disattivata, i link moda non vengono mostrati (messaggio neutro), evitando entrate per altri tag, incluso il tag di prova AlterVista `gz-blog-21`.
+- Nessuna modifica ai link contestuali Amazon degli articoli, ai 33 post pubblicati, alle rubriche, al tema originale o agli URL, al sistema AdSense o ai file `ads.txt`.
+- L'ID publisher AdSense è stato confermato come `pub-7248850124367665`. L'ultimo audit pubblico segnala ancora assenza della riga nel file `ads.txt` servito da AlterVista; non tentare di sovrascrivere il file gestito dalla piattaforma. Richiedere a AlterVista verifica dell'account collegato e della riga corretta.
+- Installazione manuale, dopo backup, dello ZIP interno `genzone-altervista-suite-v18-6.zip` estratto dall'artefatto `GENZONE-ALTERVISTA-SUITE-V18-6`; svuotare le cache del sito/browser e verificare i link nel widget pubblico.
