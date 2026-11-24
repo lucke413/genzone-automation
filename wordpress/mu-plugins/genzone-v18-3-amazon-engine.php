@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.3.0
+ * Version: 18.4.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -114,6 +114,58 @@ function gz183_link($spec,$css_class='gz183-buy-link') {
        '<span>'.esc_html($spec['label']).'</span><small>'.esc_html($spec['reason']).'</small>'.
        '<strong>'.($direct?'Vedi su Amazon':'Cerca su Amazon').' ↗</strong></a>';
 }
+/**
+ * Match only a product actually mentioned in the paragraph. No keyword stuffing:
+ * if the article does not identify the product in its body, use the end-of-article box.
+ */
+function gz183_product_paragraph_pattern($spec) {
+    $patterns=array(
+      'abito in maglia donna inverno'=>'~\b(?:abit[oi]|vestit[oi])\b.{0,32}\bmaglia\b~iu',
+      'cappotto donna inverno'=>'~\b(?:cappott\w*|stival\w*)\b~iu',
+      'maglione donna oversize inverno'=>'~\b(?:maglion\w*|maglieria|pullover|maglia)\b~iu',
+      'cardigan donna inverno'=>'~\bcardigan\b~iu',
+      'palette ombretti azzurro chiaro'=>'~\b(?:ombret\w*|palette)\b~iu',
+      'smalti nail art azzurro argento'=>'~\b(?:smalt\w*|manicure|nail[\s-]?art)\b~iu',
+      'Fourth Wing Rebecca Yarros libro edizione italiana'=>'~\bfourth[\s-]+wing\b~iu',
+      'Nintendo Switch 2'=>'~\b(?:nintendo\s+)?switch\s*2\b~iu',
+      'custodia protezione Nintendo Switch 2'=>'~\b(?:custodi\w*|cover|protezione)\b.{0,65}\b(?:switch|console)\b~iu',
+      'controller DualSense PS5 originale'=>'~\b(?:controller|dualsense|gamepad|joypad)\b~iu',
+      'album fotografico fai da te scrapbooking'=>'~\b(?:album|fotografi\w*)\b~iu',
+      'kit scrapbooking regalo creativo'=>'~\b(?:scrapbook\w*|kit.{0,30}creativ\w*)\b~iu'
+    );
+    return $patterns[(string)($spec['query']??'')]??'';
+}
+/** Avoid inserting an aside inside a quote, list item, caption or embedded player. */
+function gz183_safe_paragraph_parent($html,$offset) {
+    $prefix=substr($html,0,$offset);
+    preg_match_all('~</?([a-z][a-z0-9:-]*)\b[^>]*>~i',$prefix,$tags,PREG_SET_ORDER);
+    $depth=array();
+    foreach ($tags as $match) {
+        $name=strtolower($match[1]);
+        if (in_array($name,array('br','hr','img','input','meta','link','source','track','wbr'),true) ||
+            preg_match('~/\s*>$~',$match[0])) continue;
+        $is_close=(substr($match[0],1)==='/');
+        $depth[$name]=max(0,($depth[$name]??0)+($is_close?-1:1));
+    }
+    foreach (array('blockquote','figure','figcaption','li','a','pre','code','table',
+                   'script','style','form','button','details','summary','footer','nav') as $blocked) {
+        if (($depth[$blocked]??0)>0) return false;
+    }
+    return true;
+}
+function gz183_article_affiliate_box($specs,$inline=false) {
+    $links='';
+    foreach ($specs as $spec) $links.=gz183_link($spec);
+    if ($links==='') return '';
+    $class='gz183-auto-affiliate'.($inline?' gz183-inline-affiliate':'');
+    $title=$inline?'Il prodotto di cui parliamo':'Ti piace quello che hai letto?';
+    $intro=$inline?'Scopri una proposta pertinente su Amazon. Controlla sempre le caratteristiche.':
+        'Ecco alcuni articoli pertinenti da cercare su Amazon. Verifica sempre caratteristiche, compatibilità e disponibilità.';
+    return '<aside class="'.esc_attr($class).'" aria-label="Suggerimenti d’acquisto Amazon">'.
+        '<span class="gz183-kicker">GENZONE / TROVA IL PRODOTTO</span><h2>'.esc_html($title).'</h2>'.
+        '<p>'.esc_html($intro).'</p><div class="gz183-product-links">'.$links.'</div>'.
+        '<p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p></aside>';
+}
 function gz183_auto_box($content) {
     if (is_admin() || is_feed() || !is_singular('post') || !in_the_loop() ||
         !is_main_query() || gz183_tag()==='') return $content;
@@ -122,20 +174,41 @@ function gz183_auto_box($content) {
     // Never duplicate an existing manual affiliate product/shortcode in the article.
     if (strpos($content,'gz183-auto-affiliate')!==false ||
         stripos($content,'[gz_amazon_pick')!==false ||
-        preg_match('~href=["\\x27][^"\\x27]*https?://(?:www\\.)?amazon\\.it/~i',$content)) return $content;
+        preg_match('~href=["\x27][^"\x27]*https?://(?:www\.)?amazon\.it/~i',$content)) return $content;
     $specs=gz183_for_post($post);
     if (!$specs) return $content;
-    $links='';
-    foreach ($specs as $spec) $links.=gz183_link($spec);
-    if ($links==='') return $content;
-    $box='<aside class="gz183-auto-affiliate" aria-label="Suggerimenti d’acquisto Amazon">'.
-        '<span class="gz183-kicker">GENZONE / TROVA IL PRODOTTO</span><h2>Ti piace quello che hai letto?</h2>'.
-        '<p>Ecco alcuni articoli pertinenti da cercare su Amazon. Verifica sempre caratteristiche, compatibilità e disponibilità.</p>'.
-        '<div class="gz183-product-links">'.$links.'</div>'.
-        '<p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p></aside>';
-    return $content.$box;
+
+    // WordPress has already rendered paragraph blocks and shortcodes at priority 18.
+    // Only insert after safe <p> blocks; never rewrite article text or nest a card in embeds.
+    preg_match_all('~<p\b[^>]*>.*?</p\s*>~is',$content,$paragraphs,PREG_OFFSET_CAPTURE);
+    $positions=array();
+    $at_end=array();
+    foreach ($specs as $spec) {
+        $pattern=gz183_product_paragraph_pattern($spec);
+        $location=null;
+        if ($pattern!=='') {
+            foreach ($paragraphs[0] as $paragraph) {
+                $plain=strtolower(remove_accents(wp_strip_all_tags($paragraph[0])));
+                if (!preg_match($pattern,$plain) ||
+                    !gz183_safe_paragraph_parent($content,$paragraph[1])) continue;
+                $location=$paragraph[1]+strlen($paragraph[0]);
+                break;
+            }
+        }
+        if ($location===null) $at_end[]=$spec;
+        else $positions[$location][]=$spec;
+    }
+    // Descending offsets preserve the original paragraph locations.
+    krsort($positions,SORT_NUMERIC);
+    foreach ($positions as $position=>$offers) {
+        $content=substr_replace($content,gz183_article_affiliate_box($offers,true),(int)$position,0);
+    }
+    // For unmentioned products, show one compact grouped block directly at article end.
+    // gz18_post_extras appends sharing and related stories later (priority 120).
+    if ($at_end) $content.=gz183_article_affiliate_box($at_end,false);
+    return $content;
 }
-add_filter('the_content','gz183_auto_box',117);
+add_filter('the_content','gz183_auto_box',18);
 function gz183_widget_lookbook($html) {
     if (gz183_tag()==='') return $html;
     $sets=array(
@@ -180,6 +253,9 @@ function gz183_front_assets() {
 .gz183-auto-affiliate,.gz183-lookbook-shopping{box-sizing:border-box;color:#fff;background:linear-gradient(135deg,#241034,#451560);border:1px solid #a45bc5;border-radius:17px;padding:20px;margin:28px 0}
 .gz183-auto-affiliate h2,.gz183-lookbook-shopping h3{color:#fff!important;margin:8px 0!important;line-height:1.2!important}
 .gz183-auto-affiliate h2{font-size:1.38rem!important}
+.gz183-inline-affiliate{margin:12px 0 22px;padding:14px 16px;border-radius:13px}
+.gz183-inline-affiliate h2{font-size:1.06rem!important}
+.gz183-inline-affiliate .gz183-buy-link{min-height:88px}
 .gz183-auto-affiliate p,.gz183-lookbook-shopping p{color:#f1dffb!important;font-size:.88rem;line-height:1.5}
 .gz183-kicker{font-weight:850;letter-spacing:.085em;color:#dcff68;font-size:.74rem}
 .gz183-product-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:16px 0}

@@ -127,3 +127,15 @@ Prima di dichiarare **rilascio completato** occorrono: test GitHub verdi, backup
 - [ ] Nessuna doppia pubblicità o banner vuoto; posizione AdSense esclusivamente gestita dal provider esterno.
 - [ ] Verificare consenso cookie e privacy prima dell'erogazione di script non essenziali.
 - [ ] Eseguire audit pubblico GitHub: articoli con link Amazon tracciati, nessun link rotto, nessuna modifica ai permalink.
+
+
+## GENZONE V18.4 — Link Amazon nel corpo articolo
+
+- Mantiene l'affiliazione attiva con il tracking ID gia configurato (non viene modificato).
+- Inserisce una mini scheda Amazon **subito dopo il paragrafo** che contiene un riferimento testuale riconoscibile al prodotto specifico.
+- Quando due prodotti sono menzionati in paragrafi distinti, crea due schede separate (massimo due link per articolo); se sono nello stesso paragrafo, li raggruppa nello stesso box.
+- Se manca un riferimento sufficientemente preciso nel testo, mostra i suggerimenti rimanenti **alla fine del corpo dell'articolo**, prima del blocco di condivisione e delle notizie correlate.
+- Non inserisce box dentro citazioni, elenchi, didascalie, tabelle e player; non modifica il testo originale e non duplica link Amazon inseriti manualmente.
+- Nessuna migrazione database, riscrittura dei 33 articoli, modifica dei permalink o cambio del tema.
+- Rilascio: pacchetto WordPress interno genzone-altervista-suite-v18-4.zip dall'artefatto GENZONE-ALTERVISTA-SUITE-V18-4. La sola modifica su GitHub non aggiorna il sito: occorre sostituire la Suite da WordPress dopo backup.
+- Test post installazione: aprire un articolo Moda con due prodotti separati, uno Beauty e uno Regali, verificare il tag Amazon salvato, l'assenza di duplicati e la posizione del box prima di "Potrebbe interessarti anche".
