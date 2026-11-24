@@ -1,0 +1,35 @@
+name: GENZONE — rilascio pilota controllato (una sola storia)
+on:
+  push:
+    paths:
+      - editorial/pilot/release-single-2026-11-24.json
+permissions:
+  contents: read
+concurrency:
+  group: genzone-pilot-single-release-2026-11-24
+  cancel-in-progress: false
+jobs:
+  publish-single-verified:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica vincolo singola pubblicazione e approvazione
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('editorial/pilot/release-single-2026-11-24.json')
+          d=json.loads(p.read_text(encoding='utf8'))
+          assert d=={'slug':'samurai-jay-isobel-foto-coppia-battuta-maria-amici-26','approved_single_release':True,'site':'https://genzone.altervista.org','release_date':'2026-11-24'}, 'Unauthorized release manifest'
+          print('Authorized: one reviewed GENZONE article, exact slug only')
+          PY
+      - name: Test di sicurezza del trasporto e del dossier
+        run: |
+          python3 -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
+          python3 -m unittest discover -s tests -p 'test_genzone_publish_pilot.py' -v
+          python3 -m unittest discover -s tests -p 'test_genzone_social_embeds.py' -v
+      - name: Pubblica articolo verificato con due foto Commons e post Instagram ufficiale
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/samurai-jay-isobel-amici-26.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
