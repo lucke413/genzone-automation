@@ -14,7 +14,7 @@ Il repository genera il plugin standard **GENZONE — Suite magazine per Altervi
 - shortcode Amazon per prodotti realmente pertinenti con disclosure, **senza prezzi o sconti inventati**;
 - stile articolo con sottolineature fucsia, evidenziazioni lime, sottotitoli, grafica responsive e data relativa di pubblicazione;
 - schermata **Strumenti → GENZONE — Migrazione** per verificare il tema Popzine, l'HTTPS, gli upload e i moduli attivi;
-- schermata **Strumenti → GENZONE — Allestimento** con pulsante per creare **17 pagine** (14 pubbliche e 3 bozze legali), categorie, menu e widget senza sovrascrivere contenuti preesistenti.
+- schermata **Strumenti → GENZONE — Allestimento** con pulsante per creare **23 pagine** (20 pubbliche e 3 bozze legali), categorie, menu e widget senza sovrascrivere contenuti preesistenti.
 
 ### Pagine che l'allestimento crea
 
@@ -26,6 +26,12 @@ Il repository genera il plugin standard **GENZONE — Suite magazine per Altervi
 | Reality e talent | Amici, reality, talent e TV |
 | Creator e social | Creator e fenomeni social |
 | Musica pop | Artisti, concerti e musica |
+| TV e serie | Notizie su programmi, film e serie |
+| Trend e viral | Tendenze e fenomeni social |
+| Moda e beauty | Due categorie in un unico archivio |
+| Gaming e tech | Videogiochi e cultura digitale |
+| Cuori e consigli | Consigli originali su relazioni, confini e ghosting |
+| Community GENZONE | Sondaggi effettivi e stato dei canali social |
 | POP LOVE | Coppie, storie d'amore VIP, Love Match |
 | Quiz del giorno | Quiz interattivo |
 | Oroscopo e Love Match | Oroscopo e compatibilità ludica |
