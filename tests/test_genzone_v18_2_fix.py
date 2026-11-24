@@ -37,6 +37,21 @@ class V182Tests(unittest.TestCase):
         self.assertIn("$publish?",self.legal)
         self.assertIn("get_post_meta($page->ID,'_gz18_legal_generated'",self.legal)
         self.assertNotIn("add_action('init','gz18_legal_save')",self.legal)
+    def test_single_owner_tagged_fashion_widget_only(self):
+        lookbook=self.v.split("function gz18_lookbook() {",1)[1].split("add_shortcode('gz18_lookbook'",1)[0]
+        self.assertIn("gz18-lookbook-single",lookbook)
+        self.assertIn("apply_filters('gz18_lookbook_extra','')",lookbook)
+        self.assertNotIn("gz18-look-grid",lookbook)
+        self.assertNotIn("gz18-inspo-grid",lookbook)
+        self.assertNotIn("GENZONE / STYLE",lookbook)
+        self.assertIn("Crea la tua Moda",lookbook)
+        engine=(R/"wordpress/mu-plugins/genzone-v18-3-amazon-engine.php").read_text(encoding="utf-8")
+        shop=engine.split("function gz183_widget_lookbook(",1)[1].split("add_filter('gz18_lookbook_extra'",1)[0]
+        self.assertIn("if (gz183_tag()!=='lavocdelweb-21') return '';",shop)
+        self.assertIn("Crea la tua Moda",shop)
+        self.assertNotIn("SHOP THE LOOK",shop)
+        self.assertIn("gz183_link($spec,'gz183-look-item')",shop)
+
     def test_suite_contains_legal_wizard(self):
         self.assertIn("genzone-v18-legal-setup.php",self.suite)
         self.assertIn("genzone-v18-legal-setup.php",self.build)
