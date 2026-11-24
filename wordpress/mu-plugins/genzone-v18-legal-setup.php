@@ -1,5 +1,6 @@
 <?php
 /**
+ * Plugin Name: GENZONE Legal Setup
  * GENZONE — Guided editorial/legal-page completion.
  * Must not automatically publish policies without verified owner/provider data.
  * The site owner explicitly completes/reviews the data in WordPress.
