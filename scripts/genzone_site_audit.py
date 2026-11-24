@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 SITE="https://genzone.altervista.org"
 OUTPUT=Path("build/genzone-site-audit.json")
 UA="GENZONE-ReadOnlyQualityCheck/2.0"
+ADSENSE_PUBLISHER_ID="pub-7248850124367665"  # User-supplied AdSense URL; never an OAuth token.
 
 
 def get(url, max_bytes=1_500_000):
@@ -68,6 +69,14 @@ def inspect_article(post):
         row["v18_related_articles"]=("gz18-related" in html)
         row["v18_share_toolbar"]=("gz18-share" in html)
         row["v18_social_widget"]=("gz18-follow-widget" in html)
+        # This is a public HTML check, not access to the private Amazon account.
+        amazon_hrefs=re.findall(r'''href\s*=\s*["']([^"']+)["']''',html,re.I)
+        amazon_hrefs=[unescape(x) for x in amazon_hrefs
+                      if re.search(r"https?://(?:[a-z0-9.-]+\.)?(?:amazon\.(?:it|com|de|fr|es|co\.uk)|amzn\.to)/",x,re.I)]
+        row["public_amazon_links"]=len(amazon_hrefs)
+        row["public_amazon_links_with_tag"]=sum(1 for x in amazon_hrefs
+             if re.search(r"[?&]tag=[^&#]+",x,re.I))
+
         if not row["h1"]: row["issues"].append("H1 missing")
         if row["images_in_main"]<1: row["issues"].append("no image detected in main")
         if not row["title"]: row["issues"].append("HTML title missing")
@@ -109,6 +118,28 @@ def inspect_homepage():
     return {"status":status,"headings":headings[:90],"markers":seen,"v18":v18}
 
 
+def check_ads_txt():
+    """Probe the public endpoint; the AdSense portal status may lag its last crawl."""
+    url=SITE+"/ads.txt"
+    try:
+        status,body=get(url,500_000)
+        lines=[x.strip() for x in body.splitlines()
+               if x.strip() and not x.lstrip().startswith("#")]
+        google_lines=[x for x in lines if x.lower().startswith("google.com,")]
+        # A Google account partnered with AlterVista may use platform-specific
+        # ads.txt handling: an absent personal pub-ID is not proof of rejection.
+        return {"http_status":status,
+                "content_looks_like_ads_txt":any("," in x for x in lines),
+                "non_comment_lines":len(lines),
+                "google_seller_lines":len(google_lines),
+                "user_publisher_id_in_ads_txt":any(ADSENSE_PUBLISHER_ID in x
+                                                    for x in google_lines)}
+    except HTTPError as ex:
+        return {"http_status":ex.code,"error":"HTTP "+str(ex.code)}
+    except (URLError,OSError,RuntimeError,TimeoutError) as ex:
+        return {"error":"Not reachable from GitHub check: "+str(ex)[:140]}
+
+
 def check_pages():
     result={}
     for slug in ("chi-siamo","contatti","privacy-policy","cookie-policy","note-legali","social"):
@@ -132,6 +163,7 @@ def run():
         r=inspect_article(p);report["posts"].append(r)
         mark="PASS" if not r["issues"] else "CHECK"
         print(f"{n:03d}/{len(posts)} {mark} {r['slug']} issues={r['issues']}",flush=True)
+    report["ads_txt"]=check_ads_txt()
     report["pages"]=check_pages()
     report["homepage"]=inspect_homepage()
     for url in (SITE+"/wp-sitemap.xml",SITE+"/sitemap_index.xml"):
@@ -148,6 +180,12 @@ def run():
     print("SUMMARY:",len(report["issues"]),"articles needing inspection;",
           len(report["warnings"]),"article warnings; report:",OUTPUT,flush=True)
     print("V18 ARTICLE MARKERS:",json.dumps({key:sum(int(bool(p.get(key))) for p in report["posts"]) for key in ("v18_plugin_styles","v18_related_articles","v18_share_toolbar","v18_social_widget")},ensure_ascii=False),flush=True)
+    print("ADS.TXT STATUS:",json.dumps(report["ads_txt"],ensure_ascii=False),flush=True)
+    print("PUBLIC AMAZON AFFILIATE LINKS:",json.dumps({
+        "articles_checked":len(report["posts"]),
+        "amazon_links":sum(p.get("public_amazon_links",0) for p in report["posts"]),
+        "tagged_links":sum(p.get("public_amazon_links_with_tag",0) for p in report["posts"])
+    },ensure_ascii=False),flush=True)
     print("LEGAL PAGES:",json.dumps(report["pages"],ensure_ascii=False),flush=True)
     print("SITEMAPS:",json.dumps(report["sitemap"],ensure_ascii=False),flush=True)
     # If existing visual content differs from the detector, report it; never delete posts.
