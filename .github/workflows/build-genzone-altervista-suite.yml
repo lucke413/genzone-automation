@@ -74,6 +74,6 @@ jobs:
       - name: Scarica archivio WordPress aggiornabile (aprire lo ZIP esterno)
         uses: actions/upload-artifact@v4
         with:
-          name: GENZONE-ALTERVISTA-SUITE-V18
+          name: GENZONE-ALTERVISTA-SUITE-V18-1
           path: build/genzone-altervista-suite-v18-1.zip
           retention-days: 30
