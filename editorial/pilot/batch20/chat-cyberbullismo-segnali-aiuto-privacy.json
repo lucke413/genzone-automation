@@ -1,0 +1,104 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "chat-cyberbullismo-segnali-aiuto-privacy",
+  "category_slug": "amore-vita",
+  "title": "Quando una chat diventa pesante: riconoscere il cyberbullismo e chiedere aiuto",
+  "excerpt": "Messaggi offensivi, gruppi che escludono e foto condivise senza permesso: una guida pratica per proteggersi in chat e sui social, con indicazioni UNICEF e AGCOM.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "UNICEF Italia — 10 mosse per fermare i cyberbulli",
+      "url": "https://www.unicef.it/media/10-mosse-per-fermare-i-cyber-bulli/"
+    },
+    {
+      "name": "AGCOM — Safer Internet Day, tutela dei minori e cyberbullismo",
+      "url": "https://www.agcom.it/comunicato-stampa-13"
+    },
+    {
+      "name": "AGCOM — osservatorio comunicazioni 2026",
+      "url": "https://www.agcom.it/comunicazione/comunicati-stampa/osservatorio-sulle-comunicazioni-n-3-2026"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "**Una battuta in chat può far ridere, ma quando le offese si ripetono non è più un gioco.** Messaggi insistenti, prese in giro pubbliche, screenshot condivisi senza permesso e gruppi creati per escludere una persona possono diventare forme di prevaricazione online. Per riconoscerle non basta chiedersi se chi scrive stesse scherzando: conta anche l'effetto su chi riceve quei messaggi e se il comportamento continua nonostante il disagio espresso. È un problema che riguarda amicizie, relazioni e ambienti scolastici."
+    },
+    {
+      "type": "paragraph",
+      "text": "UNICEF Italia ha pubblicato indicazioni concrete per difendersi dai cyberbulli, mentre l'Autorità per le garanzie nelle comunicazioni richiama l'importanza della protezione dei minori online. Le guide ufficiali non suggeriscono di rispondere a un insulto con un altro insulto. Invitano piuttosto a usare gli strumenti di segnalazione e le impostazioni di privacy, a conservare le prove utili e a coinvolgere persone di fiducia. La sicurezza è più importante del desiderio di avere l'ultima parola."
+    },
+    {
+      "type": "h2",
+      "text": "Qual è la differenza tra un litigio e un attacco ripetuto?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un disaccordo fra amici può essere spiacevole, ma non tutti i litigi sono cyberbullismo. Un elemento da osservare è la ripetizione o la volontà di umiliare qualcuno davanti agli altri. Se una persona viene bersagliata da messaggi denigratori, account falsi o condivisioni malevole, occorre riconoscere che la situazione potrebbe richiedere l'intervento di adulti e servizi competenti. Non serve decidere da soli una definizione giuridica per chiedere aiuto: sentirsi minacciati o perseguitati è già una ragione per parlarne."
+    },
+    {
+      "type": "h2",
+      "text": "Tre azioni utili: documentare, bloccare, segnalare"
+    },
+    {
+      "type": "paragraph",
+      "text": "La prima cosa è evitare di reagire di impulso. Quando è sicuro farlo, conserva screenshot, date e nomi dei profili coinvolti, senza ridiffondere materiale umiliante. Utilizza poi i comandi di blocco e segnalazione del social o dell'app di messaggistica. Infine racconta quello che accade a un adulto, un insegnante, una persona fidata o a un servizio di ascolto. In presenza di minacce immediate o pericolo concreto, contatta subito i servizi di emergenza appropriati, senza aspettare la risposta di una piattaforma."
+    },
+    {
+      "type": "h2",
+      "text": "Se succede a un amico, non stare a guardare"
+    },
+    {
+      "type": "paragraph",
+      "text": "A volte chi assiste a una situazione del genere teme di diventare a sua volta un bersaglio. Una strategia possibile è offrire supporto in privato a chi sta subendo le offese, evitando di mettere 'mi piace' a commenti umilianti o inoltrare screenshot. Puoi anche chiedere a un adulto di fiducia come intervenire. UNICEF invita a sostenere chi è in difficoltà e a usare gli strumenti per segnalare i contenuti dannosi, ricordando che la responsabilità di fermare un abuso non ricade sulla vittima."
+    },
+    {
+      "type": "h2",
+      "text": "Privacy: chi può scriverti e chi vede ciò che pubblichi"
+    },
+    {
+      "type": "paragraph",
+      "text": "Controlla le impostazioni del tuo account: chi può inviarti messaggi, commentare e visualizzare i contenuti? Rendere un profilo meno esposto non elimina tutti i rischi, ma può limitare contatti indesiderati. Prima di condividere una foto di un'altra persona, chiedi il permesso. Anche negli scambi tra amici, non dare per scontato che ciò che arriva in una chat privata possa essere ripubblicato. Le foto presenti in questo articolo mostrano semplici smartphone reali, non messaggi privati né persone coinvolte in casi di bullismo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Le relazioni digitali possono essere un luogo positivo quando c'è rispetto. Se una conversazione diventa fonte di paura, disagio o controllo continuo, hai il diritto di interromperla e cercare supporto. Non occorre affrontare tutto da soli, e non è necessario ottenere l'approvazione di chi sta facendo del male. ==La cosa più importante da ricordare è che chiedere aiuto non significa perdere una discussione, ma proteggere la propria sicurezza.=="
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Hand holding Smartphone.jpg",
+      "credit": "Mictlancihuatl",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Una mano tiene uno smartphone, fotografia illustrativa reale",
+      "filename": "chat-sicurezza-smartphone-in-mano.jpg"
+    },
+    {
+      "commons_title": "File:Hand holding smartphone with blank white screen.jpg",
+      "credit": "Santeri Viinamäki",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Uno smartphone con schermo bianco fotografato dal vero, senza messaggi privati",
+      "filename": "chat-privacy-telefono-schermo-bianco.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Quale guida sulla sicurezza nelle chat ti sarebbe più utile?",
+    "options": [
+      "Come bloccare e segnalare",
+      "Come proteggere la privacy",
+      "Come aiutare un amico",
+      "Come riconoscere i segnali"
+    ]
+  }
+}
