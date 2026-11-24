@@ -1,0 +1,177 @@
+<?php
+/**
+ * GENZONE Secure Bridge: signed Commons media ingest + publication of fully
+ * approved stories. This file is not a standalone WordPress plugin.
+ */
+if (!defined('ABSPATH')) { exit; }
+
+/** Only canonical Commons file URLs, never an arbitrary host or download URL. */
+function gzbr_commons_source($src) {
+    if (!is_string($src) || strlen($src) > 500) return false;
+    $url = wp_parse_url($src);
+    if (!is_array($url) || ($url['scheme'] ?? '') !== 'https' ||
+        ($url['host'] ?? '') !== 'commons.wikimedia.org' ||
+        isset($url['user']) || isset($url['pass']) || isset($url['port']) ||
+        isset($url['query']) || isset($url['fragment'])) return false;
+    $path = rawurldecode((string)($url['path'] ?? ''));
+    return preg_match('~^/wiki/File:[A-Za-z0-9À-ÿ _().,\x27%-]{5,240}\.(?:jpg|jpeg)$~uiD', $path) === 1;
+}
+
+function gzbr_commons_upload(WP_REST_Request $request) {
+    if (!gzbr_allowed_site()) return new WP_Error('gzbr_site','Sito non valido.',array('status'=>403));
+    $p = $request->get_json_params();
+    if (!is_array($p) || ($p['rights_verified'] ?? null) !== true ||
+        ($p['exact_subject_verified'] ?? null) !== true ||
+        !gzbr_commons_source($p['source_page'] ?? null)) {
+        return new WP_Error('gzbr_photo_rights','Fonte o verifiche foto mancanti.',array('status'=>400));
+    }
+    $allow = array(
+        'CC BY-SA 4.0' => 'https://creativecommons.org/licenses/by-sa/4.0/',
+        'CC BY 4.0' => 'https://creativecommons.org/licenses/by/4.0/'
+    );
+    $license = $p['license'] ?? '';
+    if (!is_string($license) || !isset($allow[$license]) ||
+        ($p['license_url'] ?? '') !== $allow[$license]) {
+        return new WP_Error('gzbr_photo_license','Licenza non ammessa.',array('status'=>400));
+    }
+    foreach (array('credit','alt','filename','content_base64') as $key) {
+        if (!isset($p[$key]) || !is_string($p[$key]) || trim($p[$key]) === '') {
+            return new WP_Error('gzbr_photo_required','Dati foto mancanti.',array('status'=>400));
+        }
+    }
+    if (strlen($p['credit']) > 160 || strlen($p['alt']) < 8 || strlen($p['alt']) > 200 ||
+        !preg_match('/^[a-z0-9][a-z0-9-]{5,135}\.jpg$/D', $p['filename']) ||
+        strlen($p['content_base64']) > 3800000) {
+        return new WP_Error('gzbr_photo_invalid','Dati foto non validi.',array('status'=>400));
+    }
+    $source = $p['source_page'];
+    $existing = get_posts(array('post_type'=>'attachment','post_status'=>'inherit',
+        'posts_per_page'=>2,'meta_key'=>'_gzbr_commons_source','meta_value'=>$source,
+        'fields'=>'ids','suppress_filters'=>true));
+    if ($existing) {
+        $id = (int)$existing[0];
+        if (wp_attachment_is_image($id)) {
+            return rest_ensure_response(array('media_id'=>$id,'status'=>'existing','source_page'=>$source));
+        }
+    }
+    $image = base64_decode($p['content_base64'], true);
+    if ($image === false || strlen($image) < 20000 || strlen($image) > 2800000) {
+        return new WP_Error('gzbr_photo_size','File foto non valido o troppo grande.',array('status'=>400));
+    }
+    $info = @getimagesizefromstring($image);
+    if (!is_array($info) || ($info['mime'] ?? '') !== 'image/jpeg' ||
+        ($info[0] ?? 0) < 600 || ($info[1] ?? 0) < 450 ||
+        ($info[0] ?? 99999) > 4000 || ($info[1] ?? 99999) > 4000) {
+        return new WP_Error('gzbr_photo_type','Servono JPG reali, da 600px e dimensioni sicure.',array('status'=>400));
+    }
+    $uploaded = wp_upload_bits($p['filename'], null, $image);
+    if (!is_array($uploaded) || !empty($uploaded['error']) || empty($uploaded['file'])) {
+        return new WP_Error('gzbr_upload_failed','Impossibile salvare foto su WordPress.',array('status'=>500));
+    }
+    $attachment_id = wp_insert_attachment(array(
+        'post_mime_type'=>'image/jpeg',
+        'post_title'=>sanitize_text_field($p['alt']),
+        'post_content'=>'',
+        'post_excerpt'=>'',
+        'post_status'=>'inherit',
+    ), $uploaded['file'], 0, true);
+    if (is_wp_error($attachment_id) || !is_int($attachment_id) || $attachment_id < 1) {
+        @unlink($uploaded['file']);
+        return new WP_Error('gzbr_attachment_failed','Impossibile registrare allegato.',array('status'=>500));
+    }
+    require_once ABSPATH.'wp-admin/includes/image.php';
+    $metadata = wp_generate_attachment_metadata($attachment_id, $uploaded['file']);
+    if (is_array($metadata)) wp_update_attachment_metadata($attachment_id, $metadata);
+    update_post_meta($attachment_id,'_gzbr_commons_source',esc_url_raw($source));
+    update_post_meta($attachment_id,'_gzbr_commons_credit',sanitize_text_field($p['credit']));
+    update_post_meta($attachment_id,'_gzbr_commons_license',sanitize_text_field($license));
+    update_post_meta($attachment_id,'_gzbr_commons_license_url',esc_url_raw($p['license_url']));
+    update_post_meta($attachment_id,'_gzbr_media_verified','yes');
+    update_post_meta($attachment_id,'_wp_attachment_image_alt',sanitize_text_field($p['alt']));
+    return new WP_REST_Response(array('media_id'=>$attachment_id,'status'=>'created','source_page'=>$source),201);
+}
+
+function gzbr_attribution($data) {
+    $source = (string)$data['source_page'];
+    $license = (string)$data['license'];
+    $license_url = (string)($data['license_url'] ?? '');
+    if (!gzbr_commons_source($source) || !in_array($license, array('CC BY-SA 4.0','CC BY 4.0'),true)) return '';
+    $required = $license === 'CC BY-SA 4.0' ?
+       'https://creativecommons.org/licenses/by-sa/4.0/' :
+       'https://creativecommons.org/licenses/by/4.0/';
+    if ($license_url !== $required) return '';
+    return '<a href="'.esc_url($source).'" rel="license external noopener" target="_blank">'.
+      esc_html($data['credit']).'</a> · <a href="'.esc_url($license_url).
+      '" rel="license external noopener" target="_blank">'.esc_html($license).'</a>';
+}
+
+function gzbr_publish_approved(WP_REST_Request $request) {
+    $p = $request->get_json_params();
+    if (!is_array($p) || ($p['publication_authorized'] ?? false) !== true) {
+        return new WP_Error('gzbr_no_publish_approval','Autorizzazione pubblicazione mancante.',array('status'=>400));
+    }
+    $cover = $p['cover'] ?? null;
+    $inside = $p['inside_photo'] ?? null;
+    if (!is_array($cover) || !is_array($inside) ||
+        !gzbr_attribution($cover) || !gzbr_attribution($inside)) {
+        return new WP_Error('gzbr_credits','Crediti fotografici e licenze mancanti.',array('status'=>400));
+    }
+    foreach (array($cover,$inside) as $photo) {
+        if (!gzbr_commons_source($photo['source_page'] ?? '')) {
+            return new WP_Error('gzbr_source','Origine foto non ammessa.',array('status'=>400));
+        }
+        $id=$photo['media_id'] ?? 0;
+        if (!is_int($id) || get_post_meta($id,'_gzbr_commons_source',true) !== $photo['source_page'] ||
+            get_post_meta($id,'_gzbr_media_verified',true) !== 'yes' ||
+            get_post_meta($id,'_gzbr_commons_license',true) !== $photo['license']) {
+            return new WP_Error('gzbr_media_mismatch','Foto non presente tra le immagini Commons approvate.',array('status'=>400));
+        }
+    }
+    // Existing validator performs fact-source, original copy, body length,
+    // photo existence and duplicate checks. It can ONLY create a draft.
+    $created = gzbr_create_draft($request);
+    if (is_wp_error($created)) return $created;
+    if (!($created instanceof WP_REST_Response)) {
+        return new WP_Error('gzbr_draft','Bozza non verificabile.',array('status'=>500));
+    }
+    $d = $created->get_data();
+    $id = (int)($d['id'] ?? 0);
+    if ($id < 1 || get_post_status($id) !== 'draft') {
+        return new WP_Error('gzbr_draft','Bozza non creata.',array('status'=>500));
+    }
+    $credits = '<section class="gzbr-photo-credits"><h2>Crediti fotografici</h2><p>'.
+      'Copertina: '.gzbr_attribution($cover).' · Foto adattata alle dimensioni web. '.
+      'Foto interna: '.gzbr_attribution($inside).' · Foto adattata alle dimensioni web.</p></section>';
+    $post = get_post($id);
+    if (!$post) {
+        return new WP_Error('gzbr_post','Articolo non disponibile.',array('status'=>500));
+    }
+    wp_update_post(array('ID'=>$id,'post_content'=>$post->post_content.$credits));
+    // Optional category slug must refer to a category already present;
+    // never create categories through an authenticated write endpoint.
+    $slug = isset($p['category_slug']) && is_string($p['category_slug']) ? $p['category_slug'] : '';
+    if ($slug && preg_match('/^[a-z0-9-]{3,50}$/D',$slug)) {
+        $cat = get_category_by_slug($slug);
+        if ($cat) wp_set_post_categories($id,array((int)$cat->term_id));
+    }
+    $published=wp_update_post(array('ID'=>$id,'post_status'=>'publish'),true);
+    if (is_wp_error($published) || get_post_status($id)!=='publish' ||
+        !has_post_thumbnail($id)) {
+        wp_update_post(array('ID'=>$id,'post_status'=>'draft'));
+        return new WP_Error('gzbr_publish_failed','Pubblicazione non confermata: articolo lasciato in bozza.',array('status'=>500));
+    }
+    update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
+    return new WP_REST_Response(array('id'=>$id,'status'=>'publish',
+        'slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id)),201);
+}
+
+add_action('rest_api_init',static function(){
+    register_rest_route('genzone-bridge/v1','/upload-commons-photo',array(
+        'methods'=>'POST','permission_callback'=>'gzbr_validate_signature',
+        'callback'=>'gzbr_commons_upload',
+    ));
+    register_rest_route('genzone-bridge/v1','/publish-approved',array(
+        'methods'=>'POST','permission_callback'=>'gzbr_validate_signature',
+        'callback'=>'gzbr_publish_approved',
+    ));
+});
