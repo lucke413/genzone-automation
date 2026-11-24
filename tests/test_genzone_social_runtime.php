@@ -46,4 +46,9 @@ insist(strpos($hero,'data-gz-id="DgC3NffiKGN"')!==false,'Hero lacks exact Instag
 insist(strpos($hero,'archive.jpg')===false,'Archive photo was not replaced in article hero');
 insist(gzbr_exact_story_social_hero('<img src="unrelated.jpg">',62)==='<img src="unrelated.jpg">','Other articles modified');
 insist(gzbr_social_from_signed_meta($html)===$html,'Double Instagram embed after hero rendering');
+$oldNote='<h2>Le immagini di questo articolo</h2><p>Le fotografie presenti in questa pagina ritraggono Samurai Jay durante il Festival di Sanremo 2026, alcuni mesi prima. <strong>Non sono immagini di Samurai Jay insieme a Isobel</strong>.</p>';
+$updatedNote=gzbr_pilot_media_explanation($oldNote);
+insist(strpos($updatedNote,'Le fotografie presenti in questa pagina')===false,'Outdated explanation not replaced');
+insist(strpos($updatedNote,'Le immagini autentiche della coppia')!==false,'Original couple photography explanation missing');
+insist(strpos($updatedNote,'Foto originali e immagini di repertorio')!==false,'Editorial section title not updated');
 echo "GENZONE Instagram and TikTok official renderer runtime: PASS\n";
