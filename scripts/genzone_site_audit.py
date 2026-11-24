@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from html import unescape
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -74,6 +75,30 @@ def inspect_article(post):
     return row
 
 
+def inspect_homepage():
+    """Read-only layout inventory used to guard against duplicate widgets."""
+    status,html=get(SITE+"/",2_000_000)
+    headings=[]
+    pattern=r"<h([1-6])\\b[^>]*>(.*?)</h\\1>"
+    for m in re.finditer(pattern,html,re.I|re.S):
+        title=unescape(re.sub(r"<[^>]*>"," ",m.group(2)))
+        title=" ".join(title.split())
+        if title:
+            headings.append({"level":int(m.group(1)),"title":title[:110]})
+    seen={}
+    for needle in ("SEGUICI","EXTRA POP","CREA LA TUA MODA","ANCORA UN PO","ULTIME NOTIZIE"):
+        matches=list(re.finditer(re.escape(needle),html,re.I))
+        hits=[]
+        for match in matches[:4]:
+            snippet=html[max(0,match.start()-650):match.start()]
+            tag_matches=list(re.finditer(r"<(?:div|aside|section|nav|header)\\b[^>]{0,500}>",snippet,re.I))
+            hits.append(tag_matches[-1].group(0)[:210] if tag_matches else "")
+        seen[needle]={"count":len(matches),"nearby_tag":hits}
+    print("HOME STRUCTURE HEADINGS:",json.dumps(headings[:65],ensure_ascii=False),flush=True)
+    print("HOME STRUCTURE MARKERS:",json.dumps(seen,ensure_ascii=False),flush=True)
+    return {"status":status,"headings":headings[:90],"markers":seen}
+
+
 def check_pages():
     result={}
     for slug in ("chi-siamo","contatti","privacy-policy","cookie-policy","note-legali","social"):
@@ -98,6 +123,7 @@ def run():
         mark="PASS" if not r["issues"] else "CHECK"
         print(f"{n:03d}/{len(posts)} {mark} {r['slug']} issues={r['issues']}",flush=True)
     report["pages"]=check_pages()
+    report["homepage"]=inspect_homepage()
     for url in (SITE+"/wp-sitemap.xml",SITE+"/sitemap_index.xml"):
         try:
             status,body=get(url,500_000)
