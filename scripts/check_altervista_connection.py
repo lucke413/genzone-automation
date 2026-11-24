@@ -112,6 +112,26 @@ def main():
             errors.append(str(e))
     if selected is None:
         raise RuntimeError("All REST routes failed: " + " | ".join(errors))
+    # Read public articles without authenticating. Never treat pages, drafts,
+    # or a workflow artifact as published WordPress articles.
+    recent = get_json("/wp-json/wp/v2/posts?per_page=20&_fields=id,slug,link,date,featured_media,title")
+    if not isinstance(recent, list):
+        raise RuntimeError("Public article listing is not an array")
+    with_media = sum(1 for item in recent if isinstance(item, dict) and
+                     isinstance(item.get("featured_media"), int) and item["featured_media"] > 0)
+    print("PUBLISHED WORDPRESS POSTS (latest batch):", len(recent))
+    print("LATEST POSTS WITH FEATURED IMAGE:", with_media)
+    for item in recent[:20]:
+        if isinstance(item, dict):
+            title = item.get("title", {})
+            plain = title.get("rendered", "") if isinstance(title, dict) else ""
+            if isinstance(plain, str):
+                import html
+                plain = html.unescape(re.sub(r"<[^>]+>", "", plain))
+                plain = re.sub(r"[\\r\\n]+", " ", plain)[:95]
+            url = item.get("link", "")
+            if isinstance(url, str) and url.startswith(ROOT):
+                print("POST:", item.get("id"), plain, url)
     username = os.getenv("WP_USERNAME", "").strip()
     password = os.getenv("WP_APP_PASSWORD", "")
     if not username and not password:
