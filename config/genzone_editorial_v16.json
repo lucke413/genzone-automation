@@ -95,21 +95,36 @@
     "never_fabricate_video_audio_or_price": true
   },
   "publication": {
-    "workflow": "review_then_localwp_publish",
+    "workflow": "review_then_signed_bridge_scheduled",
     "start_empty_after_confirmed_reset": true,
     "do_not_publish_if_required_media_missing": true,
     "retain_archive_after_relaunch": true,
-    "daily_max": 6,
-    "ready_before_publish": true
+    "daily_max": 15,
+    "ready_before_publish": true,
+    "daily_slots_rome": [
+      "09:30",
+      "10:15",
+      "11:00",
+      "11:45",
+      "12:30",
+      "13:15",
+      "14:00",
+      "14:45",
+      "15:30",
+      "16:15",
+      "17:30",
+      "18:30",
+      "19:30",
+      "20:30",
+      "21:30"
+    ]
   },
   "rubrics": [
     "Quiz",
     "POP LOVE",
     "POP BATTLE",
     "Oroscopo",
-    "Love Match",
-    "Poster periodici",
-    "Compleanni"
+    "Love Match"
   ],
   "ads": {
     "show_only_approved_provider": true,
