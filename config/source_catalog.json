@@ -409,12 +409,281 @@
     "rules": [
       "Mai un Reel generico sotto una notizia su persone diverse",
       "Il video o post pubblico deve essere quello esatto e avere URL stabile di singolo contenuto, non profilo",
-      "Inserire un embed ufficiale click-to-load in corpo dopo paragrafo rilevante, non link fittizio",
+      "Incorporare automaticamente il singolo post ufficiale verificato dentro l'articolo quando consentito e dopo gli eventuali consensi cookie richiesti; il link è solo fallback",
       "Se non incorporabile, segnalare che la piattaforma non consente player; il link è solo fallback, non conta come media verificato",
       "Ricerca tramite le fonti nel catalogo: una fonte solo manuale non è un RSS attivo",
       "Fotografie ritraggono il soggetto reale e richiedono autorizzazione/licenza, con alt e credit",
       "Rileggere e verificare la notizia al momento della pubblicazione",
-      "Non riutilizzare immagini di altre testate senza licenza"
+      "Non riutilizzare immagini di altre testate senza licenza",
+      "Nessuna didascalia fotografica visibile, né sotto cover né sotto immagini interne; mantenere autore/licenza in icona info espandibile",
+      "Ogni articolo del nuovo lotto: domanda di sondaggio specifica, 2-4 opzioni non manipolative, risultati conteggiati dal server, mai voti inventati",
+      "Non pubblicare un numero predefinito di notizie se mancano immagini pertinenti autorizzate, fonti primarie o video social esatti verificati"
     ]
+  },
+  "broad_editorial_source_radar_20261124": [
+    {
+      "site": "https://mediasetinfinity.mediaset.it/",
+      "role": "official_broadcaster",
+      "topics": [
+        "People & Gossip",
+        "Cinema & TV"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.raiplay.it/",
+      "role": "official_broadcaster",
+      "topics": [
+        "Cinema & TV",
+        "Musica"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.sorrisi.com/",
+      "role": "secondary_media",
+      "topics": [
+        "Cinema & TV",
+        "People & Gossip"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.webboh.it/",
+      "role": "secondary_pop",
+      "topics": [
+        "Trend & Viral",
+        "People & Gossip",
+        "Quiz & Curiosità"
+      ],
+      "access": "existing_feed_metadata_only"
+    },
+    {
+      "site": "https://www.biccy.it/",
+      "role": "secondary_pop",
+      "topics": [
+        "People & Gossip",
+        "Cinema & TV"
+      ],
+      "access": "existing_feed_metadata_only"
+    },
+    {
+      "site": "https://www.isaechia.it/",
+      "role": "secondary_pop",
+      "topics": [
+        "People & Gossip",
+        "Cinema & TV"
+      ],
+      "access": "existing_feed_metadata_only"
+    },
+    {
+      "site": "https://www.fanpage.it/spettacolo/",
+      "role": "secondary_media",
+      "topics": [
+        "People & Gossip",
+        "Cinema & TV"
+      ],
+      "access": "existing_feed_metadata_only"
+    },
+    {
+      "site": "https://www.vogue.it/",
+      "role": "secondary_fashion",
+      "topics": [
+        "Moda",
+        "Beauty",
+        "Lifestyle"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://newsroom.pinterest.com/",
+      "role": "primary_platform",
+      "topics": [
+        "Moda",
+        "Beauty",
+        "Lifestyle"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.grazia.it/",
+      "role": "secondary_media",
+      "topics": [
+        "Beauty",
+        "Moda",
+        "Lifestyle"
+      ],
+      "access": "existing_feed_metadata_only"
+    },
+    {
+      "site": "https://www.elle.com/it/",
+      "role": "secondary_media",
+      "topics": [
+        "Beauty",
+        "Moda",
+        "Lifestyle"
+      ],
+      "access": "existing_feed_metadata_only"
+    },
+    {
+      "site": "https://www.cosmopolitan.com/it/",
+      "role": "secondary_media",
+      "topics": [
+        "Amore & Vita",
+        "Beauty",
+        "Lifestyle"
+      ],
+      "access": "existing_feed_metadata_only"
+    },
+    {
+      "site": "https://about.netflix.com/it/",
+      "role": "primary_streaming",
+      "topics": [
+        "Cinema & TV",
+        "Musica"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.disneyplus.com/it-it",
+      "role": "primary_streaming",
+      "topics": [
+        "Cinema & TV"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.universalmusic.it/popular-music/news/",
+      "role": "primary_record_label",
+      "topics": [
+        "Musica"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://newsroom.spotify.com/",
+      "role": "primary_music_platform",
+      "topics": [
+        "Musica",
+        "Trend & Viral"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.rockol.it/",
+      "role": "secondary_music",
+      "topics": [
+        "Musica"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://billboard.it/",
+      "role": "secondary_music",
+      "topics": [
+        "Musica",
+        "Trend & Viral"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.rollingstone.it/",
+      "role": "secondary_culture",
+      "topics": [
+        "Musica",
+        "Cinema & TV"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://newsroom.tiktok.com/",
+      "role": "primary_social_platform",
+      "topics": [
+        "Trend & Viral",
+        "Manga & Libri",
+        "Game & Tech"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.instagram.com/",
+      "role": "primary_social_account_specific_post_only",
+      "topics": [
+        "People & Gossip",
+        "Trend & Viral"
+      ],
+      "access": "specific_post_manual_review_not_feed"
+    },
+    {
+      "site": "https://www.tiktok.com/",
+      "role": "primary_social_account_specific_video_only",
+      "topics": [
+        "People & Gossip",
+        "Trend & Viral"
+      ],
+      "access": "specific_video_manual_review_not_feed"
+    },
+    {
+      "site": "https://blog.it.playstation.com/",
+      "role": "primary_gaming",
+      "topics": [
+        "Game & Tech"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.nintendo.com/it-it/Notizie/",
+      "role": "primary_gaming",
+      "topics": [
+        "Game & Tech"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://thegameawards.com/",
+      "role": "primary_gaming_awards",
+      "topics": [
+        "Game & Tech",
+        "Quiz & Curiosità"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.animeclick.it/",
+      "role": "secondary_manga",
+      "topics": [
+        "Manga & Libri"
+      ],
+      "access": "existing_feed_metadata_only"
+    },
+    {
+      "site": "https://www.unicef.it/",
+      "role": "primary_youth_wellbeing",
+      "topics": [
+        "Amore & Vita"
+      ],
+      "access": "manual_rss_unverified"
+    },
+    {
+      "site": "https://www.focus.it/",
+      "role": "secondary_science",
+      "topics": [
+        "Quiz & Curiosità",
+        "Lifestyle"
+      ],
+      "access": "existing_feed_metadata_only"
+    }
+  ],
+  "batch20_release_policy": {
+    "target": 20,
+    "unique_categories_minimum": 9,
+    "news_age_hours_target": 96,
+    "media_requirement": "two genuine subject-matched photos with reusable rights or editorially verified genuine original social embed as approved by publishing gate",
+    "official_social_video": "exact official TikTok or Instagram single post, not generic video or profile",
+    "poll": "one story-specific real vote-backed poll",
+    "photo_caption": "never_visible",
+    "attribution": "compact_license_information",
+    "publication": "only after all checks, never claim published from GitHub commit alone",
+    "privacy": "third_party_embeds_need_site_cookie_consent_configuration"
   }
 }
