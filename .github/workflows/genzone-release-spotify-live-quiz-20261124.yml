@@ -1,0 +1,32 @@
+name: GENZONE - Spotify TikTok LIVE e quiz biglietti
+on:
+  push:
+    paths:
+      - editorial/pilot/spotify-wrapped-2026-preparazione.json
+      - editorial/pilot/tiktok-live-fest-2026-creator.json
+      - editorial/pilot/biglietti-concerti-sicurezza-quiz-2026.json
+      - .github/workflows/genzone-release-spotify-live-quiz-20261124.yml
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify signed HMAC transport and controls
+        run: python3 -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
+      - name: Publish spotify-wrapped-2026-preparazione once
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/spotify-wrapped-2026-preparazione.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
+      - name: Publish tiktok-live-fest-2026-creator once
+        if: always()
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/tiktok-live-fest-2026-creator.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
+      - name: Publish biglietti-concerti-sicurezza-quiz-2026 once
+        if: always()
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/biglietti-concerti-sicurezza-quiz-2026.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
