@@ -1,0 +1,749 @@
+{
+  "site": "https://genzone.altervista.org",
+  "created_at": "2026-11-24",
+  "batch_target": 20,
+  "policy": "Originali, veri, varie categorie; no visible captions, no arbitrary source images, social exact URL and verified TikTok/Instagram video, poll real votes; news age verified on publish; stories from primary sources require independent corroboration as appropriate",
+  "status": "editorial_research_not_publishable",
+  "candidates": [
+    {
+      "ordinal": 1,
+      "provisional_title": "Amici 26, i momenti della puntata del 22 novembre: cosa è accaduto",
+      "category_slug": "cinema-tv",
+      "subject": "Amici 26",
+      "primary_source": "https://www.tgcom24.mediaset.it/televisione/amici/26/amici-26-cosa-e-successo-22-novembre_119329088-202602k.shtml",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale momento di Amici vuoi vedere approfondito?",
+        "options": [
+          "Esibizioni",
+          "Prove e backstage",
+          "Rapporti fra i protagonisti"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 2,
+      "provisional_title": "Grande Fratello Vip 9, i verdetti della puntata del 23 novembre",
+      "category_slug": "people-gossip",
+      "subject": "GF Vip 9",
+      "primary_source": "https://mediasetinfinity.mediaset.it/news/mediasetinfinity/grandefratellovip/grande-fratello-vip-9-chi-e-eliminato-23-novembre_SE000000000024_t7aMPVhE1bobKPw0nSXjpjt",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Cosa segui di più nel Grande Fratello?",
+        "options": [
+          "Televoti",
+          "Dinamiche di gruppo",
+          "Sorprese in diretta"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 3,
+      "provisional_title": "Grande Fratello Vip 9, Federica Morello è la quarta finalista",
+      "category_slug": "people-gossip",
+      "subject": "GF Vip 9",
+      "primary_source": "https://mediasetinfinity.mediaset.it/news/mediasetinfinity/grandefratellovip/grande-fratello-vip-9-chi-e-quarto-finalista-federica-morello_SE000000000024_tQRNoEcSQdKxuElyTwFoUu",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale fase del reality ti coinvolge di più?",
+        "options": [
+          "Finale",
+          "Eliminazioni",
+          "Momenti inaspettati"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 4,
+      "provisional_title": "Demet Özdemir a Roma: le fotografie e il racconto a Verissimo",
+      "category_slug": "people-gossip",
+      "subject": "Demet Özdemir",
+      "primary_source": "https://mediasetinfinity.mediaset.it/news/mediasetinfinity/verissimo/demet-ozdemir-italia-foto-roma_SE000000000023_t5gUhSctVqQTFDQCNCdydt7",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale contenuto su Demet vorresti leggere?",
+        "options": [
+          "Interviste",
+          "Moda e look",
+          "Nuovi progetti"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 5,
+      "provisional_title": "The Label: Christian De Sica e Claudio Santamaria nella nuova serie Netflix",
+      "category_slug": "cinema-tv",
+      "subject": "The Label",
+      "primary_source": "https://about.netflix.com/it/news/the-label-the-new-series-starring-christian-de-sica-and-claudio-santamaria-coming-soon-to-netflix",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Cosa ti incuriosisce di questa serie?",
+        "options": [
+          "Cast",
+          "Musica e industria discografica",
+          "Trama"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 6,
+      "provisional_title": "Il Capo Perfetto con Luca Zingaretti: cosa annuncia Netflix",
+      "category_slug": "cinema-tv",
+      "subject": "Il Capo Perfetto",
+      "primary_source": "https://about.netflix.com/it/news/the-official-trailer-of-the-good-boss-the-new-series-starring-luca-zingaretti-on-netflix-on-december-2nd",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Cosa conta di più per scegliere una nuova serie?",
+        "options": [
+          "Cast",
+          "Trailer",
+          "Genere"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 7,
+      "provisional_title": "Campioni con Alessandro Gassmann: trailer e data Netflix",
+      "category_slug": "cinema-tv",
+      "subject": "Campioni",
+      "primary_source": "https://about.netflix.com/it/news/the-champs-or-now-available-the-trailer-and-key-art-for-the-new-film-starring-alessandro-gassmann-and-anna-ferzetti-coming-only-on-netflix-on-december-15",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Cosa ti attira di più nei film sportivi?",
+        "options": [
+          "Storie umane",
+          "Competizioni",
+          "Attori"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 8,
+      "provisional_title": "Spotify Wrapped 2026: come prepararsi alla propria retrospettiva musicale",
+      "category_slug": "musica",
+      "subject": "Spotify Wrapped",
+      "primary_source": "https://newsroom.spotify.com/2026-11-05/spotify-wrapped-ready/",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale dato vorresti vedere nel tuo Wrapped?",
+        "options": [
+          "Artista dell'anno",
+          "Canzone più ascoltata",
+          "Minuti di musica"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 9,
+      "provisional_title": "Olivia Rodrigo lancia un brano di Natale: il nuovo singolo secondo l'etichetta",
+      "category_slug": "musica",
+      "subject": "Olivia Rodrigo",
+      "primary_source": "https://www.universalmusic.it/popular-music/news/",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale novità musicale ascolti per prima?",
+        "options": [
+          "Singoli pop",
+          "Album completi",
+          "Brani natalizi"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 10,
+      "provisional_title": "Cesare Cremonini e AMATEUR: l'album nella classifica della settimana",
+      "category_slug": "musica",
+      "subject": "Cesare Cremonini",
+      "primary_source": "https://www.universalmusic.it/popular-music/news/",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Come scopri una nuova canzone?",
+        "options": [
+          "Playlist",
+          "Live e concerti",
+          "Amici e social"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 11,
+      "provisional_title": "TikTok Discovery 2026: che cosa cercano davvero i giovani",
+      "category_slug": "trend-viral",
+      "subject": "TikTok Discovery",
+      "primary_source": "https://newsroom.tiktok.com/discover-report-it?lang=it-IT",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Per cosa apri più spesso TikTok?",
+        "options": [
+          "Idee e tutorial",
+          "Musica e intrattenimento",
+          "Ricette e letture"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 12,
+      "provisional_title": "TikTok LIVE Fest 2026: il percorso dei creator verso il palco globale",
+      "category_slug": "trend-viral",
+      "subject": "TikTok LIVE Fest",
+      "primary_source": "https://newsroom.tiktok.com/tiktok-live-fest-2026-the-journey-to-the-global-stage-begins?lang=en-GB",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale contenuto LIVE segui con più piacere?",
+        "options": [
+          "Musica",
+          "Gaming",
+          "Dialoghi con i creator"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 13,
+      "provisional_title": "Nintendo Switch 2, i giochi di novembre nel calendario ufficiale",
+      "category_slug": "game-tech",
+      "subject": "Nintendo Switch 2",
+      "primary_source": "https://www.nintendo.com/it-it/Notizie/2026/Novembre/Giochi-in-arrivo-Novembre-2026-3229019.html",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale genere giochi più spesso?",
+        "options": [
+          "Platform",
+          "Avventura",
+          "Party game"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 14,
+      "provisional_title": "PlayStation Plus: le novità di novembre nel catalogo ufficiale",
+      "category_slug": "game-tech",
+      "subject": "PlayStation Plus",
+      "primary_source": "https://blog.it.playstation.com/2026/11/10/catalogo-dei-giochi-playstation-plus-di-novembre-death-stranding-2-on-the-beach-like-a-dragon-pirate-yakuza-in-hawaii-atomfall-dragon-quest-iii-hd-2dremake-e-molto-altro-ancora/",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale gioco del catalogo proveresti prima?",
+        "options": [
+          "Death Stranding 2",
+          "Like a Dragon",
+          "Dragon Quest III"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 15,
+      "provisional_title": "Beauty 2026, le tendenze emerse nella ricerca ufficiale Pinterest",
+      "category_slug": "beauty",
+      "subject": "Pinterest Beauty",
+      "primary_source": "https://newsroom.pinterest.com/news/beauty-trend-report-2026/",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale trend beauty ti incuriosisce?",
+        "options": [
+          "Make-up naturale",
+          "Skincare",
+          "Capelli"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 16,
+      "provisional_title": "Pantaloni di lana: il trend dell'inverno 2026 secondo Vogue",
+      "category_slug": "moda",
+      "subject": "Pantaloni di lana",
+      "primary_source": "https://www.vogue.it/article/pantaloni-di-lana-modelli-tendenza-autunno-inverno",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale look preferisci per l'inverno?",
+        "options": [
+          "Elegante",
+          "Casual",
+          "Sportivo"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 17,
+      "provisional_title": "Cozy chic: cinque spunti moda da capi che abbiamo già",
+      "category_slug": "lifestyle",
+      "subject": "Cozy chic",
+      "primary_source": "https://www.vogue.it/article/come-vestirsi-in-stile-cozy-chic-tendenze-moda-autunno-inverno",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Cosa scegli per un outfit comodo?",
+        "options": [
+          "Maglione",
+          "Jeans",
+          "Cappotto"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 18,
+      "provisional_title": "BookTok Europa: il ruolo di Fourth Wing nella classifica 2026",
+      "category_slug": "manga-libri",
+      "subject": "BookTok bestseller",
+      "primary_source": "https://newsroom.tiktok.com/booktok-reveals-first-ever-european-bestseller-of-the-year-as-the-community-helps-drive-reading-discovery-and-book-sales-across-europe?lang=en-150",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale genere ti conquista in libreria?",
+        "options": [
+          "Romantasy",
+          "Mystery",
+          "Young adult"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 19,
+      "provisional_title": "Cyberbullismo in chat: come riconoscere i segnali e chiedere aiuto",
+      "category_slug": "amore-vita",
+      "subject": "Cyberbullismo",
+      "primary_source": "https://www.unicef.it/diritti-bambini-italia/educazione-di-qualita/bullismo-cyberbullismo/",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale contenuto di supporto ti sembra più utile?",
+        "options": [
+          "Come segnalare",
+          "Come sostenere un amico",
+          "Privacy nelle chat"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    },
+    {
+      "ordinal": 20,
+      "provisional_title": "The Game Awards 2026: il calendario e come seguire la serata",
+      "category_slug": "quiz-curiosita",
+      "subject": "The Game Awards",
+      "primary_source": "https://thegameawards.com/faq?pubDate=20261015",
+      "source_check": "public_primary_link_found_needs_fact_and_freshness_review",
+      "medium": "news_or_evergreen_feature",
+      "status": "research_only_not_published",
+      "photography": {
+        "cover": "pending_exact_subject_and_commons_license",
+        "inline": "pending_exact_subject_and_commons_license",
+        "visible_captions": false,
+        "source_credits": "collapsed_info_only"
+      },
+      "social_embeds": {
+        "tiktok": "only_verified_public_specific_video",
+        "instagram": "only_verified_public_specific_post",
+        "ready": false
+      },
+      "poll": {
+        "question": "Quale tipo di premio gaming segui?",
+        "options": [
+          "Gioco dell'anno",
+          "Colonna sonora",
+          "Miglior indie"
+        ],
+        "votes": "real_after_publication_not_simulated"
+      },
+      "review": {
+        "primary_sources_verified": false,
+        "original_text_approved": false,
+        "media_rights_approved": false,
+        "editor_approved": false
+      },
+      "publication_authorized": false
+    }
+  ]
+}
