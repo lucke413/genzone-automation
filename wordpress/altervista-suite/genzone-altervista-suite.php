@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE — Suite magazine per Altervista
  * Description: Moduli editoriale POP, quiz, sondaggi, audio/video, media audit e stile GENZONE; controlli di migrazione.
- * Version: 17.1.0
+ * Version: 17.2.0
  * Requires PHP: 8.0
  */
 if (!defined('ABSPATH')) { exit; }
@@ -74,6 +74,34 @@ function gzav_admin_page() {
     }
     echo '</tbody></table>';
     echo '<p><a class="button button-primary" href="'.esc_url(admin_url('tools.php?page=genzone-site-setup')).'">Configura tutte le pagine, i menu e i widget</a></p>';
+    echo '<h2>Plugin integrativi: verifica e configurazione</h2>';
+    echo '<p>I moduli GENZONE (quiz, sondaggi, rubriche, social, Amazon, layout) sono già inclusi. I servizi esterni richiedono invece configurazioni e verifiche specifiche.</p>';
+    $active=(array)get_option('active_plugins',array());
+    $recommended=array(
+        'SEO — attivare solo uno' => array('plugins'=>array('wordpress-seo/wp-seo.php','seo-by-rank-math/rank-math.php'),'search'=>'Yoast SEO'),
+        'Backup programmati' => array('plugins'=>array('updraftplus/updraftplus.php','wpvivid-backuprestore/wpvivid-backuprestore.php'),'search'=>'UpdraftPlus'),
+        'Consenso cookie e privacy' => array('plugins'=>array('complianz-gdpr/complianz-gpdr.php','cookie-notice/cookie-notice.php'),'search'=>'Complianz'),
+        'Sicurezza accessi' => array('plugins'=>array('wordfence/wordfence.php','two-factor/two-factor.php'),'search'=>'Two-Factor'),
+        'SMTP/email (se contatti attivi)' => array('plugins'=>array('wp-mail-smtp/wp_mail_smtp.php'),'search'=>'WP Mail SMTP')
+    );
+    echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Funzione</th><th>Stato</th><th>Gestione</th></tr></thead><tbody>';
+    foreach ($recommended as $label=>$rec) {
+        $found=(bool)array_intersect($active,$rec['plugins']);
+        $link=admin_url('plugin-install.php?tab=search&s='.rawurlencode($rec['search']));
+        echo '<tr><td>'.esc_html($label).'</td><td>'.
+            ($found ? 'Plugin attivo; configurazione da verificare' : 'Non ancora attivato').
+            '</td><td><a href="'.esc_url($link).'">Cerca nel catalogo WordPress</a></td></tr>';
+    }
+    echo '</tbody></table>';
+    echo '<p>Non installare due plugin SEO o più plugin di caching contemporaneamente. Verificare compatibilità e risorse del piano Altervista prima di installare strumenti esterni.</p>';
+    $published=(int)get_option('page_for_privacy_policy');
+    echo '<p><strong>Pagina privacy configurata:</strong> '.($published>0 && get_post_status($published)==='publish'?'Sì':'No, completare prima di attivare i contatti').'</p>';
+    global $wpdb;
+    $legacy_like='%genzone-test.local%';
+    $oldlinks=(int)$wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_content LIKE %s", $legacy_like));
+    echo '<p><strong>Contenuti con URL di LocalWP:</strong> '.(int)$oldlinks.
+      ' — se maggiore di zero, serve una migrazione URL compatibile con i dati serializzati.</p>';
     echo '<p>Per recuperare layout, menu, opzioni, immagini e voti dal vecchio sito serve una migrazione dei contenuti: questa Suite contiene soltanto il codice dei moduli.</p>';
     echo '<p><strong>Importante:</strong> il controllo non certifica licenze fotografiche, il funzionamento degli iframe social né la pubblicazione automatica.</p></div>';
 }
