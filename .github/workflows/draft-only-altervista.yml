@@ -1,0 +1,33 @@
+name: GENZONE — prepara bozza WordPress approvata
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: 'Percorso JSON approvato sotto editorial/approved/'
+        required: true
+        type: string
+      mode:
+        description: 'check = senza accesso al sito; create-draft = bozza privata sul sito'
+        required: true
+        default: check
+        type: choice
+        options:
+          - check
+          - create-draft
+permissions:
+  contents: read
+jobs:
+  validate-and-create-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica regole e sicurezza senza rete
+        run: python3 -m unittest discover -s tests -p 'test_altervista_draft.py' -v
+      - name: Controlla il dossier; opzionalmente crea SOLO una bozza
+        env:
+          WP_USERNAME: ${{ secrets.GENZONE_WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.GENZONE_WP_APP_PASSWORD }}
+          GZ_MANIFEST: ${{ inputs.manifest }}
+          GZ_MODE: ${{ inputs.mode }}
+        run: python3 scripts/altervista_draft.py --manifest "$GZ_MANIFEST" --mode "$GZ_MODE"
