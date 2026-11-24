@@ -55,6 +55,10 @@ def main():
     except Exception as e:
         raise RuntimeError("Public frontend HTML unavailable: "+type(e).__name__) from None
     print("FRONTEND FLAGS:",{w:(w in page) for w in ("gzbr-social-player","gzbr-social-script","www.instagram.com/embed.js","DgC3NffiKGN","genzone_social")})
+    pos=page.find("gzbr-social-player")
+    if pos>=0:
+        print("PUBLIC PLAYER MARKUP:",re.sub(r"\\s+"," ",page[max(0,pos-80):pos+440]))
+    print("PLAYER DATA IDs:", re.findall(r'data-gz-id="([A-Za-z0-9_-]{0,40})"',page)[:10])
     if "gzbr-social-player" not in page:raise RuntimeError("Social embed missing in public HTML")
     if "www.instagram.com/embed.js" not in page:
         raise RuntimeError("Instagram native click-to-load JS not present")
