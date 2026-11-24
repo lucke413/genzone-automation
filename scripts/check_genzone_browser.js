@@ -16,7 +16,7 @@ const url='https://genzone.altervista.org/samurai-jay-isobel-foto-coppia-battuta
     const stage=w?.querySelector('.gzbr-social-stage');
     const img=[...document.querySelectorAll('img')].filter(i=>i.closest('article')||i.closest('main')).slice(0,8).map(i=>({alt:i.alt||'',naturalWidth:i.naturalWidth,currentSrc:i.currentSrc?.split('?')[0]?.slice(0,160)}));
     const frame=stage?.querySelector('iframe');
-    return {status:document.readyState,playerFound:!!w,playerCount:document.querySelectorAll('.gzbr-social-player').length,instagramNative:!!frame,frameSrc:frame?.src||'',stageText:(stage?.innerText||'').slice(0,260),legacyClickButton:!!document.querySelector('.gzbr-social-activate'),legacyPhotoHeading:[...document.querySelectorAll('h2')].some(x=>x.textContent.includes('Crediti fotografici')),images:img};
+    return {status:document.readyState,playerFound:!!w,playerCount:document.querySelectorAll('.gzbr-social-player').length,instagramNative:!!frame,frameSrc:frame?.src||'',frameStyle:frame?.getAttribute('style')||'',frameHeight:frame?.getBoundingClientRect().height||0,stageHeight:stage?.getBoundingClientRect().height||0,frameComputedHeight:frame?getComputedStyle(frame).height:'',stageText:(stage?.innerText||'').slice(0,260),legacyClickButton:!!document.querySelector('.gzbr-social-activate'),legacyPhotoHeading:[...document.querySelectorAll('h2')].some(x=>x.textContent.includes('Crediti fotografici')),images:img};
   });
   console.log('BROWSER LIVE:',JSON.stringify(output));
   console.log('INSTAGRAM REQUEST FAILURES:',JSON.stringify(failed.slice(0,8)));
@@ -26,7 +26,8 @@ const url='https://genzone.altervista.org/samurai-jay-isobel-foto-coppia-battuta
     try{
       const body=await frame.locator('body').innerText({timeout:4000});
       const pictures=await frame.locator('img').count();
-      console.log('INSTAGRAM FRAME CONTENT:',JSON.stringify({images:pictures,text:body.slice(0,220)}));
+      const height=await frame.evaluate(()=>({bodyHeight:document.body?.scrollHeight,documentHeight:document.documentElement?.scrollHeight}));
+      console.log('INSTAGRAM FRAME CONTENT:',JSON.stringify({images:pictures,height:height,text:body.slice(0,220)}));
     }catch(e){console.log('INSTAGRAM FRAME CHECK:',e.name);}
   }
   await page.screenshot({path:'genzone-social-live-browser.png',fullPage:false});
