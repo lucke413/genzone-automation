@@ -1,0 +1,26 @@
+name: GENZONE - beauty Pinterest e guida chat sicure
+on:
+  push:
+    paths:
+      - editorial/pilot/beauty-pinterest-2026-report.json
+      - editorial/pilot/cyberbullismo-chat-ragazzi-2026-guida.json
+      - .github/workflows/genzone-release-beauty-amore-20261124.yml
+permissions:
+  contents: read
+jobs:
+  approved-releases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check source rights and signed transport
+        run: python3 -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
+      - name: Publish Pinterest official beauty report
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/beauty-pinterest-2026-report.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
+      - name: Publish UNICEF UNESCO chat safety guide
+        if: always()
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/cyberbullismo-chat-ragazzi-2026-guida.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
