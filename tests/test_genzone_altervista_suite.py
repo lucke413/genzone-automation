@@ -13,6 +13,7 @@ MODULES = (
     "genzone-v16-amazon.php",
     "genzone-v17-magazine-style.php",
     "genzone-v18-polish.php",
+    "genzone-v18-legal-setup.php",
 )
 
 class AltervistaMigrationTest(unittest.TestCase):
@@ -28,7 +29,7 @@ class AltervistaMigrationTest(unittest.TestCase):
         main=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_bytes()
         self.assertTrue(main.startswith(b"<?php\n/**\n * Plugin Name: GENZONE Suite Altervista\n"))
         self.assertIn(b" * Text Domain: genzone-altervista-suite",main[:1024])
-        self.assertIn(b" * Version: 18.1.0",main[:1024])
+        self.assertIn(b" * Version: 18.2.0",main[:1024])
         self.assertEqual(main[:1024].count(b" * Plugin Name:"),1)
 
     def test_module_files_present(self):
