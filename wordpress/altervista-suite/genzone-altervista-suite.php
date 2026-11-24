@@ -33,7 +33,7 @@ function gzav_boot_modules() {
         'genzone-rubriche-v13.php' => 'gz13_style_scripts',
         'genzone-pop-experience-v14.php' => 'gzpop_assets',
         'genzone-media-editor-v15.php' => 'gzmedia_add_editor_box',
-        'genzone-v16-amazon.php' => 'gz16_amazon_pick_shortcode',
+        'genzone-v16-amazon.php' => 'gz16_amazon_pick',
         'genzone-v17-magazine-style.php' => 'gz17_magazine_css',
     );
     foreach ($modules as $module => $fingerprint) {
