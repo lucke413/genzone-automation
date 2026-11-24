@@ -151,3 +151,73 @@ function gzbr_social_approved($embeds) {
     }
     return $out;
 }
+
+
+/**
+ * Render the verified exact-story social post from signed WordPress postmeta.
+ * Some managed WordPress setups remove custom shortcodes when saved by REST;
+ * server-side rendering from reviewed metadata bypasses that loss safely.
+ */
+function gzbr_social_from_signed_meta($content) {
+    if (!is_string($content) || !is_singular('post') || !in_the_loop() || !is_main_query()) {
+        return $content;
+    }
+    $post = get_post();
+    if (!$post || !isset($post->ID) ||
+        get_post_meta($post->ID,'_gzbr_editorial_release',true)!=='approved-hmac' ||
+        strpos($content,'data-gz-provider=')!==false) return $content;
+    $raw = get_post_meta($post->ID,'_gzbr_social_canonical',true);
+    if (!is_string($raw) || $raw==='') return $content;
+    $items=json_decode($raw,true);
+    if (!is_array($items) || count($items)>3) return $content;
+    $markup='';
+    foreach ($items as $item) {
+        if (!is_array($item)) continue;
+        $parsed=gzbr_social_parse($item['provider']??null,$item['url']??null);
+        $title=$item['title']??null;
+        if (!$parsed || !is_string($title) || trim($title)==='') continue;
+        $markup.=gzbr_social_shortcode(array(
+            'provider'=>$parsed['provider'], 'url'=>$parsed['url'], 'title'=>$title
+        ));
+    }
+    if ($markup==='') return $content;
+    $offset=0;$place=false;$count=0;
+    while ($count<3 && ($found=strpos($content,'</p>',$offset))!==false) {
+        $place=$found+4; $offset=$place; $count++;
+    }
+    return $place===false ? $content.$markup :
+        substr($content,0,$place).$markup.substr($content,$place);
+}
+add_filter('the_content','gzbr_social_from_signed_meta',32);
+
+/**
+ * Narrow signed maintenance endpoint: attach reviewed social evidence
+ * to a post previously created by this exact GENZONE signed Bridge.
+ * It cannot change the article text, author, title or publish status.
+ */
+function gzbr_repair_social(WP_REST_Request $request) {
+    $data=$request->get_json_params();
+    if (!is_array($data) || !isset($data['post_id']) || !is_int($data['post_id']) ||
+        $data['post_id']<1 || !isset($data['slug']) || !is_string($data['slug'])) {
+        return new WP_Error('gzbr_repair_bad_request','Dati di ripristino non validi.',array('status'=>400));
+    }
+    $id=$data['post_id'];
+    $post=get_post($id);
+    if (!$post || $post->post_type!=='post' || $post->post_status!=='publish' ||
+        $post->post_name!==$data['slug'] ||
+        get_post_meta($id,'_gzbr_editorial_release',true)!=='approved-hmac') {
+        return new WP_Error('gzbr_repair_not_managed','Post non pubblicato dal Bridge GENZONE.',array('status'=>403));
+    }
+    $embeds=gzbr_social_approved($data['social_embeds']??null);
+    if (!is_array($embeds) || count($embeds)<1) {
+        return new WP_Error('gzbr_repair_unverified','Account, post o fonti non verificati.',array('status'=>400));
+    }
+    update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
+    return rest_ensure_response(array('ok'=>true,'post_id'=>$id,'social_count'=>count($embeds),'status'=>'ready'));
+}
+add_action('rest_api_init',static function(){
+    register_rest_route('genzone-bridge/v1','/repair-social',array(
+        'methods'=>'POST','permission_callback'=>'gzbr_validate_signature',
+        'callback'=>'gzbr_repair_social',
+    ));
+});
