@@ -1,0 +1,28 @@
+name: GENZONE - due nuove pubblicazioni gaming approvate
+on:
+  push:
+    paths:
+      - .github/workflows/genzone-release-gaming-20261124.yml
+      - editorial/pilot/nintendo-switch-2-novembre-2026.json
+      - editorial/pilot/playstation-plus-novembre-2026.json
+permissions:
+  contents: read
+jobs:
+  verified-gaming:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test sicurezza prima di pubblicare
+        run: |
+          python -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
+          python -m unittest discover -s tests -p 'test_genzone_publish_pilot.py' -v
+      - name: Pubblica storia Nintendo ufficiale con due fotografie verificate
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/nintendo-switch-2-novembre-2026.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
+      - name: Pubblica storia PlayStation ufficiale con due fotografie verificate
+        if: always()
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_publish_pilot.py --manifest editorial/pilot/playstation-plus-novembre-2026.json --mode publish --confirm-live PUBBLICA-UN-ARTICOLO
