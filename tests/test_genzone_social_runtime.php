@@ -1,0 +1,41 @@
+<?php
+/** Minimal WordPress function stubs for actual GENZONE social renderer unit test. */
+define('ABSPATH','/tmp/');
+function wp_parse_url($s,$component=-1){return $component<0?parse_url($s):parse_url($s,$component);}
+function add_shortcode($tag,$fn){}
+function add_action($hook,$callback){}
+function add_filter($hook,$callback,$priority=10){}
+function shortcode_atts($defaults,$atts,$tag){return array_merge($defaults,$atts);}
+function sanitize_text_field($s){return strip_tags($s);}
+function esc_attr($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
+function esc_html($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
+function esc_url($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
+function is_singular($type){return $type==='post';}
+function in_the_loop(){return true;}
+function is_main_query(){return true;}
+function get_post(){return (object)array('ID'=>61);}
+function get_post_meta($id,$name,$single){
+    if ($id!==61) return '';
+    if ($name==='_gzbr_editorial_release') return 'approved-hmac';
+    if ($name==='_gzbr_social_canonical') return json_encode(array(
+        array('provider'=>'instagram','url'=>'https://www.instagram.com/p/DgC3NffiKGN/',
+            'title'=>'Foto ufficiali pubblicate da Samurai Jay')
+    ));
+    return '';
+}
+require __DIR__.'/../wordpress/genzone-secure-bridge/genzone-social-embeds.php';
+function insist($condition,$why){if(!$condition){fwrite(STDERR,$why."\n");exit(1);}}
+$a=gzbr_social_parse('instagram','https://www.instagram.com/p/DgC3NffiKGN/');
+insist(is_array($a)&&$a['id']==='DgC3NffiKGN','Instagram parser failed on exact post');
+$b=gzbr_social_parse('tiktok','https://www.tiktok.com/@creator.official/video/7551234567890123456');
+insist(is_array($b)&&$b['id']==='7551234567890123456','TikTok native video parser failed');
+insist(gzbr_social_parse('instagram','https://evil.example.com/p/DgC3NffiKGN/')===false,'Wrong Instagram domain accepted');
+$rendered=gzbr_social_shortcode(array('provider'=>'instagram','url'=>'https://www.instagram.com/p/DgC3NffiKGN/','title'=>'Foto della coppia Samurai Jay e Isobel'));
+insist(strpos($rendered,'data-gz-id="DgC3NffiKGN"')!==false,'Missing original Instagram post ID in HTML');
+insist(strpos($rendered,'Carica il post Instagram qui')!==false,'Missing consent button');
+$html='<p>Primo paragrafo</p><p>Secondo paragrafo</p><p>Terzo paragrafo</p><p>Ultimo paragrafo</p>';
+$added=gzbr_social_from_signed_meta($html);
+insist(strpos($added,'data-gz-id="DgC3NffiKGN"')!==false,'Missing Instagram markup injected from verified metadata');
+insist(strpos($added,'Carica il post Instagram qui')!==false,'Missing official click-to-load UI');
+insist(gzbr_social_from_signed_meta($added)===$added,'Duplicate player on repeated the_content filtering');
+echo "GENZONE Instagram and TikTok official renderer runtime: PASS\n";
