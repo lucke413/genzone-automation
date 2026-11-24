@@ -46,7 +46,7 @@ def get_json(path, credentials=None):
                 if (parsed.scheme != "https" or parsed.hostname != "genzone.altervista.org"
                     or parsed.username or parsed.password or parsed.port not in (None, 443)):
                     raise RuntimeError(
-                        f"HTTP {ex.code} redirect refused: destination {parsed.hostname or 'unknown'} "
+                        f"HTTP {ex.code} redirect refused: {parsed.scheme}://{parsed.hostname or 'unknown'}:{parsed.port or 'default'}{parsed.path} "
                         "is not the expected HTTPS WordPress host"
                     ) from None
                 if target == url:
