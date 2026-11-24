@@ -32,10 +32,11 @@ insist(is_array($b)&&$b['id']==='7551234567890123456','TikTok native video parse
 insist(gzbr_social_parse('instagram','https://evil.example.com/p/DgC3NffiKGN/')===false,'Wrong Instagram domain accepted');
 $rendered=gzbr_social_shortcode(array('provider'=>'instagram','url'=>'https://www.instagram.com/p/DgC3NffiKGN/','title'=>'Foto della coppia Samurai Jay e Isobel'));
 insist(strpos($rendered,'data-gz-id="DgC3NffiKGN"')!==false,'Missing original Instagram post ID in HTML');
-insist(strpos($rendered,'Carica il post Instagram qui')!==false,'Missing consent button');
+insist(strpos($rendered,'gzbr-social-stage')!==false,'Missing inline Instagram container');
+insist(strpos($rendered,'Carica il post Instagram qui')===false,'Unexpected click-to-load consent button');
 $html='<p>Primo paragrafo</p><p>Secondo paragrafo</p><p>Terzo paragrafo</p><p>Ultimo paragrafo</p>';
 $added=gzbr_social_from_signed_meta($html);
 insist(strpos($added,'data-gz-id="DgC3NffiKGN"')!==false,'Missing Instagram markup injected from verified metadata');
-insist(strpos($added,'Carica il post Instagram qui')!==false,'Missing official click-to-load UI');
+insist(strpos($added,'gzbr-social-stage')!==false,'Missing automatic inline player container');
 insist(gzbr_social_from_signed_meta($added)===$added,'Duplicate player on repeated the_content filtering');
 echo "GENZONE Instagram and TikTok official renderer runtime: PASS\n";
