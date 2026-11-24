@@ -97,7 +97,10 @@ function gzbr_poll_in_article($content) {
     $poll=gzbr_poll_data((int)$post->ID);
     if ($poll===false || strpos($content,'class="gzbr-poll"')!==false) return $content;
     $markup=gzbr_poll_markup((int)$post->ID,$poll);
-    // Poll follows the article copy; do not interrupt the official video.
+    // Place the poll after the story, before collapsed image-license details.
+    // This avoids adding a visible caption or interrupting the social carousel.
+    $at=strpos($content,'<details class="gzbr-photo-credits"');
+    if ($at!==false) return substr_replace($content,$markup,$at,0);
     return $content.$markup;
 }
 add_filter('the_content','gzbr_poll_in_article',38);
