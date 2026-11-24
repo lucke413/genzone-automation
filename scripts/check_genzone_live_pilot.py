@@ -38,6 +38,10 @@ def main():
     if "gzbr-social-player" not in content:
         # Public-only diagnostic, do not print the article or any private data.
         print("SOCIAL MARKERS:",{w:content.lower().find(w.lower()) for w in ("instagram","genzone_social","samurai","Crediti fotografici")})
+        # Short, public excerpt around the article's first social reference.
+        pos = content.lower().find("instagram")
+        if pos >= 0:
+            print("CONTEXT AT SOCIAL REFERENCE:",re.sub(r"\\s+"," ",content[max(0,pos-140):pos+220]))
         raise RuntimeError("Official social embed shortcode not rendered")
     if "DgC3NffiKGN" not in content:raise RuntimeError("Instagram original post missing")
     if "Carica il post Instagram qui" not in content:raise RuntimeError("Instagram click-to-load missing")
