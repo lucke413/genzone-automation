@@ -143,6 +143,12 @@ function gzpop_home_loop_start($query) {
     static $rendered = false;
     if ($rendered || is_admin() || is_feed() || !is_front_page() ||
         !method_exists($query, 'is_main_query') || !$query->is_main_query()) { return; }
+    // The Altervista magazine page explicitly renders its own showcase.
+    // Do not prepend the legacy showcase a second time.
+    if (is_page()) {
+        $page=get_queried_object();
+        if ($page instanceof WP_Post && has_shortcode($page->post_content, 'gzav_home')) { return; }
+    }
     $rendered = true;
     echo gzpop_home_showcase();
 }
