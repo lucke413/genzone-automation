@@ -347,7 +347,7 @@ function init(){
    if(rail && copy){
      rail.querySelectorAll('a[href]').forEach(function(a){
        try {var host=new URL(a.href).hostname.toLowerCase();
-         if(/^(www\\.|m\\.)?(instagram\\.com|tiktok\\.com|facebook\\.com|telegram\\.me|whatsapp\\.com)$/.test(host)||host==='t.me')a.remove();
+         if(/^(www\.|m\.)?(instagram\.com|tiktok\.com|facebook\.com|telegram\.me|whatsapp\.com)$/.test(host)||host==='t.me')a.remove();
        }catch(e){}
      });
      rail.appendChild(copy.cloneNode(true));
