@@ -44,6 +44,19 @@ async function check(browser,label,viewport) {
         featuredImage:featured?.getAttribute('src')||''
       };
     });
+    const poll = await page.evaluate(async () => {
+      const f = document.querySelector('.gzbr-poll-form');
+      if(!f)return {visible:false};
+      const stateUrl=f.dataset.pollStateEndpoint;
+      const url=stateUrl+'?post_id='+encodeURIComponent(f.dataset.pollId);
+      try {
+        const resp=await fetch(url,{cache:'no-store'});
+        const data=await resp.json();
+        return {visible:true,question:document.querySelector('.gzbr-poll h2')?.textContent||'',options:f.querySelectorAll('input[type=radio]').length,status:resp.status,ok:data.ok===true,counts:data.counts,nonceAvailable:typeof data.nonce==='string'};
+      }catch(e){return {visible:true,error:e.message}}
+    });
+    console.log('LIVE POLL '+label+': '+JSON.stringify(poll));
+    if(!poll.visible || !poll.ok || !poll.nonceAvailable || poll.options<2)throw Error(label+': installed first-party poll unavailable');
     const iframeObj=page.frames().find(f=>f.url().includes('instagram.com')&&f.url().includes('/embed/'));
     if(!iframeObj)throw new Error(label+': official Instagram frame not loaded');
     const inner=await iframeObj.evaluate(()=>({
