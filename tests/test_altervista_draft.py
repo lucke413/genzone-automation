@@ -48,6 +48,7 @@ class AltervistaDraftTests(unittest.TestCase):
 
     def test_requires_original_length(self):
         doc=sample()
+        doc["sections"][1]["text"]="Poco testo."
         doc["sections"][2]["text"]="Poco testo."
         with self.assertRaises(ValueError):mod.validate_document(doc)
 
