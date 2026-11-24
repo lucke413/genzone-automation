@@ -6,7 +6,7 @@
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url(), PHP_URL_HOST),
-              array('genzone-test.local'), true)) { return; }
+              array('genzone-test.local', 'genzone.altervista.org'), true)) { return; }
 
 /** A real featured photo when it exists; otherwise a clearly graphic tile. */
 function gz10_recent_cards_html($atts = array()) {
