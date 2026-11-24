@@ -21,7 +21,7 @@ class V182Tests(unittest.TestCase):
                       'genzone_poll id="magazine"',
                       "gz18_social_widget()"):
             self.assertIn(value,self.v)
-        self.assertIn("strpos($ad,'gzpop-ad-preview')===false",self.v)
+        self.assertNotIn("do_shortcode('[gz_ad_slot",self.v)
         self.assertIn("body.single-post .pz-article-columns",self.v)
         self.assertNotIn("do_shortcode('[gz_ad_slot position=",self.v)
     def test_four_related_on_posts_and_editorial_pages(self):
@@ -40,5 +40,5 @@ class V182Tests(unittest.TestCase):
     def test_suite_contains_legal_wizard(self):
         self.assertIn("genzone-v18-legal-setup.php",self.suite)
         self.assertIn("genzone-v18-legal-setup.php",self.build)
-        self.assertIn("18.2.0",self.suite)
+        self.assertIn("18.3.0",self.suite)
 if __name__=="__main__":unittest.main()
