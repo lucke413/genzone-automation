@@ -243,9 +243,16 @@ add_action('wp_head','gz18_seo_fallback',30);
 
 /** Preserve homepage layout; expand only latest-post counts below nine. */
 function gz18_home_query($query) {
-    if (is_admin() || !$query->is_main_query() || !($query->is_home() || $query->is_front_page())) return;
+    if (is_admin() || !($query->is_home() || $query->is_front_page() || is_front_page())) return;
     $n=(int)$query->get('posts_per_page');
-    if ($n > 0 && $n < 9) $query->set('posts_per_page',9);
+    // On Popzine the 6-card latest list is a secondary WP_Query, not the main archive.
+    // Keep the featured-story query (which uses a different count) untouched.
+    if (!$query->is_main_query() && $n===6 &&
+        in_array($query->get('post_type'),array('',null,'post'),true)) {
+        $query->set('posts_per_page',9);
+    } elseif ($query->is_main_query() && $n>0 && $n<9) {
+        $query->set('posts_per_page',9);
+    }
 }
 add_action('pre_get_posts','gz18_home_query',20);
 function gz18_home_latest_block($block) {
@@ -276,6 +283,7 @@ function gz18_assets() {
 .gz18-follow-bar{background:#1e0c2e;color:#fff;display:flex;justify-content:center;align-items:center;gap:20px;min-height:48px;padding:8px 14px;border-bottom:1px solid #853cc0}
 .gz18-follow-label,.gz18-eyebrow{font-weight:900;letter-spacing:.09em;font-size:.71rem;color:#d9ff67!important}
 .gz18-social-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.gz18-native-social .gz18-social-links{margin-left:auto;max-width:100%;flex-wrap:wrap}
 .gz18-social-link{display:inline-flex;align-items:center;gap:7px;text-decoration:none!important;padding:9px 12px;border:1px solid #ffffff66;border-radius:12px;color:#fff!important;background:#ffffff14;font-weight:800;font-size:.82rem;min-height:44px}
 .gz18-social-link:hover,.gz18-social-link:focus-visible{background:#8f2dd4;color:#fff!important;outline:2px solid #d9ff67;outline-offset:1px}
 .gz18-social-pending{opacity:.65;cursor:default;border-style:dashed}
@@ -320,7 +328,7 @@ CSS;
 function normalized(value){return (value||'').toLowerCase().replace(/[’']/g,'').replace(/\s+/g,' ').trim();}
 function moduleBox(el) {
   if(!el)return null;
-  return el.closest('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.card') || null;
+  return el.closest('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.pz-sidebar-panel,.card') || null;
 }
 function init(){
  document.querySelectorAll('.gz18-copy-link').forEach(function(button){
@@ -330,6 +338,23 @@ function init(){
      catch(e){if(msg)msg.textContent='Copia l’indirizzo dalla barra del browser.';}
    });
  });
+ // Reuse the actual Popzine social rail (class verified on the live homepage).
+ var freshBar=document.querySelector('.gz18-follow-bar');
+ var oldRailIntro=document.querySelector('.pz-social-rail-intro');
+ if(freshBar && oldRailIntro){
+   var rail=oldRailIntro.closest('.pz-social-rail')||oldRailIntro.parentElement;
+   var copy=freshBar.querySelector('.gz18-social-links');
+   if(rail && copy){
+     rail.querySelectorAll('a[href]').forEach(function(a){
+       try {var host=new URL(a.href).hostname.toLowerCase();
+         if(/^(www\\.|m\\.)?(instagram\\.com|tiktok\\.com|facebook\\.com|telegram\\.me|whatsapp\\.com)$/.test(host)||host==='t.me')a.remove();
+       }catch(e){}
+     });
+     rail.appendChild(copy.cloneNode(true));
+     rail.classList.add('gz18-native-social');
+     freshBar.remove();
+   }
+ }
  document.querySelectorAll('h2,h3,h4').forEach(function(h){
    if(normalized(h.textContent)==='ancora un po di pop')h.remove();
  });
@@ -346,9 +371,14 @@ function init(){
  if(document.body.classList.contains('home')||document.body.classList.contains('page-template')){
    var headings=[].slice.call(document.querySelectorAll('h2,h3,h4'));
    var extra=headings.find(function(h){return normalized(h.textContent)==='extra pop';});
-   var moda=headings.find(function(h){return normalized(h.textContent)==='crea la tua moda';});
-   var target=moduleBox(extra);
+   var moda=headings.find(function(h){var t=normalized(h.textContent);return t==='crea la tua moda'||t==='moda: crea il tuo look';});
+   var sidePanels=[].slice.call(document.querySelectorAll('.pz-sidebar-panel'));
+   var target=moduleBox(extra)||sidePanels.find(function(el){return normalized(el.textContent).includes('extra pop');});
    var old=moduleBox(moda);
+   if(!old && moda){
+     var sec=moda.closest('section');
+     if(sec && !sec.contains(target) && sec.querySelectorAll('h2,h3').length<=3)old=sec;
+   }
    var template=document.getElementById('gz18-lookbook-template');
    if(target && template){
      if(old && old!==target && !old.contains(target))old.remove();
