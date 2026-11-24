@@ -134,7 +134,7 @@ function gzav_contact_shortcode() {
        wp_nonce_field('gzav_contact_submit','gzav_nonce',true,false).
        '<p><label>Nome (facoltativo)<input type="text" name="gzav_name" maxlength="80" autocomplete="name"></label></p>'.
        '<p><label>Email per ricevere risposta (obbligatoria)<input type="email" name="gzav_email" maxlength="140" required autocomplete="email"></label></p>'.
-       '<p><label>Messaggio<input type="text" name="gzav_website" tabindex="-1" autocomplete="off" class="gzav-honeypot" aria-hidden="true"></label></p>'.
+       '<p class="gzav-honeypot" aria-hidden="true"><label>Lascia vuoto questo campo<input type="text" name="gzav_website" tabindex="-1" autocomplete="off"></label></p>'.
        '<p><label>Il tuo messaggio<textarea name="gzav_message" maxlength="3500" rows="6" required></textarea></label></p>'.
        '<p><label><input type="checkbox" name="gzav_consent" value="1" required> Ho letto l’<a href="'.esc_url($privacy).'">informativa privacy</a> e autorizzo il trattamento dei dati inseriti per ricevere risposta.</label></p>'.
        '<p>Non inviare informazioni sensibili o dati personali di terzi e minori.</p>'.
@@ -359,13 +359,46 @@ function gzav_site_setup_admin() {
     echo '</ul><h2>Da completare prima del lancio</h2>';
     echo '<p>Le pagine Privacy, Cookie e Note legali nascono come <strong>bozze</strong>: completare titolare, recapiti, trattamenti e provider, poi pubblicarle. Configurare in Impostazioni → Privacy la pagina pubblicata.</p>';
     echo '<p>Il modulo Contatti resta disabilitato finché non esiste una privacy policy configurata e finché l’amministratore non abilita l’invio dopo una prova email.</p>';
+    $contact_state=(bool)get_option('gzav_contact_enabled');
+    $contact_ready=(bool)get_privacy_policy_url() && is_email(get_option('admin_email'));
+    echo '<form action="'.esc_url(admin_url('admin-post.php')).'" method="post">';
+    echo '<input type="hidden" name="action" value="gzav_contact_control">';
+    wp_nonce_field('gzav_contact_control','gzav_nonce');
+    echo '<p><label><input type="checkbox" name="gzav_contact_enable" value="1" '.
+         checked($contact_state,true,false).($contact_ready?'':' disabled').
+         '> Abilita il modulo dopo aver pubblicato la privacy, verificato l’email amministratore e testato la consegna.</label></p>';
+    submit_button('Salva attivazione contatti','secondary');
+    echo '</form>';
     echo '<p>Google Login, newsletter, analytics, pubblicità, consenso cookie e pubblicazione automatica NON vengono attivati senza i relativi account, credenziali e verifiche.</p></div>';
 }
+function gzav_toggle_contact() {
+    if (!current_user_can('manage_options') || !gzav_host_allowed()) wp_die('Non autorizzato');
+    check_admin_referer('gzav_contact_control','gzav_nonce');
+    $enable=!empty($_POST['gzav_contact_enable']);
+    if ($enable && (!get_privacy_policy_url() || !is_email(get_option('admin_email')))) {
+        wp_safe_redirect(admin_url('tools.php?page=genzone-site-setup&gzav_contact=blocked')); exit;
+    }
+    update_option('gzav_contact_enabled',$enable ? 1 : 0);
+    wp_safe_redirect(admin_url('tools.php?page=genzone-site-setup&gzav_contact=updated')); exit;
+}
+add_action('admin_post_gzav_contact_control','gzav_toggle_contact');
+
 function gzav_site_setup_menu() {
     if (gzav_host_allowed()) add_management_page('GENZONE — Allestimento',
        'GENZONE — Allestimento','manage_options','genzone-site-setup','gzav_site_setup_admin');
 }
 add_action('admin_menu','gzav_site_setup_menu');
+
+function gzav_article_freshness($content) {
+    if (is_admin() || is_feed() || !is_singular('post') ||
+        !in_the_loop() || !is_main_query()) return $content;
+    $post=get_post();
+    if (!$post || $post->post_status!=='publish') return $content;
+    $age=human_time_diff(get_post_time('U',true,$post),current_time('timestamp',true));
+    return '<p class="gzav-article-age"><time datetime="'.esc_attr(get_the_date('c',$post)).
+       '">Pubblicato '.esc_html($age).' fa</time></p>'.$content;
+}
+add_filter('the_content','gzav_article_freshness',12);
 
 function gzav_site_style() {
     if (!gzav_host_allowed()) return;
@@ -383,7 +416,7 @@ function gzav_site_style() {
        '.gzav-story-time{font-size:.8rem;opacity:.8;margin:.4rem 1rem 1rem}.gzav-hub-links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}'.
        '.gzav-hub-links a{background:#341a52;color:#fff!important;border:1px solid #fd55c9;border-radius:999px;padding:.55em 1em;font-weight:750;text-decoration:none}'.
        '.gzav-empty{padding:1.5rem;border-left:4px solid #ff4fbc;background:rgba(132,60,161,.09);border-radius:12px}'.
-       '.gzav-widget{margin:1.4rem 0}.gzav-contact{max-width:620px}.gzav-contact label{display:block;font-weight:650}'.
+       '.gzav-article-age{font-size:.79em;opacity:.8;letter-spacing:.02em;font-weight:700;margin:.8em 0 1.7em}.gzav-widget{margin:1.4rem 0}.gzav-contact{max-width:620px}.gzav-contact label{display:block;font-weight:650}'.
        '.gzav-contact input:not([type=checkbox]),.gzav-contact textarea{display:block;width:100%;max-width:100%;padding:.75em;margin:.5em 0;border:1px solid #977ca7;border-radius:9px}'.
        '.gzav-contact button{background:#d9ff67;color:#251537;padding:.8em 1.5em;font-weight:900;border:0;border-radius:12px}'.
        '.gzav-honeypot{position:absolute!important;left:-10000px!important;max-height:0;opacity:0}'.
