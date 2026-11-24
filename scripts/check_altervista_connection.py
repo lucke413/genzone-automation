@@ -8,9 +8,10 @@ GitHub Actions secrets, not committed files.
 import base64
 import json
 import os
+import re
 import sys
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit, urljoin
+from urllib.parse import urlsplit, urljoin, quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -35,10 +36,14 @@ def get_json(path, credentials=None):
         try:
             with CLIENT.open(Request(url, headers=headers, method="GET"), timeout=20) as response:
                 blob = response.read(192000)
+                content_type = response.headers.get("Content-Type", "not-provided").split(";")[0].strip()[:60]
             try:
                 return json.loads(blob)
             except (ValueError, UnicodeDecodeError):
-                raise RuntimeError(f"Unexpected non-JSON response on {path}") from None
+                page = blob.decode("utf-8", errors="replace")
+                title_match = re.search(r"<title[^>]*>(.*?)</title>", page, flags=re.I | re.S)
+                title = re.sub(r"[^a-zA-Z0-9À-ÿ .,:;!?-]", " ", title_match.group(1) if title_match else "none")[:90]
+                raise RuntimeError(f"Non-JSON response on {path}: content_type={content_type}, title={title}") from None
         except HTTPError as ex:
             if ex.code in (301, 302, 303, 307, 308) and ex.headers.get("Location"):
                 target = urljoin(url, ex.headers.get("Location"))
@@ -63,14 +68,32 @@ def main():
     parsed = urlsplit(ROOT)
     if parsed.scheme != "https" or parsed.hostname != "genzone.altervista.org":
         raise RuntimeError("Refusing unexpected WordPress host")
-    root = get_json("/wp-json/")
-    if not isinstance(root, dict) or not root.get("namespaces"):
-        raise RuntimeError("Site did not return the expected WordPress REST discovery document")
-    print("PUBLIC REST DISCOVERY: OK")
-    posts = get_json("/wp-json/wp/v2/posts?per_page=1")
-    if not isinstance(posts, list):
-        raise RuntimeError("Posts endpoint returned unexpected response")
-    print("PUBLIC POSTS READ: OK")
+    # Both endpoints are official WordPress REST routes. Some managed hosts
+    # disable pretty permalinks yet allow the query-string fallback.
+    candidates = [
+        ("/wp-json/", "/wp-json/wp/v2/posts?per_page=1",
+         "/wp-json/wp/v2/users/me?context=edit"),
+        ("/?rest_route=%2F", "/?rest_route=%2Fwp%2Fv2%2Fposts&per_page=1",
+         "/?rest_route=%2Fwp%2Fv2%2Fusers%2Fme&context=edit"),
+    ]
+    errors = []
+    selected = None
+    for discovery, post_route, user_route in candidates:
+        try:
+            root = get_json(discovery)
+            if not isinstance(root, dict) or not root.get("namespaces"):
+                raise RuntimeError("No WordPress REST discovery namespaces")
+            posts = get_json(post_route)
+            if not isinstance(posts, list):
+                raise RuntimeError("Posts endpoint returned non-list JSON")
+            print("PUBLIC REST DISCOVERY: OK on", discovery)
+            print("PUBLIC POSTS READ: OK")
+            selected = user_route
+            break
+        except RuntimeError as e:
+            errors.append(str(e))
+    if selected is None:
+        raise RuntimeError("All REST routes failed: " + " | ".join(errors))
     username = os.getenv("WP_USERNAME", "").strip()
     password = os.getenv("WP_APP_PASSWORD", "")
     if not username and not password:
@@ -79,7 +102,7 @@ def main():
         return 0
     if not username or not password:
         raise RuntimeError("WP_USERNAME and WP_APP_PASSWORD must both be configured as Actions secrets")
-    user = get_json("/wp-json/wp/v2/users/me?context=edit", (username, password))
+    user = get_json(selected, (username, password))
     if not isinstance(user, dict) or not isinstance(user.get("id"), int):
         raise RuntimeError("WordPress authentication did not return an expected user response")
     capabilities = user.get("capabilities", {})
