@@ -153,9 +153,12 @@ function gzav_contact_submit() {
         wp_safe_redirect(add_query_arg('gzav_contact_status','error',$back));exit;
     }
     if (!empty($_POST['gzav_website'])) { wp_safe_redirect($back);exit; }
-    $email=sanitize_email(wp_unslash($_POST['gzav_email']??''));
-    $name=sanitize_text_field(wp_unslash($_POST['gzav_name']??''));
-    $message=sanitize_textarea_field(wp_unslash($_POST['gzav_message']??''));
+    $raw_email=isset($_POST['gzav_email']) && is_string($_POST['gzav_email']) ? wp_unslash($_POST['gzav_email']) : '';
+    $raw_name=isset($_POST['gzav_name']) && is_string($_POST['gzav_name']) ? wp_unslash($_POST['gzav_name']) : '';
+    $raw_message=isset($_POST['gzav_message']) && is_string($_POST['gzav_message']) ? wp_unslash($_POST['gzav_message']) : '';
+    $email=sanitize_email($raw_email);
+    $name=sanitize_text_field($raw_name);
+    $message=sanitize_textarea_field($raw_message);
     if (!is_email($email) || strlen($message)<12 || strlen($message)>3500 ||
         empty($_POST['gzav_consent'])) {
         wp_safe_redirect(add_query_arg('gzav_contact_status','error',$back));exit;
