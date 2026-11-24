@@ -64,9 +64,15 @@ jobs:
             php -l "$f"
           done
           echo "GENZONE Altervista: un solo Plugin Name nello ZIP. Non include tema Popzine, database, articoli o immagini precedenti."
-      - name: Download diretto come plugin ZIP WordPress
+      - name: Prepara ZIP nativo WordPress e verifica archivio
+        run: |
+          cd build/altervista-plugin
+          zip -qr ../genzone-altervista-suite-v18.zip genzone-altervista-suite
+          unzip -t ../genzone-altervista-suite-v18.zip | tail -n 2
+          unzip -Z1 ../genzone-altervista-suite-v18.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-polish.php'
+      - name: Scarica archivio WordPress aggiornabile (aprire lo ZIP esterno)
         uses: actions/upload-artifact@v4
         with:
-          name: GENZONE-ALTERVISTA-SUITE-PLUGIN
-          path: build/altervista-plugin/
+          name: GENZONE-ALTERVISTA-SUITE-V18
+          path: build/genzone-altervista-suite-v18.zip
           retention-days: 30
