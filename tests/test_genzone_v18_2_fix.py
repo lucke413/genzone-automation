@@ -52,8 +52,16 @@ class V182Tests(unittest.TestCase):
         self.assertNotIn("SHOP THE LOOK",shop)
         self.assertIn("gz183_link($spec,'gz183-look-item')",shop)
 
+    def test_private_blogger_has_optional_postal_address(self):
+        self.assertIn("if ($key==='address') continue;",self.legal)
+        self.assertIn("($key==='address'?'':' required')",self.legal)
+        self.assertIn("Il sito non è una testata giornalistica registrata.",self.legal)
+        self.assertIn("$address_suffix",self.legal)
+        self.assertIn("gz18_legal_complete($data)",self.legal)
+        self.assertIn("gz18_confirm_legal",self.legal)
+
     def test_suite_contains_legal_wizard(self):
         self.assertIn("genzone-v18-legal-setup.php",self.suite)
         self.assertIn("genzone-v18-legal-setup.php",self.build)
-        self.assertIn("18.6.0",self.suite)
+        self.assertIn("18.7.0",self.suite)
 if __name__=="__main__":unittest.main()
