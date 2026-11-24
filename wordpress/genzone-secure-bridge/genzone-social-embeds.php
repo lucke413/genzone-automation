@@ -226,6 +226,13 @@ function gzbr_social_from_signed_meta($content) {
         ));
     }
     if ($markup==='') return $content;
+    // Some themes bypass the thumbnail filter. Keep the original couple post
+    // visually first in the article in that case, never three paragraphs down.
+    if ((int)$post->ID===61) {
+        return '<div class="gzbr-social-hero gzbr-social-body-first">' .
+          '<p class="gzbr-social-hero-headline">Le foto originali della coppia</p>' .
+          $markup . '</div>' . $content;
+    }
     $offset=0;$place=false;$count=0;
     while ($count<3 && ($found=strpos($content,'</p>',$offset))!==false) {
         $place=$found+4; $offset=$place; $count++;
