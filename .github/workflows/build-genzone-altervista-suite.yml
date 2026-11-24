@@ -1,0 +1,64 @@
+name: GENZONE — pacchetto trasferimento Altervista
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - wordpress/altervista-suite/**
+      - wordpress/mu-plugins/genzone-local-interactions.php
+      - wordpress/mu-plugins/genzone-rubriche-v13.php
+      - wordpress/mu-plugins/genzone-pop-experience-v14.php
+      - wordpress/mu-plugins/genzone-media-editor-v15.php
+      - wordpress/mu-plugins/genzone-v16-amazon.php
+      - wordpress/mu-plugins/genzone-v17-magazine-style.php
+      - wordpress/mu-plugins/genzone-v13-assets/**
+      - tools/render_genzone_wallpapers_v13.py
+      - tests/test_genzone_altervista_suite.py
+      - .github/workflows/build-genzone-altervista-suite.yml
+permissions:
+  contents: read
+jobs:
+  build-wordpress-plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test della redazione e compatibilità Altervista
+        run: python -m unittest discover -s tests -v
+      - name: Controllo sintassi PHP
+        run: |
+          php -l wordpress/altervista-suite/genzone-altervista-suite.php
+          for f in genzone-local-interactions.php genzone-rubriche-v13.php genzone-pop-experience-v14.php genzone-media-editor-v15.php genzone-v16-amazon.php genzone-v17-magazine-style.php; do
+            php -l "wordpress/mu-plugins/$f"
+          done
+      - name: Verifica JavaScript rubriche, foto e player
+        run: |
+          node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
+          node --check wordpress/mu-plugins/genzone-v13-assets/article-media.js
+      - name: Prepara poster originali e wallpaper
+        run: |
+          python -m pip install --disable-pip-version-check 'Pillow>=10,<13'
+          python tools/render_genzone_wallpapers_v13.py
+          test "$(find build/genzone-v13-assets -name 'gz13-*.png' | wc -l)" -eq 5
+      - name: Crea plugin da installare tramite Bacheca WordPress
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest=build/altervista-plugin/genzone-altervista-suite
+          mkdir -p "$dest/modules/genzone-v13-assets"
+          cp wordpress/altervista-suite/genzone-altervista-suite.php "$dest/"
+          cp wordpress/mu-plugins/genzone-local-interactions.php wordpress/mu-plugins/genzone-rubriche-v13.php wordpress/mu-plugins/genzone-pop-experience-v14.php wordpress/mu-plugins/genzone-media-editor-v15.php wordpress/mu-plugins/genzone-v16-amazon.php wordpress/mu-plugins/genzone-v17-magazine-style.php "$dest/modules/"
+          cp wordpress/mu-plugins/genzone-v13-assets/*.js wordpress/mu-plugins/genzone-v13-assets/*.css wordpress/mu-plugins/genzone-v13-assets/category-rubric.php "$dest/modules/genzone-v13-assets/"
+          cp build/genzone-v13-assets/gz13-*.png "$dest/modules/genzone-v13-assets/"
+          test -f "$dest/modules/genzone-v13-assets/article-media.js"
+          test -f "$dest/modules/genzone-v13-assets/gz13-oroscopo.png" || test "$(find "$dest/modules/genzone-v13-assets" -name 'gz13-*.png' | wc -l)" -eq 5
+          test -f "$dest/genzone-altervista-suite.php"
+          echo "GENZONE Altervista: plugin pronto. Non include il tema locale Popzine, database, articoli o immagini precedenti."
+      - name: Download diretto come plugin ZIP WordPress
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-ALTERVISTA-SUITE-PLUGIN
+          path: build/altervista-plugin/
+          retention-days: 30
