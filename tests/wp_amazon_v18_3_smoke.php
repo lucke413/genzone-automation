@@ -124,10 +124,27 @@ yes(strpos($protected,'</blockquote>')<strpos($protected,'gz183-auto-affiliate')
 yes(strpos($protected,'<blockquote>')===0 && strpos($protected,'<ul>')!==false,
     'original HTML article remains intact');
 
-$sidebar=gz183_widget_lookbook('<div>Original fashion cards</div>');
+// The public sidebar uses ONLY the real owner's Affiliate ID.
+$GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='lavocdelweb-21';
+$sidebar=gz183_widget_lookbook('<div>OLD Crea la tua moda tiles</div>');
+yes(substr_count($sidebar,'<h2>Crea la tua Moda')===1,'single Crea la tua Moda heading');
+yes(strpos($sidebar,'SHOP THE LOOK')===false && strpos($sidebar,'OLD Crea la tua moda')===false,
+    'old sidebar tiles and previous SHOP THE LOOK label removed');
 yes(substr_count($sidebar,'role="tab"')===4,'four interactive fashion styles');
 yes(strpos($sidebar,'aria-selected="true"')!==false && strpos($sidebar,'id="gz183-panel-cozy"')!==false,'accessible tab panel markup');
-yes(strpos($sidebar,'Original fashion cards')!==false,'original theme fashion cards preserved');
+yes(substr_count($sidebar,'class="gz183-look-item"')===8,'eight style product links');
+preg_match_all('~href="([^"]+)"~',$sidebar,$affiliate_hrefs);
+yes(count($affiliate_hrefs[1])===8,'only eight affiliate hrefs in shopping panel');
+foreach ($affiliate_hrefs[1] as $href) {
+  $href=html_entity_decode($href,ENT_QUOTES);
+  yes(strpos($href,'tag=lavocdelweb-21')!==false &&
+      strpos($href,'tag=gz-blog-21')===false,'all fashion links use the owners tag');
+}
+$GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='another-shop-21';
+yes(gz183_widget_lookbook('')==='','a different valid tag must not generate shopping links');
+$GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='gz-blog-21';
+yes(gz183_widget_lookbook('')==='','AlterVista test tag never reaches shopping links');
+$GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='lavocdelweb-21';
 $GLOBALS['gz183_options']['gz183_affiliate_active']='no';
-yes(gz183_widget_lookbook('original')==='original','no purchase UI when disabled');
-echo "GENZONE AMAZON V18.3 SAFE RUNTIME TESTS ALL PASS\n";
+yes(gz183_widget_lookbook('')==='','no shopping link while affiliate option disabled');
+echo "GENZONE AMAZON V18.6 SINGLE LOOKBOOK AND TRACKING TESTS ALL PASS\n";
