@@ -7,12 +7,12 @@ from urllib.request import Request,urlopen
 from urllib.parse import urlencode
 from pathlib import Path
 queries=[
-"Alessandra Celentano","Lorella Cuccarini","Maria De Filippi","Claudio Santamaria",
-"Ornella Muti","Luca Zingaretti","Francesco Colella","Cesare Cremonini",
-"PalaPrometeo Ancona","Taylor Swift","Billie Eilish","Rita Ora",
-"TikTok LIVE","TikTok Short Film Competition","makeup cosmetics",
-"smartphone texting","bookshop library","Ricetto di Candelo",
-"Santuario di Oropa","The Game Awards"
+"Valeria Marini","Daniel Grassl","Alex Belli","Ilary Blasi",
+"Guendalina Tavassi","Marcella Bella","Rosita Celentano",
+"Arisa singer","Elettra Lamborghini","Achille Lauro",
+"Annalisa Scarrone","Elodie singer","Carlo Verdone",
+"Amadeus presenter","Clara Soccini","Emma Marrone",
+"Fedez","Sayf Sanremo","Silvia Toffanin","Maria De Filippi"
 ]
 OUT=Path("build/genzone20-media-2");OUT.mkdir(parents=True,exist_ok=True)
 rows=[]
@@ -42,7 +42,7 @@ for index,q in enumerate(queries):
  except Exception as exc:d['error']=str(exc)[:120]
  rows.append(d)
  print(index+1,q,len(d['candidates']),d.get('error',''),flush=True)
- time.sleep(3.0)
+ time.sleep(3.2 if index%8 else 5.5)
 (OUT/'files.json').write_text(json.dumps(rows,indent=2,ensure_ascii=False),encoding='utf8')
 with (OUT/'summary.txt').open('w',encoding='utf8') as stream:
  for row in rows:
