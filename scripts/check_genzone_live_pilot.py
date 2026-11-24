@@ -63,7 +63,17 @@ def main():
         raise RuntimeError("Official Samurai Jay Instagram post missing from public HTML; plugin repair required")
     if "gzbr-social-player" not in page:raise RuntimeError("Social embed missing in public HTML")
     if "www.instagram.com/embed.js" not in page:
-        raise RuntimeError("Instagram native click-to-load JS not present")
+        raise RuntimeError("Instagram official embed script not present")
+    if "Carica il post Instagram qui" in page or "gzbr-social-activate" in page:
+        raise RuntimeError("OLD CLICK-TO-LOAD INSTAGRAM UI STILL ON PUBLIC SITE; plugin update or caching incomplete")
+    if "document.querySelectorAll(\'.gzbr-social-player\').forEach(renderPost)" not in page:
+        raise RuntimeError("Automatic inline Instagram loading logic missing from live HTML")
+    if ".gzbr-social-stage iframe{width:min(100%,410px);height:675px" in page:
+        raise RuntimeError("Old fixed 675px iframe style still active")
+    if "<h2>Crediti fotografici</h2>" in page:
+        raise RuntimeError("Prominent old photo credits heading still visible on public frontend")
+    print("AUTOMATIC SOCIAL ON PAGE LOAD: VERIFIED IN HTML (browser/network rendering not yet verified)")
+    print("PHOTO CREDITS: NO PROMINENT OLD HEADING")
     if "genzone-licensed-photo" not in page:raise RuntimeError("Licensed image missing in public HTML")
     if "samurai-jay" not in page.lower():raise RuntimeError("Story missing in frontend")
     print("PUBLIC ARTICLE HTML: PASS, social player + photo rendered")
