@@ -25,6 +25,10 @@
     {
       "name": "Tgcom24 — Amici 26, puntata del 22 novembre",
       "url": "https://www.tgcom24.mediaset.it/televisione/amici/26/amici-26-cosa-e-successo-22-novembre_119329088-202602k.shtml"
+    },
+    {
+      "name": "R101 — post originale Instagram @samuraijay con la coppia",
+      "url": "https://www.r101.it/news/musica-e-spettacolo/samurai-jay-e-isobel-kinnear-sono-ufficialmente-una-coppia/"
     }
   ],
   "sections": [
@@ -97,6 +101,17 @@
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "alt": "Samurai Jay all'uscita dell'hotel durante Sanremo 2026",
       "filename": "samurai-jay-sanremo-2026-uscita-hotel.jpg"
+    }
+  ],
+  "social_embeds": [
+    {
+      "provider": "instagram",
+      "url": "https://www.instagram.com/p/DgC3NffiKGN/",
+      "title": "Le fotografie di coppia pubblicate da Samurai Jay sul suo profilo Instagram",
+      "official_account_verified": true,
+      "story_match_verified": true,
+      "public_post_verified": true,
+      "evidence_url": "https://www.r101.it/news/musica-e-spettacolo/samurai-jay-e-isobel-kinnear-sono-ufficialmente-una-coppia/"
     }
   ]
 }
