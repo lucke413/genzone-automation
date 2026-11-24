@@ -1,0 +1,15 @@
+name: GENZONE — test collegamento firmato WordPress
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-signed-bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica firma senza modificare WordPress
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_bridge.py --mode ping
