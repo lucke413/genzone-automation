@@ -1,0 +1,29 @@
+name: GENZONE — audit mirato Reality, social e ads.txt
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/genzone_reality_social_ads_audit.py
+      - .github/workflows/genzone-reality-social-ads-audit.yml
+  push:
+    paths:
+      - scripts/genzone_reality_social_ads_audit.py
+      - .github/workflows/genzone-reality-social-ads-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit pubblicazione Reality e player social e ads.txt senza modifiche
+        run: python3 scripts/genzone_reality_social_ads_audit.py
+      - name: Salva report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-REALITY-SOCIAL-ADS-AUDIT
+          path: build/reality-social-adsense-audit.json
+          if-no-files-found: warn
+          retention-days: 14
