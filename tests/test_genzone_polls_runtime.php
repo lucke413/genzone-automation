@@ -26,11 +26,13 @@ function get_transient($key){return $GLOBALS['transient'][$key]??false;}
 function set_transient($key,$value,$ttl){$GLOBALS['transient'][$key]=$value;return true;}
 function delete_transient($key){unset($GLOBALS['transient'][$key]);}
 function wp_cache_delete($key,$group){return true;}
+function nocache_headers(){}
 function rest_ensure_response($data){return $data;}
 class WP_Error {public function __construct(public $code,public $message,public $data){}}
 class WP_REST_Request {
  public function __construct(private $data){}
  public function get_json_params(){return $this->data;}
+ public function get_param($key){return $this->data[$key]??null;}
 }
 class FakeWpdb {
  public $postmeta='postmeta';public $queryCount=0;
@@ -57,6 +59,8 @@ insist(strpos($out,'SONDAGGIO DELLA COMMUNITY')!==false,'Poll not embedded in ar
 insist(strpos($out,'data-poll-counts=')!==false,'Poll count not presented');
 insist(gzbr_poll_in_article($out)===$out,'Duplicate poll rendered');
 $vote=new WP_REST_Request(array('post_id'=>1001,'choice'=>1,'ballot'=>str_repeat('b',32),'nonce'=>'test-nonce-gzbr_poll_1001'));
+$fresh=gzbr_poll_state(new WP_REST_Request(array('post_id'=>1001)));
+insist($fresh['ok']===true && count($fresh['counts'])===3 && $fresh['nonce']==='test-nonce-gzbr_poll_1001','Cached poll page refresh endpoint unavailable');
 $first=gzbr_poll_vote($vote);
 insist($first['ok']===true&&$first['counts'][1]===1&&!$first['already_voted'],'Valid vote failed');
 $again=gzbr_poll_vote($vote);
