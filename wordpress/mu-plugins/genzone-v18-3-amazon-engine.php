@@ -1,0 +1,297 @@
+<?php
+/**
+ * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
+ * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
+ * Version: 18.3.0
+ */
+if (!defined('ABSPATH')) { exit; }
+if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
+
+/**
+ * Amazon.it tracking IDs are issued by Amazon, not invented by GENZONE.
+ * A URL created in AlterVista > Guadagna > Programma Affiliazione Amazon > Cerca
+ * may be pasted to EXTRACT its tag (do not paste the Acquista link with gz-blog-21).
+ */
+function gz183_extract_tag($raw) {
+    $raw=trim((string)$raw);
+    if ($raw==='' || strlen($raw)>600) return '';
+    if (strpos($raw,'://')!==false) {
+        $parts=wp_parse_url($raw);
+        if (!is_array($parts) || strtolower((string)($parts['scheme']??''))!=='https' ||
+            !in_array(strtolower((string)($parts['host']??'')),array('amazon.it','www.amazon.it'),true)) return '';
+        parse_str((string)($parts['query']??''),$params);
+        $raw=is_string($params['tag']??null)?$params['tag']:'';
+    }
+    $raw=strtolower(trim($raw));
+    // Amazon.it uses partner tags suffixed -21. Deny AlterVista's test "Acquista" tag.
+    if ($raw==='gz-blog-21' || !preg_match('/^[a-z0-9][a-z0-9-]{2,35}-21$/D',$raw)) return '';
+    return $raw;
+}
+function gz183_tag() {
+    if (get_option('gz183_affiliate_active','no')!=='yes') return '';
+    return gz183_extract_tag(get_option('gz16_amazon_affiliate_tag',''));
+}
+function gz183_affiliate_url($term,$asin='') {
+    $tag=gz183_tag();
+    if ($tag==='') return '';
+    $asin=strtoupper(trim((string)$asin));
+    if ($asin!=='' && preg_match('/^[A-Z0-9]{10}$/D',$asin))
+        return 'https://www.amazon.it/dp/'.rawurlencode($asin).'?tag='.rawurlencode($tag);
+    if (!is_string($term) || trim($term)==='' || strlen($term)>130) return '';
+    // Amazon search landing pages are NOT falsely described as product-detail pages.
+    return 'https://www.amazon.it/s?k='.rawurlencode(trim($term)).'&tag='.rawurlencode($tag);
+}
+/** Deliberately whitelisted editorial context, NOT "any trending celebrity". */
+function gz183_suggestions($slug,$title='',$category_slugs=array()) {
+    $slug=sanitize_title((string)$slug);
+    $text=remove_accents(strtolower(wp_strip_all_tags((string)$title)));
+    $category_slugs=array_map('sanitize_title',(array)$category_slugs);
+    $fashion=(bool)array_intersect($category_slugs,array('moda','fashion','moda-beauty'));
+    $beauty=(bool)array_intersect($category_slugs,array('beauty','moda-beauty'));
+    $books=(bool)array_intersect($category_slugs,array('libri','booktok','cultura','lifestyle'));
+    $games=(bool)array_intersect($category_slugs,array('gaming','game-tech','gaming-tech','tecnologia'));
+    $gifts=(bool)array_intersect($category_slugs,array('lifestyle','shopping','natale','idee-regalo'));
+    $item=static function($label,$query,$reason,$asin='') {
+        return array('label'=>$label,'query'=>$query,'reason'=>$reason,'asin'=>$asin);
+    };
+
+    if (($fashion || strpos($slug,'moda-inverno')!==false || strpos($slug,'cozy-chic')!==false) &&
+        preg_match('/(cappott|magli|cardigan|outfit|cozy|stival|abbigliament|streetwear)/u',$slug.' '.$text)) {
+        if (preg_match('/(abito|vestit|stival)/u',$slug.' '.$text))
+            return array($item('Abiti in maglia','abito in maglia donna inverno','Per comporre un look cozy'),
+                         $item('Cappotti e stivali','cappotto donna inverno','Per trovare alternative al look dell’articolo'));
+        return array($item('Maglieria cozy','maglione donna oversize inverno','Per sperimentare con i capi citati'),
+                     $item('Cardigan e accessori','cardigan donna inverno','Per completare il look senza seguire un outfit identico'));
+    }
+    if (($beauty || strpos($slug,'pinterest-beauty')!==false) &&
+        preg_match('/(beauty|trucco|makeup|ombretto|gloss|manicure|smalt|pinterest)/u',$slug.' '.$text)) {
+        return array($item('Ombretti color ghiaccio','palette ombretti azzurro chiaro','Per ispirarti alla tendenza descritta'),
+                     $item('Smalti per nail art','smalti nail art azzurro argento','Per creare una manicure personale'));
+    }
+    if (($books || strpos($slug,'booktok')!==false) &&
+        preg_match('/fourth-wing|fourth wing/u',$slug.' '.$text)) {
+        return array($item('Fourth Wing di Rebecca Yarros','Fourth Wing Rebecca Yarros libro edizione italiana','Il romanzo citato nella notizia'));
+    }
+    if (($games || strpos($slug,'nintendo-switch-2')!==false) &&
+        preg_match('/nintendo.switch.2/u',$slug.' '.$text) &&
+        !preg_match('/tour|tappe.gratuite/u',$slug)) {
+        // ASIN confirmed against the Amazon.it Nintendo Switch 2 detail page.
+        return array($item('Nintendo Switch 2 — console','Nintendo Switch 2','La console di cui parla l’articolo','B0F2J4SYJ2'),
+                     $item('Custodie per Switch 2','custodia protezione Nintendo Switch 2','Accessori da confrontare per compatibilità'));
+    }
+    if (($games || strpos($slug,'playstation-plus')!==false) &&
+        preg_match('/playstation.plus|playstation plus/u',$slug.' '.$text) &&
+        preg_match('/(giochi|catalogo|controller|ps5)/u',$slug.' '.$text)) {
+        return array($item('Controller compatibili con PS5','controller DualSense PS5 originale',
+            'Accessorio per chi gioca su PlayStation 5'));
+    }
+    if (($gifts || strpos($slug,'regali-natale')!==false) &&
+        preg_match('/(regal|natale|scrapbook|album.fotograf)/u',$slug.' '.$text)) {
+        return array($item('Album fotografici fai da te','album fotografico fai da te scrapbooking',
+                     'Una delle idee regalo personali citate'),
+                     $item('Kit per regali creativi','kit scrapbooking regalo creativo',
+                     'Per personalizzare un regalo senza acquistare un prodotto predefinito'));
+    }
+    return array();
+}
+function gz183_for_post($post) {
+    if (!$post instanceof WP_Post || $post->post_status!=='publish' || $post->post_type!=='post') return array();
+    $terms=wp_get_post_terms($post->ID,'category',array('fields'=>'slugs'));
+    if (is_wp_error($terms)) $terms=array();
+    return array_slice(gz183_suggestions($post->post_name,$post->post_title,$terms),0,2);
+}
+function gz183_disclosure() {
+    return 'In qualità di Affiliato Amazon, GenZone riceve un guadagno dagli acquisti idonei.';
+}
+function gz183_link($spec,$css_class='gz183-buy-link') {
+    if (!is_array($spec) || !isset($spec['label'],$spec['query'],$spec['reason'])) return '';
+    $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
+    if ($url==='') return '';
+    $direct=!empty($spec['asin']);
+    return '<a class="'.esc_attr($css_class).'" href="'.esc_url($url).
+       '" rel="nofollow sponsored noopener noreferrer" target="_blank" aria-label="'.
+       esc_attr(($direct?'Visualizza':'Cerca').' '.(string)$spec['label'].' su Amazon').'">'.
+       '<span>'.esc_html($spec['label']).'</span><small>'.esc_html($spec['reason']).'</small>'.
+       '<strong>'.($direct?'Vedi su Amazon':'Cerca su Amazon').' ↗</strong></a>';
+}
+function gz183_auto_box($content) {
+    if (is_admin() || is_feed() || !is_singular('post') || !in_the_loop() ||
+        !is_main_query() || gz183_tag()==='') return $content;
+    $post=get_post(get_the_ID());
+    if (!$post || get_post_meta($post->ID,'_gz183_disable_amazon',true)==='yes') return $content;
+    // Never duplicate an existing manual affiliate product/shortcode in the article.
+    if (strpos($content,'gz183-auto-affiliate')!==false ||
+        stripos($content,'[gz_amazon_pick')!==false ||
+        preg_match('~href=["\\x27][^"\\x27]*https?://(?:www\\.)?amazon\\.it/~i',$content)) return $content;
+    $specs=gz183_for_post($post);
+    if (!$specs) return $content;
+    $links='';
+    foreach ($specs as $spec) $links.=gz183_link($spec);
+    if ($links==='') return $content;
+    $box='<aside class="gz183-auto-affiliate" aria-label="Suggerimenti d’acquisto Amazon">'.
+        '<span class="gz183-kicker">GENZONE / TROVA IL PRODOTTO</span><h2>Ti piace quello che hai letto?</h2>'.
+        '<p>Ecco alcuni articoli pertinenti da cercare su Amazon. Verifica sempre caratteristiche, compatibilità e disponibilità.</p>'.
+        '<div class="gz183-product-links">'.$links.'</div>'.
+        '<p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p></aside>';
+    return $content.$box;
+}
+add_filter('the_content','gz183_auto_box',117);
+function gz183_widget_lookbook($html) {
+    if (gz183_tag()==='') return $html;
+    $sets=array(
+      'Streetwear'=>array(
+        array('label'=>'Sneakers casual','query'=>'sneakers streetwear donna','reason'=>'Per uno stile urbano'),
+        array('label'=>'Borse a tracolla','query'=>'borsa a tracolla casual donna','reason'=>'Accessori da abbinare')),
+      'Cozy'=>array(
+        array('label'=>'Abiti in maglia','query'=>'abito in maglia donna inverno','reason'=>'Per un look caldo e comodo'),
+        array('label'=>'Cardigan oversize','query'=>'cardigan oversize donna','reason'=>'Per giocare con gli strati')),
+      'Party'=>array(
+        array('label'=>'Accessori da sera','query'=>'borsa piccola elegante donna','reason'=>'Un dettaglio per uscire'),
+        array('label'=>'Orecchini eleganti','query'=>'orecchini eleganti donna','reason'=>'Per completare il look')),
+      'Beauty'=>array(
+        array('label'=>'Palette ombretti','query'=>'palette ombretti azzurro','reason'=>'Per provare il trend ghiaccio'),
+        array('label'=>'Smalti creativi','query'=>'smalti nail art','reason'=>'Per personalizzare la manicure'))
+    );
+    $out='<section class="gz183-lookbook-shopping" aria-label="Acquista il look su Amazon">'.
+      '<h3>SHOP THE LOOK <span>✦</span></h3><p>Scegli uno stile e scopri prodotti da confrontare su Amazon.</p>'.
+      '<div class="gz183-style-tabs" role="tablist" aria-label="Scegli stile">';
+    $keys=array_keys($sets);
+    foreach ($keys as $idx=>$name) {
+        $key=sanitize_title($name);
+        $out.='<button type="button" role="tab" id="gz183-tab-'.esc_attr($key).'" aria-controls="gz183-panel-'.esc_attr($key).
+          '" aria-selected="'.($idx===0?'true':'false').'" data-gz183-tab="'.esc_attr($key).
+          '" tabindex="'.($idx===0?'0':'-1').'">'.esc_html($name).'</button>';
+    }
+    $out.='</div>';
+    foreach ($sets as $name=>$offers) {
+       $key=sanitize_title($name);
+       $out.='<div class="gz183-style-panel" role="tabpanel" id="gz183-panel-'.esc_attr($key).
+         '" aria-labelledby="gz183-tab-'.esc_attr($key).'"'.($name!==$keys[0]?' hidden':'').'>';
+       foreach ($offers as $spec) $out.=gz183_link($spec,'gz183-look-item');
+       $out.='</div>';
+    }
+    return $html.$out.'<p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p></section>';
+}
+add_filter('gz18_lookbook_extra','gz183_widget_lookbook',10,1);
+function gz183_front_assets() {
+    if (is_admin() || is_feed()) return;
+    wp_register_style('gz183-amazon',false,array(),'18.3.0');wp_enqueue_style('gz183-amazon');
+    $css=<<<'CSS'
+.gz183-auto-affiliate,.gz183-lookbook-shopping{box-sizing:border-box;color:#fff;background:linear-gradient(135deg,#241034,#451560);border:1px solid #a45bc5;border-radius:17px;padding:20px;margin:28px 0}
+.gz183-auto-affiliate h2,.gz183-lookbook-shopping h3{color:#fff!important;margin:8px 0!important;line-height:1.2!important}
+.gz183-auto-affiliate h2{font-size:1.38rem!important}
+.gz183-auto-affiliate p,.gz183-lookbook-shopping p{color:#f1dffb!important;font-size:.88rem;line-height:1.5}
+.gz183-kicker{font-weight:850;letter-spacing:.085em;color:#dcff68;font-size:.74rem}
+.gz183-product-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:16px 0}
+.gz183-buy-link,.gz183-look-item{display:flex;flex-direction:column;gap:7px;border:1px solid #ffffff69;background:#ffffff12;border-radius:12px;padding:14px;min-height:120px;color:#fff!important;text-decoration:none!important;transition:transform .16s ease,background .16s}
+.gz183-buy-link:hover,.gz183-look-item:hover{transform:translateY(-2px);background:#ffffff22}
+.gz183-buy-link:focus-visible,.gz183-look-item:focus-visible{outline:3px solid #ddff67}
+.gz183-buy-link>span,.gz183-look-item>span{font-weight:850;color:#fff!important;line-height:1.2}
+.gz183-buy-link>small,.gz183-look-item>small{font-size:.77rem;color:#e2d2ee}
+.gz183-buy-link>strong,.gz183-look-item>strong{color:#d9ff6c;margin-top:auto;font-size:.78rem}
+.gz183-disclosure{font-size:.72rem!important;color:#e6daf2!important;margin:9px 0 0!important;line-height:1.4}
+.gz183-lookbook-shopping{padding:14px 12px;margin:14px 0 0;border-color:#d9ff6c6c;background:#180d28}
+.gz183-lookbook-shopping h3{font-size:1.08rem!important;letter-spacing:.01em}
+.gz183-lookbook-shopping h3 span{color:#d9ff6c}
+.gz183-style-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0 10px}
+.gz183-style-tabs button{padding:9px 5px;font-weight:800;font-size:.77rem;color:#fff;background:#5b267a;border:1px solid #ffffff77;border-radius:9px;cursor:pointer;min-height:42px}
+.gz183-style-tabs button[aria-selected="true"]{background:#dcff64;color:#28143b;border-color:#dcff64}
+.gz183-style-tabs button:focus-visible{outline:3px solid #fff}
+.gz183-style-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.gz183-style-panel[hidden]{display:none!important}
+.gz183-look-item{min-height:85px;padding:11px;gap:5px}
+@media(max-width:620px){.gz183-auto-affiliate{padding:15px}.gz183-product-links{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.gz183-buy-link,.gz183-look-item{transition:none}}
+CSS;
+    wp_add_inline_style('gz183-amazon',$css);
+    wp_register_script('gz183-interaction',false,array(),'18.3.0',true);wp_enqueue_script('gz183-interaction');
+    $js=<<<'JS'
+(function(){
+"use strict";
+function ready(){
+ document.querySelectorAll('.gz183-style-tabs').forEach(function(tabs){
+  var buttons=[].slice.call(tabs.querySelectorAll('[data-gz183-tab]'));
+  function choose(button){
+   var container=tabs.closest('.gz183-lookbook-shopping');
+   if(!container)return;
+   buttons.forEach(function(b){
+     var active=(b===button),id=b.getAttribute('aria-controls');
+     b.setAttribute('aria-selected',active?'true':'false');b.tabIndex=active?0:-1;
+     var panel=container.querySelector('#'+id);
+     if(panel)panel.hidden=!active;
+   });
+  }
+  buttons.forEach(function(button,idx){
+   button.addEventListener('click',function(){choose(button);});
+   button.addEventListener('keydown',function(e){
+     if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='Home'&&e.key!=='End')return;
+     e.preventDefault();
+     var n=e.key==='Home'?0:e.key==='End'?buttons.length-1:
+       (idx+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length;
+     choose(buttons[n]);buttons[n].focus();
+   });
+  });
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
+})();
+JS;
+    wp_add_inline_script('gz183-interaction',$js);
+}
+add_action('wp_enqueue_scripts','gz183_front_assets',100);
+
+/** Admin-only setup. Never assume that a separately linked AlterVista account grants our plugin a tag. */
+function gz183_settings_page() {
+    if (!current_user_can('manage_options')) wp_die('Non autorizzato.');
+    $tag=gz183_extract_tag(get_option('gz16_amazon_affiliate_tag',''));
+    $on=(get_option('gz183_affiliate_active','no')==='yes' && $tag!=='');
+    echo '<div class="wrap"><h1>GENZONE — Affiliazione Amazon</h1>'.
+      '<p>Se hai già collegato Amazon da <strong>Guadagna → Programma Affiliazione Amazon → Collegamento</strong>, non serve ricollegarlo. Per permettere a GENZONE di creare automaticamente i link pertinenti serve una sola volta lo <strong>stesso Tracking ID</strong> oppure un link creato con <strong>Cerca → Copia link</strong>.</p>'.
+      '<p>Non usare il link “Acquista” di prova: potrebbe contenere il tag AlterVista <code>gz-blog-21</code> anziché il tuo.</p>';
+    $notice=get_transient('gz183_amazon_result_'.get_current_user_id());
+    if ($notice){echo '<div class="notice notice-info"><p>'.esc_html($notice).'</p></div>';delete_transient('gz183_amazon_result_'.get_current_user_id());}
+    echo '<p><strong>Stato GenZone:</strong> '.($on?'Pronto per creare link affiliati':'Non ancora attivato').'</p>';
+    echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
+    wp_nonce_field('gz183_affiliate_save','gz183_affiliate_nonce');
+    echo '<input type="hidden" name="action" value="gz183_affiliate_save">'.
+      '<p><label for="gz183_tag">Tracking ID Amazon.it o URL affiliato creato da AlterVista</label></p>'.
+      '<p><input class="large-text" type="text" id="gz183_tag" name="gz183_tag" value="'.esc_attr($tag).'" placeholder="esempio-21 oppure https://www.amazon.it/dp/...?...&amp;tag=esempio-21"></p>'.
+      '<p><label><input type="checkbox" name="gz183_active" value="yes"'.checked($on,true,false).'> Attiva collegamenti automatici contestuali sugli articoli idonei e sul lookbook</label></p>';
+    submit_button('Salva configurazione Amazon');
+    echo '</form><h2>Anteprima degli articoli idonei già pubblicati</h2><p>Nessun articolo viene modificato nel database. I box sono mostrati dinamicamente solo dopo l’attivazione e con prodotti pertinenti.</p>';
+    $posts=get_posts(array('post_type'=>'post','post_status'=>'publish','posts_per_page'=>100,'orderby'=>'date','order'=>'DESC'));
+    $count=0;$out='<table class="widefat striped"><thead><tr><th>Articolo</th><th>Suggerimenti contestuali</th></tr></thead><tbody>';
+    foreach ($posts as $post) {
+        $items=gz183_for_post($post);if (!$items)continue;$count++;
+        $out.='<tr><td><a href="'.esc_url(get_permalink($post)).'" target="_blank" rel="noopener">'.
+          esc_html(get_the_title($post)).'</a></td><td>'.esc_html(implode(' · ',array_column($items,'label'))).'</td></tr>';
+    }
+    echo '<p>Articoli idonei trovati: <strong>'.(int)$count.'</strong> su '.count($posts).' esaminati.</p>';
+    echo $out.'</tbody></table>';
+    echo '<p>Per escludere un singolo articolo impostare il meta WordPress <code>_gz183_disable_amazon</code> a <code>yes</code>. I link creati dal pulsante ufficiale AlterVista hanno la precedenza e non vengono duplicati.</p>';
+    echo '<p>Non mostriamo prezzi, false immagini prodotto, recensioni o disponibilità non verificate. Il formato “banner con immagine/prezzo” richiede l’integrazione ufficiale Amazon di AlterVista o le API Amazon autorizzate.</p></div>';
+}
+function gz183_save_settings() {
+    if (!current_user_can('manage_options')) wp_die('Non autorizzato.');
+    check_admin_referer('gz183_affiliate_save','gz183_affiliate_nonce');
+    $raw=isset($_POST['gz183_tag']) && is_string($_POST['gz183_tag']) ?
+        wp_unslash($_POST['gz183_tag']):'';
+    $tag=gz183_extract_tag($raw);
+    $want=isset($_POST['gz183_active']) && $_POST['gz183_active']==='yes';
+    if ($tag!=='') {
+        update_option('gz16_amazon_affiliate_tag',$tag,false);
+        update_option('gz183_affiliate_active',$want?'yes':'no',false);
+        $msg='Tracking ID nel formato valido salvato. '.($want?'Link automatici attivati.':'Link automatici disattivati.');
+    } else {
+        // Fail closed; do not replace the old verified tag with wrong or test values.
+        update_option('gz183_affiliate_active','no',false);
+        $msg='Tracking ID non valido o assente: nessun link affiliato automatico attivato. Usa il tuo tag Amazon.it oppure URL di “Copia link” da AlterVista.';
+    }
+    set_transient('gz183_amazon_result_'.get_current_user_id(),$msg,4*MINUTE_IN_SECONDS);
+    wp_safe_redirect(admin_url('options-general.php?page=gz183-amazon'));exit;
+}
+add_action('admin_post_gz183_affiliate_save','gz183_save_settings');
+add_action('admin_menu',static function(){
+    add_options_page('GENZONE — Amazon','GENZONE — Amazon','manage_options',
+      'gz183-amazon','gz183_settings_page');
+});

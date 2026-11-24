@@ -113,9 +113,18 @@ def inspect_homepage():
          "social_links":'gz18-social-links' in html,
          "lookbook_template":'gz18-lookbook-template' in html,
          "social_options":'gz18-social-link' in html}
+    # Observing public HTML only. Auto ads turned on in AdSense dashboard
+    # do NOT guarantee a loader is installed or the account approved.
+    adsense={
+        "google_ads_loader_in_html":("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" in html),
+        "user_adsense_client_visible":("ca-"+ADSENSE_PUBLISHER_ID in html),
+        "google_ad_slots_in_html":len(re.findall(r'data-ad-client=["\x27]ca-pub-',html,re.I)),
+        "legacy_pilot_ads_detected":bool(re.search(r'altervista[^\n]{0,130}(?:banner|pilot)',html,re.I))
+    }
+    print("PUBLIC ADSENSE LOADER:",json.dumps(adsense,ensure_ascii=False),flush=True)
     print("V18 FRONTEND INDICATORS:",json.dumps(v18,ensure_ascii=False),flush=True)
     print("HOME STRUCTURE MARKERS:",json.dumps(seen,ensure_ascii=False),flush=True)
-    return {"status":status,"headings":headings[:90],"markers":seen,"v18":v18}
+    return {"status":status,"headings":headings[:90],"markers":seen,"v18":v18,"adsense":adsense}
 
 
 def check_ads_txt():

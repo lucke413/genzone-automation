@@ -91,3 +91,39 @@ Prima di dichiarare **rilascio completato** occorrono: test GitHub verdi, backup
 - [ ] Ogni articolo: quattro correlati visibili con fotografie funzionanti. Aprire almeno una notizia Gossip, una Reality e una Amore/Tech.
 - [ ] Archivio post invariato; nessuna URL articolo cambiata; nessun contenuto cancellato.
 - [ ] Le tre pagine legali restano bozze finché il titolare non completa la configurazione.
+
+
+## V18.3 — Amazon Associates e Google AdSense automatico
+
+**Situazione confermata dal titolare (24 novembre 2026):** Amazon Associates è già collegato nel pannello AlterVista; il tema Popzine è segnalato come non compatibile con Pilota Automatico; le inserzioni AdSense sono state impostate in modalità automatica nel pannello Google. Il sito resta soggetto ad approvazione AdSense e consenso cookie; non affermare che gli annunci vengano già erogati.
+
+### Prima installazione
+1. Scaricare l'artefatto `GENZONE-ALTERVISTA-SUITE-V18-3` da GitHub Actions `GENZONE — pacchetto trasferimento Altervista` dopo la compilazione su `main`. Aprire il ZIP esterno e caricare in WordPress il ZIP interno `genzone-altervista-suite-v18-3.zip`, dopo backup di database/tema/plugin.
+2. Aprire **Guadagna → Programma Affiliazione Amazon → Cerca**; generare un link a un prodotto pertinente e usare **Copia link**, NON il pulsante **Acquista** (può usare un tag temporaneo AlterVista).
+3. Aprire WordPress → **Impostazioni → GENZONE — Amazon**. Incollare il link affiliato così generato (oppure il medesimo `Tracking ID` già collegato su AlterVista) e spuntare **Attiva collegamenti automatici contestuali**.
+4. Salvare. Il plugin estrae l'ID dal link AlterVista in modo sicuro e lo usa in tutti i collegamenti contestuali; respinge URL estranei, tag di prova AlterVista, input malformati. **Non richiede di ricollegare l'account Amazon**.
+5. La schermata amministrativa presenta anche l'anteprima degli articoli pubblicati idonei e dei prodotti suggeriti. Non sono modificati permanentemente i 33 articoli già online.
+
+### Regole di monetizzazione sicure
+- Un massimo di **2 ricerche/prodotti pertinenti per articolo** in una scheda ben distinta, **solo** quando il vero tag è attivo.
+- Sono supportati già oggi: articoli moda (cappotti, maglieria, outfit), beauty (ombretti e smalti), regali Natale, BookTok/Fourth Wing, articoli dedicati a Nintendo Switch 2 e PlayStation 5.
+- No link automatici su gossip generico, reality, amore/relazioni, attualità o eventi gratuiti senza prodotti concreti; niente nuovi contenuti inventati.
+- Le schede per **prodotti non verificati uno a uno** rimandano a una **ricerca Amazon**, con dicitura **“Cerca su Amazon”**, NON a una pagina prodotto specifica e NON a una falsa promessa di prezzo/disponibilità.
+- Un esempio di **prodotto specifico verificato** è Nintendo Switch 2 con ASIN B0F2J4SYJ2; il link è diretto alla pagina prodotto Amazon.it.
+- Non includere prezzi, sconti, recensioni, loghi e immagini prodotto non autorizzati dalle API Amazon o dall'integrazione ufficiale AlterVista.
+- I link con tracking sono `rel="nofollow sponsored noopener noreferrer"` e sono accompagnati da disclosure Amazon. Se l'articolo contiene già link Amazon creati dal pannello AlterVista, **non aggiungere un altro box automatico**.
+- Il titolare può disattivare la funzione globale dalla stessa schermata; per il singolo articolo usare il meta `_gz183_disable_amazon=yes`.
+- Il widget **Crea la tua moda** mantiene il layout e le due fotografie editoriali; aggiunge **SHOP THE LOOK** con quattro schede interattive **Streetwear/Cozy/Party/Beauty** e due ricerche pertinenti per stile.
+- Le pagine legali devono includere disclosure affiliazione e cookie/tracker presenti, previa verifica del titolare.
+- **AdSense**: nessuno script, codice, banner manuale o inserimento `gz_ad_slot` in più. Le posizioni sono gestite in Google AdSense Auto ads tramite l'integrazione autorizzata AlterVista, dopo approvazione Google. Non aggiungere file `ads.txt` concorrenti.
+- Modello compatibile con Google AdSense Auto ads ma **non** con Pilota automatico: non affidarsi al suo auto-placement nel tema Popzine.
+
+### Verifiche dopo configurazione
+- [ ] WordPress → Impostazioni → GENZONE — Amazon: stato *Pronto per creare link affiliati*.
+- [ ] Articolo moda: una sola scheda Amazon con collegamenti pertinenti, disclosure, link con tag corretto.
+- [ ] Articolo Nintendo Switch 2: prodotto con link diretto e tag corretto; non verificare acquistando tramite il proprio link.
+- [ ] Articolo gossip: nessuna scheda Amazon.
+- [ ] Homepage desktop/mobile: lookbook con SHOP THE LOOK; quattro tab con tastiera/click, nomi e query diversi per ogni stile.
+- [ ] Nessuna doppia pubblicità o banner vuoto; posizione AdSense esclusivamente gestita dal provider esterno.
+- [ ] Verificare consenso cookie e privacy prima dell'erogazione di script non essenziali.
+- [ ] Eseguire audit pubblico GitHub: articoli con link Amazon tracciati, nessun link rotto, nessuna modifica ai permalink.
