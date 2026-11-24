@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE Secure Bridge
  * Description: Collegamento firmato GitHub-WordPress: test e creazione esclusiva di bozze editoriali.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */
@@ -23,7 +23,8 @@ function gzbr_validate_signature(WP_REST_Request $request) {
         return new WP_Error('gzbr_not_configured', 'Chiave GENZONE Bridge non configurata.', array('status'=>503));
     }
     $body = $request->get_body();
-    if (strlen($body) > 150000) {
+    $max = $request->get_route() === '/genzone-bridge/v1/upload-commons-photo' ? 5000000 : 150000;
+    if (strlen($body) > $max) {
         return new WP_Error('gzbr_too_large', 'Richiesta troppo grande.', array('status'=>413));
     }
     $stamp = $request->get_header('x-gz-timestamp');
@@ -222,3 +223,5 @@ add_action('admin_menu',static function(){
     if (gzbr_allowed_site()) add_management_page('GENZONE — Collegamento GitHub','GENZONE — Collegamento GitHub',
       'manage_options','genzone-secure-bridge','gzbr_admin_page');
 });
+
+require_once plugin_dir_path(__FILE__) . 'genzone-publication.php';
