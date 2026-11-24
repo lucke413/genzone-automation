@@ -2,7 +2,7 @@
 /**
  * GENZONE in-article official Instagram/TikTok embeds.
  * This is a module of GENZONE Secure Bridge, not a standalone WP plugin.
- * No third-party requests until reader clicks the explicit button.
+ * Verified official posts are rendered directly; external platforms may set cookies.
  */
 if (!defined('ABSPATH')) { exit; }
 
@@ -37,15 +37,12 @@ function gzbr_social_shortcode($atts=array()) {
     $provider=$item['provider'];
     $title=trim(sanitize_text_field($a['title']));
     if ($title==='') $title=($provider==='instagram'?'Post Instagram ufficiale':'Video TikTok ufficiale');
-    $label=$provider==='instagram' ? 'Carica il post Instagram qui' : 'Riproduci il video TikTok qui';
     $host=$provider==='instagram'?'Instagram':'TikTok';
     return '<section class="gzbr-social-player" data-gz-provider="'.esc_attr($provider).
        '" data-gz-url="'.esc_attr($item['url']).'" data-gz-id="'.esc_attr($item['id']).
        '" aria-label="'.esc_attr($title).'">'.
        '<div class="gzbr-social-intro"><span class="gzbr-social-label">'.esc_html($host).'</span>'.
        '<p class="gzbr-social-title">'.esc_html($title).'</p>'.
-       '<p class="gzbr-social-privacy">Il contenuto originale viene caricato dalla piattaforma solo dopo il tuo clic.</p>'.
-       '<button class="gzbr-social-activate" type="button">'.esc_html($label).'</button>'.
        '</div><div class="gzbr-social-stage" aria-live="polite"></div>'.
        '<p class="gzbr-social-fallback"><a href="'.esc_url($item['url']).
        '" target="_blank" rel="noopener noreferrer external">Apri il contenuto originale su '.
@@ -61,10 +58,8 @@ function gzbr_social_assets() {
       '.gzbr-social-player{max-width:590px;margin:2.2rem auto;padding:1.2rem;border:1px solid #a95aa6;border-radius:18px;background:linear-gradient(135deg,#21122e,#3d1859);color:#fff;box-shadow:0 8px 28px rgba(37,14,55,.16)}'.
       '.gzbr-social-intro{padding:.2rem .2rem .9rem}.gzbr-social-label{display:inline-block;font:800 .75rem/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;background:#d9ff67;color:#23132f;padding:.38rem .7rem;border-radius:99px}'.
       '.gzbr-social-title{font:800 1.2rem/1.3 system-ui;margin:.9rem 0 .5rem;color:#fff}.gzbr-social-privacy{font:.9rem/1.5 system-ui;color:#f2d8ef}'.
-      '.gzbr-social-activate{border:0;background:#ff4fc3;color:#180d25;padding:.8rem 1.1rem;border-radius:12px;font:850 .95rem/1.3 system-ui;cursor:pointer}'.
-      '.gzbr-social-activate:hover,.gzbr-social-activate:focus-visible{background:#d9ff67;color:#180d25}'.
-      '.gzbr-social-stage{display:flex;justify-content:center;max-width:100%}.gzbr-social-stage iframe{width:min(100%,410px);height:675px;border:0;border-radius:12px;background:#fff}'.
-      '.gzbr-social-stage .instagram-media{min-width:280px!important;max-width:540px!important;width:100%!important}'.
+            '.gzbr-social-stage{display:flex;justify-content:center;max-width:100%}.gzbr-social-stage iframe{width:min(100%,410px);height:675px;border:0;border-radius:12px;background:#fff}'.
+      '.gzbr-social-stage .instagram-media{min-width:0!important;max-width:540px!important;width:100%!important;margin:0 auto!important}'.
       '.gzbr-social-fallback{margin:1rem .2rem .25rem;font:.9rem/1.5 system-ui}'.
       '.gzbr-social-fallback a{color:#d9ff67!important;text-decoration:underline!important}'
     );
@@ -86,15 +81,12 @@ function loadInstagram() {
     document.body.appendChild(s);
   });
 }
-document.addEventListener('click',function(e){
-  var button=e.target.closest('.gzbr-social-activate');
-  if(!button)return;
-  var box=button.closest('.gzbr-social-player');
-  if(!box||box.dataset.gzLoaded==='1')return;
+function renderPost(box){
+  if(box.dataset.gzLoaded==='1')return;
   var provider=box.dataset.gzProvider,original=box.dataset.gzUrl,id=box.dataset.gzId;
   var stage=box.querySelector('.gzbr-social-stage');
   if(!stage)return;
-  button.disabled=true;box.dataset.gzLoaded='1';
+  box.dataset.gzLoaded='1';
   if(provider==='tiktok' && /^[0-9]{14,25}$/.test(id)){
     var iframe=document.createElement('iframe');
     iframe.src='https://www.tiktok.com/player/v1/'+id+'?autoplay=0&controls=1&description=1&music_info=1';
@@ -103,23 +95,27 @@ document.addEventListener('click',function(e){
     iframe.setAttribute('allowfullscreen','');
     iframe.loading='lazy';
     stage.appendChild(iframe);
-    button.hidden=true;
-  }else if(provider==='instagram' && /^https:\/\/www\.instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]{6,30}\/$/.test(original)){
+  }else if(provider==='instagram' && /^https:\\/\\/www\\.instagram\\.com\\/(?:p|reel|tv)\\/[A-Za-z0-9_-]{6,30}\\/$/.test(original)){
     var quote=document.createElement('blockquote');
     quote.className='instagram-media';
     quote.setAttribute('data-instgrm-permalink',original);
     quote.setAttribute('data-instgrm-version','14');
+    quote.setAttribute('data-instgrm-captioned','');
     stage.appendChild(quote);
     loadInstagram().then(function(){
       if(window.instgrm&&window.instgrm.Embeds){
         window.instgrm.Embeds.process();
-        button.hidden=true;
-      }else{stage.textContent='Contenuto non disponibile: usa il collegamento originale.';}
+      }else{stage.textContent='Anteprima non disponibile. Apri il post originale qui sotto.';}
     }).catch(function(){
-      stage.textContent='Instagram non ha consentito il caricamento. Apri il contenuto dalla fonte originale.';
+      stage.textContent='Anteprima Instagram non disponibile. Apri il post originale qui sotto.';
     });
   }else{stage.textContent='Collegamento non riconosciuto.';}
-});
+}
+function init(){
+ document.querySelectorAll('.gzbr-social-player').forEach(renderPost);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+else init();
 })();
 JS;
     wp_add_inline_script('gzbr-social-script',$js);
