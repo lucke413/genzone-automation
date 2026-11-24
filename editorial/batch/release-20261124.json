@@ -1,0 +1,11 @@
+{
+  "site": "https://genzone.altervista.org",
+  "release_authorized": true,
+  "requested_batch_target": 20,
+  "editorial_release_date": "2026-11-24",
+  "approved_manifests": [
+    "editorial/pilot/batch20/nintendo-switch-2-tour-inverno-2026-tappe-gratuite.json",
+    "editorial/pilot/batch20/playstation-plus-novembre-2026-giochi-catalogo.json"
+  ],
+  "note": "Only these specifically reviewed original dossiers may publish. Remaining candidates blocked until fact, photo and rights checks are passed. Never publish fillers."
+}
