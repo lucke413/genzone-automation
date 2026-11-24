@@ -61,6 +61,9 @@ function gzbr_social_assets() {
             '.gzbr-social-stage{display:flex;justify-content:center;width:100%;max-width:100%}.gzbr-social-stage iframe{display:block;width:100%;max-width:540px;border:0;border-radius:12px;background:#fff}'.
       '.gzbr-social-player[data-gz-provider="tiktok"] .gzbr-social-stage iframe{aspect-ratio:9/16;height:auto}'.
       '.gzbr-social-stage .instagram-media{min-width:0!important;max-width:540px!important;width:100%!important;margin:0 auto!important}'.
+      '.gzbr-social-hero{width:100%;max-width:640px;margin:1rem auto 2rem;overflow:visible!important;height:auto!important;aspect-ratio:auto!important}' .
+      '.gzbr-social-hero-headline{font:900 clamp(1.2rem,3vw,1.65rem)/1.25 system-ui;margin:.3rem 0 1rem}.gzbr-social-hero-note{font:.86rem/1.5 system-ui;margin:1rem auto;opacity:.8}' .
+      '.single-post.postid-61 .post-thumbnail:has(.gzbr-social-hero),.single-post.postid-61 .featured-image:has(.gzbr-social-hero){height:auto!important;max-height:none!important;aspect-ratio:auto!important;overflow:visible!important}' .
       '.gzbr-social-fallback{margin:1rem .2rem .25rem;font:.9rem/1.5 system-ui}'.
       '.gzbr-social-fallback a{color:#d9ff67!important;text-decoration:underline!important}'
     );
@@ -113,7 +116,13 @@ function renderPost(box){
   }else{stage.textContent='Collegamento non riconosciuto.';}
 }
 function init(){
- document.querySelectorAll('.gzbr-social-player').forEach(renderPost);
+ var seen=Object.create(null);
+ document.querySelectorAll('.gzbr-social-player').forEach(function(box){
+   var key=box.dataset.gzProvider+'|'+box.dataset.gzUrl;
+   if(seen[key]){box.remove();return;}
+   seen[key]=true;
+   renderPost(box);
+ });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
 else init();
@@ -151,6 +160,42 @@ function gzbr_social_approved($embeds) {
 
 
 /**
+ * On the verified pilot article, replace the archive-only thumbnail with the
+ * ORIGINAL Instagram carousel as the primary visual. No Instagram photos are
+ * copied or rehosted. Public cards outside the article retain the licensed
+ * thumbnail. If the theme does not render a thumbnail, the body embed remains.
+ */
+function gzbr_exact_story_social_hero($html, $post_id) {
+    if ((int)$post_id !== 61 || !is_singular('post') ||
+        !in_the_loop() || !is_main_query() ||
+        (int)get_queried_object_id() !== 61 ||
+        get_post_meta(61, '_gzbr_editorial_release', true) !== 'approved-hmac') {
+        return $html;
+    }
+    $raw=get_post_meta(61, '_gzbr_social_canonical', true);
+    $items=is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($items) || count($items)!==1) return $html;
+    $item=$items[0];
+    if (!is_array($item) || ($item['provider']??'')!=='instagram' ||
+        ($item['url']??'')!=='https://www.instagram.com/p/DgC3NffiKGN/') {
+        return $html;
+    }
+    $player=gzbr_social_shortcode(array(
+        'provider'=>'instagram',
+        'url'=>$item['url'],
+        'title'=>'Le foto originali di Samurai Jay e Isobel Kinnear pubblicate su Instagram'
+    ));
+    if ($player==='') return $html;
+    $GLOBALS['gzbr_pilot_social_hero_rendered']=true;
+    return '<div class="gzbr-social-hero" aria-label="Post ufficiale con le foto della coppia">' .
+       '<p class="gzbr-social-hero-headline">Le foto originali della coppia</p>' .
+       $player .
+       '<p class="gzbr-social-hero-note">Il post ufficiale di @samuraijay mostra Samurai Jay e Isobel Kinnear insieme.</p>' .
+       '</div>';
+}
+add_filter('post_thumbnail_html', 'gzbr_exact_story_social_hero', 20, 2);
+
+/**
  * Render the verified exact-story social post from signed WordPress postmeta.
  * Some managed WordPress setups remove custom shortcodes when saved by REST;
  * server-side rendering from reviewed metadata bypasses that loss safely.
@@ -162,7 +207,8 @@ function gzbr_social_from_signed_meta($content) {
     $post = get_post();
     if (!$post || !isset($post->ID) ||
         get_post_meta($post->ID,'_gzbr_editorial_release',true)!=='approved-hmac' ||
-        strpos($content,'data-gz-provider=')!==false) return $content;
+        strpos($content,'data-gz-provider=')!==false ||
+        ((int)$post->ID===61 && !empty($GLOBALS['gzbr_pilot_social_hero_rendered']))) return $content;
     $raw = get_post_meta($post->ID,'_gzbr_social_canonical',true);
     if (!is_string($raw) || $raw==='') return $content;
     $items=json_decode($raw,true);
