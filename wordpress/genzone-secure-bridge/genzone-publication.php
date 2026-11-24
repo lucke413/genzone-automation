@@ -145,6 +145,15 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     if ($embeds === false) {
         return new WP_Error('gzbr_social_unverified','Post/Reel non verificato per questa storia.',array('status'=>400));
     }
+    // A poll is optional for historical dossiers, but new approved issues
+    // can carry exactly one verified editorial question and 2-4 choices.
+    $poll = null;
+    if (array_key_exists('poll', $p)) {
+        $poll = gzbr_poll_validate($p['poll']);
+        if ($poll === false) {
+            return new WP_Error('gzbr_poll_invalid','Sondaggio non valido.',array('status'=>400));
+        }
+    }
     // Existing validator performs fact-source, original copy, body length,
     // photo existence and duplicate checks. It can ONLY create a draft.
     $created = gzbr_create_draft($request);
@@ -187,6 +196,9 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         else $post_html = substr($post_html,0,$at).$social_html.substr($post_html,$at);
     }
     wp_update_post(array('ID'=>$id,'post_content'=>$post_html.$credits));
+    if ($poll !== null && !gzbr_poll_install($id,$poll)) {
+        return new WP_Error('gzbr_poll_failed','Sondaggio non installato; articolo rimasto in bozza.',array('status'=>500));
+    }
     // Optional category slug must refer to a category already present;
     // never create categories through an authenticated write endpoint.
     $slug = isset($p['category_slug']) && is_string($p['category_slug']) ? $p['category_slug'] : '';
@@ -234,3 +246,22 @@ function gzbr_compact_legacy_photo_credits($content) {
     return is_string($updated) ? $updated : $content;
 }
 add_filter('the_content', 'gzbr_compact_legacy_photo_credits', 34);
+
+/**
+ * Remove previously visible photo captions only on signed GENZONE posts.
+ * Photographer and Creative Commons license links remain inside the small
+ * disclosure icon (gzbr-photo-credits); image alt text remains untouched.
+ */
+function gzbr_hide_photo_captions($content) {
+    if (!is_string($content) || !is_singular('post') ||
+        !in_the_loop() || !is_main_query() ||
+        strpos($content,'genzone-licensed-photo')===false) return $content;
+    $post=get_post();
+    if (!$post || get_post_meta($post->ID,'_gzbr_editorial_release',true)!=='approved-hmac') return $content;
+    return preg_replace_callback(
+       '~<figure\\b[^>]*class="[^"]*genzone-licensed-photo[^"]*"[^>]*>.*?</figure>~si',
+       static function($match) {
+           return preg_replace('~<figcaption\\b[^>]*>.*?</figcaption>~si','',$match[0]);
+       },$content);
+}
+add_filter('the_content','gzbr_hide_photo_captions',37);
