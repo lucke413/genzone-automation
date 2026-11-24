@@ -200,6 +200,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         return new WP_Error('gzbr_publish_failed','Pubblicazione non confermata: articolo lasciato in bozza.',array('status'=>500));
     }
     update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
+    update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
     return new WP_REST_Response(array('id'=>$id,'status'=>'publish',
         'slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id)),201);
 }
