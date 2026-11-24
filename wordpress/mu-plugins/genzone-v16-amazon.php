@@ -5,7 +5,8 @@
  * Version: 16.0.0
  */
 if (!defined('ABSPATH')) { exit; }
-if (wp_parse_url(home_url('/'), PHP_URL_HOST) !== 'genzone-test.local') { return; }
+if (!in_array(wp_parse_url(home_url('/'), PHP_URL_HOST),
+              array('genzone-test.local', 'genzone.altervista.org'), true)) { return; }
 
 /**
  * [gz_amazon_pick asin="B012345678" title="Prodotto pertinente" context="Perché può servire"]
