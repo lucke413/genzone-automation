@@ -29,6 +29,16 @@ class GenZoneSocialTests(unittest.TestCase):
         self.assertNotIn("Carica il post Instagram qui",s)
         self.assertNotIn("gzbr-social-activate",s)
         self.assertIn("Apri il contenuto originale su",s)
+    def test_photo_carousel_is_tall_enough_for_actual_native_embed(self):
+        s=read("wordpress/genzone-secure-bridge/genzone-social-embeds.php")
+        self.assertIn('data-gz-kind=',s)
+        self.assertIn('height:clamp(760px,106vw,860px)!important',s)
+        self.assertIn('min-height:clamp(760px,106vw,860px)!important',s)
+        self.assertIn('gzbr_exact_story_social_hero',s)
+        self.assertIn('Le foto originali della coppia',s)
+        self.assertIn('DgC3NffiKGN',s)
+        self.assertIn("if(seen[key]){box.remove();return;}",s)
+
     def test_approved_embeds_precede_draft_creation(self):
         s=read("wordpress/genzone-secure-bridge/genzone-publication.php")
         self.assertLess(s.index("$embeds = gzbr_social_approved"),s.index("$created = gzbr_create_draft"))
