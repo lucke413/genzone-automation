@@ -1,0 +1,22 @@
+name: GENZONE — test API Gemini
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/genzone_gemini.py
+      - .github/workflows/genzone-gemini-diagnostic.yml
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test autenticazione e generazione JSON (senza pubblicare)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/genzone_gemini.py --diagnose
