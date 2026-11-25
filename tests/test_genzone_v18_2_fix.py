@@ -1,5 +1,6 @@
 """GENZONE V18.2 safety and responsive UI regression contracts."""
 import unittest
+import re
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 class V182Tests(unittest.TestCase):
@@ -75,5 +76,7 @@ class V182Tests(unittest.TestCase):
     def test_suite_contains_legal_wizard(self):
         self.assertIn("genzone-v18-legal-setup.php",self.suite)
         self.assertIn("genzone-v18-legal-setup.php",self.build)
-        self.assertIn("18.8.1",self.suite)
+        version = re.search(r"(?m)^ \* Version: (\d+)\.(\d+)\.(\d+)\s*$", self.suite)
+        self.assertIsNotNone(version, "WordPress suite version header missing")
+        self.assertGreaterEqual(tuple(map(int, version.groups())), (18, 8, 1))
 if __name__=="__main__":unittest.main()

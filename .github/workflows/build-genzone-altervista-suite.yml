@@ -12,6 +12,7 @@ on:
       - tests/wp_legal_private_blog_v18_7_smoke.php
       - tests/wp_legal_finalize_v18_8_smoke.php
       - tests/test_genzone_altervista_suite.py
+      - tests/test_genzone_v18_2_fix.py
       - scripts/build_altervista_plugin.py
       - .github/workflows/build-genzone-altervista-suite.yml
   push:
@@ -31,6 +32,7 @@ on:
       - tools/render_genzone_wallpapers_v13.py
       - scripts/build_altervista_plugin.py
       - tests/test_genzone_altervista_suite.py
+      - tests/test_genzone_v18_2_fix.py
       - tests/wp_amazon_v18_3_smoke.php
       - docs/GENZONE-V18-COLLAUDO.md
       - .github/workflows/build-genzone-altervista-suite.yml
