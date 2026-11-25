@@ -60,8 +60,20 @@ class V182Tests(unittest.TestCase):
         self.assertIn("gz18_legal_complete($data)",self.legal)
         self.assertIn("gz18_confirm_legal",self.legal)
 
+    def test_publication_cannot_overwrite_note_legali(self):
+        self.assertIn("if ($page->post_status==='publish')",self.legal)
+        new=(R/"wordpress/mu-plugins/genzone-v18-8-legal-finalize.php").read_text(encoding="utf-8")
+        self.assertIn("function gz188_legal_publish()",new)
+        self.assertIn("check_admin_referer('gz188_legal_publish'",new)
+        self.assertIn("wp_update_post(",new)
+        self.assertIn("array('privacy-policy','cookie-policy')",new)
+        publishing=new.split("function gz188_legal_publish() {",1)[1].split("add_action('admin_post_gz188_legal_publish'",1)[0]
+        self.assertIn("foreach (array('privacy-policy','cookie-policy') as $slug)",publishing)
+        self.assertNotIn("array('privacy-policy','cookie-policy','note-legali')",publishing)
+        self.assertIn("wp_page_for_privacy_policy",new)
+
     def test_suite_contains_legal_wizard(self):
         self.assertIn("genzone-v18-legal-setup.php",self.suite)
         self.assertIn("genzone-v18-legal-setup.php",self.build)
-        self.assertIn("18.7.0",self.suite)
+        self.assertIn("18.8.0",self.suite)
 if __name__=="__main__":unittest.main()

@@ -111,6 +111,7 @@ function gz18_legal_page() {
         if ($p)echo ' · <a href="'.esc_url(get_edit_post_link($p->ID)).'">Modifica pagina</a>';
         echo '</p>';
     }
+    echo '<p><a href="'.esc_url(admin_url('options-general.php?page=gz188-legal-finalize')).'">GENZONE V18.8 — Ripara e pubblica le due informative esistenti</a></p>';
     echo '</div>';
 }
 function gz18_legal_save() {
@@ -134,6 +135,12 @@ function gz18_legal_save() {
             if (is_wp_error($id)) {$skipped[]=$slug;continue;}
             update_post_meta($id,'_gzav_managed_page','yes');
             $page=get_post($id);
+        }
+        // Never overwrite an owner-reviewed published page from the legacy wizard.
+        // V18.8 provides a separate, explicitly authorized draft-publication action.
+        if ($page->post_status==='publish') {
+            $skipped[]=$slug.' (già pubblicata; non sovrascritta)';
+            continue;
         }
         $managed=(get_post_meta($page->ID,'_gzav_managed_page',true)==='yes');
         $old=$page->post_content;
