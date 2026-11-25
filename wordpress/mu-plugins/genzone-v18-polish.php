@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.3.0
+ * Version: 18.10.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -20,8 +20,13 @@ function gz18_social_platforms() {
 function gz18_social_url($network) {
     $networks=gz18_social_platforms();
     if (!isset($networks[$network])) return '';
-    $raw=get_option($networks[$network]['option'],'');
-    if (!is_string($raw) || strlen($raw)>350) return '';
+    return gz18_validate_social_url($network,get_option($networks[$network]['option'],''));
+}
+function gz18_validate_social_url($network,$raw) {
+    $networks=gz18_social_platforms();
+    if (!isset($networks[$network]) || !is_string($raw)) return '';
+    $raw=trim($raw);
+    if ($raw==='' || strlen($raw)>350) return '';
     $p=wp_parse_url($raw);
     if (!is_array($p) || ($p['scheme']??'')!=='https' ||
         !in_array(strtolower((string)($p['host']??'')),$networks[$network]['hosts'],true) ||
@@ -296,7 +301,7 @@ add_filter('render_block_data','gz18_home_latest_block',30);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.0.0');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.0');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
 /* Keep the original card dimensions: display the FULL original image without distortion. */
 .gzav-story-photo,.gz10-recent-media,.gzpop-story a:has(img){background:#251238}
@@ -320,6 +325,75 @@ function gz18_assets() {
 .gz18-social-pending{opacity:.65;cursor:default;border-style:dashed}
 .gz18-social-links-compact .gz18-social-link{padding:7px 9px;min-height:36px;border-radius:9px}
 .gz18-social-links-compact .gz18-social-link span{font-size:.73rem}
+/* Header only: one compact row of the existing category links, never delete a category. */
+.gz1810-category-row{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ gap:clamp(4px,.85vw,14px)!important;justify-content:flex-start!important;
+ max-width:100%!important;min-width:0!important;width:100%!important;
+ overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;
+ scrollbar-color:#a34893 #15121b;overscroll-behavior-inline:contain;
+ -webkit-overflow-scrolling:touch;
+}
+.gz1810-category-row > :is(li,a,div){flex:0 0 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important;margin:0!important}
+.gz1810-category-row > a,.gz1810-category-row > li > a,.gz1810-category-row > div > a{
+ display:flex!important;align-items:center;justify-content:center;min-height:44px;
+ padding:9px clamp(5px,.65vw,12px)!important;font-size:clamp(.72rem,.82vw,.9rem)!important;
+ line-height:1.2!important;white-space:nowrap!important;max-width:none!important;text-align:center
+}
+.gz1810-category-row:focus-visible,.gz1810-category-row a:focus-visible{outline:2px solid #d9ff67;outline-offset:-3px}
+@media(min-width:1500px){.gz1810-category-row{justify-content:space-between!important}}
+/* Replace the entire obsolete native social group, keeping the theme's intro. */
+.pz-social-rail.gz18-native-social{display:block!important}
+.gz1810-social-row{
+ display:flex;align-items:center;justify-content:space-between;gap:12px 20px;
+ width:min(100%,1480px);max-width:100%;margin-inline:auto;padding:8px 16px;box-sizing:border-box
+}
+.gz1810-social-row>.pz-social-rail-intro{flex:1 1 auto;min-width:0}
+.gz1810-social-row>.gz18-social-links,.gz18-follow-bar>.gz18-social-links{
+ display:flex;flex-flow:row nowrap;justify-content:flex-end;gap:8px;flex:0 0 auto;margin:0;max-width:100%
+}
+.gz1810-social-row .gz18-social-link,.gz18-follow-bar .gz18-social-link{
+ --gz-social-accent:#892cbd;
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:44px;padding:8px 11px;border-radius:999px;
+ border:1px solid #decce9;background:#fff;color:#24142c!important;
+ font-size:.8rem;line-height:1;white-space:nowrap;font-weight:800;
+ box-shadow:0 2px 7px #3b145313;
+ transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease,color .2s ease
+}
+.gz1810-social-row .gz18-social-link svg,.gz18-follow-bar .gz18-social-link svg{
+ flex:none;width:21px;height:21px;color:var(--gz-social-accent);transition:transform .2s ease,color .2s ease
+}
+.gz1810-social-row .gz18-facebook,.gz18-follow-bar .gz18-facebook{--gz-social-accent:#1877f2}
+.gz1810-social-row .gz18-instagram,.gz18-follow-bar .gz18-instagram{--gz-social-accent:#d42676}
+.gz1810-social-row .gz18-tiktok,.gz18-follow-bar .gz18-tiktok{--gz-social-accent:#171322}
+.gz1810-social-row .gz18-telegram,.gz18-follow-bar .gz18-telegram{--gz-social-accent:#087fae}
+.gz1810-social-row .gz18-whatsapp,.gz18-follow-bar .gz18-whatsapp{--gz-social-accent:#087d45}
+.gz1810-social-row a.gz18-social-link:hover,.gz18-follow-bar a.gz18-social-link:hover,
+.gz1810-social-row a.gz18-social-link:focus-visible,.gz18-follow-bar a.gz18-social-link:focus-visible{
+ transform:translateY(-3px);background:#21102f;color:#fff!important;border-color:#f82f9d;
+ box-shadow:0 5px 16px #db2f9940;outline:2px solid #f82f9d;outline-offset:2px
+}
+.gz1810-social-row a.gz18-social-link:hover svg,.gz18-follow-bar a.gz18-social-link:hover svg,
+.gz1810-social-row a.gz18-social-link:focus-visible svg,.gz18-follow-bar a.gz18-social-link:focus-visible svg{
+ color:#e5ff73;transform:scale(1.12)
+}
+.gz1810-social-row .gz18-social-pending,.gz18-follow-bar .gz18-social-pending{
+ opacity:1;background:#f8f4fa;color:#594b63!important;border:1px dashed #bea8c9;cursor:default;box-shadow:none
+}
+@media(max-width:1050px){
+ .gz1810-social-row{gap:8px 12px}
+ .gz1810-social-row .gz18-social-link,.gz18-follow-bar .gz18-social-link{width:44px;height:44px;padding:0}
+ .gz1810-social-row .gz18-social-link span,.gz18-follow-bar .gz18-social-link span{display:none}
+}
+@media(max-width:620px){
+ .gz1810-social-row{flex-direction:column;align-items:center;text-align:center;padding:8px 10px}
+ .gz1810-social-row>.gz18-social-links,.gz18-follow-bar>.gz18-social-links{justify-content:center;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .gz1810-social-row .gz18-social-link,.gz1810-social-row .gz18-social-link svg,
+ .gz18-follow-bar .gz18-social-link,.gz18-follow-bar .gz18-social-link svg{transition:none!important;transform:none!important}
+}
 .gz18-follow-widget,.gz18-newsbox,.gz18-lookbook{margin:20px 0;padding:18px;border:1px solid #ab60d5;border-radius:18px;background:linear-gradient(135deg,#241037,#42145f);color:#fff}
 /* V18.6: keep one sidebar panel, with no double border around SHOP THE LOOK. */
 .gz18-lookbook-single{padding:0;border:0;background:transparent;margin:20px 0}
@@ -394,7 +468,7 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
 @media(prefers-reduced-motion:reduce){.gz18-social-link{transition:none}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.0.0',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.0',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -411,23 +485,45 @@ function init(){
      catch(e){if(msg)msg.textContent='Copia l’indirizzo dalla barra del browser.';}
    });
  });
- // Reuse the actual Popzine social rail (class verified on the live homepage).
+ // Replace the native social group, including non-link placeholder pills.
+ // Move the original intro and the single server-rendered group, preserving
+ // the theme rail itself. Never touch sidebar widgets, share links or footer.
  var freshBar=document.querySelector('.gz18-follow-bar');
  var oldRailIntro=document.querySelector('.pz-social-rail-intro');
  if(freshBar && oldRailIntro){
-   var rail=oldRailIntro.closest('.pz-social-rail')||oldRailIntro.parentElement;
+   var rail=oldRailIntro.closest('.pz-social-rail');
    var copy=freshBar.querySelector('.gz18-social-links');
    if(rail && copy){
-     rail.querySelectorAll('a[href]').forEach(function(a){
-       try {var host=new URL(a.href).hostname.toLowerCase();
-         if(/^(www\.|m\.)?(instagram\.com|tiktok\.com|facebook\.com|telegram\.me|whatsapp\.com)$/.test(host)||host==='t.me')a.remove();
-       }catch(e){}
-     });
-     rail.appendChild(copy.cloneNode(true));
+     var row=document.createElement('div');
+     row.className='gz1810-social-row';
+     row.appendChild(oldRailIntro);
+     row.appendChild(copy);
+     rail.replaceChildren(row);
      rail.classList.add('gz18-native-social');
      freshBar.remove();
    }
  }
+ // Locate only the category navigation using the actual editorial page URLs.
+ // Do not alter arbitrary menus, the WP admin bar or article sharing controls.
+ var editorialSlugs=new Set(['ultime-notizie','gossip-vip','reality-talent','creator-social','musica-pop','tv-serie','trend-virali','pop-love','cuori-consigli','quiz-del-giorno','oroscopo','sondaggi-pop','moda-beauty','gaming-tech','oroscopo-love-match']);
+ var groups=new Map();
+ document.querySelectorAll('header a[href], nav a[href], .pz-nav a[href], .pz-navigation a[href], .pz-main-nav a[href]').forEach(function(a){
+   if(a.closest('#wpadminbar,footer,.gz18-share,.gz18-sidebar-explore,.pz-social-rail'))return;
+   var u;try{u=new URL(a.href,location.href);}catch(e){return;}
+   if(u.origin!==location.origin)return;
+   var slug=u.pathname.replace(/\\/+$/,'').split('/').pop();
+   if(!editorialSlugs.has(slug))return;
+   var item=a.closest('li')||a;
+   var parent=item.parentElement;
+   if(!parent)return;
+   if(!groups.has(parent))groups.set(parent,new Set());
+   groups.get(parent).add(slug);
+ });
+ groups.forEach(function(slugs,parent){
+   if(slugs.size<6)return;
+   parent.classList.add('gz1810-category-row');
+   if(!parent.hasAttribute('tabindex'))parent.setAttribute('tabindex','0');
+ });
  // The fourth playful card is hardcoded by Popzine (not a managed WP page).
  // Remove exactly that card, never the whole section.
  var oldPoster=document.querySelector('body.home .pz-playful-row > a.pz-rubric-poster');
@@ -507,7 +603,7 @@ add_action('wp_enqueue_scripts','gz18_assets',95);
 /** Admin configuration of real profiles; don't make up URLs or counts. */
 function gz18_social_admin() {
     if (!current_user_can('manage_options')) return;
-    echo '<div class="wrap"><h1>GENZONE — Profili social</h1><p>Inserire solo profili ufficiali reali. I profili non configurati non sono cliccabili.</p>';
+    echo '<div class="wrap"><h1>GENZONE — Profili social</h1><p>Inserisci qui i cinque link ufficiali: verranno usati nella fascia Seguici e nei widget. Le icone senza URL restano visibili come anteprime non cliccabili. Non serve modificare il tema.</p>';
     echo '<form method="post" action="options.php">';settings_fields('gz18_social');
     foreach (gz18_social_platforms() as $slug=>$meta) {
         $value=get_option($meta['option'],'');
@@ -517,8 +613,16 @@ function gz18_social_admin() {
     echo '<p>Privacy, cookie, consenso AlterVista e affiliazioni devono essere configurati e verificati separatamente. Il plugin non attiva pubblicità senza autorizzazioni.</p></div>';
 }
 function gz18_social_admin_settings() {
-    foreach (gz18_social_platforms() as $meta) {
-        register_setting('gz18_social',$meta['option'],array('type'=>'string','sanitize_callback'=>'esc_url_raw','default'=>''));
+    foreach (gz18_social_platforms() as $slug=>$meta) {
+        register_setting('gz18_social',$meta['option'],array('type'=>'string','default'=>'',
+          'sanitize_callback'=>static function($value) use ($slug,$meta) {
+            if (is_string($value) && trim($value)==='') return '';
+            $valid=gz18_validate_social_url($slug,$value);
+            if ($valid!=='') return $valid;
+            add_settings_error('gz18_social','gz18_invalid_'.$slug,
+                'Link '.$meta['label'].' non valido: inserisci un URL HTTPS ufficiale del profilo o del canale.','error');
+            return get_option($meta['option'],'');
+          }));
     }
 }
 add_action('admin_init','gz18_social_admin_settings');
