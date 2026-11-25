@@ -75,5 +75,5 @@ class V182Tests(unittest.TestCase):
     def test_suite_contains_legal_wizard(self):
         self.assertIn("genzone-v18-legal-setup.php",self.suite)
         self.assertIn("genzone-v18-legal-setup.php",self.build)
-        self.assertIn("18.8.0",self.suite)
+        self.assertIn("18.8.1",self.suite)
 if __name__=="__main__":unittest.main()

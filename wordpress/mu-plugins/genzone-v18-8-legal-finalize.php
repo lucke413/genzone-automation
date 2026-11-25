@@ -1,5 +1,6 @@
 <?php
 /**
+ * Plugin Name: GENZONE Legal Finalize
  * GENZONE V18.8 — one-click, deliberately narrow repair and publication of
  * the existing two legal drafts. Never publishes automatically on plugin load.
  * The already published owner-edited Note legali is never touched.
