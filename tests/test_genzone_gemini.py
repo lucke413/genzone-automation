@@ -37,6 +37,15 @@ class GeminiTests(unittest.TestCase):
             self.assertEqual(data,{"ok":True})
             self.assertEqual(call.call_count,2)
             self.assertEqual(client.count,2)
+    def test_gemma_uses_plain_text_json_fallback(self):
+        client=Client("dummy",max_requests=2,models=["gemini-3.5-flash-lite","gemma-4-26b-a4b-it"],min_interval=0)
+        result={"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":'{"ok":true}'}]}}]}
+        with patch("genzone_gemini.time.sleep"),patch("genzone_gemini.api",side_effect=[GeminiError(429,"QUOTA_EXCEEDED"),result]) as call:
+            data,model=client.generate("test")
+            self.assertEqual(model,"gemma-4-26b-a4b-it")
+            self.assertEqual(data,{"ok":True})
+            self.assertNotIn("systemInstruction",call.call_args.args[2])
+            self.assertNotIn("responseMimeType",call.call_args.args[2]["generationConfig"])
     def test_invalid_credentials_no_model_cascade(self):
         client=Client("dummy",models=["gemini-3.5-flash-lite","gemini-3.1-flash-lite"],min_interval=0)
         with patch("genzone_gemini.api",side_effect=GeminiError(401,"UNAUTHENTICATED")) as call:

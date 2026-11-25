@@ -1,0 +1,42 @@
+name: GENZONE — verifica riserva reale
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - editorial/approved/reserve.json
+      - .github/workflows/genzone-reserve-audit.yml
+permissions:
+  contents: read
+jobs:
+  reserve-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica editoriale e immagini (solo lettura)
+        run: |
+          python3 -m unittest discover -s tests -p 'test_genzone_daily_scheduler.py' -v
+          python3 - <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from genzone_daily_scheduler import load_reserve,already_online,ROOT
+          from genzone_gemini_editorial import duplicate
+          from genzone_daily_scheduler import public_posts
+          from genzone_publish_pilot import commons_file,download_photo
+          posts=public_posts({"per_page":100,"_fields":"slug,title","orderby":"date","order":"desc"})
+          titles=[x.get("title",{}).get("rendered","") for x in posts]
+          count=0
+          for item in load_reserve():
+              d=json.loads((ROOT/item["manifest"]).read_text())
+              if already_online(item["slug"]) or duplicate(d["title"],titles):
+                  print("RESERVE ALREADY ONLINE OR SIMILAR:",item["slug"])
+                  continue
+              for spec in d["photo_specs"]:
+                  p=commons_file(spec)
+                  data=download_photo(p["image_url"])
+                  print("RESERVE MEDIA OK:",p["source_page"],len(data))
+              count+=1
+          print("RESERVE READY FOR RELEASE:",count)
+          if not count:raise SystemExit("No unused, preflighted reserve available")
+          PY

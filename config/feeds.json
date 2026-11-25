@@ -158,6 +158,36 @@
       "max_items": 30,
       "scope": "metadata_only",
       "verification": "XML endpoint observed; full workflow parsing to be checked"
+    },
+    {
+      "name": "PlayStation Blog Italia — ufficiale",
+      "url": "https://blog.it.playstation.com/feed/",
+      "site_host": "blog.it.playstation.com",
+      "default_category": "Game & Tech",
+      "country": "IT",
+      "max_items": 25,
+      "scope": "metadata_only",
+      "verification": "runtime RSS validation required"
+    },
+    {
+      "name": "Xbox Wire Italia — ufficiale",
+      "url": "https://news.xbox.com/it-it/feed/",
+      "site_host": "news.xbox.com",
+      "default_category": "Game & Tech",
+      "country": "IT",
+      "max_items": 25,
+      "scope": "metadata_only",
+      "verification": "runtime RSS validation required"
+    },
+    {
+      "name": "Spotify Newsroom — ufficiale",
+      "url": "https://newsroom.spotify.com/feed/",
+      "site_host": "newsroom.spotify.com",
+      "default_category": "Musica",
+      "country": "IT",
+      "max_items": 25,
+      "scope": "metadata_only",
+      "verification": "runtime RSS validation required"
     }
   ]
 }

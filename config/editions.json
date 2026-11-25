@@ -65,7 +65,7 @@
       "requires_same_review_and_two_licensed_photos": true,
       "no_api_at_release": true,
       "source": "editorial/approved/reserve.json",
-      "status": "empty_pending_editorial_and_media_verification"
+      "status": "one_reviewed_dossier_pending_live_preflight"
     }
   },
   "publication": {
@@ -86,7 +86,7 @@
     "require_editor_approval": true,
     "media_without_clearance": "block",
     "pending_review_behavior": "never_publish",
-    "status": "GEMINI_AUTH_OK; PRIVATE_EDITORIAL_PILOT; APPROVED_RESERVE_GATE_ADDED",
+    "status": "PRIVATE_EDITORIAL_PILOT_WITH_GEMMA_FALLBACK_AND_REVIEWED_RESERVE",
     "workflow": ".github/workflows/genzone-publish-now.yml",
     "daily_slots_rome": [
       "09:30",
@@ -114,7 +114,12 @@
       "max_drafts": 15,
       "breaking_mode": "private pilot only",
       "social": "Exact evidence-linked post candidates only; no automatic embeds before verification",
-      "scheduled": false
+      "scheduled": false,
+      "fallback_models": [
+        "gemma-4-26b-a4b-it",
+        "gemini-3.1-flash-lite",
+        "gemma-4-31b-it"
+      ]
     },
     "continuity": {
       "slot_grace_minutes": 35,

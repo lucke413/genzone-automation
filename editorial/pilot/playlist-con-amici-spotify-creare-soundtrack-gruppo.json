@@ -1,0 +1,96 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "playlist-con-amici-spotify-creare-soundtrack-gruppo",
+  "category_slug": "musica",
+  "title": "Una playlist con gli amici senza litigi? Il metodo per creare la vostra colonna sonora",
+  "excerpt": "Da un viaggio alla prossima serata insieme, ecco come scegliere i brani in gruppo e organizzare una playlist collaborativa su Spotify.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Spotify — Crea e modifica le playlist",
+      "url": "https://support.spotify.com/it/article/create-playlists/"
+    },
+    {
+      "name": "Spotify — Playlist collaborative",
+      "url": "https://support.spotify.com/it/article/collaborative-playlists/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Una canzone che ricorda un viaggio, il ritornello che cantate tutti insieme e quella traccia sconosciuta che un amico insiste per farvi ascoltare. Una playlist di gruppo può diventare un piccolo diario musicale, senza dover essere per forza una classifica dei successi del momento. Il trucco è darle un obiettivo prima di aprire l'app: una serata, un tragitto o semplicemente la vostra amicizia."
+    },
+    {
+      "type": "h2",
+      "text": "La prima regola: niente gara tra gusti musicali"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cominciate con tre brani a testa: uno che vi rappresenta, uno che vi fa sorridere e uno che pensate possa sorprendere gli altri. Non serve scegliere solo quello che conoscete tutti. **Lasciare spazio a una scoperta** è proprio il bello del gioco. Potete anche inventare un nome che abbia senso soltanto per il vostro gruppo, senza inserirvi informazioni personali."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se usate Spotify, create una nuova playlist nella libreria e aggiungete alcune tracce di partenza. Le guide ufficiali distinguono le procedure per telefono e computer, quindi controllate la versione dell'app che avete installato invece di inseguire menu che potrebbero essere cambiati."
+    },
+    {
+      "type": "h2",
+      "text": "Come renderla davvero collaborativa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Spotify permette di invitare altre persone a partecipare alla selezione. Dal menu della playlist cercate la funzione per invitare collaboratori e inviate il collegamento soltanto agli amici che volete coinvolgere. L'invito ha una durata limitata. Chi partecipa può intervenire anche sui pezzi già presenti, perciò concordare alcune regole all'inizio evita discussioni inutili."
+    },
+    {
+      "type": "paragraph",
+      "text": "Un esempio? Nessuno cancella la canzone scelta da un'altra persona senza parlarne. Se un brano non convince, lo lasciate in ascolto per un giro e poi decidete insieme. Non trasformate la playlist in un referendum sulla popolarità dei vostri amici: la musica dovrebbe essere un'occasione per conoscersi, non un altro modo per sentirsi giudicati."
+    },
+    {
+      "type": "h2",
+      "text": "La sfida GENZONE: tre momenti, tre atmosfere"
+    },
+    {
+      "type": "paragraph",
+      "text": "Provate a costruire tre piccoli blocchi: apertura energica, momento delle scoperte e finale con le canzoni che vi fanno cantare. Non è necessario che le transizioni siano perfette. Una volta ascoltata la selezione, ciascuno può suggerire un cambiamento. Se vi accorgete che il gruppo preferisce un genere diverso, create una seconda raccolta anziché cancellare tutto."
+    },
+    {
+      "type": "paragraph",
+      "text": "==La playlist più riuscita è quella che vi viene voglia di riascoltare insieme.== Non quella con il maggior numero di tracce. E se la usate per un viaggio, ricordate di preparare la musica prima di partire e di affidare la scelta dei brani a chi non sta guidando."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Studio Headphones.jpg",
+      "credit": "Melissa Ursula Dawn Goldsmith",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Cuffie da studio per ascoltare musica, immagine illustrativa",
+      "filename": "playlist-gruppo-cuffie-studio.jpg"
+    },
+    {
+      "commons_title": "File:Smartphone con auricolari.jpg",
+      "credit": "Galessandroni",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Smartphone collegato ad auricolari, immagine illustrativa",
+      "filename": "playlist-gruppo-smartphone-auricolari.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Come scegli la musica quando sei con gli amici?",
+    "options": [
+      "Una playlist condivisa",
+      "Ognuno mette un brano",
+      "Decide chi ospita",
+      "Ci affidiamo ai suggerimenti"
+    ]
+  }
+}
