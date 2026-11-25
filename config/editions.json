@@ -56,7 +56,17 @@
     "no_fake_freshness": true,
     "no_fabricated_love_letters": true,
     "no_exclusive_without_evidence": true,
-    "archive_keeps_existing_urls": true
+    "archive_keeps_existing_urls": true,
+    "reserve_bank": {
+      "target_approved_articles": 30,
+      "minimum_before_alert": 15,
+      "priority": "current_day_news_first",
+      "max_validity_days": 90,
+      "requires_same_review_and_two_licensed_photos": true,
+      "no_api_at_release": true,
+      "source": "editorial/approved/reserve.json",
+      "status": "empty_pending_editorial_and_media_verification"
+    }
   },
   "publication": {
     "mode": "SCHEDULED_DAILY_EDITORIAL_QUEUE",
@@ -76,7 +86,7 @@
     "require_editor_approval": true,
     "media_without_clearance": "block",
     "pending_review_behavior": "never_publish",
-    "status": "GEMINI_AUTH_OK; PRIVATE_EDITORIAL_PILOT; LIVE_GATE_UNCHANGED",
+    "status": "GEMINI_AUTH_OK; PRIVATE_EDITORIAL_PILOT; APPROVED_RESERVE_GATE_ADDED",
     "workflow": ".github/workflows/genzone-publish-now.yml",
     "daily_slots_rome": [
       "09:30",

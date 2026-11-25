@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from genzone_daily_scheduler import due_slot, load_queue, slot_occupied, published_rome, SLOTS, MAX_DAILY
+from genzone_daily_scheduler import due_slot, load_queue, load_reserve, combined_queue, slot_occupied, published_rome, SLOTS, MAX_DAILY
 from unittest.mock import patch
 from tempfile import TemporaryDirectory
 
@@ -36,6 +36,27 @@ class SchedulerTests(unittest.TestCase):
             with patch("genzone_daily_scheduler.QUEUE",path):
                 with self.assertRaisesRegex(ValueError,"edition_date"):
                     load_queue()
+
+    def test_reserve_priority_and_duplicate(self):
+        daily=[{"slug":"news","priority":100}]
+        reserve=[{"slug":"news","priority":1},{"slug":"guide","priority":2}]
+        self.assertEqual([x["slug"] for x in combined_queue(daily,reserve)],["news","guide"])
+
+    def test_expired_reserve_skipped_and_unapproved_blocked(self):
+        now=datetime(2026,11,25,8,0,tzinfo=timezone.utc)
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);bank=root/"reserve.json"
+            item={"manifest":"editorial/pilot/test.json","priority":1,"valid_from":"2026-10-01","valid_until":"2026-10-31","type":"evergreen"}
+            bank.write_text(json.dumps({"articles":[item]}))
+            with patch("genzone_daily_scheduler.RESERVE",bank),patch("genzone_daily_scheduler.ROOT",root):
+                self.assertEqual(load_reserve(now),[])
+                item["valid_from"]="2026-11-01";item["valid_until"]="2026-12-01"
+                manifest=root/item["manifest"];manifest.parent.mkdir(parents=True)
+                manifest.write_text(json.dumps({"site":"https://genzone.altervista.org","slug":"test","publication_authorized":False}))
+                bank.write_text(json.dumps({"articles":[item]}))
+                with self.assertRaisesRegex(ValueError,"approval"):load_reserve(now)
+                with patch("genzone_publish_pilot.validate_pilot",return_value=True):
+                    self.assertEqual(load_reserve(now)[0]["slug"],"test")
 
     def test_slot_cannot_publish_twice(self):
         at=datetime(2026,11,25,8,45,tzinfo=timezone.utc)

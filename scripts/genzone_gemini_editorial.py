@@ -182,7 +182,7 @@ def search_photos(query,used):
                       "subject_match_verified":False})
     return found[:5]
 
-def evidence_for(lead):
+def evidence_for(lead, pool=()):
     url=lead["source_url"];h=host(url)
     page=read_page(url,{h})
     social={}
@@ -202,7 +202,36 @@ def evidence_for(lead):
                 if item:social[item["url"]]={**item,"evidence_url":p["url"],"official_account_verified":False,"story_match_verified":False,"public_post_verified":False}
             if len(primary)>=2:break
         except Exception:continue
-    return {"secondary":{k:page[k] for k in ("url","title","text")},"primary_candidates":primary,"social_candidates":list(social.values())[:12]}
+    # Find corroborating leads in the actual RSS pool, never model-invented URLs.
+    # Similarity is a research hint, not proof of independence or matching facts.
+    secondary=[]
+    stop={"che","cosa","dopo","prima","della","delle","sono","come","quando","perche","nuovo","nuova","ecco","tutti","tutte","video","oggi","annuncio","notizia","grande"}
+    tokens=lambda x:set(w for w in normalized(x).split() if len(w)>3 and w not in stop)
+    target=tokens(lead["source_title"])
+    related=[]
+    for other in pool:
+        if other.get("id")==lead.get("id") or host(other.get("source_url",""))==h:continue
+        words=tokens(other.get("source_title",""))
+        shared=len(target&words)
+        if shared<2 or shared/max(1,min(len(target),len(words)))<.5:continue
+        related.append((shared,other))
+    related.sort(key=lambda pair:-pair[0])
+    used_hosts={h}
+    for _,other in related[:4]:
+        u=other["source_url"];other_host=host(u)
+        if other_host in used_hosts:continue
+        try:
+            p=read_page(u,{other_host})
+            used_hosts.add(other_host)
+            secondary.append({k:p[k] for k in ("url","title","text")})
+            for raw in p["links"]:
+                item=social_url(raw)
+                if item:social[item["url"]]={**item,"evidence_url":p["url"],"official_account_verified":False,"story_match_verified":False,"public_post_verified":False}
+            if other_host in OFFICIAL and len(primary)<2:
+                primary.append({k:p[k] for k in ("url","title","text")})
+            if len(secondary)>=2:break
+        except Exception:continue
+    return {"secondary":{k:page[k] for k in ("url","title","text")},"corroborating_candidates":secondary,"primary_candidates":primary,"social_candidates":list(social.values())[:12]}
 
 def article_valid(doc):
     if not isinstance(doc,dict) or set(doc)-{"title","excerpt","sections","photo_query","poll","primary_evidence_used","reason","status"}:return False
@@ -219,7 +248,7 @@ def overlap(doc,evidence):
     body=normalized(" ".join(s["text"] for s in doc["sections"])).split()
     # Blocks of 12 copied tokens are too much for this conservative draft gate.
     grams={tuple(body[i:i+12]) for i in range(len(body)-11)}
-    for source in [evidence["secondary"]]+evidence["primary_candidates"]:
+    for source in [evidence["secondary"]]+evidence["primary_candidates"]+evidence.get("corroborating_candidates",[]):
         words=normalized(source["text"]).split()
         if any(tuple(words[i:i+12]) in grams for i in range(len(words)-11)):return True
     return False
@@ -229,7 +258,7 @@ def make_draft(client,lead,evidence,used_photos):
 Scrivi solo fatti riscontrabili nei testi allegati; nessuna conoscenza inventata, rumor, accuse, informazioni private o su minori. Se informazioni insufficienti restituisci {"status":"skip","reason":"insufficient evidence"}.
 JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 caratteri, sections lista di {type:paragraph oppure h2,text}, 280-420 parole effettive, 2-3 h2, grassetto ** e evidenziazione == con moderazione. Niente HTML, link, citazioni testuali lunghe, ripetizioni o frasi riempitive. photo_query: nome esatto del soggetto o oggetto, in breve, non generico. poll: {question,options} con 3-4 risposte, solo se pertinente; primary_evidence_used: lista di ID esatti (P1 o P2) delle fonti primarie realmente utili, oppure [] se assenti. Non inserire URL in questo campo. Non usare S1 come primaria. Non dichiarare verifiche, diritti o approvazioni; non inventare player. Distingui fatti e commento. Titolo con domanda solo se risposta nel testo. Nessun prezzo o affiliate inventato."""
     primary={f"P{i+1}":p for i,p in enumerate(evidence["primary_candidates"])}
-    facts={"lead":lead,"sources":{"secondary":{"id":"S1",**evidence["secondary"]},"primary_candidates":[{"id":k,**p} for k,p in primary.items()]}}
+    facts={"lead":lead,"sources":{"secondary":{"id":"S1",**evidence["secondary"]},"primary_candidates":[{"id":k,**p} for k,p in primary.items()],"corroborating_candidates":[{"id":f"S{i+2}",**p} for i,p in enumerate(evidence.get("corroborating_candidates",[]))]}}
     reason="format"
     for attempt in range(2):
         correction="" if attempt==0 else "\nCorreggi il precedente rifiuto: "+reason+". Rispetta lo schema, scrivi almeno 280 parole originali e usa solo ID di fonti presenti."
@@ -292,7 +321,8 @@ def main():
         c=category(lead)
         if counts.get(c,0)>=CAPS.get(c,1):continue
         try:
-            evidence=evidence_for(lead)
+            evidence=evidence_for(lead,pool)
+            print("EVIDENCE",lead["id"],"primary",len(evidence["primary_candidates"]),"corroborating",len(evidence["corroborating_candidates"]),"social",len(evidence["social_candidates"]),flush=True)
             result,reason=make_draft(client,lead,evidence,used)
             if result and not duplicate(result["title"],titles):
                 drafts.append(result);titles.append(result["title"]);counts[c]=counts.get(c,0)+1

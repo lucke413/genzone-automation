@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://genzone.altervista.org"
 QUEUE = ROOT / "editorial" / "approved" / "queue.json"
+RESERVE = ROOT / "editorial" / "approved" / "reserve.json"
 ROME = ZoneInfo("Europe/Rome")
 SLOTS = (
     "09:30", "10:15", "11:00", "11:45", "12:30",
@@ -78,6 +79,44 @@ def load_queue():
             raise ValueError("Priority must be an integer 0..100")
         out.append({"manifest": name, "slug": slug, "priority": priority})
     return sorted(out, key=lambda item: (item["priority"], item["manifest"]))
+
+
+def load_reserve(at=None):
+    """Only pre-approved evergreen manifests, within explicit validity window.
+    No AI needed at release time. An empty bank is safe, never fake readiness."""
+    at=(at or datetime.now(ROME)).astimezone(ROME).date()
+    if not RESERVE.is_file():
+        return []
+    obj=json.loads(RESERVE.read_text(encoding="utf-8"))
+    if not isinstance(obj,dict) or not isinstance(obj.get("articles"),list):
+        raise ValueError("Invalid reserve bank")
+    from genzone_publish_pilot import validate_pilot
+    out=[];seen=set()
+    for item in obj["articles"]:
+        if not isinstance(item,dict) or set(item)!={"manifest","priority","valid_from","valid_until","type"} or item["type"]!="evergreen":
+            raise ValueError("Reserve requires explicit evergreen approval and dates")
+        begin=date.fromisoformat(item["valid_from"]);end=date.fromisoformat(item["valid_until"])
+        if end<begin or (end-begin).days>90:
+            raise ValueError("Reserve validity must be 0..90 days")
+        if not begin<=at<=end:continue
+        name=item["manifest"]
+        if not isinstance(name,str) or not name.startswith("editorial/pilot/") or not name.endswith(".json"):
+            raise ValueError("Invalid reserve manifest path")
+        path=(ROOT/name).resolve()
+        if not path.is_relative_to((ROOT/"editorial"/"pilot").resolve()) or not path.is_file():
+            raise ValueError("Missing reserve manifest")
+        doc=json.loads(path.read_text(encoding="utf-8"))
+        validate_pilot(doc)
+        if doc["slug"] in seen:raise ValueError("Repeated reserve slug")
+        seen.add(doc["slug"])
+        priority=item["priority"]
+        if type(priority) is not int or not 0<=priority<=100:raise ValueError("Invalid reserve priority")
+        out.append({"manifest":name,"slug":doc["slug"],"priority":priority,"reserve":True})
+    return sorted(out,key=lambda x:(x["priority"],x["manifest"]))
+
+def combined_queue(daily,reserve):
+    seen={x["slug"] for x in daily}
+    return daily+[x for x in reserve if x["slug"] not in seen]
 
 
 def public_posts(params):
@@ -156,6 +195,12 @@ def run(mode, max_items=1, manifest=None):
     queue = load_queue()
     edition = json.loads(QUEUE.read_text(encoding="utf-8")).get("edition_date")
     print("Edition date:", edition, "approved candidate manifests:", len(queue), flush=True)
+    if edition != now.date().isoformat():
+        print("Stale or absent daily edition; only valid evergreen reserves may be considered.")
+        queue=[]
+    reserve=load_reserve(now)
+    print("Valid approved reserve manifests:",len(reserve),flush=True)
+    queue=combined_queue(queue,reserve)
     if mode == "check":
         for item in queue:
             print("READY FOR READ-ONLY CHECK:", item["slug"])
@@ -165,9 +210,6 @@ def run(mode, max_items=1, manifest=None):
         return 0
     if not queue:
         print("No reviewed, new content in queue; never invent an article.")
-        return 0
-    if edition != now.date().isoformat():
-        print("No current Rome edition; stale queue blocked, no publication.")
         return 0
     if mode == "single":
         if not manifest:
@@ -211,7 +253,7 @@ def run(mode, max_items=1, manifest=None):
         cmd = [sys.executable, "scripts/genzone_publish_pilot.py",
                "--manifest", item["manifest"], "--mode", "publish",
                "--confirm-live", "PUBBLICA-UN-ARTICOLO"]
-        print("Publishing approved and checked:", item["slug"], flush=True)
+        print("Publishing approved and checked:", item["slug"], "reserve:",item.get("reserve",False), flush=True)
         subprocess.run(cmd, cwd=str(ROOT), check=True, timeout=320)
         if not already_online(item["slug"]):
             raise RuntimeError("Publication was not confirmed by WordPress")
