@@ -44,7 +44,7 @@ function gz189_gate_iframes($content) {
         } else {
             $tag=preg_replace('~<iframe\b~i','<iframe class="_iub_cs_activate"',$tag,1);
         }
-        return preg_replace('~<iframe\b~i','<iframe data-iub-purposes="3,5" data-suppressedsrc="'.esc_attr($url).'"',$tag,1);
+        return preg_replace('~<iframe\b~i','<iframe src="about:blank" data-iub-purposes="3,5" data-suppressedsrc="'.esc_attr($url).'"',$tag,1);
     },$content);
 }
 add_filter('the_content','gz189_gate_iframes',999);
@@ -62,6 +62,36 @@ function gz189_preferences_footer() {
     echo '<div class="gz189-privacy-footer" style="text-align:center;padding:.7rem;font-size:.85rem"><a href="#" class="iubenda-cs-preferences-link">Preferenze privacy</a></div>';
 }
 add_action('wp_footer','gz189_preferences_footer',80);
+
+function gz189_social_placeholder_css() {
+    if (!gz189_live() || !is_singular('post') || !wp_style_is('gzbr-social-style','enqueued')) return;
+    wp_add_inline_style('gzbr-social-style','.gzbr-social-stage:empty::before{content:"Contenuto esterno disponibile dopo il consenso nelle Preferenze privacy.";display:block;padding:1rem;text-align:center;color:#fff;font-size:.9rem}');
+}
+add_action('wp_enqueue_scripts','gz189_social_placeholder_css',110);
+
+/** Update only obsolete exact sentences on our own finalized legal pages. */
+function gz189_refresh_legal_copy() {
+    if (!gz189_live() || !current_user_can('manage_options') || get_option('gz189_legal_copy_done')==='yes') return;
+    $replacements=array(
+       "Il messaggio GDPR di Google AdSense è stato configurato ma deve ancora essere pubblicato e verificato; il collegamento AdSense con AlterVista per l'erogazione degli annunci non risulta ancora abilitato."=>"La gestione delle preferenze avviene tramite il banner Iubenda integrato da AlterVista; il collegamento AdSense con AlterVista per l'erogazione degli annunci non risulta ancora abilitato.",
+       "la piattaforma di messaggi GDPR è in fase di configurazione. AdSense non è ancora collegato"=>"il banner Iubenda di AlterVista è visibile. AdSense non è ancora collegato",
+       "GENZONE sta predisponendo la piattaforma di gestione del consenso Google attraverso AdSense — Privacy e messaggi. Il messaggio configurato prevede le scelte «Acconsenti», «Nega il consenso» e «Gestisci le opzioni», ma la sua effettiva pubblicazione e disponibilità su GENZONE devono ancora essere verificate."=>"GENZONE utilizza il banner Iubenda integrato da AlterVista. Il visitatore può accettare, continuare senza accettare o personalizzare le preferenze. L’effettiva trasmissione del consenso pubblicitario e il blocco delle risorse di terza parte devono ancora essere verificati.",
+       "Una volta operativo, il sistema dovrà consentire la modifica o revoca delle preferenze mediante un collegamento accessibile sul sito. Prima di tale verifica non si dichiara che questa funzione sia già disponibile ai visitatori."=>"Il collegamento «Preferenze privacy» nel sito consente di richiamare il pannello Iubenda quando la CMP è disponibile. Il funzionamento della revoca deve essere verificato nel browser.",
+       "Il sistema CMP di Google è orientato ai trattamenti e alle preferenze gestiti nell'ambito dei servizi Google. Non garantisce automaticamente il blocco dei tracciamenti di terze parti presenti negli incorporamenti social."=>"Il sistema Iubenda non garantisce, da solo, il blocco dei tracciamenti di terze parti presenti negli incorporamenti social."
+    );
+    $ok=true;
+    foreach (array('privacy-policy','cookie-policy') as $slug) {
+        $post=get_page_by_path($slug,OBJECT,'page');
+        if (!$post || $post->post_status!=='publish' || get_post_meta($post->ID,'_gz188_legal_finalized',true)!=='yes') continue;
+        $old=$post->post_content;
+        $new=strtr($old,$replacements);
+        if ($old===$new) continue;
+        $result=wp_update_post(array('ID'=>$post->ID,'post_content'=>wp_slash($new)),true);
+        if (is_wp_error($result) || !$result) $ok=false;
+    }
+    if ($ok) update_option('gz189_legal_copy_done','yes',false);
+}
+add_action('admin_init','gz189_refresh_legal_copy',71);
 
 function gz189_category_slugs($slug) {
     if (!is_string($slug)) return array();

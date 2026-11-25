@@ -14,7 +14,7 @@ yes(gz189_gate_inline(array('id'=>'other'))===array('id'=>'other'),'Unrelated sc
 $tag=gz189_gate_media_tag('<script type="text/javascript" src="https://genzone.altervista.org/media.js" id="gzmedia-script-js"></script>','gzmedia-script','https://genzone.altervista.org/media.js');
 yes(strpos($tag,' type="text/plain"')!==false && strpos($tag,' src=')===false && strpos($tag,'data-suppressedsrc=')!==false,'Media script loads before consent');
 $frame=gz189_gate_iframes('<iframe src="https://www.tiktok.com/player/v1/123" title="video"></iframe>');
-yes(strpos($frame,' src=')===false && strpos($frame,'data-suppressedsrc=')!==false,'Provider iframe active before consent');
+yes(strpos($frame,' src="about:blank"')!==false && strpos($frame,' src="https://')===false && strpos($frame,'data-suppressedsrc=')!==false,'Provider iframe active before consent');
 yes(gz189_gate_iframes('<iframe src="https://example.org/local"></iframe>')==='<iframe src="https://example.org/local"></iframe>','Unrelated iframe altered');
 yes(gz189_category_slugs('grande-fratello-vip-2026')===array('reality-talent'),'Reality category not matched');
 yes(gz189_category_slugs('tiktok-live-fest-2026-creator')===array('creator-social'),'Creator category not matched');

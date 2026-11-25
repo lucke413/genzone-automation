@@ -81,15 +81,15 @@ def diagnostic():
                 report["errors"].append("Article fetch "+post.get("slug","?")+": "+str(e)[:90])
                 continue
             social={
-                "click_to_play_media":body.count("data-gzmedia-embed="),
+                "click_to_play_media":len(re.findall(r'<div\b[^>]*\sdata-gzmedia-embed=',body,re.I)),
                 "instagram_official_urls":len(re.findall(r'https?://(?:www\.)?instagram\.com/(?:p|reel)/',body,re.I)),
                 "tiktok_official_urls":len(re.findall(r'https?://(?:www\.)?tiktok\.com/@[\w.]+/video/',body,re.I)),
-                "tiktok_native_embeds":len(re.findall(r'<iframe\b[^>]*\bsrc=["\']https://(?:www\.)?tiktok\.com/(?:embed(?:/v2)?|player/v1)/',body,re.I)),
-                "instagram_native_embeds":len(re.findall(r'<iframe\b[^>]*\bsrc=["\']https://(?:www\.)?instagram\.com/(?:p|reel|tv)/[^/"\s]+/embed/',body,re.I)),
+                "tiktok_native_embeds":len(re.findall(r'<iframe\b[^>]*\ssrc=["\']https://(?:www\.)?tiktok\.com/(?:embed(?:/v2)?|player/v1)/',body,re.I)),
+                "instagram_native_embeds":len(re.findall(r'<iframe\b[^>]*\ssrc=["\']https://(?:www\.)?instagram\.com/(?:p|reel|tv)/[^/"\s]+/embed/',body,re.I)),
                 "gzbr_social_players":len(re.findall(r'<section\b[^>]*\bdata-gz-provider=["\'](?:instagram|tiktok)["\']',body,re.I)),
                 "instagram_player_placeholders":len(re.findall(r'<section\b[^>]*\bdata-gz-provider=["\']instagram["\']',body,re.I)),
                 "tiktok_player_placeholders":len(re.findall(r'<section\b[^>]*\bdata-gz-provider=["\']tiktok["\']',body,re.I)),
-                "gzpop_video_frames":body.count("gzpop-video-frame"),
+                "gzpop_video_frames":len(re.findall(r'<div\b[^>]*\sclass=["\'][^"\']*\bgzpop-video-frame\b',body,re.I)),
                 "media_js":int("article-media.js" in body)
             }
             social_markers.update(social)

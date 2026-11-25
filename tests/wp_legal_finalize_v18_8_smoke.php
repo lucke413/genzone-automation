@@ -41,7 +41,7 @@ foreach(['privacy-policy','cookie-policy'] as $slug) {
 $cookie=gz188_legal_content('cookie-policy',gz18_legal_data());
 yes(strpos($cookie,'Ricognizione tecnica ancora da completare')!==false,'honest inventory limitation retained');
 yes(strpos($cookie,'non è ancora collegato')!==false,'AdSense inactive explicitly disclosed');
-yes(strpos($cookie,'devono ancora essere verificate')!==false,'CMP verification limitation explicit');
+yes(strpos($cookie,'banner Iubenda')!==false && strpos($cookie,'devono ancora essere verificati')!==false,'Iubenda visible but CMP runtime verification limitation explicit');
 yes(gz188_legal_content('note-legali',gz18_legal_data())==='','Note legali never rendered for overwrite');
 $GLOBALS['meta'][101]['_gzav_managed_page']='';
 yes(gz188_legal_status(gz18_legal_data())!=='','unmanaged draft blocked');
