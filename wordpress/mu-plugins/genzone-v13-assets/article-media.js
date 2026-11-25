@@ -4,7 +4,7 @@
 const init=()=>{
  document.querySelectorAll('.gzmedia-frame[data-gzmedia-embed]').forEach(box=>{
   const btn=box.querySelector('button.gzmedia-play');if(!btn||btn.dataset.ready)return;btn.dataset.ready='1';
-  btn.addEventListener('click',()=>{
+  const load=()=>{
    let url;try{url=new URL(box.dataset.gzmediaEmbed);}catch(e){return;}
    if(url.protocol!=='https:')return;
    let target='';
@@ -32,7 +32,11 @@ const init=()=>{
    iframe.title='Video ufficiale';iframe.loading='lazy';iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
    iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allowFullscreen=true;
    box.replaceChildren(iframe);
-  });
+  };
+  // The script itself is released only by Iubenda in the Altervista suite.
+  let official;try{official=new URL(box.dataset.gzmediaEmbed);}catch(e){return;}
+  if(['www.instagram.com','instagram.com','www.tiktok.com','tiktok.com'].includes(official.hostname.toLowerCase()))load();
+  else btn.addEventListener('click',load);
  });
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

@@ -84,9 +84,11 @@ def diagnostic():
                 "click_to_play_media":body.count("data-gzmedia-embed="),
                 "instagram_official_urls":len(re.findall(r'https?://(?:www\.)?instagram\.com/(?:p|reel)/',body,re.I)),
                 "tiktok_official_urls":len(re.findall(r'https?://(?:www\.)?tiktok\.com/@[\w.]+/video/',body,re.I)),
-                "tiktok_native_embeds":len(re.findall(r'tiktok\.com/embed(?:/v2)?/',body,re.I)),
-                "instagram_native_embeds":len(re.findall(r'instagram\.com/(?:p|reel)/[^/"\s]+/embed/',body,re.I)),
-                "gzbr_social_players":body.count("gzbr-social-player"),
+                "tiktok_native_embeds":len(re.findall(r'<iframe\b[^>]*\bsrc=["\']https://(?:www\.)?tiktok\.com/(?:embed(?:/v2)?|player/v1)/',body,re.I)),
+                "instagram_native_embeds":len(re.findall(r'<iframe\b[^>]*\bsrc=["\']https://(?:www\.)?instagram\.com/(?:p|reel|tv)/[^/"\s]+/embed/',body,re.I)),
+                "gzbr_social_players":len(re.findall(r'<section\b[^>]*\bdata-gz-provider=["\'](?:instagram|tiktok)["\']',body,re.I)),
+                "instagram_player_placeholders":len(re.findall(r'<section\b[^>]*\bdata-gz-provider=["\']instagram["\']',body,re.I)),
+                "tiktok_player_placeholders":len(re.findall(r'<section\b[^>]*\bdata-gz-provider=["\']tiktok["\']',body,re.I)),
                 "gzpop_video_frames":body.count("gzpop-video-frame"),
                 "media_js":int("article-media.js" in body)
             }

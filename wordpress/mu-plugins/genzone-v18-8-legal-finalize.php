@@ -47,7 +47,7 @@ function gz188_legal_content($slug,$v) {
 <p><strong>Amazon:</strong> link commerciali del programma di affiliazione. I trattamenti effettuati dopo l'accesso al sito Amazon sono descritti nell'<a href="https://www.amazon.it/privacy">informativa Amazon</a>. La presenza di un link non equivale automaticamente all'installazione di cookie Amazon su GENZONE.</p>
 <p><strong>Meta / Instagram:</strong> contenuti incorporati quando presenti negli articoli; <a href="https://privacycenter.instagram.com/policy/">informativa Meta</a>.</p>
 <p><strong>TikTok:</strong> video incorporati quando presenti; <a href="https://www.tiktok.com/legal/page/eea/privacy-policy/it">informativa TikTok</a>.</p>
-<p><strong>Google:</strong> Search Console per il monitoraggio della presenza del sito nella ricerca. Il messaggio GDPR di Google AdSense è stato configurato ma deve ancora essere pubblicato e verificato; il collegamento AdSense con AlterVista per l'erogazione degli annunci non risulta ancora abilitato. <a href="https://policies.google.com/privacy?hl=it">Informativa Google</a>.</p>
+<p><strong>Google:</strong> Search Console per il monitoraggio della presenza del sito nella ricerca. La gestione delle preferenze avviene tramite il banner Iubenda integrato da AlterVista; il collegamento AdSense con AlterVista per l'erogazione degli annunci non risulta ancora abilitato. <a href="https://policies.google.com/privacy?hl=it">Informativa Google</a>.</p>
 <h2>5. Destinatari e trasferimenti internazionali</h2>
 <p>Alcuni servizi esterni possono effettuare trattamenti anche al di fuori dello Spazio Economico Europeo. Le destinazioni e le eventuali garanzie si verificano nelle informative e nei documenti dei singoli fornitori, nel rispetto degli artt. 44 e seguenti del GDPR. Non si presume che tutti i servizi siano sempre attivi.</p>
 <h2>6. Conservazione</h2>
@@ -72,16 +72,16 @@ HTML;
 <p><strong>WordPress e AlterVista:</strong> infrastruttura di hosting e gestione tecnica. Possono essere utilizzati cookie tecnici, inclusi quelli relativi all'accesso amministrativo e alla sicurezza. I nomi e i periodi di scadenza effettivi devono essere controllati nella configurazione del sito e del browser. <a href="https://it.altervista.org/privacy.php">Informativa AlterVista</a>.</p>
 <p><strong>Amazon Affiliazione:</strong> il sito presenta collegamenti commerciali. Seguendo un collegamento, l'utente raggiunge Amazon, che può utilizzare proprie tecnologie secondo l'<a href="https://www.amazon.it/privacy">informativa Amazon</a>. Un semplice link affiliato non dimostra che su GENZONE siano installati cookie Amazon.</p>
 <p><strong>Instagram (Meta) e TikTok:</strong> eventuali contenuti multimediali incorporati possono effettuare richieste verso le rispettive piattaforme e usare tecnologie di tracciamento. Il loro caricamento, e il blocco preventivo delle tecnologie non necessarie, richiedono verifica specifica. Informative: <a href="https://privacycenter.instagram.com/policy/">Meta</a> e <a href="https://www.tiktok.com/legal/page/eea/privacy-policy/it">TikTok</a>.</p>
-<p><strong>Google:</strong> la piattaforma di messaggi GDPR è in fase di configurazione. AdSense non è ancora collegato ad AlterVista per l'erogazione degli annunci. Non si dichiara già operativo il relativo consenso pubblicitario. <a href="https://policies.google.com/privacy?hl=it">Informativa Google</a>.</p>
+<p><strong>Google:</strong> il banner Iubenda di AlterVista è visibile. AdSense non è ancora collegato ad AlterVista per l'erogazione degli annunci. Non si dichiara già operativo il relativo consenso pubblicitario. <a href="https://policies.google.com/privacy?hl=it">Informativa Google</a>.</p>
 <h2>4. Inventario e durate dei cookie</h2>
 <p><strong>Ricognizione tecnica ancora da completare:</strong> per i servizi sopra elencati devono essere confermati, attraverso una verifica del browser e delle risorse caricate sul sito, i nomi dei cookie, i relativi domini e fornitori, la categoria, la finalità e la scadenza. Le categorie indicate sopra descrivono servizi noti, non costituiscono un elenco certificato dei singoli cookie effettivamente presenti.</p>
 <p>Le durate dipendono dal singolo identificatore e dalla configurazione del servizio. Non vengono attribuiti nomi o tempi di conservazione non verificati.</p>
 <h2>5. Scelta, rifiuto e revoca del consenso</h2>
-<p>GENZONE sta predisponendo la piattaforma di gestione del consenso Google attraverso AdSense — Privacy e messaggi. Il messaggio configurato prevede le scelte «Acconsenti», «Nega il consenso» e «Gestisci le opzioni», ma la sua effettiva pubblicazione e disponibilità su GENZONE devono ancora essere verificate.</p>
-<p>Una volta operativo, il sistema dovrà consentire la modifica o revoca delle preferenze mediante un collegamento accessibile sul sito. Prima di tale verifica non si dichiara che questa funzione sia già disponibile ai visitatori.</p>
+<p>GENZONE utilizza il banner Iubenda integrato da AlterVista. Il visitatore può accettare, continuare senza accettare o personalizzare le preferenze. L’effettiva trasmissione del consenso pubblicitario e il blocco delle risorse di terza parte devono ancora essere verificati.</p>
+<p>Il collegamento «Preferenze privacy» nel sito consente di richiamare il pannello Iubenda quando la CMP è disponibile. Il funzionamento della revoca deve essere verificato nel browser.</p>
 <p>Gli utenti possono inoltre gestire o cancellare i cookie dalle impostazioni del browser. La gestione del browser non sostituisce, quando obbligatorio, il meccanismo di consenso del sito.</p>
 <h2>6. Contenuti incorporati e blocco preventivo</h2>
-<p>Il sistema CMP di Google è orientato ai trattamenti e alle preferenze gestiti nell'ambito dei servizi Google. Non garantisce automaticamente il blocco dei tracciamenti di terze parti presenti negli incorporamenti social. I servizi non necessari devono essere gestiti in modo da rispettare l'eventuale obbligo di consenso preventivo.</p>
+<p>Il sistema Iubenda non garantisce, da solo, il blocco dei tracciamenti di terze parti presenti negli incorporamenti social. I servizi non necessari devono essere gestiti in modo da rispettare l'eventuale obbligo di consenso preventivo.</p>
 <h2>7. Diritti e ulteriori informazioni</h2>
 <p>Per maggiori informazioni sui trattamenti e sui diritti degli utenti consulta la <a href="{$privacy}">Privacy Policy</a>. Per richieste specifiche contatta {$contact}.</p>
 <p>Questa informativa sarà aggiornata dopo il completamento della ricognizione tecnica e in seguito alle variazioni dei servizi effettivamente utilizzati.</p>
@@ -117,7 +117,7 @@ function gz188_legal_admin_page() {
         $p=get_page_by_path($slug,OBJECT,'page');
         echo '<p><strong>'.esc_html($slug).':</strong> '.esc_html($p ? $p->post_status : 'mancante').'</p>';
     }
-    echo '<p><strong>Limite importante:</strong> l’inventario di cookie reali e il blocco preventivo dei tracker devono ancora essere verificati. La pagina Cookie riporta con trasparenza tale stato: pubblicarla non certifica la conformità GDPR né attiva automaticamente la CMP Google.</p>';
+    echo '<p><strong>Limite importante:</strong> l’inventario di cookie reali e il blocco preventivo dei tracker devono ancora essere verificati. La pagina Cookie riporta con trasparenza tale stato: pubblicarla non certifica la conformità GDPR né certifica la trasmissione del consenso TCF a Google.</p>';
     if ($block!=='') echo '<div class="notice notice-warning"><p>'.esc_html($block).'</p></div>';
     if ($block==='') {
       echo '<form action="'.esc_url(admin_url('admin-post.php')).'" method="post"><input type="hidden" name="action" value="gz188_legal_publish">';

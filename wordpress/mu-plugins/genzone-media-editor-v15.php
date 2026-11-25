@@ -176,7 +176,7 @@ function gzmedia_append_article_media($content) {
     $url=gzmedia_safe_official_url($raw);
     $who=trim((string)get_post_meta($id,'_gzmedia_social_source',true));
     if (!$url || $who==='' || strpos($content,'data-gzmedia-social="1"')!==false) return $content;
-    // Link first; YouTube/Vimeo embed is click-to-load, Instagram/TikTok use official post links.
+    // Iubenda releases the media script after consent; social embeds then load automatically.
     $host=strtolower((string)wp_parse_url($url,PHP_URL_HOST));
     $frame='';
     if (in_array($host,array('youtube.com','www.youtube.com','youtu.be','vimeo.com','www.vimeo.com','instagram.com','www.instagram.com','tiktok.com','www.tiktok.com'),true)) {
@@ -348,6 +348,6 @@ function gzmedia_rest_apply($request) {
 
 function gzmedia_assets() {
     wp_enqueue_style('gzmedia-style',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.css',array(),'15.0.0');
-    wp_enqueue_script('gzmedia-script',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.js',array(),'15.0.0',true);
+    wp_enqueue_script('gzmedia-script',plugin_dir_url(__FILE__).'genzone-v13-assets/article-media.js',array(),'18.9.0',true);
 }
 add_action('wp_enqueue_scripts','gzmedia_assets',75);
