@@ -160,6 +160,9 @@
     "official_embeds_only": true,
     "third_party_players_load_after_click": false,
     "audio_interviews_official_embeds_or_links": true,
-    "third_party_players_load_after_consent": true
+    "third_party_players_load_after_consent": true,
+    "no_reuse_across_posts": true,
+    "image_identity_check": "Canonical Commons source across published archive plus URL/byte audit; reject reused cover or inside photo before write",
+    "same_article_distinct_images": true
   }
 }

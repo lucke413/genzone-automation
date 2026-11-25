@@ -115,6 +115,9 @@ def validate_pilot(doc):
             raise ValueError("Missing editorial review: " + flag)
     if len(doc.get("photo_specs", [])) != 2:
         raise ValueError("Pilot must have two licensed Commons photos")
+    from genzone_image_audit import source_key
+    keys=[source_key(x.get("commons_title","")) for x in doc["photo_specs"]]
+    if not all(keys) or len(set(keys))!=2:raise ValueError("Two distinct Commons images required")
     sources = doc.get("sources", [])
     if not sources or any(urlsplit(x.get("url","")).scheme != "https" for x in sources):
         raise ValueError("Invalid primary source URLs")
@@ -142,6 +145,8 @@ def main():
         return 0
     if args.confirm_live != "PUBBLICA-UN-ARTICOLO":
         raise ValueError("Live publication requires explicit confirmation token")
+    from genzone_image_audit import ensure_unused
+    ensure_unused(photos,doc["slug"])
     key = os.environ.get("GENZONE_BRIDGE_SECRET", "").strip()
     if not key:
         raise ValueError("Missing GitHub Action secret GENZONE_BRIDGE_SECRET")

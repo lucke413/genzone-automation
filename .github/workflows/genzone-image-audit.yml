@@ -1,0 +1,28 @@
+name: GENZONE — Audit fotografie duplicate
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/genzone_image_audit.py
+      - .github/workflows/genzone-image-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test image identity and publication guard
+        run: |
+          python3 -m unittest discover -s tests -p 'test_genzone_image_audit.py' -v
+          python3 -m unittest discover -s tests -p 'test_genzone_publish_pilot.py' -v
+          python3 -m unittest discover -s tests -p 'test_genzone_daily_scheduler.py' -v
+      - name: Audit public archive, covers and inside photos
+        run: python3 scripts/genzone_image_audit.py --bytes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genzone-image-audit
+          path: build/image-audit.json
+          retention-days: 7

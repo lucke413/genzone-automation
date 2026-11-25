@@ -138,7 +138,7 @@ def category(lead):
 
 def archives():
     titles=[];urls=set();photos=set()
-    for path in (ROOT/"editorial/pilot").glob("*.json"):
+    for path in (ROOT/"editorial/pilot").rglob("*.json"):
         try:
             doc=json.loads(path.read_text())
             titles.append(doc["title"])
@@ -153,6 +153,8 @@ def archives():
             raise
         titles.extend(html.unescape(p.get("title",{}).get("rendered","")) for p in posts)
         if len(posts)<100:break
+    from genzone_image_audit import archive_inventory
+    photos.update(archive_inventory()["used"])
     return titles,urls,photos
 
 def duplicate(title,titles):
@@ -167,7 +169,8 @@ def search_photos(query,used):
     found=[]
     for page in j.get("query",{}).get("pages",{}).values():
         title=page.get("title","")
-        if title in used or not title.lower().endswith((".jpg",".jpeg")):continue
+        from genzone_image_audit import source_key
+        if source_key(title) in {source_key(x) or x for x in used} or not title.lower().endswith((".jpg",".jpeg")):continue
         info=(page.get("imageinfo") or [{}])[0]
         if info.get("mime")!="image/jpeg" or min(info.get("width",0),info.get("height",0))<400:continue
         m=info.get("extmetadata",{})
@@ -353,6 +356,7 @@ def main():
             result,reason=make_draft(client,lead,evidence,used)
             if result and not duplicate(result["title"],titles):
                 drafts.append(result);titles.append(result["title"]);counts[c]=counts.get(c,0)+1
+                used.update(x["commons_title"] for x in result["photo_candidates"])
                 (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
                 (out/"report.json").write_text(json.dumps({"date":datetime.now(ROME).date().isoformat(),"drafts":len(drafts),"published":0,"approved":0}))
                 print("DRAFT",lead["id"],c,"photo candidates",len(result["photo_candidates"]),"social candidates",len(result["social_candidates"]),flush=True)

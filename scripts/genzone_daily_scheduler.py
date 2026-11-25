@@ -262,12 +262,13 @@ def run(mode, max_items=1, manifest=None):
         try:
             from genzone_publish_pilot import commons_file,download_photo
             doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
-            for spec in doc["photo_specs"]:
-                photo=commons_file(spec)
-                download_photo(photo["image_url"])
+            from genzone_image_audit import ensure_unused
+            photos=[commons_file(spec) for spec in doc["photo_specs"]]
+            ensure_unused(photos,doc["slug"])
+            for photo in photos:download_photo(photo["image_url"])
         except (ValueError,TypeError,KeyError,OSError,RuntimeError) as exc:
             preflight_failures+=1
-            print("SKIP candidate: read-only media preflight failed",item["slug"],type(exc).__name__,flush=True)
+            print("SKIP candidate: read-only media preflight failed",item["slug"],str(exc)[:240],flush=True)
             continue
         # Re-check quota and time just before writing: manual or queued runs
         # may have moved since the beginning of this execution.
