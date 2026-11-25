@@ -173,3 +173,16 @@ Prima di dichiarare **rilascio completato** occorrono: test GitHub verdi, backup
 - Cookie: non dare per attivo AdSense, ancora bloccato dal requisito visite AlterVista. Confrontare servizio e banner effettivi; cookie tecnici richiedono informativa, tracker non tecnici richiedono, ove applicabile, consenso preventivo e revocabile.
 - La presenza del wizard non costituisce una certificazione legale: serve verifica effettiva del comportamento del browser e dei servizi; consigliata revisione professionale per casi complessi.
 - I 33 post pubblicati, il tema, widget Amazon, link con `lavocdelweb-21`, SEO, file `ads.txt` e le impostazioni di collegamento AdSense non vengono modificati.
+
+
+## V18.8 — Pubblicazione assistita delle due informative già esistenti (25/11/2026)
+
+Il titolare chiede la correzione dei testi di Privacy/Cookie e la pubblicazione, preservando la pagina Note legali già personalizzata e pubblicata.
+
+**Procedura di rilascio:** installare il nuovo ZIP `GENZONE-ALTERVISTA-SUITE-V18-8` (backup prima). Aprire in WordPress `Impostazioni → GENZONE — Pubblica Privacy/Cookie` e premere una volta `Applica testi corretti e pubblica Privacy e Cookie` dopo la spunta consapevole. Solo l'amministratore WordPress autenticato può avviare l'operazione; controlli nonce, dominio, pagina esistente gestita, validità di titolare/email e stato bozza. Non è prevista pubblicazione automatica all'installazione, né uso di credenziali WordPress in GitHub.
+
+Il pulsante aggiorna **solo le due pagine esistenti** `privacy-policy` e `cookie-policy`, mantenendo ID e URL, e imposta la privacy come pagina predefinita WordPress. La pagina `note-legali` già pubblicata **non viene modificata**, così come i 33 articoli, il tema Popzine, Amazon e AdSense. Anche il vecchio pulsante del wizard V18.7 non può più sovrascrivere pagine già pubblicate.
+
+I testi V18.8 usano HTML nativo e nome/email recuperati esclusivamente dalle opzioni del sito: niente identità reale o email personali hardcoded nel repository. Il testo pubblicato **dichiara esplicitamente** che l'inventario dei cookie e i test di consenso non sono ancora completi, e non dichiara AdSense già operativo. Questa pubblicazione NON certifica la conformità GDPR.
+
+Verifiche immediatamente successive: aprire in anonimo `/privacy-policy/`, `/cookie-policy/`, `/note-legali/`, verificare titoli, link e stato HTTP 200; selezione privacy in Impostazioni → Privacy; compilare l'inventario reale (nome, fornitore, finalità, durata) ed eseguire test CMP/blocco preventivo Instagram/TikTok. Solo allora completare la CMP Google in AdSense → Privacy e messaggi e verificare visualizzazione banner. AlterVista non consente ancora il collegamento AdSense finché il traffico è insufficiente.
