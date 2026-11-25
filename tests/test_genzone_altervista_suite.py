@@ -31,8 +31,22 @@ class AltervistaMigrationTest(unittest.TestCase):
         main=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_bytes()
         self.assertTrue(main.startswith(b"<?php\n/**\n * Plugin Name: GENZONE Suite Altervista\n"))
         self.assertIn(b" * Text Domain: genzone-altervista-suite",main[:1024])
-        self.assertIn(b" * Version: 18.8.0",main[:1024])
+        self.assertIn(b" * Version: 18.8.1",main[:1024])
         self.assertEqual(main[:1024].count(b" * Plugin Name:"),1)
+
+    def test_packager_includes_all_plugin_modules(self):
+        """Regression: all loaded modules must be in both copy stage and ZIP manifest."""
+        workflow=(ROOT/".github/workflows/build-genzone-altervista-suite.yml").read_text(encoding="utf-8")
+        packager=(ROOT/"scripts/build_altervista_plugin.py").read_text(encoding="utf-8")
+        plugin=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_text(encoding="utf-8")
+        for name in MODULES:
+            with self.subTest(name=name):
+                self.assertIn("'"+name+"'",plugin)
+                self.assertIn("wordpress/mu-plugins/"+name,workflow)
+                self.assertIn('"' + name + '"',packager)
+        self.assertIn("unzip -Z1 ../genzone-altervista-suite-v18-8-1.zip",workflow)
+        self.assertIn("genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php",workflow)
+        self.assertIn("Version: 18.8.1",plugin)
 
     def test_module_files_present(self):
         for name in MODULES:
