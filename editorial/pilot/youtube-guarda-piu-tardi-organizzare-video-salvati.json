@@ -1,0 +1,92 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "youtube-guarda-piu-tardi-organizzare-video-salvati",
+  "category_slug": "game-tech",
+  "title": "YouTube, troppi video salvati? Come usare Guarda più tardi senza accumulare una lista infinita",
+  "excerpt": "Un metodo pratico per ritrovare video, tutorial e Shorts salvati su YouTube, con pochi passaggi e senza trasformare il tempo libero in un impegno.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "YouTube Help — Add and remove videos from Watch later (Android)",
+      "url": "https://support.google.com/youtube/answer/56101?co=GENIE.Platform%3DAndroid&hl=en"
+    },
+    {
+      "name": "YouTube Help — Create and manage playlists (computer)",
+      "url": "https://support.google.com/youtube/answer/57792?co=GENIE.Platform%3DDesktop&hl=en"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Hai aperto YouTube per cercare un tutorial e, tra una recensione e un video musicale, ti sei ritrovato con altri dieci contenuti che vorresti vedere. Salvarli tutti sembra una buona idea, almeno fino a quando non devi ritrovare proprio quello che ti interessava. **Guarda più tardi** può aiutarti, soprattutto se lo usi come una piccola selezione personale invece che come un archivio senza fine."
+    },
+    {
+      "type": "h2",
+      "text": "Salva un video quando sai perché vuoi rivederlo"
+    },
+    {
+      "type": "paragraph",
+      "text": "YouTube mette a disposizione una playlist dedicata ai contenuti da recuperare in un secondo momento. Su Android, la guida ufficiale indica che puoi raggiungere il comando di salvataggio dal menu del video e scegliere Guarda più tardi. Anche navigando nell'elenco dei video puoi utilizzare il menu accanto al titolo. Se stai guardando uno Short, cerca invece l'opzione per salvarlo in una playlist. Le icone e la posizione dei comandi possono cambiare tra dispositivi."
+    },
+    {
+      "type": "paragraph",
+      "text": "Non tutti i contenuti possono essere salvati: YouTube segnala una limitazione per i video contrassegnati come destinati ai bambini. Se l'opzione non compare, quindi, non è detto che ci sia un problema con il telefono."
+    },
+    {
+      "type": "h2",
+      "text": "Tre raccolte sono meglio di una lista impossibile"
+    },
+    {
+      "type": "paragraph",
+      "text": "Prova a distinguere i video che vuoi guardare presto da quelli che ti serviranno ancora in futuro. Per esempio, una recensione di un gioco che stai valutando può restare nella lista temporanea, mentre una guida per imparare a disegnare potrebbe meritare una playlist tematica. YouTube permette di creare e gestire playlist personali. Controlla anche le impostazioni di visibilità quando crei una nuova raccolta, soprattutto se non vuoi condividerla con altri."
+    },
+    {
+      "type": "h2",
+      "text": "Fai spazio alle cose che ti interessano davvero"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando hai concluso un video, decidi se conservarlo per un motivo preciso oppure rimuoverlo. Nella scheda personale di YouTube puoi aprire Guarda più tardi e utilizzare il menu del singolo elemento per eliminarlo dalla lista. Un piccolo riordino ogni tanto è più pratico che aspettare di avere centinaia di contenuti arretrati."
+    },
+    {
+      "type": "paragraph",
+      "text": "La sfida GENZONE è semplice: scegli tre video che ti incuriosiscono davvero, trova un momento libero per guardarli e non sentirti in dovere di recuperare tutto il resto. Se una proposta non ti interessa più, lasciala andare. ==Una playlist è uno strumento per scegliere, non una lista di compiti da completare.=="
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Earphone over a laptop.jpg",
+      "credit": "Wasiul Bahar",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Auricolari appoggiati su un computer portatile, foto illustrativa",
+      "filename": "youtube-guarda-piu-tardi-laptop.jpg"
+    },
+    {
+      "commons_title": "File:Hand holding smartphone with blank white screen.jpg",
+      "credit": "Santeri Viinamäki",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Smartphone tenuto in mano, foto illustrativa",
+      "filename": "youtube-guarda-piu-tardi-smartphone.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Quanti video hai nella tua lista Guarda più tardi?",
+    "options": [
+      "Pochissimi",
+      "Una decina",
+      "Decine e decine",
+      "Non la uso"
+    ]
+  }
+}

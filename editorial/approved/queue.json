@@ -1,6 +1,11 @@
 {
   "version": 1,
   "description": "Daily Rome edition. Only actually verified original article dossiers. Nonempty queue must carry today's edition_date (YYYY-MM-DD); never recycle old stories.",
-  "articles": [],
-  "edition_date": null
+  "articles": [
+    {
+      "manifest": "editorial/pilot/youtube-guarda-piu-tardi-organizzare-video-salvati.json",
+      "priority": 10
+    }
+  ],
+  "edition_date": "2026-11-25"
 }

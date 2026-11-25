@@ -1,0 +1,43 @@
+name: GENZONE — Prova reale prima del 26 novembre
+on:
+  push:
+    branches: [main]
+    paths:
+      - editorial/pilot/youtube-guarda-piu-tardi-organizzare-video-salvati.json
+      - .github/workflows/genzone-live-smoke-nov26.yml
+permissions:
+  contents: read
+concurrency:
+  group: genzone-live-publishing
+  cancel-in-progress: false
+jobs:
+  publish-one:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and publish one approved new article through the regular scheduler
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: |
+          if [ "$(TZ=Europe/Rome date +%F)" != 2026-11-25 ]; then
+            echo 'One-time smoke test expired; no publication.'
+            exit 0
+          fi
+          python3 -m unittest discover -s tests -p 'test_genzone_daily_scheduler.py' -v
+          python3 scripts/genzone_daily_scheduler.py --mode single --manifest editorial/pilot/youtube-guarda-piu-tardi-organizzare-video-salvati.json --max-items 1
+      - name: Confirm public permalink, cover and inside photo
+        run: |
+          python3 - <<'PY'
+          import sys,json
+          sys.path.insert(0,"scripts")
+          from genzone_daily_scheduler import public_posts
+          from genzone_site_audit import get
+          posts=public_posts({"slug":"youtube-guarda-piu-tardi-organizzare-video-salvati","per_page":10,"_fields":"id,slug,link,status,featured_media,content"})
+          assert len(posts)==1 and posts[0]["status"]=="publish" and posts[0]["featured_media"]>0
+          p=posts[0]
+          assert "genzone-licensed-photo" in p["content"]["rendered"]
+          status,body=get(p["link"],2_000_000)
+          assert status==200
+          print("LIVE SMOKE VERIFIED:",json.dumps({"id":p["id"],"url":p["link"],"cover":p["featured_media"],"inline_photo":True,"http":status}),flush=True)
+          PY
