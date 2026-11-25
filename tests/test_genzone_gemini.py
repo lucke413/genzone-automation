@@ -28,6 +28,15 @@ class GeminiTests(unittest.TestCase):
             self.assertEqual(call.call_count,2)
             self.assertNotIn("tools",call.call_args.args[2])
             with self.assertRaises(GeminiError):client.generate("test")
+    def test_transient_retry_same_model_within_budget(self):
+        client=Client("dummy",max_requests=2,models=["gemini-3.5-flash-lite"],min_interval=0)
+        result={"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":'{"ok":true}'}]}}]}
+        with patch("genzone_gemini.time.sleep"),patch("genzone_gemini.api",side_effect=[GeminiError(503,"UNAVAILABLE"),result]) as call:
+            data,model=client.generate("test")
+            self.assertEqual(model,"gemini-3.5-flash-lite")
+            self.assertEqual(data,{"ok":True})
+            self.assertEqual(call.call_count,2)
+            self.assertEqual(client.count,2)
     def test_invalid_credentials_no_model_cascade(self):
         client=Client("dummy",models=["gemini-3.5-flash-lite","gemini-3.1-flash-lite"],min_interval=0)
         with patch("genzone_gemini.api",side_effect=GeminiError(401,"UNAUTHENTICATED")) as call:

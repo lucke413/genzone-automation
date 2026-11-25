@@ -75,27 +75,32 @@ class Client:
         if len(prompt)>48000:raise GeminiError(0,"input budget exceeded")
         for model in self.models:
             if model in self.unavailable:continue
-            if self.count>=self.max_requests:raise GeminiError(0,"local request budget exhausted")
-            time.sleep(max(0,self.min_interval-(time.monotonic()-self.last)))
-            self.last=time.monotonic()
-            self.count+=1
-            parts=[{"text":prompt}]+(extra_parts or [])
-            try:
-                result=api(self.key,"models/"+model+":generateContent",{
-                    "systemInstruction":{"parts":[{"text":system}]},
-                    "contents":[{"role":"user","parts":parts}],
-                    "generationConfig":{"responseMimeType":"application/json","maxOutputTokens":max_tokens,"temperature":0.2}})
-            except GeminiError as exc:
-                if exc.status in (429,503,500,502,504,404,0):
-                    self.unavailable.add(model)
-                    print("MODEL FALLBACK:",model,"status",exc.status,flush=True)
-                    continue
-                raise
-            candidates=result.get("candidates",[])
-            if not candidates or candidates[0].get("finishReason")!="STOP":
-                raise GeminiError(0,"response blocked or incomplete")
-            content="".join(p.get("text","") for p in candidates[0].get("content",{}).get("parts",[]) if not p.get("thought",False))
-            return json.loads(content),model
+            for retry in range(2):
+                if self.count>=self.max_requests:raise GeminiError(0,"local request budget exhausted")
+                time.sleep(max(0,self.min_interval-(time.monotonic()-self.last)))
+                self.last=time.monotonic()
+                self.count+=1
+                parts=[{"text":prompt}]+(extra_parts or [])
+                try:
+                    result=api(self.key,"models/"+model+":generateContent",{
+                        "systemInstruction":{"parts":[{"text":system}]},
+                        "contents":[{"role":"user","parts":parts}],
+                        "generationConfig":{"responseMimeType":"application/json","maxOutputTokens":max_tokens,"temperature":0.2}})
+                except GeminiError as exc:
+                    if exc.status in (503,500,502,504,0) and retry==0 and self.count<self.max_requests:
+                        print("MODEL TRANSIENT RETRY:",model,"status",exc.status,flush=True)
+                        time.sleep(10)
+                        continue
+                    if exc.status in (429,503,500,502,504,404,0):
+                        self.unavailable.add(model)
+                        print("MODEL FALLBACK:",model,"status",exc.status,flush=True)
+                        break
+                    raise
+                candidates=result.get("candidates",[])
+                if not candidates or candidates[0].get("finishReason")!="STOP":
+                    raise GeminiError(0,"response blocked or incomplete")
+                content="".join(p.get("text","") for p in candidates[0].get("content",{}).get("parts",[]) if not p.get("thought",False))
+                return json.loads(content),model
         raise GeminiError(0,"all allowed models unavailable; no paid fallback")
 def diagnose(key):
     if not key:raise GeminiError(0,"GEMINI_API_KEY missing")
