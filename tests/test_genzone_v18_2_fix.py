@@ -67,7 +67,9 @@ class V182Tests(unittest.TestCase):
         self.assertIn("check_admin_referer('gz188_legal_publish'",new)
         self.assertIn("wp_update_post(",new)
         self.assertIn("array('privacy-policy','cookie-policy')",new)
-        self.assertNotIn("array('privacy-policy','cookie-policy','note-legali') as $slug) {\n        $p=get_page_by_path($slug",new)
+        publishing=new.split("function gz188_legal_publish() {",1)[1].split("add_action('admin_post_gz188_legal_publish'",1)[0]
+        self.assertIn("foreach (array('privacy-policy','cookie-policy') as $slug)",publishing)
+        self.assertNotIn("array('privacy-policy','cookie-policy','note-legali')",publishing)
         self.assertIn("wp_page_for_privacy_policy",new)
 
     def test_suite_contains_legal_wizard(self):
