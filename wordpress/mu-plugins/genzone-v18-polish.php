@@ -511,7 +511,7 @@ function init(){
    if(a.closest('#wpadminbar,footer,.gz18-share,.gz18-sidebar-explore,.pz-social-rail'))return;
    var u;try{u=new URL(a.href,location.href);}catch(e){return;}
    if(u.origin!==location.origin)return;
-   var slug=u.pathname.replace(/\\/+$/,'').split('/').pop();
+   var slug=u.pathname.split('/').filter(Boolean).pop();
    if(!editorialSlugs.has(slug))return;
    var item=a.closest('li')||a;
    var parent=item.parentElement;
