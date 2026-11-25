@@ -3,7 +3,7 @@
  * Plugin Name: GENZONE Suite Altervista
  * Plugin URI: https://genzone.altervista.org/
  * Description: GENZONE magazine, rubriche, widget, media e allestimento iniziale.
- * Version: 18.8.1
+ * Version: 18.8.2
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Text Domain: genzone-altervista-suite
@@ -54,6 +54,17 @@ function gzav_boot_modules() {
     }
 }
 add_action('plugins_loaded','gzav_boot_modules',0);
+
+// Verification only: no advertising requests, CMP scripts or ads.txt changes.
+// Altervista must enable the AdSense association before ad serving is integrated.
+function gzav_adsense_verification_meta() {
+    if (wp_parse_url(home_url('/'), PHP_URL_HOST) !== 'genzone.altervista.org') {
+        return;
+    }
+    echo '<meta name="google-adsense-account" content="ca-pub-7248850124367665">' . "\n";
+}
+add_action('wp_head','gzav_adsense_verification_meta',1);
+
 require_once plugin_dir_path(__FILE__).'genzone-site-setup.php';
 
 function gzav_admin_page() {

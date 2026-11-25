@@ -94,14 +94,14 @@ jobs:
       - name: Prepara ZIP nativo WordPress e verifica archivio
         run: |
           cd build/altervista-plugin
-          zip -qr ../genzone-altervista-suite-v18-8-1.zip genzone-altervista-suite
-          unzip -t ../genzone-altervista-suite-v18-8-1.zip | tail -n 2
-          unzip -Z1 ../genzone-altervista-suite-v18-8-1.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-3-amazon-engine.php'
-          unzip -Z1 ../genzone-altervista-suite-v18-8-1.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php'
-          unzip -p ../genzone-altervista-suite-v18-8-1.zip genzone-altervista-suite/genzone-altervista-suite.php | grep -q 'Version: 18.8.1'
+          zip -qr ../genzone-altervista-suite-v18-8-2.zip genzone-altervista-suite
+          unzip -t ../genzone-altervista-suite-v18-8-2.zip | tail -n 2
+          unzip -Z1 ../genzone-altervista-suite-v18-8-2.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-3-amazon-engine.php'
+          unzip -Z1 ../genzone-altervista-suite-v18-8-2.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php'
+          unzip -p ../genzone-altervista-suite-v18-8-2.zip genzone-altervista-suite/genzone-altervista-suite.php | grep -q 'Version: 18.8.2'
       - name: Scarica archivio WordPress aggiornabile (aprire lo ZIP esterno)
         uses: actions/upload-artifact@v4
         with:
-          name: GENZONE-ALTERVISTA-SUITE-V18-8-1
-          path: build/genzone-altervista-suite-v18-8-1.zip
+          name: GENZONE-ALTERVISTA-SUITE-V18-8-2
+          path: build/genzone-altervista-suite-v18-8-2.zip
           retention-days: 30

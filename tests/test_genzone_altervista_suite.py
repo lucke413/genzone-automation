@@ -31,7 +31,7 @@ class AltervistaMigrationTest(unittest.TestCase):
         main=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_bytes()
         self.assertTrue(main.startswith(b"<?php\n/**\n * Plugin Name: GENZONE Suite Altervista\n"))
         self.assertIn(b" * Text Domain: genzone-altervista-suite",main[:1024])
-        self.assertIn(b" * Version: 18.8.1",main[:1024])
+        self.assertIn(b" * Version: 18.8.2",main[:1024])
         self.assertEqual(main[:1024].count(b" * Plugin Name:"),1)
 
     def test_packager_includes_all_plugin_modules(self):
@@ -44,9 +44,9 @@ class AltervistaMigrationTest(unittest.TestCase):
                 self.assertIn("'"+name+"'",plugin)
                 self.assertIn("wordpress/mu-plugins/"+name,workflow)
                 self.assertIn('"' + name + '"',packager)
-        self.assertIn("unzip -Z1 ../genzone-altervista-suite-v18-8-1.zip",workflow)
+        self.assertIn("unzip -Z1 ../genzone-altervista-suite-v18-8-2.zip",workflow)
         self.assertIn("genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php",workflow)
-        self.assertIn("Version: 18.8.1",plugin)
+        self.assertIn("Version: 18.8.2",plugin)
 
     def test_module_files_present(self):
         for name in MODULES:
@@ -91,6 +91,14 @@ class AltervistaMigrationTest(unittest.TestCase):
     def test_suite_loads_site_setup_once(self):
         source=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_text(encoding="utf-8")
         self.assertIn("require_once plugin_dir_path(__FILE__).'genzone-site-setup.php'",source)
+
+    def test_adsense_verification_only(self):
+        code=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_text(encoding="utf-8")
+        self.assertIn('name="google-adsense-account" content="ca-pub-7248850124367665"',code)
+        self.assertEqual(code.count('name="google-adsense-account"'),1)
+        self.assertIn("add_action('wp_head','gzav_adsense_verification_meta',1)",code)
+        self.assertIn("wp_parse_url(home_url('/'), PHP_URL_HOST) !== 'genzone.altervista.org'",code)
+        self.assertNotIn("adsbygoogle.js",code)
 
     def test_no_automatically_publish_post(self):
         code=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_text(encoding="utf-8")
