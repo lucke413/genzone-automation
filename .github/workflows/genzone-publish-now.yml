@@ -1,6 +1,7 @@
 name: GENZONE — PUBBLICA ADESSO
 # Article creation requires an approved queue and signed WordPress bridge.
 # The same workflow handles local-time publishing (both CET and CEST).
+# Morning editorial task commits today's approved queue; the publisher never scans feeds.
 on:
   workflow_dispatch:
     inputs:

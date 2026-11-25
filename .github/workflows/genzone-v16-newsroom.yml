@@ -1,8 +1,8 @@
 name: GENZONE V16 - scouting gossip creator e reality
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '37 7,15 * * *'
+  # Daily research is consolidated into the 08:00 Rome editorial task.
+  # This legacy scout remains available manually and on code changes.
   push:
     paths:
       - scripts/v16_select_news.py

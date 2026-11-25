@@ -7,7 +7,9 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from genzone_daily_scheduler import due_slot, load_queue, SLOTS, MAX_DAILY
+from genzone_daily_scheduler import due_slot, load_queue, slot_occupied, published_rome, SLOTS, MAX_DAILY
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
 
 class SchedulerTests(unittest.TestCase):
     def test_fifteen_slots_every_day(self):
@@ -25,9 +27,29 @@ class SchedulerTests(unittest.TestCase):
         self.assertIsNone(due_slot(datetime(2026,11,24,7,15,tzinfo=timezone.utc)))
 
     def test_read_only_empty_queue(self):
-        self.assertEqual(load_queue(),[])
-        data=json.loads((ROOT/"editorial/approved/queue.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["articles"],[])
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"queue.json"
+            path.write_text(json.dumps({"articles":[]}),encoding="utf-8")
+            with patch("genzone_daily_scheduler.QUEUE",path):
+                self.assertEqual(load_queue(),[])
+            path.write_text(json.dumps({"articles":[{"manifest":"editorial/pilot/test.json"}]}),encoding="utf-8")
+            with patch("genzone_daily_scheduler.QUEUE",path):
+                with self.assertRaisesRegex(ValueError,"edition_date"):
+                    load_queue()
+
+    def test_slot_cannot_publish_twice(self):
+        at=datetime(2026,11,25,8,45,tzinfo=timezone.utc)
+        first=published_rome({"date_gmt":"2026-11-25T08:34:00"})
+        earlier=published_rome({"date_gmt":"2026-11-25T07:59:00"})
+        self.assertTrue(slot_occupied([first],at,"09:30"))
+        self.assertFalse(slot_occupied([earlier],at,"09:30"))
+        self.assertFalse(slot_occupied([first],at,"10:15"))
+
+    def test_utc_publication_timestamp_in_summer(self):
+        stamp=published_rome({"date_gmt":"2027-07-01T07:30:00"})
+        self.assertEqual(stamp.strftime("%H:%M"),"09:30")
+        with self.assertRaises(RuntimeError):
+            published_rome({})
 
     def test_publisher_never_generates_unreviewed_news(self):
         script=(ROOT/"scripts/genzone_daily_scheduler.py").read_text(encoding="utf-8")

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """GENZONE schedule/one-click publisher: only PRE-APPROVED dossiers.
 
-No AI-generated or unreviewed stories, no WordPress edits to existing posts.
+No unreviewed stories, no WordPress edits to existing posts.
+Editorial agent may prepare dossiers only after actual source and media verification.
 The public WP REST API is used read-only to prevent duplicate publications.
 """
 import argparse
@@ -9,7 +10,7 @@ import json
 import os
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, date, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -45,6 +46,15 @@ def load_queue():
     obj = json.loads(QUEUE.read_text(encoding="utf-8"))
     if not isinstance(obj, dict) or not isinstance(obj.get("articles"), list):
         raise ValueError("Invalid approved queue JSON")
+    if obj["articles"]:
+        edition_date = obj.get("edition_date")
+        if not isinstance(edition_date, str):
+            raise ValueError("Nonempty queue requires edition_date in Rome")
+        try:
+            if date.fromisoformat(edition_date).isoformat()!=edition_date:
+                raise ValueError("Noncanonical edition date")
+        except ValueError:
+            raise ValueError("Invalid edition_date YYYY-MM-DD")
     out, seen = [], set()
     # Review must be present in the actual article, not merely in the queue.
     from genzone_publish_pilot import validate_pilot
@@ -95,16 +105,47 @@ def already_online(slug):
     return False
 
 
-def today_count(at):
-    day = at.astimezone(ROME).date().isoformat()
-    posts = public_posts({"per_page": 100, "after": day + "T00:00:00",
-                          "before": day + "T23:59:59", "_fields": "id,date,status"})
-    # WordPress 'date' is site-local. Count only actual public posts, not pages.
-    count = sum(1 for post in posts
-                if isinstance(post.get("date"), str) and post["date"][:10] == day)
-    if len(posts) == 100:
+def published_rome(post):
+    """Use WP UTC timestamp rather than assuming site setting matches Rome."""
+    value = post.get("date_gmt")
+    if not isinstance(value, str):
+        raise RuntimeError("Missing UTC publication date; quota unknown")
+    try:
+        stamp = datetime.fromisoformat(value)
+        stamp = stamp.replace(tzinfo=timezone.utc) if stamp.tzinfo is None else stamp
+        return stamp.astimezone(ROME)
+    except ValueError as exc:
+        raise RuntimeError("Invalid UTC publication date") from exc
+
+
+def today_times(at):
+    day = at.astimezone(ROME).date()
+    posts = public_posts({"per_page": 100, "orderby": "date", "order": "desc",
+                          "_fields": "id,date_gmt,status"})
+    times = [published_rome(post) for post in posts]
+    if len(times) == 100 and min(times).date() >= day:
         raise RuntimeError("100+ daily results; quota unknown, fail closed")
-    return count
+    return [stamp for stamp in times if stamp.date() == day]
+
+
+def today_count(at):
+    return len(today_times(at))
+
+
+def slot_occupied(times, at, slot):
+    """Avoid two scheduled releases if adjacent UTC triggers hit one Rome slot."""
+    if slot not in SLOTS:
+        return False
+    at = at.astimezone(ROME)
+    h, m = map(int, slot.split(":"))
+    start = at.replace(hour=h, minute=m, second=0, microsecond=0)
+    index = SLOTS.index(slot)
+    if index+1 < len(SLOTS):
+        h, m = map(int, SLOTS[index+1].split(":"))
+        end = at.replace(hour=h, minute=m, second=0, microsecond=0)
+    else:
+        end = at.replace(hour=23, minute=59, second=59, microsecond=999999)
+    return any(start <= stamp.astimezone(ROME) < end for stamp in times)
 
 
 def run(mode, max_items=1, manifest=None):
@@ -113,7 +154,8 @@ def run(mode, max_items=1, manifest=None):
     print("GENZONE scheduler:", mode, "Rome:", now.isoformat(),
           "slot:", slot, "target:", MAX_DAILY, "daily articles", flush=True)
     queue = load_queue()
-    print("Approved candidate manifests:", len(queue), flush=True)
+    edition = json.loads(QUEUE.read_text(encoding="utf-8")).get("edition_date")
+    print("Edition date:", edition, "approved candidate manifests:", len(queue), flush=True)
     if mode == "check":
         for item in queue:
             print("READY FOR READ-ONLY CHECK:", item["slug"])
@@ -124,6 +166,9 @@ def run(mode, max_items=1, manifest=None):
     if not queue:
         print("No reviewed, new content in queue; never invent an article.")
         return 0
+    if edition != now.date().isoformat():
+        print("No current Rome edition; stale queue blocked, no publication.")
+        return 0
     if mode == "single":
         if not manifest:
             raise ValueError("Single mode requires exact queue manifest")
@@ -132,7 +177,11 @@ def run(mode, max_items=1, manifest=None):
             raise ValueError("Manifest not present in the approved queue")
     if not os.environ.get("GENZONE_BRIDGE_SECRET", "").strip():
         raise ValueError("GENZONE_BRIDGE_SECRET missing: live publication blocked")
-    count = today_count(now)
+    times = today_times(now)
+    count = len(times)
+    if mode == "due" and slot_occupied(times, now, slot):
+        print("Rome slot already contains a published article:", slot, flush=True)
+        return 0
     remaining = max(0, MAX_DAILY - count)
     print("Public WP posts dated today:", count, "remaining:", remaining)
     if remaining <= 0:
@@ -145,6 +194,19 @@ def run(mode, max_items=1, manifest=None):
             break
         if already_online(item["slug"]):
             continue
+        # Re-check quota and time just before writing: manual or queued runs
+        # may have moved since the beginning of this execution.
+        current = datetime.now(ROME)
+        if current.date() != now.date():
+            print("Rome day changed; stop safely.")
+            break
+        if mode == "due" and due_slot(current) != slot:
+            print("Rome slot expired before publication; stop safely.")
+            break
+        fresh_times = today_times(current)
+        if len(fresh_times) >= MAX_DAILY or (mode == "due" and slot_occupied(fresh_times,current,slot)):
+            print("Daily limit or slot already occupied; stop safely.")
+            break
         # Validate again within the publisher and verify real Commons licenses before writing.
         cmd = [sys.executable, "scripts/genzone_publish_pilot.py",
                "--manifest", item["manifest"], "--mode", "publish",

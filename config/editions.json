@@ -59,9 +59,9 @@
     "archive_keeps_existing_urls": true
   },
   "publication": {
-    "mode": "SCHEDULED_APPROVED_QUEUE",
+    "mode": "SCHEDULED_DAILY_EDITORIAL_QUEUE",
     "localwp_unreachable": true,
-    "publish_only_after_manual_approval": true,
+    "publish_only_after_manual_approval": false,
     "must_have_verified_primary_sources": true,
     "must_have_licensed_media_or_no_media": true,
     "adsense_approval_not_guaranteed": true,
@@ -76,7 +76,7 @@
     "require_editor_approval": true,
     "media_without_clearance": "block",
     "pending_review_behavior": "never_publish",
-    "status": "SIGNED_BRIDGE_READY_APPROVED_QUEUE_CURRENTLY_EMPTY",
+    "status": "MORNING_EDITORIAL_AGENT_AND_SIGNED_PUBLISHER_PENDING_FIRST_LIVE_EDITION",
     "workflow": ".github/workflows/genzone-publish-now.yml",
     "daily_slots_rome": [
       "09:30",
@@ -95,12 +95,15 @@
       "20:30",
       "21:30"
     ],
-    "emergency_release": "manual verified approved queue only"
+    "emergency_release": "Manual single or one approved current-edition dossier; daily quota retained",
+    "morning_editorial_scan_rome": "08:00",
+    "editorial_review_mode": "Autonomous editorial review authorized by owner; actual source and rights checks mandatory, never assert unperformed checks"
   },
   "media": {
     "image_license_audit_required": true,
     "official_embeds_only": true,
-    "third_party_players_load_after_click": true,
-    "audio_interviews_official_embeds_or_links": true
+    "third_party_players_load_after_click": false,
+    "audio_interviews_official_embeds_or_links": true,
+    "third_party_players_load_after_consent": true
   }
 }
