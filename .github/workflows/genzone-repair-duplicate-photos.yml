@@ -1,0 +1,35 @@
+name: GENZONE — Ripristino sei fotografie duplicate
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, apply]
+        default: check
+  push:
+    paths:
+      - config/duplicate-photo-repair.json
+      - scripts/genzone_repair_duplicate_photos.py
+      - .github/workflows/genzone-repair-duplicate-photos.yml
+permissions:
+  contents: read
+concurrency:
+  group: genzone-live-publishing
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify or repair only the six known photos
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+          MODE: ${{ inputs.mode || 'check' }}
+        run: |
+          if [ "$MODE" = apply ]; then
+            python3 scripts/genzone_repair_duplicate_photos.py --apply
+            python3 scripts/genzone_image_audit.py --bytes
+          else
+            python3 scripts/genzone_repair_duplicate_photos.py
+          fi

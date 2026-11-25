@@ -88,7 +88,7 @@ def archive_inventory(posts=None):
         images=[]
         if cover and image_key(cover):images.append({"url":cover,"key":image_key(cover),"role":"cover"})
         images.extend({**item,"role":"inside"} for item in parser.images)
-        sources=set(parser.sources)|manifests[slug]
+        sources=set(parser.sources) if len(set(parser.sources))>=2 else set(parser.sources)|manifests[slug]
         for k in sources:used[k].add(slug)
         for img in images:urls[img["key"]].append({"slug":slug,"role":img["role"],"url":img["url"]})
         rows.append({"slug":slug,"link":post.get("link"),"images":images,"sources":sorted(sources)})
