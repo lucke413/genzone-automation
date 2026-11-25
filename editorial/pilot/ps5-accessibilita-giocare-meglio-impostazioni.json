@@ -1,0 +1,92 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "ps5-accessibilita-giocare-meglio-impostazioni",
+  "category_slug": "game-tech",
+  "title": "PS5: le impostazioni di accessibilità che vale la pena conoscere prima di giocare",
+  "excerpt": "Tasti, zoom e sottotitoli: una guida per personalizzare la console e rendere più comoda una sessione di gioco.",
+  "sources": [
+    {
+      "name": "PlayStation — Impostazioni di accessibilità PS5",
+      "url": "https://www.playstation.com/it-it/support/hardware/ps5-accessibility-settings/"
+    },
+    {
+      "name": "PlayStation — Accessibilità",
+      "url": "https://www.playstation.com/it-it/accessibility/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Una partita può diventare complicata anche per un motivo che non ha nulla a che vedere con la difficoltà del gioco: un testo minuscolo, un comando scomodo oppure una scena in cui è difficile seguire ciò che viene detto. Prima di arrenderti o di pensare che serva un accessorio nuovo, vale la pena esplorare le opzioni della tua PS5."
+    },
+    {
+      "type": "h2",
+      "text": "Personalizza i comandi, non il tuo modo di giocare"
+    },
+    {
+      "type": "paragraph",
+      "text": "PlayStation mette a disposizione un'area dedicata all'accessibilità nelle impostazioni della console. Tra le possibilità documentate dal produttore c'è la modifica delle funzioni associate ai pulsanti del controller wireless DualSense. Può essere utile quando un comando ricorrente ti risulta scomodo o quando preferisci una disposizione diversa."
+    },
+    {
+      "type": "paragraph",
+      "text": "Il nostro consiglio è partire da una modifica alla volta. Entra in una sessione di prova, verifica come ti trovi e tieni presente che un gioco potrebbe continuare a mostrare sullo schermo le indicazioni dei suoi comandi originali. Non serve stravolgere tutto al primo tentativo: cerca un'impostazione che abbia davvero senso per te."
+    },
+    {
+      "type": "h2",
+      "text": "Testi più leggibili e dialoghi da seguire"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le opzioni della console comprendono anche l'ingrandimento dell'immagine e strumenti per regolare la visualizzazione. La guida ufficiale descrive inoltre un lettore dello schermo e i sottotitoli per i contenuti compatibili. Sono strumenti diversi, quindi conviene verificare quale risponde alle tue esigenze invece di attivarli tutti indiscriminatamente."
+    },
+    {
+      "type": "paragraph",
+      "text": "Apri poi il menu del tuo gioco preferito: spesso ha regolazioni proprie, separate da quelle della console. Se cerchi un nuovo titolo, controlla le informazioni sulle funzioni di accessibilità disponibili nella scheda del PlayStation Store. La presenza e l'estensione delle singole opzioni possono cambiare da gioco a gioco."
+    },
+    {
+      "type": "h2",
+      "text": "Una piccola prova prima della prossima partita"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dedica qualche minuto a sistemare la postazione: prova la distanza dallo schermo, scegli un volume comodo e verifica se riesci a leggere facilmente le indicazioni. Se condividi la console, concorda eventuali modifiche con gli altri utilizzatori. **Giocare bene non significa adattarsi per forza alle impostazioni predefinite.** L'obiettivo è trovare un'esperienza che sia comoda per te, senza confondere una preferenza personale con una regola valida per tutti."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:PlayStation 5 and DualSense.jpg",
+      "credit": "Osh33m",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Console PlayStation 5 con controller DualSense, foto illustrativa",
+      "filename": "ps5-accessibilita-console.jpg"
+    },
+    {
+      "commons_title": "File:KontrolerDualSense.jpg",
+      "credit": "Xephuwu",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Controller wireless DualSense, foto illustrativa",
+      "filename": "ps5-accessibilita-controller.jpg"
+    }
+  ],
+  "poll": {
+    "question": "Quale impostazione vorresti poter personalizzare di più?",
+    "options": [
+      "I comandi",
+      "I testi a schermo",
+      "L'audio",
+      "I sottotitoli"
+    ]
+  }
+}

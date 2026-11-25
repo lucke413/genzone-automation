@@ -1,0 +1,92 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "booktok-trovare-libri-biblioteca-catalogo-sbn",
+  "category_slug": "manga-libri",
+  "title": "Il libro che hai visto su BookTok è introvabile? Prova a cercarlo in biblioteca",
+  "excerpt": "Una mini guida al catalogo SBN per individuare edizioni e biblioteche, prima di comprare un libro soltanto perché è virale.",
+  "sources": [
+    {
+      "name": "ICCU — OPAC del Servizio Bibliotecario Nazionale",
+      "url": "https://opac.sbn.it/opac-del-sevizio-bibliotecario-nazionale"
+    },
+    {
+      "name": "ICCU — Ricerca semplice",
+      "url": "https://opac.sbn.it/it/come-fare/-/knowledge_base/opac-sbn/ricerca-semplice"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Ti è capitato di salvare il video di un romanzo che tutti sembrano leggere, per poi non ricordarti il titolo esatto? Oppure hai una lista di libri desiderati che continua a crescere e vuoi evitare di acquistare qualcosa alla cieca? La biblioteca può diventare un ottimo punto di partenza per trasformare una curiosità nata sui social in una lettura vera."
+    },
+    {
+      "type": "h2",
+      "text": "Parti dal titolo, ma controlla anche l'autore"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il catalogo pubblico del Servizio Bibliotecario Nazionale, gestito dall'ICCU, raccoglie le descrizioni delle pubblicazioni possedute dalle biblioteche partecipanti. Puoi cercare parole del titolo, il nome dell'autore e altri elementi bibliografici. Se non ricordi il nome completo, prova con una combinazione di parole che conosci, poi confronta i risultati."
+    },
+    {
+      "type": "paragraph",
+      "text": "Non fermarti alla prima copertina che riconosci. Lo stesso romanzo può avere edizioni, traduzioni o formati differenti. Verifica che autore e titolo coincidano con ciò che stai cercando; per una saga, controlla anche il numero del volume. In questo modo eviti di iniziare per sbaglio dal seguito di una storia."
+    },
+    {
+      "type": "h2",
+      "text": "Trovato il libro, cerca la biblioteca"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il catalogo nazionale permette di individuare gli istituti che possiedono un documento e di raggiungere le relative informazioni. Non significa però che ogni copia sia immediatamente disponibile in prestito. Una biblioteca potrebbe avere regole particolari o una copia già richiesta da un altro lettore. Consulta il catalogo locale o chiedi direttamente informazioni prima di organizzare la visita."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se il volume è lontano, chiedi alla tua biblioteca se esiste un servizio di prestito tra istituti e quali condizioni applica. Non tutte le biblioteche offrono gli stessi servizi, e per i lettori minorenni possono essere previste modalità di iscrizione specifiche. Meglio verificare prima che fare un viaggio a vuoto."
+    },
+    {
+      "type": "h2",
+      "text": "La challenge di lettura senza acquisti impulsivi"
+    },
+    {
+      "type": "paragraph",
+      "text": "Scegli tre titoli dalla tua lista: uno popolarissimo, uno che ti incuriosisce per la trama e uno consigliato da qualcuno con gusti diversi dai tuoi. Cerca le edizioni, annota dove si trovano e seleziona quello che ti convince davvero. **Non devi finire un libro soltanto perché piace a tutti.** Se vuoi parlarne con gli amici, proponi una chiacchierata senza spoiler dopo i primi capitoli. Una lettura scelta per curiosità personale vale molto più di una sfida fatta solo per inseguire un trend."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Books on the shelf.jpg",
+      "credit": "BogTar201213",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Libri disposti su uno scaffale, immagine illustrativa",
+      "filename": "booktok-ricerca-libro-scaffale.jpg"
+    },
+    {
+      "commons_title": "File:Books on a bookshelf.jpg",
+      "credit": "Danidamiobi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Scaffale con volumi di diversi formati, immagine illustrativa",
+      "filename": "booktok-ricerca-libro-volumi.jpg"
+    }
+  ],
+  "poll": {
+    "question": "Dove scopri di solito il prossimo libro?",
+    "options": [
+      "BookTok o social",
+      "Biblioteca",
+      "Consigli degli amici",
+      "Libreria"
+    ]
+  }
+}

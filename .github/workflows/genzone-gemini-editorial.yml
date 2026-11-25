@@ -1,5 +1,8 @@
 name: GENZONE — Redazione Gemini (collaudo privato)
 on:
+  schedule:
+    # Rome 08:00 in CET or CEST; only the matching trigger performs research.
+    - cron: '0 6,7 * * *'
   workflow_dispatch:
     inputs:
       limit:
@@ -23,21 +26,32 @@ concurrency:
 jobs:
   editorial-pilot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Guard Rome morning slot
+        id: rome
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(TZ=Europe/Rome date +%H)" != 08 ]; then
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Test offline
+        if: steps.rome.outputs.run == 'true'
         run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v
       - name: Scouting RSS (solo metadati)
+        if: steps.rome.outputs.run == 'true'
         run: python3 scripts/newsroom.py --research-mode --pool-limit 120 --per-category-limit 25 --output build/gemini-rss
       - name: Gemini produce e revisiona bozze senza autorizzarle
+        if: steps.rome.outputs.run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          LIMIT: ${{ inputs.limit || '3' }}
+          LIMIT: ${{ github.event_name == 'schedule' && '15' || inputs.limit || '3' }}
           MODE: ${{ inputs.mode || 'daily' }}
         run: python3 scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.rome.outputs.run == 'true'
         with:
           name: genzone-gemini-collaudo-privato
           path: |
