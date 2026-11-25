@@ -186,3 +186,8 @@ Il pulsante aggiorna **solo le due pagine esistenti** `privacy-policy` e `cookie
 I testi V18.8 usano HTML nativo e nome/email recuperati esclusivamente dalle opzioni del sito: niente identità reale o email personali hardcoded nel repository. Il testo pubblicato **dichiara esplicitamente** che l'inventario dei cookie e i test di consenso non sono ancora completi, e non dichiara AdSense già operativo. Questa pubblicazione NON certifica la conformità GDPR.
 
 Verifiche immediatamente successive: aprire in anonimo `/privacy-policy/`, `/cookie-policy/`, `/note-legali/`, verificare titoli, link e stato HTTP 200; selezione privacy in Impostazioni → Privacy; compilare l'inventario reale (nome, fornitore, finalità, durata) ed eseguire test CMP/blocco preventivo Instagram/TikTok. Solo allora completare la CMP Google in AdSense → Privacy e messaggi e verificare visualizzazione banner. AlterVista non consente ancora il collegamento AdSense finché il traffico è insufficiente.
+
+
+## V18.8.1 — Correzione ZIP incompleto (25/11/2026)
+
+V18.8.0 aveva dichiarato il modulo `genzone-v18-8-legal-finalize.php` nel loader del plugin ma non nel comando `cp` dello ZIP né nell'elenco elaborato da `build_altervista_plugin.py`. Correzione: incluso nel pacchetto, intestazione sorgente coerente con la sanitizzazione, e smoke test CI che verifica che il modulo compaia nell'archivio installabile. La V18.8.1 sostituisce V18.8.0 senza modificare il sito automaticamente. Le pagine vengono pubblicate solo su azione dell'amministratore dalla schermata dedicata.
