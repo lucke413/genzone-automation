@@ -58,6 +58,23 @@ class SchedulerTests(unittest.TestCase):
                 with patch("genzone_publish_pilot.validate_pilot",return_value=True):
                     self.assertEqual(load_reserve(now)[0]["slug"],"test")
 
+    def test_grace_period_does_not_overlap_next_slot(self):
+        self.assertEqual(due_slot(datetime(2026,11,25,9,5,tzinfo=timezone.utc)),"09:30")
+        self.assertIsNone(due_slot(datetime(2026,11,25,9,6,tzinfo=timezone.utc)))
+        self.assertEqual(due_slot(datetime(2026,11,25,9,15,tzinfo=timezone.utc)),"10:15")
+
+    def test_tolerant_reserve_skips_bad_entry(self):
+        now=datetime(2026,11,25,8,0,tzinfo=timezone.utc)
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);bank=root/"reserve.json"
+            item={"manifest":"editorial/pilot/test.json","priority":1,"valid_from":"2026-11-01","valid_until":"2026-12-01","type":"evergreen"}
+            manifest=root/item["manifest"];manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({"site":"https://genzone.altervista.org","slug":"test"}))
+            bank.write_text(json.dumps({"articles":[{"invalid":True},item]}))
+            with patch("genzone_daily_scheduler.RESERVE",bank),patch("genzone_daily_scheduler.ROOT",root),patch("genzone_publish_pilot.validate_pilot",return_value=True):
+                self.assertEqual(load_reserve(now,tolerant=True)[0]["slug"],"test")
+                with self.assertRaises(ValueError):load_reserve(now)
+
     def test_slot_cannot_publish_twice(self):
         at=datetime(2026,11,25,8,45,tzinfo=timezone.utc)
         first=published_rome({"date_gmt":"2026-11-25T08:34:00"})

@@ -115,6 +115,19 @@
       "breaking_mode": "private pilot only",
       "social": "Exact evidence-linked post candidates only; no automatic embeds before verification",
       "scheduled": false
+    },
+    "continuity": {
+      "slot_grace_minutes": 35,
+      "max_read_only_preflight_failures": 5,
+      "invalid_dossier": "skip individually, never publish it",
+      "daily_queue_invalid": "use independently valid reserves",
+      "reserve_queue_invalid": "continue independently valid daily queue",
+      "ambiguous_write": "stop, do not retry automatically",
+      "daily_max": 15,
+      "optional_social": "omit when not verified; never block solely for missing optional player",
+      "freshness": "no outdated news passed off as fresh",
+      "candidate_pool": "up to 60 eligible leads; local request budget retained",
+      "status": "implemented_pending_validation"
     }
   },
   "media": {

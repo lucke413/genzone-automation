@@ -312,7 +312,7 @@ def main():
     for round_ in range(5):
         for c in CAPS:
             if len(groups.get(c,[]))>round_:ordered.append(groups[c][round_])
-    ordered=ordered[:min(30,args.limit*4)]
+    ordered=ordered[:min(60,max(18,args.limit*5))]
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     client=Client(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=min(80,args.limit*8))
     drafts=[];skips=[];counts={}

@@ -27,6 +27,8 @@ SLOTS = (
     "17:30", "18:30", "19:30", "20:30", "21:30",
 )
 MAX_DAILY = 15
+SLOT_GRACE_MINUTES = 35
+MAX_PREFLIGHT_ATTEMPTS = 5
 
 
 def due_slot(at=None):
@@ -36,12 +38,12 @@ def due_slot(at=None):
     for s in SLOTS:
         h, m = map(int, s.split(":"))
         offset = minutes - (h * 60 + m)
-        if 0 <= offset <= 18:
+        if 0 <= offset <= SLOT_GRACE_MINUTES:
             return s
     return None
 
 
-def load_queue():
+def load_queue(tolerant=False):
     if not QUEUE.is_file():
         raise ValueError("Missing approved queue: " + str(QUEUE))
     obj = json.loads(QUEUE.read_text(encoding="utf-8"))
@@ -60,28 +62,32 @@ def load_queue():
     # Review must be present in the actual article, not merely in the queue.
     from genzone_publish_pilot import validate_pilot
     for item in obj["articles"]:
-        if not isinstance(item, dict) or set(item) - {"manifest", "priority"}:
-            raise ValueError("Unexpected fields in approved queue")
-        name = item.get("manifest")
-        if not isinstance(name, str) or not name.startswith("editorial/pilot/") or not name.endswith(".json"):
-            raise ValueError("Queue must use editorial/pilot/*.json manifests")
-        path = (ROOT / name).resolve()
-        if not path.is_relative_to((ROOT / "editorial" / "pilot").resolve()) or not path.is_file():
-            raise ValueError("Manifest missing or outside approved pilot scope")
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        validate_pilot(doc)
-        slug = doc["slug"]
-        if slug in seen:
-            raise ValueError("Repeated slug in queue: " + slug)
-        seen.add(slug)
-        priority = item.get("priority", 50)
-        if type(priority) is not int or not 0 <= priority <= 100:
-            raise ValueError("Priority must be an integer 0..100")
-        out.append({"manifest": name, "slug": slug, "priority": priority})
+        try:
+            if not isinstance(item, dict) or set(item) - {"manifest", "priority"}:
+                raise ValueError("Unexpected fields in approved queue")
+            name = item.get("manifest")
+            if not isinstance(name, str) or not name.startswith("editorial/pilot/") or not name.endswith(".json"):
+                raise ValueError("Queue must use editorial/pilot/*.json manifests")
+            path = (ROOT / name).resolve()
+            if not path.is_relative_to((ROOT / "editorial" / "pilot").resolve()) or not path.is_file():
+                raise ValueError("Manifest missing or outside approved pilot scope")
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            validate_pilot(doc)
+            slug = doc["slug"]
+            if slug in seen:
+                raise ValueError("Repeated slug in queue: " + slug)
+            seen.add(slug)
+            priority = item.get("priority", 50)
+            if type(priority) is not int or not 0 <= priority <= 100:
+                raise ValueError("Priority must be an integer 0..100")
+            out.append({"manifest": name, "slug": slug, "priority": priority})
+        except (ValueError,TypeError,KeyError,OSError) as exc:
+            if not tolerant:raise
+            print("SKIP invalid queue entry:",type(exc).__name__,flush=True)
     return sorted(out, key=lambda item: (item["priority"], item["manifest"]))
 
 
-def load_reserve(at=None):
+def load_reserve(at=None,tolerant=False):
     """Only pre-approved evergreen manifests, within explicit validity window.
     No AI needed at release time. An empty bank is safe, never fake readiness."""
     at=(at or datetime.now(ROME)).astimezone(ROME).date()
@@ -93,25 +99,29 @@ def load_reserve(at=None):
     from genzone_publish_pilot import validate_pilot
     out=[];seen=set()
     for item in obj["articles"]:
-        if not isinstance(item,dict) or set(item)!={"manifest","priority","valid_from","valid_until","type"} or item["type"]!="evergreen":
-            raise ValueError("Reserve requires explicit evergreen approval and dates")
-        begin=date.fromisoformat(item["valid_from"]);end=date.fromisoformat(item["valid_until"])
-        if end<begin or (end-begin).days>90:
-            raise ValueError("Reserve validity must be 0..90 days")
-        if not begin<=at<=end:continue
-        name=item["manifest"]
-        if not isinstance(name,str) or not name.startswith("editorial/pilot/") or not name.endswith(".json"):
-            raise ValueError("Invalid reserve manifest path")
-        path=(ROOT/name).resolve()
-        if not path.is_relative_to((ROOT/"editorial"/"pilot").resolve()) or not path.is_file():
-            raise ValueError("Missing reserve manifest")
-        doc=json.loads(path.read_text(encoding="utf-8"))
-        validate_pilot(doc)
-        if doc["slug"] in seen:raise ValueError("Repeated reserve slug")
-        seen.add(doc["slug"])
-        priority=item["priority"]
-        if type(priority) is not int or not 0<=priority<=100:raise ValueError("Invalid reserve priority")
-        out.append({"manifest":name,"slug":doc["slug"],"priority":priority,"reserve":True})
+        try:
+            if not isinstance(item,dict) or set(item)!={"manifest","priority","valid_from","valid_until","type"} or item["type"]!="evergreen":
+                raise ValueError("Reserve requires explicit evergreen approval and dates")
+            begin=date.fromisoformat(item["valid_from"]);end=date.fromisoformat(item["valid_until"])
+            if end<begin or (end-begin).days>90:
+                raise ValueError("Reserve validity must be 0..90 days")
+            if not begin<=at<=end:continue
+            name=item["manifest"]
+            if not isinstance(name,str) or not name.startswith("editorial/pilot/") or not name.endswith(".json"):
+                raise ValueError("Invalid reserve manifest path")
+            path=(ROOT/name).resolve()
+            if not path.is_relative_to((ROOT/"editorial"/"pilot").resolve()) or not path.is_file():
+                raise ValueError("Missing reserve manifest")
+            doc=json.loads(path.read_text(encoding="utf-8"))
+            validate_pilot(doc)
+            if doc["slug"] in seen:raise ValueError("Repeated reserve slug")
+            seen.add(doc["slug"])
+            priority=item["priority"]
+            if type(priority) is not int or not 0<=priority<=100:raise ValueError("Invalid reserve priority")
+            out.append({"manifest":name,"slug":doc["slug"],"priority":priority,"reserve":True})
+        except (ValueError,TypeError,KeyError,OSError) as exc:
+            if not tolerant:raise
+            print("SKIP invalid reserve entry:",type(exc).__name__,flush=True)
     return sorted(out,key=lambda x:(x["priority"],x["manifest"]))
 
 def combined_queue(daily,reserve):
@@ -192,13 +202,20 @@ def run(mode, max_items=1, manifest=None):
     slot = due_slot(now)
     print("GENZONE scheduler:", mode, "Rome:", now.isoformat(),
           "slot:", slot, "target:", MAX_DAILY, "daily articles", flush=True)
-    queue = load_queue()
-    edition = json.loads(QUEUE.read_text(encoding="utf-8")).get("edition_date")
+    try:
+        queue = load_queue(tolerant=True)
+        edition = json.loads(QUEUE.read_text(encoding="utf-8")).get("edition_date")
+    except (ValueError,OSError,TypeError,KeyError) as exc:
+        print("Daily queue unavailable; valid reserve may still be used:",type(exc).__name__,flush=True)
+        queue=[];edition=None
     print("Edition date:", edition, "approved candidate manifests:", len(queue), flush=True)
     if edition != now.date().isoformat():
         print("Stale or absent daily edition; only valid evergreen reserves may be considered.")
         queue=[]
-    reserve=load_reserve(now)
+    try:reserve=load_reserve(now,tolerant=True)
+    except (ValueError,OSError,TypeError,KeyError) as exc:
+        print("Reserve unavailable; valid daily queue may still be used:",type(exc).__name__,flush=True)
+        reserve=[]
     print("Valid approved reserve manifests:",len(reserve),flush=True)
     queue=combined_queue(queue,reserve)
     if mode == "check":
@@ -231,10 +248,26 @@ def run(mode, max_items=1, manifest=None):
         return 0
     limit = 1 if mode in ("single", "due", "one") else min(max_items, remaining)
     published = 0
+    preflight_failures=0
     for item in queue:
         if published >= limit:
             break
         if already_online(item["slug"]):
+            continue
+        # A read-only preflight failure is local to this candidate; try another.
+        # Never retry ambiguous WordPress writes or relax the editorial gate.
+        if preflight_failures>=MAX_PREFLIGHT_ATTEMPTS:
+            print("Read-only preflight failure budget reached; stop safely.")
+            break
+        try:
+            from genzone_publish_pilot import commons_file,download_photo
+            doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
+            for spec in doc["photo_specs"]:
+                photo=commons_file(spec)
+                download_photo(photo["image_url"])
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError) as exc:
+            preflight_failures+=1
+            print("SKIP candidate: read-only media preflight failed",item["slug"],type(exc).__name__,flush=True)
             continue
         # Re-check quota and time just before writing: manual or queued runs
         # may have moved since the beginning of this execution.
@@ -259,6 +292,9 @@ def run(mode, max_items=1, manifest=None):
             raise RuntimeError("Publication was not confirmed by WordPress")
         published += 1
     print("NEW ARTICLES CONFIRMED:", published, flush=True)
+    print("READ-ONLY PREFLIGHT FAILURES:",preflight_failures,flush=True)
+    if mode in ("due","one","single","ready") and published==0 and preflight_failures:
+        return 1
     return 0
 
 
