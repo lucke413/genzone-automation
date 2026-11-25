@@ -1,0 +1,27 @@
+name: GENZONE — collaudo browser Iubenda e social
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/audit_genzone_consent_browser.py
+      - .github/workflows/genzone-consent-browser-audit.yml
+permissions:
+  contents: read
+jobs:
+  browser-read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'playwright>=1.50,<2'
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/audit_genzone_consent_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GENZONE-CONSENT-BROWSER-AUDIT
+          path: build/genzone-consent-browser.json
+          if-no-files-found: warn
