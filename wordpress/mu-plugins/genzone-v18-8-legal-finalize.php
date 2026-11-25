@@ -116,12 +116,12 @@ function gz188_legal_admin_page() {
         $p=get_page_by_path($slug,OBJECT,'page');
         echo '<p><strong>'.esc_html($slug).':</strong> '.esc_html($p ? $p->post_status : 'mancante').'</p>';
     }
-    echo '<p><strong>Limite importante:</strong> l'inventario di cookie reali e il blocco preventivo dei tracker devono ancora essere verificati. La pagina Cookie riporta con trasparenza tale stato: pubblicarla non certifica la conformità GDPR né attiva automaticamente la CMP Google.</p>';
+    echo '<p><strong>Limite importante:</strong> l’inventario di cookie reali e il blocco preventivo dei tracker devono ancora essere verificati. La pagina Cookie riporta con trasparenza tale stato: pubblicarla non certifica la conformità GDPR né attiva automaticamente la CMP Google.</p>';
     if ($block!=='') echo '<div class="notice notice-warning"><p>'.esc_html($block).'</p></div>';
     if ($block==='') {
       echo '<form action="'.esc_url(admin_url('admin-post.php')).'" method="post"><input type="hidden" name="action" value="gz188_legal_publish">';
       wp_nonce_field('gz188_legal_publish','gz188_legal_nonce');
-      echo '<p><label><input type="checkbox" name="gz188_legal_approval" value="1" required> Ho letto l'avviso: pubblico le informative con l'inventario cookie ancora in verifica e mi impegno a verificare il comportamento effettivo del sito e della CMP.</label></p>';
+      echo '<p><label><input type="checkbox" name="gz188_legal_approval" value="1" required> Ho letto l’avviso: pubblico le informative con l’inventario cookie ancora in verifica e mi impegno a verificare il comportamento effettivo del sito e della CMP.</label></p>';
       submit_button('Applica testi corretti e pubblica Privacy e Cookie');
       echo '</form>';
     }
