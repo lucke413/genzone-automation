@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - editorial/approved/reserve.json
+      - editorial/pilot/**
       - .github/workflows/genzone-reserve-audit.yml
 permissions:
   contents: read
