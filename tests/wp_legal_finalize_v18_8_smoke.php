@@ -1,6 +1,7 @@
 <?php
 /** V18.8: preview both exact legal pages without modifying WordPress. */
 define('ABSPATH',__DIR__);
+define('OBJECT','OBJECT');
 function home_url($path=''){return 'https://genzone.altervista.org'.$path;}
 function wp_parse_url($url,$component){return parse_url($url,$component);}
 function add_action(){return true;}
