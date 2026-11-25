@@ -76,7 +76,7 @@
     "require_editor_approval": true,
     "media_without_clearance": "block",
     "pending_review_behavior": "never_publish",
-    "status": "GEMINI_API_AUTHENTICATION_PENDING; EXISTING_APPROVED_QUEUE_ONLY",
+    "status": "GEMINI_AUTH_OK; PRIVATE_EDITORIAL_PILOT; LIVE_GATE_UNCHANGED",
     "workflow": ".github/workflows/genzone-publish-now.yml",
     "daily_slots_rome": [
       "09:30",
@@ -97,7 +97,15 @@
     ],
     "emergency_release": "Manual single or one approved current-edition dossier; daily quota retained",
     "morning_editorial_scan_rome": "08:00",
-    "editorial_review_mode": "Until Gemini generation and autonomous review are validated, retain existing verified-dossier gate. Never assert unperformed checks."
+    "editorial_review_mode": "Gemini drafts and second-pass review are private. Source, subject, rights and embed verification still required; no fabricated approval flags.",
+    "gemini_pilot": {
+      "workflow": ".github/workflows/genzone-gemini-editorial.yml",
+      "model": "gemini-3.5-flash-lite",
+      "max_drafts": 15,
+      "breaking_mode": "private pilot only",
+      "social": "Exact evidence-linked post candidates only; no automatic embeds before verification",
+      "scheduled": false
+    }
   },
   "media": {
     "image_license_audit_required": true,

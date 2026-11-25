@@ -1,0 +1,46 @@
+name: GENZONE — Redazione Gemini (collaudo privato)
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Numero massimo di bozze (1-15)'
+        type: string
+        default: '3'
+      mode:
+        description: 'Edizione o radar straordinario (solo bozze)'
+        type: choice
+        options: [daily, breaking]
+        default: daily
+  push:
+    paths:
+      - scripts/genzone_gemini_editorial.py
+      - .github/workflows/genzone-gemini-editorial.yml
+permissions:
+  contents: read
+concurrency:
+  group: genzone-gemini-editorial-pilot
+  cancel-in-progress: false
+jobs:
+  editorial-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test offline
+        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v
+      - name: Scouting RSS (solo metadati)
+        run: python3 scripts/newsroom.py --research-mode --pool-limit 120 --per-category-limit 25 --output build/gemini-rss
+      - name: Gemini produce e revisiona bozze senza autorizzarle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LIMIT: ${{ inputs.limit || '3' }}
+          MODE: ${{ inputs.mode || 'daily' }}
+        run: python3 scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genzone-gemini-collaudo-privato
+          path: |
+            build/gemini-editorial/
+            build/gemini-rss/report.json
+          retention-days: 3
