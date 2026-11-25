@@ -24,8 +24,21 @@ def api(key,path,body=None):
         with urlopen(req,timeout=60) as r:
             data=r.read(2_000_001)
     except HTTPError as exc:
-        # Do not log provider response: it may contain key/project identifiers.
-        raise GeminiError(exc.code,"request rejected") from None
+        # Log only a strict allowlist of Google machine-readable error codes.
+        # Never log message, metadata, headers, raw response or the key.
+        allowed={"UNAUTHENTICATED","PERMISSION_DENIED","INVALID_ARGUMENT","RESOURCE_EXHAUSTED",
+                 "ACCESS_TOKEN_TYPE_UNSUPPORTED","API_KEY_INVALID","API_KEY_SERVICE_BLOCKED",
+                 "API_KEY_HTTP_REFERRER_BLOCKED","API_KEY_IP_ADDRESS_BLOCKED","SERVICE_DISABLED",
+                 "CREDENTIALS_MISSING","BILLING_DISABLED","CONSUMER_INVALID","NOT_FOUND",
+                 "UNAVAILABLE","RATE_LIMIT_EXCEEDED","QUOTA_EXCEEDED"}
+        reasons=[]
+        try:
+            error=json.loads(exc.read(32768)).get("error",{})
+            codes=[error.get("status")]+[d.get("reason") for d in error.get("details",[]) if isinstance(d,dict)]
+            reasons=[c for c in codes if isinstance(c,str) and c in allowed]
+        except (ValueError,TypeError,AttributeError):
+            pass
+        raise GeminiError(exc.code,",".join(dict.fromkeys(reasons)) or "request rejected") from None
     except (URLError,TimeoutError):
         raise GeminiError(0,"network or timeout") from None
     if len(data)>2_000_000:
@@ -86,8 +99,17 @@ class Client:
         raise GeminiError(0,"all allowed models unavailable; no paid fallback")
 def diagnose(key):
     if not key:raise GeminiError(0,"GEMINI_API_KEY missing")
-    models=list_models(key)
-    print("DISCOVERED FLASH LITE MODELS:",json.dumps(models),flush=True)
+    key=key.strip()
+    if not key or key.startswith(("'",'"')) or key.endswith(("'",'"')) or any(c.isspace() for c in key):
+        raise GeminiError(0,"secret is empty or contains quotes/internal whitespace")
+    try:
+        models=list_models(key)
+    except GeminiError as exc:
+        print("MODEL LIST FAILED:",str(exc),flush=True)
+        # Test a single known Flash Lite generation endpoint independently.
+        # No billing activation, external tools, or repeated auth retries.
+        models=[PREFERRED[1]]
+    print("FLASH LITE DIAGNOSTIC CANDIDATES:",json.dumps(models),flush=True)
     report=[]
     for name in PREFERRED:
         if name not in models:continue
@@ -97,7 +119,8 @@ def diagnose(key):
             ok=isinstance(data,dict) and data.get("ok") is True
             report.append({"model":name,"generation_ok":ok})
         except (GeminiError,ValueError) as exc:
-            report.append({"model":name,"generation_ok":False,"status":getattr(exc,"status",0)})
+            report.append({"model":name,"generation_ok":False,"status":getattr(exc,"status",0),"reason":str(exc) if isinstance(exc,GeminiError) else "invalid JSON"})
+            if getattr(exc,"status",0) in (401,403,400):break
     print("GENZONE_GEMINI_DIAGNOSTIC:",json.dumps(report),flush=True)
     if not any(row["generation_ok"] for row in report):raise GeminiError(0,"no successful text generation")
 if __name__=="__main__":
