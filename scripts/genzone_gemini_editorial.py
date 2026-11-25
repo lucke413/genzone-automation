@@ -324,9 +324,23 @@ def main():
     ordered.sort(key=lambda x:host(x["source_url"]) not in {"blog.it.playstation.com","blog.playstation.com","news.xbox.com","newsroom.spotify.com","newsroom.tiktok.com","nintendo.com","nintendo.it"})
     ordered=ordered[:min(60,max(18,args.limit*5))]
     out=args.output;out.mkdir(parents=True,exist_ok=True)
-    client=Client(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=min(80,args.limit*8))
+    request_budget=min(80,max(1,int(os.environ.get("GENZONE_REQUEST_BUDGET","24"))))
+    client=Client(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=request_budget,rounds=2,flash_cap=2)
     drafts=[];skips=[];counts={}
+    # Recover only same-day private drafts from a previous scheduled artifact.
+    previous=out/"drafts.json"
+    prior_report=out/"report.json"
+    if previous.exists() and prior_report.exists() and args.mode=="daily":
+        try:
+            report0=json.loads(prior_report.read_text())
+            if report0.get("date")==datetime.now(ROME).date().isoformat():
+                for d in json.loads(previous.read_text()):
+                    if isinstance(d,dict) and d.get("publication_authorized") is False and d.get("status")=="draft_needs_evidence_and_media_approval" and not duplicate(d["title"],titles):
+                        drafts.append(d);titles.append(d["title"]);counts[d["category"]]=counts.get(d["category"],0)+1
+        except (ValueError,KeyError,TypeError):pass
+    existing_ids={d["id"] for d in drafts}
     for lead in ordered:
+        if lead["id"] in existing_ids:continue
         if len(drafts)>=args.limit:break
         c=category(lead)
         if counts.get(c,0)>=CAPS.get(c,1):continue
@@ -339,6 +353,8 @@ def main():
             result,reason=make_draft(client,lead,evidence,used)
             if result and not duplicate(result["title"],titles):
                 drafts.append(result);titles.append(result["title"]);counts[c]=counts.get(c,0)+1
+                (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
+                (out/"report.json").write_text(json.dumps({"date":datetime.now(ROME).date().isoformat(),"drafts":len(drafts),"published":0,"approved":0}))
                 print("DRAFT",lead["id"],c,"photo candidates",len(result["photo_candidates"]),"social candidates",len(result["social_candidates"]),flush=True)
             else:skips.append({"id":lead["id"],"reason":reason if not result else "duplicate_title"})
         except GeminiError as exc:
@@ -346,7 +362,7 @@ def main():
             if exc.status in (401,403) or client.count>=client.max_requests or len(client.unavailable)==len(client.models):break
         except Exception as exc:skips.append({"id":lead["id"],"reason":type(exc).__name__})
     (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
-    report={"mode":args.mode,"date":datetime.now(ROME).date().isoformat(),"candidates":len(candidates),"attempted":len(drafts)+len(skips),"drafts":len(drafts),"api_requests":client.count,"skipped":skips,"categories":counts,"published":0,"approved":0,"photo_candidates":sum(len(x["photo_candidates"]) for x in drafts),"social_candidates":sum(len(x["social_candidates"]) for x in drafts)}
+    report={"mode":args.mode,"date":datetime.now(ROME).date().isoformat(),"candidates":len(candidates),"attempted":len(drafts)+len(skips),"drafts":len(drafts),"api_requests":client.count,"model_requests":client.model_counts,"request_budget":request_budget,"skipped":skips,"categories":counts,"published":0,"approved":0,"photo_candidates":sum(len(x["photo_candidates"]) for x in drafts),"social_candidates":sum(len(x["social_candidates"]) for x in drafts)}
     (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     print("GENZONE_GEMINI_EDITORIAL_REPORT:",json.dumps(report,ensure_ascii=False),flush=True)
     if not drafts:raise SystemExit("No eligible drafts: inspect report; no publication")

@@ -46,6 +46,18 @@ class GeminiTests(unittest.TestCase):
             self.assertEqual(data,{"ok":True})
             self.assertNotIn("systemInstruction",call.call_args.args[2])
             self.assertNotIn("responseMimeType",call.call_args.args[2]["generationConfig"])
+    def test_rotation_retries_temporarily_unavailable_models(self):
+        client=Client("dummy",max_requests=3,models=["gemini-3.5-flash-lite"],min_interval=0,rounds=2)
+        result={"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":'{"ok":true}'}]}}]}
+        with patch("genzone_gemini.time.sleep"),patch("genzone_gemini.api",side_effect=[GeminiError(503,"UNAVAILABLE"),GeminiError(503,"UNAVAILABLE"),result]) as call:
+            self.assertEqual(client.generate("test")[0],{"ok":True})
+            self.assertEqual(call.call_count,3)
+    def test_invalid_json_falls_through(self):
+        client=Client("dummy",max_requests=2,models=["gemini-3.5-flash-lite","gemini-3.8-flash"],min_interval=0)
+        bad={"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"not JSON"}]}}]}
+        good={"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":'{"ok":true}'}]}}]}
+        with patch("genzone_gemini.api",side_effect=[bad,good]):
+            self.assertEqual(client.generate("test")[1],"gemini-3.8-flash")
     def test_invalid_credentials_no_model_cascade(self):
         client=Client("dummy",models=["gemini-3.5-flash-lite","gemini-3.1-flash-lite"],min_interval=0)
         with patch("genzone_gemini.api",side_effect=GeminiError(401,"UNAUTHENTICATED")) as call:

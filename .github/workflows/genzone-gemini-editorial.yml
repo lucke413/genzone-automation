@@ -2,7 +2,7 @@ name: GENZONE — Redazione Gemini (collaudo privato)
 on:
   schedule:
     # Rome 08:00 in CET or CEST; only the matching trigger performs research.
-    - cron: '0 6,7 * * *'
+    - cron: '0 6,7,8,10,11,13,14,16,17 * * *'
   workflow_dispatch:
     inputs:
       limit:
@@ -20,6 +20,7 @@ on:
       - .github/workflows/genzone-gemini-editorial.yml
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: genzone-gemini-editorial-pilot
   cancel-in-progress: false
@@ -32,14 +33,37 @@ jobs:
       - name: Guard Rome morning slot
         id: rome
         run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(TZ=Europe/Rome date +%H)" != 08 ]; then
-            echo 'run=false' >> "$GITHUB_OUTPUT"
+          hour=$(TZ=Europe/Rome date +%H)
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            case "$hour" in
+              08) echo 'run=true' >> "$GITHUB_OUTPUT"; echo 'budget=40' >> "$GITHUB_OUTPUT";;
+              09|12|15|18) echo 'run=true' >> "$GITHUB_OUTPUT"; echo 'budget=12' >> "$GITHUB_OUTPUT";;
+              *) echo 'run=false' >> "$GITHUB_OUTPUT";;
+            esac
           else
             echo 'run=true' >> "$GITHUB_OUTPUT"
+            echo 'budget=24' >> "$GITHUB_OUTPUT"
           fi
       - name: Test offline
         if: steps.rome.outputs.run == 'true'
         run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v
+      - name: Restore same-day draft checkpoint from previous scheduled execution
+        if: steps.rome.outputs.run == 'true' && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          day=$(TZ=Europe/Rome date +%F)
+          mkdir -p build/gemini-editorial
+          for run in $(gh run list --workflow genzone-gemini-editorial.yml --event schedule --status completed --limit 10 --json databaseId,createdAt --jq '.[].databaseId'); do
+            dir=$(mktemp -d)
+            if gh run download "$run" -n genzone-gemini-collaudo-privato -D "$dir" 2>/dev/null; then
+              report=$(find "$dir" -path '*/gemini-editorial/report.json' -print -quit)
+              if [ -n "$report" ] && [ "$(jq -r '.date' "$report")" = "$day" ]; then
+                cp "$(dirname "$report")/drafts.json" "$report" build/gemini-editorial/ 2>/dev/null || true
+                break
+              fi
+            fi
+          done
       - name: Scouting RSS (solo metadati)
         if: steps.rome.outputs.run == 'true'
         run: python3 scripts/newsroom.py --research-mode --pool-limit 120 --per-category-limit 25 --output build/gemini-rss
@@ -49,6 +73,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LIMIT: ${{ github.event_name == 'schedule' && '15' || inputs.limit || '3' }}
           MODE: ${{ inputs.mode || 'daily' }}
+          GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
         run: python3 scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
       - uses: actions/upload-artifact@v4
         if: always() && steps.rome.outputs.run == 'true'

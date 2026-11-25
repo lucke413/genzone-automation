@@ -1,0 +1,22 @@
+name: GENZONE — SEO e statistiche (audit pubblico)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/genzone_seo_inventory.py
+      - .github/workflows/genzone-seo-inventory.yml
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/genzone_seo_inventory.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genzone-seo-inventory
+          path: build/seo-inventory.json
+          retention-days: 7

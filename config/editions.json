@@ -116,11 +116,30 @@
       "social": "Exact evidence-linked post candidates only; no automatic embeds before verification",
       "scheduled": true,
       "fallback_models": [
-        "gemma-4-26b-a4b-it",
         "gemini-3.1-flash-lite",
-        "gemma-4-31b-it"
+        "gemma-4-26b-a4b-it",
+        "gemma-4-31b-it",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash"
       ],
-      "scheduled_scope": "Private drafts at 08:00 Europe/Rome only; never modifies approved queue or WordPress."
+      "scheduled_scope": "Private drafts at 08:00 Europe/Rome only; never modifies approved queue or WordPress.",
+      "recovery": {
+        "rome_hours": [
+          "08:00",
+          "09:00",
+          "12:00",
+          "15:00",
+          "18:00"
+        ],
+        "morning_request_cap": 40,
+        "recovery_request_cap": 12,
+        "planned_scheduled_requests_max": 88,
+        "flash_reserve_per_run_cap": 2,
+        "rotation_rounds": 2,
+        "checkpoint": "same day private drafts only",
+        "billing": "never enable billing; no paid tools",
+        "scope": "private drafts; no publication authorization"
+      }
     },
     "continuity": {
       "slot_grace_minutes": 35,
