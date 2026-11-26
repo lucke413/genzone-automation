@@ -26,6 +26,10 @@ on:
       - editorial/approved/queue.json
       - .github/workflows/genzone-publish-now.yml
       - scripts/genzone_native_scheduler.py
+  workflow_run:
+    workflows: ['GENZONE — Redazione Gemini (collaudo privato)']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '15 8,9,11,12,14,15 * * *'
     - cron: '30 7,8,10,11,13,14,15,16,17,18,19,20 * * *'
@@ -39,10 +43,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verified-publication:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
