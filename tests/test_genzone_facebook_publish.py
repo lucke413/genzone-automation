@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from genzone_facebook_publish import article_rows, select_rows, normalize_url, START, METRICOOL_TEST
+from genzone_facebook_publish import article_rows, select_rows, normalize_url, START, METRICOOL_TEST, cover_credit, valid_media_url
 
 class FacebookTests(unittest.TestCase):
     def test_inventory(self):
@@ -24,3 +24,15 @@ class FacebookTests(unittest.TestCase):
     def test_links(self):
         self.assertEqual(normalize_url("https://genzone.altervista.org/prova?utm_source=facebook"),"https://genzone.altervista.org/prova/")
         self.assertIsNone(normalize_url("https://example.org/prova/"))
+
+    def test_cover_credit(self):
+        html='<details class="gzbr-photo-credits"><p>Copertina: <a href="https://commons.wikimedia.org/wiki/File:Example.jpg">Autore A</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Immagine interna: <a href="https://commons.wikimedia.org/wiki/File:Other.jpg">Autore B</a></p></details>'
+        credit=cover_credit(html)
+        self.assertIn("Autore A",credit)
+        self.assertIn("https://creativecommons.org/licenses/by/4.0/",credit)
+        self.assertNotIn("Autore B",credit)
+        self.assertIsNone(cover_credit("<p>Foto senza licenza</p>"))
+    def test_cover_url(self):
+        self.assertTrue(valid_media_url("https://genzone.altervista.org/wp-content/uploads/2026/11/photo.jpg"))
+        self.assertFalse(valid_media_url("https://other.example/wp-content/uploads/photo.jpg"))
+        self.assertFalse(valid_media_url("https://genzone.altervista.org/other.jpg"))

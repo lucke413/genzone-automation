@@ -6,6 +6,8 @@ import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from html import unescape
+from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit, parse_qs
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -108,7 +110,7 @@ def article_rows(posts, since, now):
             excerpt = excerpt[:277].rsplit(" ",1)[0] + "…"
         seen.add(pid)
         rows.append({"id":pid,"url":p["link"],"date":date.isoformat(),
-                     "message":title+"\n\n"+excerpt+"\n\nLeggi tutto su Gen-Zone 👇\n"+p["link"]})
+                     "featured_media":p.get("featured_media"), "message":title+"\n\n"+excerpt+"\n\nLeggi tutto su Gen-Zone 👇\n"+p["link"]})
     return sorted(rows, key=lambda x:x["date"])
 
 def public_articles(since, now):
@@ -116,7 +118,7 @@ def public_articles(since, now):
     for page in range(1,21):
         query = urlencode({"status":"publish","per_page":100,"page":page,"orderby":"date","order":"desc",
                            "after":(since-timedelta(days=1)).replace(tzinfo=None).isoformat(),
-                           "_fields":"id,status,link,date_gmt,title,excerpt"})
+                           "_fields":"id,status,link,date_gmt,title,excerpt,featured_media"})
         data, headers = request_json(SITE+"/wp-json/wp/v2/posts?"+query)
         if not isinstance(data,list):
             raise RuntimeError("Inventario WordPress inatteso")
@@ -149,6 +151,93 @@ def remote_links(token, since):
             raise RuntimeError("Paginazione Facebook non verificabile")
         after = cursor
     raise RuntimeError("Inventario Facebook troppo esteso; nessun invio")
+
+class CoverLinks(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self.href = None
+        self.label = []
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.href = dict(attrs).get("href")
+            self.label = []
+    def handle_data(self, data):
+        if self.href:
+            self.label.append(data)
+    def handle_endtag(self, tag):
+        if tag == "a" and self.href:
+            self.links.append((self.href, " ".join(self.label).strip()))
+            self.href = None
+
+def cover_credit(html):
+    # Signed GENZONE bridge prints a dedicated cover attribution, not an arbitrary image credit.
+    block = re.search(r'<(?:details|section)\b[^>]*class=["\x27][^"\x27]*gzbr-photo-credits[^"\x27]*["\x27][^>]*>(.*?)</(?:details|section)>',html,re.I|re.S)
+    if not block:
+        return None
+    cover = re.search(r'Copertina\s*:\s*(.*?)(?:Immagine\s+interna\s*:|$)',block.group(1),re.I|re.S)
+    if not cover:
+        return None
+    parser = CoverLinks()
+    parser.feed(cover.group(1))
+    sources = [(u,n) for u,n in parser.links if urlsplit(u).scheme=="https" and urlsplit(u).hostname=="commons.wikimedia.org" and urlsplit(u).path.startswith("/wiki/File:") and n]
+    licenses = [(u,n) for u,n in parser.links if u in ("https://creativecommons.org/licenses/by/4.0/","https://creativecommons.org/licenses/by-sa/4.0/") and n]
+    if len(sources)!=1 or len(licenses)!=1:
+        return None
+    source, author = sources[0]
+    license_url, label = licenses[0]
+    return "Foto: "+author+" · "+label+"\n"+source+"\n"+license_url
+
+def valid_media_url(url):
+    try:
+        p = urlsplit(url)
+        return p.scheme=="https" and p.netloc=="genzone.altervista.org" and p.path.startswith("/wp-content/uploads/") and not p.query and not p.fragment
+    except (TypeError,ValueError):
+        return False
+
+def check_image(url):
+    if not valid_media_url(url):
+        raise RuntimeError("Copertina fuori dalla libreria WordPress")
+    try:
+        req = Request(url,headers={"User-Agent":"GENZONE cover verification","Accept":"image/jpeg,image/png"})
+        with OPENER.open(req,timeout=20) as resp:
+            kind=resp.headers.get_content_type()
+            head=resp.read(32)
+        if not ((kind=="image/jpeg" and head.startswith(b"\xff\xd8\xff")) or (kind=="image/png" and head.startswith(b"\x89PNG\r\n\x1a\n"))):
+            raise RuntimeError("Copertina non JPEG/PNG valida")
+    except (HTTPError,URLError,TimeoutError,ValueError):
+        raise RuntimeError("Copertina non scaricabile") from None
+
+def prepare_photo(row):
+    post,_ = request_json(SITE+"/wp-json/wp/v2/posts/"+row["id"]+"?_fields=id,status,link,featured_media,content")
+    media_id=post.get("featured_media")
+    if post.get("status")!="publish" or post.get("link")!=row["url"] or not isinstance(media_id,int) or media_id<=0:
+        raise RuntimeError("Articolo non pubblico o copertina assente")
+    media,_ = request_json(SITE+"/wp-json/wp/v2/media/"+str(media_id)+"?_fields=id,source_url,mime_type,alt_text")
+    url=media.get("source_url")
+    if media.get("id")!=media_id or media.get("mime_type") not in ("image/jpeg","image/png") or not valid_media_url(url):
+        raise RuntimeError("Copertina WordPress non valida")
+    credit=cover_credit(post.get("content",{}).get("rendered",""))
+    if not credit:
+        raise RuntimeError("Attribuzione della copertina non verificabile: non riutilizzo la foto")
+    check_image(url)
+    return {"url":url,"caption":row["message"]+"\n\n"+credit,"published":"true"}
+
+def refresh_preview(token,url):
+    # This refreshes URL metadata, not the contents of an existing post.
+    try:
+        graph(token,"",data={"id":url,"scrape":"true"})
+        print("Open Graph: richiesta di aggiornamento accettata",flush=True)
+    except RemoteError:
+        print("::warning::Aggiornamento Open Graph non riuscito; la foto allegata non ne dipende",flush=True)
+
+def verify_photo(token,post_id,photo_id):
+    try:
+        post=graph(token,post_id,{"fields":"id,full_picture"})
+        photo=graph(token,photo_id,{"fields":"id,images"})
+        return bool(post.get("full_picture") and photo.get("images") and str(photo.get("id"))==photo_id)
+    except RemoteError:
+        return False
 
 class Ledger:
     def __init__(self, directory):
@@ -210,7 +299,15 @@ def run(directory):
         raise RuntimeError("Invii non confermati da riconciliare prima di proseguire: "+",".join(outstanding))
     candidates=select_rows(rows,entries,links,ledger.data["verified"])
     print(f"Articoli pubblici verificati: {len(rows)}; candidati: {len(candidates)}")
+    media_blocked=[]
     for row in candidates:
+        try:
+            photo_data=prepare_photo(row)
+        except (RuntimeError, ValueError, TypeError) as exc:
+            media_blocked.append(row["id"])
+            print("::warning::Articolo "+row["id"]+": copertina o licenza non verificabile; rinviato",flush=True)
+            continue
+        refresh_preview(token,row["url"])
         prior=entries.get(row["id"],{})
         attempts=int(prior.get("attempts",0))+1
         if attempts>3:
@@ -218,9 +315,10 @@ def run(directory):
         # Commit + push the reservation before any remote write. Failed push means no POST.
         ledger.set(row,"pending",attempts=attempts)
         try:
-            result=graph(token,PAGE+"/feed",data={"message":row["message"],"link":row["url"],"published":"true"})
-            post_id=result.get("id")
-            if not isinstance(post_id,str) or not post_id.startswith(PAGE+"_"):
+            result=graph(token,PAGE+"/photos",data=photo_data)
+            post_id=result.get("post_id")
+            photo_id=result.get("id")
+            if not isinstance(post_id,str) or not post_id.startswith(PAGE+"_") or not isinstance(photo_id,str) or not photo_id.isdigit():
                 raise RemoteError("Meta")
         except RemoteError as exc:
             # Explicit validation/auth rejection is distinguishable from network/5xx uncertainty.
@@ -228,12 +326,17 @@ def run(directory):
             ledger.set(row,status,attempts=attempts)
             raise
         ledger.data["verified"]=True
-        ledger.set(row,"sent",attempts=attempts,facebook_id=post_id)
-        print("FACEBOOK OK: articolo "+row["id"]+"; post "+post_id,flush=True)
+        ledger.set(row,"sent",attempts=attempts,facebook_id=post_id,photo_id=photo_id,format="photo_with_link")
+        confirmed=verify_photo(token,post_id,photo_id)
+        print("FACEBOOK FOTO OK: articolo "+row["id"]+"; post "+post_id+"; foto "+photo_id+"; immagine verificata="+str(confirmed),flush=True)
+        if not confirmed:
+            print("::warning::Foto pubblicata ma lettura dell’anteprima non confermata; nessun reinvio",flush=True)
     if not ledger.data.get("last_scan") or datetime.fromisoformat(ledger.data["last_scan"]).date()!=now.date():
         ledger.data["last_scan"]=now.isoformat()
         ledger.save()
     print("Sincronizzazione Facebook completata. Nessun altro canale modificato.")
+    if media_blocked:
+        raise RuntimeError("Articoli rinviati per verifica copertina: "+",".join(media_blocked))
     if any(e.get("status")=="held_metricool" for e in entries.values()):
         print("::warning::Primo post Metricool non trovato: escluso per evitare duplicati; verifica manuale richiesta.")
 
