@@ -13,6 +13,29 @@ function gzbr_parse_slot($value, $now = null) {
     if ($at->format('Y-m-d')!==$now->format('Y-m-d') || $at->getTimestamp()-$now->getTimestamp()<120) return false;
     return $at;
 }
+/** wp_update_post clears the zero GMT draft date unless edit_date is true.
+ * The event uses the exact WP_Post ID argument, not a guessed serialization type. */
+function gzbr_set_future($id,$at) {
+    if (get_post_status($id)!=='draft'||!has_post_thumbnail($id))return new WP_Error('gzbr_schedule_not_ready','Bozza incompleta.',array('status'=>409));
+    $gmt=$at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    $updated=wp_update_post(array('ID'=>$id,'post_status'=>'future','post_date_gmt'=>$gmt,
+        'post_date'=>get_date_from_gmt($gmt),'edit_date'=>true),true);
+    $post=get_post($id);
+    if (is_wp_error($updated)||!$post||$post->post_status!=='future'||$post->post_date_gmt!==$gmt||!has_post_thumbnail($id)) {
+        wp_update_post(array('ID'=>$id,'post_status'=>'draft'),true);
+        return new WP_Error('gzbr_schedule_state','Stato/data non confermati: bozza preservata.',array('status'=>500,'post_id'=>$id));
+    }
+    $args=array($post->ID);$due=$at->getTimestamp();
+    if ((int)wp_next_scheduled('publish_future_post',$args)!==$due) {
+        wp_clear_scheduled_hook('publish_future_post',$args);
+        $event=wp_schedule_single_event($due,'publish_future_post',$args,true);
+        if (is_wp_error($event)||$event!==true||(int)wp_next_scheduled('publish_future_post',$args)!==$due) {
+            wp_update_post(array('ID'=>$id,'post_status'=>'draft'),true);
+            return new WP_Error('gzbr_schedule_cron','Evento cron non confermato: bozza preservata.',array('status'=>500,'post_id'=>$id));
+        }
+    }
+    return true;
+}
 function gzbr_today_scheduling_posts() {
     $zone=new DateTimeZone('Europe/Rome');$utc=new DateTimeZone('UTC');
     $start=new DateTimeImmutable('today',$zone);$end=$start->modify('+1 day');
@@ -41,7 +64,7 @@ function gzbr_scheduling_inventory(WP_REST_Request $request) {
         $stamp=new DateTimeImmutable($post->post_date_gmt,new DateTimeZone('UTC'));
         $rows[]=array('id'=>(int)$post->ID,'slug'=>$post->post_name,'status'=>$post->post_status,
             'rome'=>$stamp->setTimezone($zone)->format('Y-m-d\TH:i:s'),
-            'cron_registered'=>($post->post_status==='future' ? (bool)wp_next_scheduled('publish_future_post',array((int)$post->ID)):null));
+            'cron_registered'=>($post->post_status==='future' ? (bool)wp_next_scheduled('publish_future_post',array($post->ID)):null));
     }
     $future=get_posts(array('post_type'=>'post','post_status'=>'future','posts_per_page'=>501,'suppress_filters'=>true));
     if(count($future)>500)return new WP_Error('gzbr_too_many_future','Inventario troppo grande.',array('status'=>409));
@@ -54,10 +77,70 @@ function gzbr_scheduling_inventory(WP_REST_Request $request) {
     }
     return rest_ensure_response(array('ok'=>true,'rows'=>$rows,'pending'=>$reserved));
 }
+/** Exact recovery of the already-created, signed X Factor dossier.
+ * Never insert, delete, or rewrite an article. Reject any mismatched text/media. */
+function gzbr_recover_xfactor(WP_REST_Request $request) {
+    $d=$request->get_json_params();
+    $slug='x-factor-2026-semifinale-26-novembre-sayf-quattro-finalisti';
+    if (($d['slug']??'')!==$slug||($d['publication_authorized']??false)!==true||
+        (new DateTimeImmutable('now',new DateTimeZone('Europe/Rome')))->format('Y-m-d')!=='2026-11-26')
+        return new WP_Error('gzbr_recover_scope','Recupero fuori perimetro.',array('status'=>400));
+    $matches=get_posts(array('name'=>$slug,'post_type'=>'post','post_status'=>array('draft','future','publish'),
+        'posts_per_page'=>2,'suppress_filters'=>true));
+    if(count($matches)!==1)return new WP_Error('gzbr_recover_count','Articolo non univoco.',array('status'=>409));
+    $post=$matches[0];$id=(int)$post->ID;
+    if($post->post_status==='publish')return rest_ensure_response(array('ok'=>true,'id'=>$id,'status'=>'publish','url'=>get_permalink($id)));
+    if($post->post_status!=='draft'||get_post_meta($id,'_gzbr_signed_dossier',true)!=='1'||
+        (int)$post->post_author!==(int)get_option('gzbr_author_id',0)||
+        $post->post_title!==sanitize_text_field($d['title']??'')||
+        $post->post_excerpt!==sanitize_textarea_field($d['excerpt']??'')||
+        (int)get_post_thumbnail_id($id)!==245||
+        get_post_meta(245,'_gzbr_commons_source',true)!=='https://commons.wikimedia.org/wiki/File:Studio_di_X_Factor_2020.jpg'||
+        get_post_meta(246,'_gzbr_commons_source',true)!=='https://commons.wikimedia.org/wiki/File:Gooseneck_microphone_on_podium_with_stage_bokeh_lights_01.jpg'||
+        get_post_meta(245,'_gzbr_media_verified',true)!=='yes'||get_post_meta(246,'_gzbr_media_verified',true)!=='yes')
+        return new WP_Error('gzbr_recover_identity','Bozza o allegati non corrispondenti.',array('status'=>409));
+    $inside=wp_get_attachment_url(246);
+    if(!$inside||substr_count($post->post_content,$inside)!==1||strpos($post->post_content,'gzbr-photo-credits')===false)
+        return new WP_Error('gzbr_recover_content','Foto o attribuzioni mancanti.',array('status'=>409));
+    $expected='';
+    foreach(($d['sections']??array()) as $block) {
+        $tag=($block['type']??'')==='paragraph'?'p':($block['type']??'');
+        if(!in_array($tag,array('p','h2','h3'),true))return new WP_Error('gzbr_recover_blocks','Blocchi non validi.',array('status'=>400));
+        $expected.='<'.$tag.'>'.gzbr_inline_emphasis($block['text']).'</'.$tag.'>';
+    }
+    $actual=preg_replace('~<figure\b[^>]*class="[^"]*genzone-licensed-photo[^"]*"[^>]*>.*?</figure>~s','',$post->post_content,1);
+    $actual=preg_replace('~<details\b[^>]*class="gzbr-photo-credits"[^>]*>.*?</details>~s','',$actual,1);
+    $plain=static function($value){return trim(preg_replace('/\s+/u',' ',html_entity_decode(wp_strip_all_tags($value),ENT_QUOTES,'UTF-8')));};
+    if($plain($actual)!==$plain($expected)||gzbr_poll_validate($d['poll']??null)!==json_decode(get_post_meta($id,'_gzbr_poll',true),true))
+        return new WP_Error('gzbr_recover_text','Testo o sondaggio non corrispondente.',array('status'=>409));
+    $cat=get_category_by_slug('reality-talent');
+    if(!$cat||!has_category((int)$cat->term_id,$id))return new WP_Error('gzbr_recover_category','Categoria non corrispondente.',array('status'=>409));
+    if(count(gzbr_today_scheduling_posts())>=15)return new WP_Error('gzbr_daily_limit','Limite quotidiano raggiunto.',array('status'=>409));
+    update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
+    update_post_meta($id,'_gzbr_social_canonical','[]');
+    $local=current_time('mysql');$utc=current_time('mysql',true);
+    $ok=wp_update_post(array('ID'=>$id,'post_status'=>'publish','post_date'=>$local,'post_date_gmt'=>$utc,'edit_date'=>true),true);
+    if(is_wp_error($ok)||get_post_status($id)!=='publish')return new WP_Error('gzbr_recover_release','Pubblicazione non confermata.',array('status'=>500));
+    return rest_ensure_response(array('ok'=>true,'id'=>$id,'status'=>'publish','url'=>get_permalink($id)));
+}
+/** Signed fallback for overdue GENZONE future posts only; never publish early. */
+function gzbr_release_due_future(WP_REST_Request $request) {
+    $ids=array();
+    foreach(gzbr_today_scheduling_posts() as $post) {
+        if($post->post_status!=='future'||get_post_meta($post->ID,'_gzbr_editorial_release',true)!=='approved-hmac')continue;
+        if(strtotime($post->post_date_gmt.' GMT')>time()||!has_post_thumbnail($post->ID))continue;
+        check_and_publish_future_post($post->ID);
+        if(get_post_status($post->ID)!=='publish')return new WP_Error('gzbr_due_failed','Pubblicazione programmata non confermata.',array('status'=>500));
+        $ids[]=(int)$post->ID;
+    }
+    return rest_ensure_response(array('ok'=>true,'published_ids'=>$ids));
+}
 function gzbr_schedule_approved(WP_REST_Request $request) {
     return gzbr_publish_approved($request);
 }
 add_action('rest_api_init',static function(){
     register_rest_route('genzone-bridge/v1','/schedule-approved',array('methods'=>'POST','permission_callback'=>'gzbr_validate_signature','callback'=>'gzbr_schedule_approved'));
     register_rest_route('genzone-bridge/v1','/schedule-inventory',array('methods'=>'POST','permission_callback'=>'gzbr_validate_signature','callback'=>'gzbr_scheduling_inventory'));
+    register_rest_route('genzone-bridge/v1','/recover-xfactor',array('methods'=>'POST','permission_callback'=>'gzbr_validate_signature','callback'=>'gzbr_recover_xfactor'));
+    register_rest_route('genzone-bridge/v1','/release-due-future',array('methods'=>'POST','permission_callback'=>'gzbr_validate_signature','callback'=>'gzbr_release_due_future'));
 });

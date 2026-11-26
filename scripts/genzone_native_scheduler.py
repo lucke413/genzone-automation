@@ -10,8 +10,21 @@ from genzone_publish_pilot import commons_file,download_photo
 from genzone_image_audit import ensure_unused,source_key,archive_inventory
 def run():
     secret=os.environ.get("GENZONE_BRIDGE_SECRET","").strip()
-    if request("ping",{},secret).get("native_scheduling") is not True:return 20
+    ping=request("ping",{},secret)
+    if ping.get("schedule_revision")!=2:return 20
+    released=request("release-due-future",{},secret)
+    if released.get("ok") is not True:raise RuntimeError("Overdue release check failed")
+    print("DUE WORDPRESS POSTS RELEASED:",released.get("published_ids",[]),flush=True)
     now=datetime.now(ROME);day=now.date().isoformat()
+    if day=="2026-11-26":
+        held=ROOT/"editorial/approved/held-2026-11-26.json"
+        if held.is_file():
+            for row in json.loads(held.read_text())["articles"]:
+                doc=json.loads((ROOT/row["manifest"]).read_text())
+                if already_online(doc["slug"]):continue
+                result=request("recover-xfactor",doc,secret)
+                if result.get("ok") is not True or result.get("status")!="publish" or not already_online(doc["slug"]):raise RuntimeError("X Factor recovery not confirmed")
+                print("X FACTOR RECOVERED:",result["id"],result["url"],flush=True)
     inv=request("schedule-inventory",{},secret)
     if inv.get("ok") is not True:raise RuntimeError("Schedule inventory not verified")
     today=inv["rows"];pending=inv["pending"]

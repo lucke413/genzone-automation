@@ -221,12 +221,10 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     if ($scheduled) {
         if (!gzbr_parse_slot($p['schedule_rome']??null))return new WP_Error('gzbr_schedule_elapsed','Orario scaduto; bozza non pubblicata.',array('status'=>409));
         $gmt=$at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-        $published=wp_update_post(array('ID'=>$id,'post_status'=>'future','post_date_gmt'=>$gmt,'post_date'=>get_date_from_gmt($gmt)),true);
-        if (is_wp_error($published) || get_post_status($id)!=='future' || !has_post_thumbnail($id) ||
-            !wp_next_scheduled('publish_future_post',array($id))) {
-            wp_update_post(array('ID'=>$id,'post_status'=>'draft'));
-            return new WP_Error('gzbr_schedule_failed','Programmazione non confermata; lasciato in bozza.',array('status'=>500));
-        }
+        // Mark a fully assembled draft before transitioning. A failed transition is recoverable.
+        update_post_meta($id,'_gzbr_ready_to_release','yes');
+        $published=gzbr_set_future($id,$at);
+        if (is_wp_error($published)) return $published;
         update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
         update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
         return new WP_REST_Response(array('id'=>$id,'status'=>'future','slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id),'schedule_rome'=>$p['schedule_rome']),201);
