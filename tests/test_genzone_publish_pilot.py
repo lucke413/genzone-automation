@@ -32,6 +32,11 @@ class PilotChecks(unittest.TestCase):
         p=ROOT/"editorial/pilot/edition-2026-11-26/amici-26-senza-cri-incontro-allievi-25-novembre.json"
         with self.assertRaises(ValueError):ensure_editorial_relevance(json.loads(p.read_text()))
         self.assertTrue(ensure_editorial_relevance(self.sample()))
+    def test_poll_text_encoding_and_question(self):
+        self.assertTrue(m.validate_poll_text({"question":"Quale attività preferisci di più?", "options":["Musica","Cinema"]}))
+        for q in ("Che cosa preferisci di piu00f9?", "Che cosa preferisci di pi\\u00f9?", "Quale attività preferisci", "Quale attivit� preferisci?"):
+            with self.assertRaises(ValueError):m.validate_poll_text({"question":q,"options":["Musica","Cinema"]})
+        with self.assertRaises(ValueError):m.validate_poll_text({"question":"Quale attività preferisci?", "options":["Musica","musica"]})
     def test_wrong_site_rejected(self):
         doc=self.sample()
         doc["site"]="https://example.com"

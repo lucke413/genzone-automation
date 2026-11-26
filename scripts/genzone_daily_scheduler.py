@@ -271,6 +271,9 @@ def run(mode, max_items=1, manifest=None):
             doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
             from genzone_image_audit import ensure_unused,ensure_editorial_relevance
             ensure_editorial_relevance(doc)
+            if doc.get('poll') is not None:
+                from genzone_publish_pilot import validate_poll_text
+                validate_poll_text(doc['poll'])
             photos=[commons_file(spec) for spec in doc["photo_specs"]]
             ensure_unused(photos,doc["slug"])
             for photo in photos:download_photo(photo["image_url"])

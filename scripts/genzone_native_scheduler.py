@@ -45,6 +45,9 @@ def run():
         try:
             from genzone_image_audit import ensure_editorial_relevance
             ensure_editorial_relevance(doc)
+            if doc.get('poll') is not None:
+                from genzone_publish_pilot import validate_poll_text
+                validate_poll_text(doc['poll'])
             photos=[commons_file(x) for x in doc["photo_specs"]]
             ensure_unused(photos,doc["slug"],archive)
             for photo in photos:download_photo(photo["image_url"])

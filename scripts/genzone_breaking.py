@@ -35,6 +35,9 @@ def main():
             validate_breaking(d)
             from genzone_image_audit import ensure_editorial_relevance
             ensure_editorial_relevance(d)
+            if d.get('poll') is not None:
+                from genzone_publish_pilot import validate_poll_text
+                validate_poll_text(d['poll'])
         except (ValueError,KeyError,TypeError) as ex:print("BREAKING SKIPPED:",str(ex));continue
         if d["slug"] in known or already_online(d["slug"]):continue
         subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",row["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO","--breaking"],cwd=ROOT,check=True,timeout=320)

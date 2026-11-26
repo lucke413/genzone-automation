@@ -133,7 +133,7 @@ def validate_poll_text(poll):
         raise ValueError("Invalid poll options")
     if len({x.strip().casefold() for x in options})!=len(options):raise ValueError("Duplicate poll options")
     for text in [q]+options:
-        if re.search(r"[<>]|[\uFFFD]|(?:\\\\?u(?:00[0-9a-f]{2}|20[0-9a-f]{2}))|(?:Ã.|â€)",text,re.I):
+        if re.search(r"[<>]|[\uFFFD]|u(?:00[0-9a-f]{2}|20[0-9a-f]{2})|(?:Ã.|â€)",text,re.I):
             raise ValueError("Invalid encoding or markup in poll")
     return True
 

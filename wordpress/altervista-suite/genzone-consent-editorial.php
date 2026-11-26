@@ -311,3 +311,11 @@ function gz1813_restore_poll_text(){
     if($ok)update_option('gz1813_poll_migration_done','yes',false);
 }
 add_action('admin_init','gz1813_restore_poll_text',75);
+
+/** A cropped WordPress derivative cannot be uncropped by CSS. Use the original
+ * featured attachment on the public magazine, leaving editor previews untouched. */
+function gz1813_full_featured_size($size,$post_id){
+    if(!gz189_live() || is_admin() || is_feed())return $size;
+    return get_post_type($post_id)==='post'?'full':$size;
+}
+add_filter('post_thumbnail_size','gz1813_full_featured_size',90,2);
