@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "mode": "preview_only",
   "timezone": "Europe/Rome",
   "site": "https://genzone.altervista.org",
@@ -7,31 +7,35 @@
     "facebook": {
       "enabled": false,
       "selection": "all",
-      "format": "link_post"
+      "format": "link_post",
+      "timing": "after_confirmed_wordpress_publication",
+      "text_format": "title_short_article_summary_direct_link"
     },
     "telegram": {
       "enabled": false,
       "selection": "all",
-      "format": "link_message"
+      "format": "link_message",
+      "timing": "after_confirmed_wordpress_publication",
+      "text_format": "title_short_article_summary_direct_link"
     },
     "instagram": {
       "enabled": false,
-      "selection": "editorial_review",
-      "daily_photo_target": 4,
-      "daily_reel_target": 2,
-      "format": "original_media"
+      "selection": "editorial_review_no_fixed_daily_quota",
+      "format": "original_editorial_poster_carousel_or_reel",
+      "timing": "immediately_after_confirmed_wordpress_publication_if_media_approved",
+      "prepare_media": "before_wordpress_publication"
     },
     "tiktok": {
       "enabled": false,
-      "selection": "editorial_review",
-      "daily_video_target": 3,
-      "format": "original_vertical_media"
+      "selection": "deferred_by_owner",
+      "format": "not_scheduled"
     },
     "whatsapp": {
       "enabled": false,
-      "selection": "editorial_review",
-      "daily_target": 4,
-      "format": "manual_channel_update"
+      "selection": "all",
+      "format": "channel_update_pending_supported_delivery",
+      "timing": "after_confirmed_wordpress_publication",
+      "text_format": "title_short_article_summary_direct_link"
     }
   },
   "policy": {
@@ -39,6 +43,8 @@
     "auto_share_historical_archive": false,
     "no_reuse_of_unlicensed_third_party_media": true,
     "require_channel_specific_idempotency_before_live": true,
-    "require_authorized_credentials_before_live": true
+    "require_authorized_credentials_before_live": true,
+    "never_publish_social_before_wordpress": true,
+    "hold_instagram_if_media_not_approved": true
   }
 }
