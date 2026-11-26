@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.2
+ * Version: 18.10.3
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -320,7 +320,7 @@ add_filter('render_block_data','gz18_home_latest_block',30);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.2');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.3');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
 /* Keep the original card dimensions: display the FULL original image without distortion. */
 .gzav-story-photo,.gz10-recent-media,.gzpop-story a:has(img){background:#251238}
@@ -329,7 +329,13 @@ function gz18_assets() {
 .home .post-thumbnail img,.archive .post-thumbnail img,
 .home .featured-image img,.archive .featured-image img{
   display:block;max-width:100%;width:100%;height:100%;object-fit:contain!important;object-position:center;transform:none!important}
-.single-post .post-thumbnail img,.single-post .featured-image img{max-width:100%;width:100%;height:auto!important;object-fit:contain!important;object-position:center}
+.single-post .post-thumbnail img,.single-post .featured-image img,.single-post .pz-article-hero img,.single-post img.wp-post-image{display:block;max-width:100%;width:100%;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;transform:none!important}
+.single-post :is(.pz-article-hero,.post-thumbnail,.featured-image):has(img){height:auto!important;max-height:none!important;aspect-ratio:auto!important}
+.gz1813-cover-frame{display:block!important;box-sizing:border-box;overflow:hidden;background:#21122c}
+.gz1813-cover-frame>img,.gz1813-cover-frame>a>img,.gz1813-cover-frame>picture>img,.gz1813-cover-frame>a>picture>img{display:block!important;width:100%!important;height:100%!important;max-height:none!important;max-width:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;clip-path:none!important}
+.single-post .gz1813-main-cover{display:block!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important}
+.single-post .gz1813-main-cover img{position:static!important;inset:auto!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;transform:none!important;clip-path:none!important}
+.gz-box.gz-poll h3,.gzbr-poll h2,.gz-poll .gz-poll-question,.gzbr-poll-option span,.gz-choice span{white-space:normal!important;overflow-wrap:anywhere;word-break:normal!important;line-height:1.4!important;max-width:100%;height:auto!important;text-overflow:clip!important;display:block;opacity:1!important;color:#fff!important}
 .gzav-story-photo,.gz10-recent-media,.gz12-recent-thumb{background:#21122c}
 /* Fix question text contrast while leaving options, vote controls and theme intact. */
 .gz-box.gz-poll h3,.gzpop-battle .gz-box h3,.gzbr-poll h2,
@@ -344,14 +350,12 @@ function gz18_assets() {
 .gz18-social-pending{opacity:.65;cursor:default;border-style:dashed}
 .gz18-social-links-compact .gz18-social-link{padding:7px 9px;min-height:36px;border-radius:9px}
 .gz18-social-links-compact .gz18-social-link span{font-size:.73rem}
-/* Header only: one compact row of the existing category links, never delete a category. */
+/* Stable responsive navigation: wrap, never use a horizontally moving rail. */
 .gz1810-category-row{
- display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
- gap:clamp(4px,.85vw,14px)!important;justify-content:flex-start!important;
+ display:flex!important;flex-flow:row wrap!important;align-items:center!important;
+ gap:4px clamp(4px,.55vw,10px)!important;justify-content:center!important;
  max-width:100%!important;min-width:0!important;width:100%!important;
- overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;
- scrollbar-color:#a34893 #15121b;overscroll-behavior-inline:contain;
- -webkit-overflow-scrolling:touch;
+ overflow:visible!important;scrollbar-width:none;scroll-behavior:auto!important;animation:none!important;transform:none!important;
 }
 .gz1810-category-row > :is(li,a,div){flex:0 0 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important;margin:0!important}
 .gz1810-category-row > a,.gz1810-category-row > li > a,.gz1810-category-row > div > a{
@@ -360,7 +364,7 @@ function gz18_assets() {
  line-height:1.2!important;white-space:nowrap!important;max-width:none!important;text-align:center
 }
 .gz1810-category-row:focus-visible,.gz1810-category-row a:focus-visible{outline:2px solid #d9ff67;outline-offset:-3px}
-@media(min-width:1500px){.gz1810-category-row{justify-content:space-between!important}}
+@media(min-width:1500px){.gz1810-category-row{justify-content:center!important}}
 /* Replace the entire obsolete native social group, keeping the theme's intro. */
 .pz-social-rail.gz18-native-social{display:block!important}
 .gz1810-social-row{
@@ -497,7 +501,7 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
 @media(prefers-reduced-motion:reduce){.gz18-social-link{transition:none}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.2',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.3',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -507,6 +511,17 @@ function moduleBox(el) {
   return el.closest('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.pz-sidebar-panel,.card') || null;
 }
 function init(){
+ // Tag only actual post thumbnails and cover wrappers, never logos, adverts or avatars.
+ document.querySelectorAll('img.wp-post-image,.pz-article-hero img,.pz-story-media img,.pz-card-media img,.pz-card-image img,.post-thumbnail img,.featured-image img,.gz18-news-thumb img,.gzav-story-photo img').forEach(function(img){
+   if(img.closest('#wpadminbar,.gzbr-social-stage,.gz18-lookbook,.gzmedia-inline'))return;
+   var frame=img.closest('.pz-article-hero,.pz-story-media,.pz-card-media,.pz-card-image,.post-thumbnail,.featured-image,.gz18-news-thumb,.gzav-story-photo')||img.parentElement;
+   if(!frame)return;
+   if(document.body.classList.contains('single-post') && (frame.matches('.pz-article-hero,.post-thumbnail,.featured-image')||img.classList.contains('wp-post-image')&&!img.closest('.gz18-newsbox,.pz-article-aside'))){
+     frame.classList.add('gz1813-main-cover');
+   }else if(!frame.matches('article,main,body')){
+     frame.classList.add('gz1813-cover-frame');
+   }
+ });
  // Replace the theme's incomplete share strip near the article hero, not the photo.
  if(document.body.classList.contains('single-post')){
    var template=document.getElementById('gz1811-photo-social-template');

@@ -124,6 +124,20 @@ def validate_pilot(doc):
     return True
 
 
+def validate_poll_text(poll):
+    if not isinstance(poll,dict):raise ValueError("Poll must be an object")
+    q=poll.get("question",""); options=poll.get("options",[])
+    if not isinstance(q,str) or not 12<=len(q.strip())<=180 or not q.strip().endswith("?"):
+        raise ValueError("Poll question must be a complete question")
+    if not isinstance(options,list) or not 2<=len(options)<=4 or any(not isinstance(x,str) or not 2<=len(x.strip())<=75 for x in options):
+        raise ValueError("Invalid poll options")
+    if len({x.strip().casefold() for x in options})!=len(options):raise ValueError("Duplicate poll options")
+    for text in [q]+options:
+        if re.search(r"[<>]|[\uFFFD]|(?:\\\\?u(?:00[0-9a-f]{2}|20[0-9a-f]{2}))|(?:Ã.|â€)",text,re.I):
+            raise ValueError("Invalid encoding or markup in poll")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", required=True)
@@ -152,6 +166,8 @@ def main():
     print("PREFLIGHT: approved article and two Commons licenses/credits verified")
     for p in photos:
         print("PHOTO SOURCE:", p["source_page"], "LICENSE:", p["license"])
+    if doc.get('poll') is not None:
+        validate_poll_text(doc['poll'])
     if args.mode == "check":
         print("CHECK ONLY: no photos uploaded and no WordPress article created")
         return 0

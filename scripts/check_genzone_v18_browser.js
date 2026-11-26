@@ -29,6 +29,9 @@ async function check(browser,url,label,viewport){
     followWidgets:[...document.querySelectorAll('.gz18-follow-widget')].filter(visible).length,
     hubCards:document.querySelectorAll('.gz18-social-hub a').length,
     pollColor:poll?getComputedStyle(poll).color:null,
+    pollEncodingErrors:[...document.querySelectorAll('.gzbr-poll h2,.gzbr-poll-option span,.gz-box.gz-poll h3')].map(x=>x.innerText).filter(x=>/�|u00[a-f0-9]{2}|u20[a-f0-9]{2}|Ã.|â€/.test(x)),
+    menuOverflow:[...document.querySelectorAll('.gz1810-category-row')].filter(visible).map(x=>({width:x.clientWidth,scroll:x.scrollWidth,overflow:getComputedStyle(x).overflowX})),
+    covers:[...document.querySelectorAll('img.wp-post-image,.pz-article-hero img,.gz1813-main-cover img,.gz1813-cover-frame img')].filter(visible).slice(0,30).map(x=>({src:x.currentSrc.slice(0,180),fit:getComputedStyle(x).objectFit,natural:x.naturalWidth,width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height})),
     width:innerWidth,docWidth:document.documentElement.scrollWidth,
     images:imgs.length,broken:imgs.filter(x=>x.complete&&x.naturalWidth===0).slice(0,5).map(x=>x.currentSrc.slice(0,120))
    };
@@ -62,6 +65,10 @@ async function check(browser,url,label,viewport){
   }
   if(response.status()!==200)throw Error(label+' HTTP '+response.status());
   if(!data.style)throw Error(label+' missing V18 CSS');
+  if(data.pollEncodingErrors.length)throw Error(label+' corrupt poll text: '+JSON.stringify(data.pollEncodingErrors));
+  if(data.menuOverflow.some(x=>x.scroll>x.width+4||['scroll','auto'].includes(x.overflow)))throw Error(label+' navigation still scrolls');
+  if(label.startsWith('article-amici')&&!data.covers.some(x=>x.natural>0&&x.src.includes('genzone-amici-senza-cri-cover')))throw Error(label+' real corrected cover not visible');
+  if(data.covers.some(x=>x.fit==='cover'))throw Error(label+' cropped cover remains');
   if(data.docWidth>data.width+14)throw Error(label+' horizontal overflow '+data.docWidth+' > '+data.width);
   if(label.startsWith('home')){
    if(!data.socialGroups.some(x=>x.count===5))throw Error(label+' 5 social icons missing');
@@ -82,6 +89,7 @@ async function check(browser,url,label,viewport){
   for(const [kind,v] of [['desktop',{width:1320,height:900}],['mobile',{width:390,height:844}]]){
    await check(b,SITE+'/','home-'+kind,v);
    await check(b,SITE+'/ghosting-crush-non-risponde-messaggi-cosa-fare-consigli/','article-'+kind,v);
+   await check(b,SITE+'/amici-26-senza-cri-incontro-allievi-25-novembre/','article-amici-'+kind,v);
   }
   await check(b,SITE+'/social/','social-desktop',{width:1320,height:900});
  }finally{await b.close();}

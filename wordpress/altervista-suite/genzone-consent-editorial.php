@@ -223,7 +223,51 @@ function gz1812_amici_cover($html,$post_id,$thumbnail_id,$size,$attr){
     if(stripos($source,'Dornbirn-ORF Vorarlberg-Television studio-recording studio-microphone-13ASD.jpg')===false)return $html;
     return '<div class="gz1812-editorial-cover" role="img" aria-label="Copertina editoriale testuale, non una foto della puntata"><small>GENZONE / REALITY &amp; TALENT</small><strong>Amici 26: incontro con Senza Cri</strong><small>25 NOVEMBRE · CLIP UFFICIALE</small></div>';
 }
-add_filter('post_thumbnail_html','gz1812_amici_cover',99,5);
+// V18.10.3: replace the actual WordPress featured attachment, not the HTML element.
+function gz1813_amici_real_cover(){
+    if(!current_user_can('manage_options') || !gz1812_amici_target(260))return;
+    $id=260;
+    if(get_post_meta($id,'_gzbr_editorial_release',true)!=='approved-hmac')return;
+    $old=(int)get_post_thumbnail_id($id);
+    $source=str_replace('_',' ',rawurldecode((string)get_post_meta($old,'_gzbr_commons_source',true)));
+    if($old && stripos($source,'Dornbirn-ORF Vorarlberg-Television studio-recording studio-microphone-13ASD.jpg')===false)return;
+    $file=__DIR__.'/assets/genzone-amici-senza-cri-cover.jpg';
+    if(!is_readable($file))return;
+    $image=getimagesize($file);
+    if(!$image || $image[0]!==1200 || $image[1]!==675 || $image['mime']!=='image/jpeg')return;
+    $existing=get_posts(array('post_type'=>'attachment','post_status'=>'inherit','posts_per_page'=>2,
+        'meta_key'=>'_gz1813_original_cover_for','meta_value'=>'260','fields'=>'ids'));
+    if(count($existing)>1)return;
+    if(count($existing)===1){
+        $media=(int)$existing[0];
+        if(!wp_attachment_is_image($media))return;
+    }else{
+        require_once ABSPATH.'wp-admin/includes/file.php';
+        require_once ABSPATH.'wp-admin/includes/media.php';
+        require_once ABSPATH.'wp-admin/includes/image.php';
+        $tmp=wp_tempnam('genzone-amici-senza-cri-cover.jpg');
+        if(!$tmp || !copy($file,$tmp))return;
+        $media=media_handle_sideload(array('name'=>'genzone-amici-senza-cri-cover.jpg','tmp_name'=>$tmp),$id,'Illustrazione editoriale originale GENZONE: Amici, incontro con Senza Cri');
+        if(is_wp_error($media)){@unlink($tmp);return;}
+        update_post_meta($media,'_gz1813_original_cover_for','260');
+        update_post_meta($media,'_wp_attachment_image_alt','Grafica editoriale GENZONE dedicata all’incontro di Amici con Senza Cri, non fotografia della puntata');
+    }
+    if(set_post_thumbnail($id,$media) && (int)get_post_thumbnail_id($id)===(int)$media){
+        update_post_meta($id,'_gz1813_cover_previous_id',$old);
+    }
+}
+add_action('admin_init','gz1813_amici_real_cover',74);
+// While a new attachment is pending, keep the original image element structure
+// but use the original editorial asset instead of the incorrect studio photo.
+function gz1813_amici_cover_fallback($html,$post_id,$thumbnail_id,$size,$attr){
+    if(!gz1812_amici_target($post_id))return $html;
+    $source=str_replace('_',' ',rawurldecode((string)get_post_meta($thumbnail_id,'_gzbr_commons_source',true)));
+    if(stripos($source,'Dornbirn-ORF Vorarlberg-Television studio-recording studio-microphone-13ASD.jpg')===false)return $html;
+    if(!is_readable(__DIR__.'/assets/genzone-amici-senza-cri-cover.jpg'))return $html;
+    return '<img class="wp-post-image gz1813-original-editorial" width="1200" height="675" src="'.esc_url(plugins_url('assets/genzone-amici-senza-cri-cover.jpg',__FILE__)).'" alt="Grafica editoriale GENZONE: incontro con Senza Cri, non foto della puntata">';
+}
+add_filter('post_thumbnail_html','gz1813_amici_cover_fallback',99,5);
+
 function gz1812_amici_content($content){
     if(!is_singular('post') || !in_the_loop() || !is_main_query() || !gz1812_amici_target(get_the_ID()))return $content;
     $clip='<aside class="gz1812-official-clip"><strong>Il video originale di Amici</strong><p>Incontro con Senza Cri del 25 novembre, circa 12 minuti. Guarda la registrazione integrale sul sito ufficiale.</p><a href="https://www.wittytv.it/amici/gli-allievi-di-amici-incontrano-senza-cri-25-novembre/" target="_blank" rel="noopener noreferrer">Guarda la clip su Witty TV</a></aside>';
@@ -237,3 +281,33 @@ function gz1812_amici_content($content){
     return $count===1?$out:($count===0?$clip.$content:$content);
 }
 add_filter('the_content','gz1812_amici_content',33);
+
+/** Repair old JSON escapes only when the approved original matches the damaged
+ * value exactly. Never overwrite editor changes or reorder vote options. */
+function gz1813_restore_poll_text(){
+    if(!gz189_live() || !current_user_can('manage_options') || get_option('gz1813_poll_migration_done')==='yes')return;
+    $file=__DIR__.'/assets/approved-polls.json';
+    if(!is_readable($file)||!function_exists('gzbr_poll_validate'))return;
+    $polls=json_decode(file_get_contents($file),true);
+    if(!is_array($polls))return;
+    $ok=true;
+    foreach($polls as $slug=>$expected){
+        $post=get_page_by_path($slug,OBJECT,'post');
+        if(!$post || !in_array($post->post_status,array('publish','future'),true) ||
+           get_post_meta($post->ID,'_gzbr_editorial_release',true)!=='approved-hmac')continue;
+        $valid=gzbr_poll_validate($expected);
+        $raw=get_post_meta($post->ID,'_gzbr_poll',true);
+        if(!$valid || !is_string($raw) || $raw==='')continue;
+        $current=json_decode($raw,true);
+        if($current===$valid)continue;
+        // Compare exactly with the one known historic WordPress unslashing failure.
+        $broken=json_decode(stripslashes(wp_json_encode($valid)),true);
+        if(!is_array($current) || $broken!==$current)continue;
+        $backup='_gz1813_poll_before_repair';
+        if(get_post_meta($post->ID,$backup,true)==='')add_post_meta($post->ID,$backup,wp_slash($raw),true);
+        update_post_meta($post->ID,'_gzbr_poll',wp_slash(wp_json_encode($valid,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)));
+        if(json_decode(get_post_meta($post->ID,'_gzbr_poll',true),true)!==$valid)$ok=false;
+    }
+    if($ok)update_option('gz1813_poll_migration_done','yes',false);
+}
+add_action('admin_init','gz1813_restore_poll_text',75);

@@ -31,7 +31,7 @@ function gzbr_poll_validate($candidate) {
 function gzbr_poll_install($post_id, $poll) {
     $valid=gzbr_poll_validate($poll);
     if ($valid===false || $post_id<1) return false;
-    if (!add_post_meta($post_id,'_gzbr_poll',wp_json_encode($valid),true)) return false;
+    if (!add_post_meta($post_id,'_gzbr_poll',wp_slash(wp_json_encode($valid,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)),true)) return false;
     foreach ($valid['options'] as $n=>$unused) {
         if (!add_post_meta($post_id,'_gzbr_poll_count_'.$n,'0',true)) return false;
     }

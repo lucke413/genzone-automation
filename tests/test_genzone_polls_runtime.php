@@ -6,7 +6,8 @@ $GLOBALS['metadata']=array();$GLOBALS['transient']=array();
 function add_filter($hook,$call,$priority=10) {}
 function add_action($hook,$call) {}
 function register_rest_route($ns,$path,$params) {}
-function wp_json_encode($s){return json_encode($s);}
+function wp_json_encode($s,$flags=0){return json_encode($s,$flags);}
+function wp_slash($s){return addslashes($s);}
 function sanitize_text_field($s){return trim(strip_tags($s));}
 function esc_html($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
 function esc_attr($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
@@ -20,7 +21,7 @@ function get_post(){return (object)array('ID'=>1001);}
 function is_singular($s){return $s==='post';}
 function in_the_loop(){return true;}
 function is_main_query(){return true;}
-function add_post_meta($id,$key,$value,$unique){if(isset($GLOBALS['metadata'][$id][$key]))return false;$GLOBALS['metadata'][$id][$key]=$value;return true;}
+function add_post_meta($id,$key,$value,$unique){if(isset($GLOBALS['metadata'][$id][$key]))return false;$GLOBALS['metadata'][$id][$key]=stripslashes($value);return true;}
 function get_post_meta($id,$key,$single){if($id===1001&&$key==='_gzbr_editorial_release')return 'approved-hmac';return $GLOBALS['metadata'][$id][$key]??'';}
 function get_transient($key){return $GLOBALS['transient'][$key]??false;}
 function set_transient($key,$value,$ttl){$GLOBALS['transient'][$key]=$value;return true;}
@@ -53,6 +54,7 @@ insist(gzbr_poll_validate($poll)!==false,'Valid editorial poll rejected');
 insist(gzbr_poll_validate(array('question'=>'Una domanda abbastanza lunga','options'=>array('Ripetuta','Ripetuta')) )===false,'Duplicate answers accepted');
 insist(gzbr_poll_validate(array('question'=>'Una domanda abbastanza lunga','options'=>array('<img src=x>','Buona')) )===false,'HTML injection accepted');
 insist(gzbr_poll_install(1001,$poll),'Approved poll not stored');
+insist(gzbr_poll_data(1001)===$poll,'Unicode round trip through real WordPress unslashing failed');
 insist(!gzbr_poll_install(1001,$poll),'Double poll initialization accepted');
 $out=gzbr_poll_in_article('<p>Articolo originale e verificato.</p>');
 insist(strpos($out,'SONDAGGIO DELLA COMMUNITY')!==false,'Poll not embedded in article');

@@ -17,6 +17,7 @@ on:
       - tests/wp_legal_finalize_v18_8_smoke.php
       - tests/test_genzone_v18_2_fix.py
       - scripts/build_altervista_plugin.py
+      - tools/render_genzone_repair_assets.py
       - .github/workflows/build-genzone-altervista-suite.yml
   push:
     paths:
@@ -101,6 +102,9 @@ jobs:
           test -f "$dest/genzone-site-setup.php"
           test -f "$dest/genzone-consent-editorial.php"
           test -f "$dest/modules/genzone-v18-8-legal-finalize.php"
+          python tools/render_genzone_repair_assets.py "$dest/assets"
+          test -s "$dest/assets/genzone-amici-senza-cri-cover.jpg"
+          test -s "$dest/assets/approved-polls.json"
           python scripts/build_altervista_plugin.py
           for f in "$dest"/*.php "$dest"/modules/*.php; do
             php -l "$f"
@@ -109,14 +113,15 @@ jobs:
       - name: Prepara ZIP nativo WordPress e verifica archivio
         run: |
           cd build/altervista-plugin
-          zip -qr ../genzone-altervista-suite-v18-10-2.zip genzone-altervista-suite
-          unzip -t ../genzone-altervista-suite-v18-10-2.zip | tail -n 2
-          unzip -Z1 ../genzone-altervista-suite-v18-10-2.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-3-amazon-engine.php'
-          unzip -Z1 ../genzone-altervista-suite-v18-10-2.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php'
-          unzip -p ../genzone-altervista-suite-v18-10-2.zip genzone-altervista-suite/genzone-altervista-suite.php | grep -q 'Version: 18.10.2'
+          zip -qr ../genzone-altervista-suite-v18-10-3.zip genzone-altervista-suite
+          unzip -t ../genzone-altervista-suite-v18-10-3.zip | tail -n 2
+          unzip -Z1 ../genzone-altervista-suite-v18-10-3.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-3-amazon-engine.php'
+          unzip -Z1 ../genzone-altervista-suite-v18-10-3.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php'
+          unzip -Z1 ../genzone-altervista-suite-v18-10-3.zip | grep -q 'genzone-altervista-suite/assets/genzone-amici-senza-cri-cover.jpg'
+          unzip -p ../genzone-altervista-suite-v18-10-3.zip genzone-altervista-suite/genzone-altervista-suite.php | grep -q 'Version: 18.10.3'
       - name: Scarica archivio WordPress aggiornabile (aprire lo ZIP esterno)
         uses: actions/upload-artifact@v4
         with:
-          name: GENZONE-ALTERVISTA-SUITE-V18-10-2
-          path: build/genzone-altervista-suite-v18-10-2.zip
+          name: GENZONE-ALTERVISTA-SUITE-V18-10-3
+          path: build/genzone-altervista-suite-v18-10-3.zip
           retention-days: 30
