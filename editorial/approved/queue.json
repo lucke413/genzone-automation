@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "description": "Daily Rome edition. Only actually verified original article dossiers. Nonempty queue must carry today's edition_date (YYYY-MM-DD); never recycle old stories.",
+  "description": "Edizione 26 novembre: dossier approvati, ordinati per priorità. Programmazione nativa WordPress dopo preflight di ogni articolo; la pubblicazione già effettuata non va ripetuta.",
   "articles": [
+    {
+      "manifest": "editorial/pilot/edition-2026-11-26/x-factor-2026-semifinale-26-novembre-sayf-quattro-finalisti.json",
+      "priority": 1
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-11-26/moda-leggere-etichette-lavaggio-capi-preferiti.json",
+      "priority": 45
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-11-26/google-maps-offline-weekend-scaricare-mappa-prima-di-partire.json",
+      "priority": 55
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-11-26/google-foto-album-ricordi-organizzare-fotografie.json",
+      "priority": 60
+    },
     {
       "manifest": "editorial/pilot/playlist-con-amici-spotify-creare-soundtrack-gruppo.json",
       "priority": 90
@@ -13,22 +29,6 @@
     {
       "manifest": "editorial/pilot/booktok-trovare-libri-biblioteca-catalogo-sbn.json",
       "priority": 92
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/x-factor-2026-semifinale-26-novembre-sayf-quattro-finalisti.json",
-      "priority": 1
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/google-maps-offline-weekend-scaricare-mappa-prima-di-partire.json",
-      "priority": 55
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/google-foto-album-ricordi-organizzare-fotografie.json",
-      "priority": 60
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/moda-leggere-etichette-lavaggio-capi-preferiti.json",
-      "priority": 45
     }
   ],
   "edition_date": "2026-11-26"
