@@ -1,0 +1,32 @@
+name: GENZONE — anteprima distribuzione social
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - config/social_distribution.json
+      - scripts/genzone_social_preview.py
+      - tests/test_genzone_social_preview.py
+      - .github/workflows/genzone-social-preview.yml
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test public-only selection
+        run: python -m unittest discover -s tests -p 'test_genzone_social_preview.py' -v
+      - name: Generate today's previews without posting
+        run: python scripts/genzone_social_preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: genzone-social-preview
+          path: build/social-preview.json
+          retention-days: 7

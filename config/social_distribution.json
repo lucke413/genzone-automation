@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "mode": "preview_only",
+  "timezone": "Europe/Rome",
+  "site": "https://genzone.altervista.org",
+  "channels": {
+    "facebook": {
+      "enabled": false,
+      "selection": "all",
+      "format": "link_post"
+    },
+    "telegram": {
+      "enabled": false,
+      "selection": "all",
+      "format": "link_message"
+    },
+    "instagram": {
+      "enabled": false,
+      "selection": "editorial_review",
+      "daily_photo_target": 4,
+      "daily_reel_target": 2,
+      "format": "original_media"
+    },
+    "tiktok": {
+      "enabled": false,
+      "selection": "editorial_review",
+      "daily_video_target": 3,
+      "format": "original_vertical_media"
+    },
+    "whatsapp": {
+      "enabled": false,
+      "selection": "editorial_review",
+      "daily_target": 4,
+      "format": "manual_channel_update"
+    }
+  },
+  "policy": {
+    "only_public_posts": true,
+    "auto_share_historical_archive": false,
+    "no_reuse_of_unlicensed_third_party_media": true,
+    "require_channel_specific_idempotency_before_live": true,
+    "require_authorized_credentials_before_live": true
+  }
+}
