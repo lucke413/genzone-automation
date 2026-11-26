@@ -565,7 +565,7 @@ function init(){
    if(fashion && fashion.content.firstElementChild){
      var fashionLink=fashion.content.firstElementChild;
      var already=Array.from(parent.querySelectorAll('a[href]')).some(function(a){
-       return normalized(a.textContent)==='moda'||a.href.replace(/\\/$/,'')===fashionLink.href.replace(/\\/$/,'');
+       return normalized(a.textContent)==='moda'||a.href.replace(/[/]$/,'')===fashionLink.href.replace(/[/]$/,'');
      });
      if(!already){
        var a=fashionLink.cloneNode(true);
