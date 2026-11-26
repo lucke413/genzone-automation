@@ -1,0 +1,33 @@
+name: GENZONE — Facebook automatico
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/genzone-facebook-publish.yml'
+      - 'scripts/genzone_facebook_publish.py'
+  schedule:
+    - cron: '7,37 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: genzone-facebook-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Test offline Facebook
+        run: python3 -m unittest discover -s tests -p test_genzone_facebook_publish.py -v
+      - name: Carica registro persistente
+        run: |
+          git fetch --depth=1 origin social-facebook-state
+          git worktree add --detach "${RUNNER_TEMP}/genzone-fb-state" FETCH_HEAD
+      - name: Sincronizza solo articoli pubblicati
+        env:
+          FACEBOOK_SYSTEM_USER_TOKEN: ${{ secrets.FACEBOOK_SYSTEM_USER_TOKEN }}
+        run: python3 scripts/genzone_facebook_publish.py --state-dir "${RUNNER_TEMP}/genzone-fb-state"
