@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.6.0
+ * Version: 18.6.1
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -48,13 +48,19 @@ function gz183_suggestions($slug,$title='',$category_slugs=array()) {
     $category_slugs=array_map('sanitize_title',(array)$category_slugs);
     $fashion=(bool)array_intersect($category_slugs,array('moda','fashion','moda-beauty'));
     $beauty=(bool)array_intersect($category_slugs,array('beauty','moda-beauty'));
-    $books=(bool)array_intersect($category_slugs,array('libri','booktok','cultura','lifestyle'));
+    $books=(bool)array_intersect($category_slugs,array('libri','booktok','cultura','lifestyle','manga-libri'));
     $games=(bool)array_intersect($category_slugs,array('gaming','game-tech','gaming-tech','tecnologia'));
     $gifts=(bool)array_intersect($category_slugs,array('lifestyle','shopping','natale','idee-regalo'));
     $item=static function($label,$query,$reason,$asin='') {
         return array('label'=>$label,'query'=>$query,'reason'=>$reason,'asin'=>$asin);
     };
 
+    if ($fashion && strpos($slug,'etichette-lavaggio')!==false)
+        return array($item('Sacchetti per lavaggio delicato','sacchetti rete lavaggio delicato','Per proteggere i capi durante il lavaggio'));
+    if (preg_match('/spotify.*qualita.audio|qualita.audio.*cuffie/u',$slug))
+        return array($item('Cuffie per ascoltare musica','cuffie audio musica','Confronta comfort e caratteristiche audio'));
+    if ($games && strpos($slug,'ps5-accessibilita')!==false)
+        return array($item('Controller accessibile PS5','PlayStation Access controller PS5','Verifica compatibilità ed esigenze di accessibilità'));
     if (($fashion || strpos($slug,'moda-inverno')!==false || strpos($slug,'cozy-chic')!==false) &&
         preg_match('/(cappott|magli|cardigan|outfit|cozy|stival|abbigliament|streetwear)/u',$slug.' '.$text)) {
         if (preg_match('/(abito|vestit|stival)/u',$slug.' '.$text))
@@ -95,7 +101,7 @@ function gz183_suggestions($slug,$title='',$category_slugs=array()) {
     return array();
 }
 function gz183_for_post($post) {
-    if (!$post instanceof WP_Post || $post->post_status!=='publish' || $post->post_type!=='post') return array();
+    if (!$post instanceof WP_Post || !in_array($post->post_status,array('publish','future'),true) || $post->post_type!=='post') return array();
     $terms=wp_get_post_terms($post->ID,'category',array('fields'=>'slugs'));
     if (is_wp_error($terms)) $terms=array();
     return array_slice(gz183_suggestions($post->post_name,$post->post_title,$terms),0,2);
@@ -120,6 +126,9 @@ function gz183_link($spec,$css_class='gz183-buy-link') {
  */
 function gz183_product_paragraph_pattern($spec) {
     $patterns=array(
+      'sacchetti rete lavaggio delicato'=>'~\\b(?:sacchett\\w*|lavaggio delicato)\\b~iu',
+      'cuffie audio musica'=>'~\\bcuffi\\w*\\b~iu',
+      'PlayStation Access controller PS5'=>'~\\b(?:controller|access)\\b~iu',
       'abito in maglia donna inverno'=>'~\b(?:abit[oi]|vestit[oi])\b.{0,32}\bmaglia\b~iu',
       'cappotto donna inverno'=>'~\b(?:cappott\w*|stival\w*)\b~iu',
       'maglione donna oversize inverno'=>'~\b(?:maglion\w*|maglieria|pullover|maglia)\b~iu',
@@ -252,7 +261,7 @@ function gz183_widget_lookbook($html) {
 add_filter('gz18_lookbook_extra','gz183_widget_lookbook',10,1);
 function gz183_front_assets() {
     if (is_admin() || is_feed()) return;
-    wp_register_style('gz183-amazon',false,array(),'18.3.0');wp_enqueue_style('gz183-amazon');
+    wp_register_style('gz183-amazon',false,array(),'18.6.1');wp_enqueue_style('gz183-amazon');
     $css=<<<'CSS'
 .gz183-auto-affiliate,.gz183-lookbook-shopping{box-sizing:border-box;color:#fff;background:linear-gradient(135deg,#241034,#451560);border:1px solid #a45bc5;border-radius:17px;padding:20px;margin:28px 0}
 .gz183-auto-affiliate h2,.gz183-lookbook-shopping h2{color:#fff!important;margin:8px 0!important;line-height:1.2!important}
@@ -260,16 +269,16 @@ function gz183_front_assets() {
 .gz183-inline-affiliate{margin:12px 0 22px;padding:14px 16px;border-radius:13px}
 .gz183-inline-affiliate h2{font-size:1.06rem!important}
 .gz183-inline-affiliate .gz183-buy-link{min-height:88px}
-.gz183-auto-affiliate p,.gz183-lookbook-shopping p{color:#f1dffb!important;font-size:.88rem;line-height:1.5}
+.gz183-auto-affiliate p,.gz183-lookbook-shopping p{color:#f1dffb!important;font-size:1rem;line-height:1.6}
 .gz183-kicker{font-weight:850;letter-spacing:.085em;color:#dcff68;font-size:.74rem}
 .gz183-product-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:16px 0}
 .gz183-buy-link,.gz183-look-item{display:flex;flex-direction:column;gap:7px;border:1px solid #ffffff69;background:#ffffff12;border-radius:12px;padding:14px;min-height:120px;color:#fff!important;text-decoration:none!important;transition:transform .16s ease,background .16s}
 .gz183-buy-link:hover,.gz183-look-item:hover{transform:translateY(-2px);background:#ffffff22}
 .gz183-buy-link:focus-visible,.gz183-look-item:focus-visible{outline:3px solid #ddff67}
 .gz183-buy-link>span,.gz183-look-item>span{font-weight:850;color:#fff!important;line-height:1.2}
-.gz183-buy-link>small,.gz183-look-item>small{font-size:.77rem;color:#e2d2ee}
-.gz183-buy-link>strong,.gz183-look-item>strong{color:#d9ff6c;margin-top:auto;font-size:.78rem}
-.gz183-disclosure{font-size:.72rem!important;color:#e6daf2!important;margin:9px 0 0!important;line-height:1.4}
+.gz183-buy-link>small,.gz183-look-item>small{font-size:.92rem;color:#fff}
+.gz183-buy-link>strong,.gz183-look-item>strong{color:#21122e!important;background:#d9ff6c;border-radius:8px;padding:10px 12px;text-align:center;margin-top:auto;font-size:.95rem}
+.gz183-disclosure{font-size:.86rem!important;color:#fff!important;margin:9px 0 0!important;line-height:1.4}
 .gz183-lookbook-shopping{padding:14px 12px;margin:14px 0 0;border-color:#d9ff6c6c;background:#180d28}
 .gz183-lookbook-shopping h2{font-size:1.2rem!important;letter-spacing:.01em}
 .gz183-lookbook-shopping h2 span{color:#d9ff6c}
