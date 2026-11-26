@@ -45,6 +45,8 @@ def main():
             if r.get("date")==day:
                 (out/"report.json").write_bytes(report.read_bytes())
                 (out/"drafts.json").write_bytes((report.parent/"drafts.json").read_bytes())
+                if (report.parent/"approved.json").is_file():
+                    (out/"approved.json").write_bytes((report.parent/"approved.json").read_bytes())
                 if r.get("drafts",0)>=15:
                     print("DAILY DRAFT TARGET REACHED",flush=True)
                     setout(run="false",budget=0);return

@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Download same-day auto-approved official dossiers into this isolated runner.
+Never write repository or WordPress; reserve/manual queue remain independent.
+"""
+import json,os,re,subprocess,tempfile
+from datetime import datetime
+from pathlib import Path
+from genzone_editorial_clock import ROME
+from genzone_publish_pilot import validate_pilot
+from genzone_auto_approval import ALLOWED,CATS,exact_review
+from genzone_gemini_editorial import host
+ROOT=Path(__file__).resolve().parents[1]
+def main():
+    day=datetime.now(ROME).date().isoformat()
+    repo=os.environ["GITHUB_REPOSITORY"]
+    name="genzone-drafts-"+day
+    raw=subprocess.check_output(["gh","api","--paginate",f"repos/{repo}/actions/artifacts?name={name}&per_page=100","--jq",".artifacts[] | select(.expired == false) | [.id,.workflow_run.id] | @tsv"],text=True)
+    rows=[tuple(map(int,x.split("\t"))) for x in raw.splitlines() if x.strip()]
+    if not rows:
+        print("NO SAME-DAY AUTO APPROVED ARTIFACT");return
+    entries={}
+    for _,rid in sorted(rows,reverse=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.check_call(["gh","run","download",str(rid),"-n",name,"-D",tmp])
+            file=next(Path(tmp).rglob("approved.json"),None)
+            if not file:continue
+            for doc in json.loads(file.read_text()):
+                try:
+                    if doc.get("approval_method")!="automated_first_party_text_and_visual_review" or doc.get("approval_date")!=day:continue
+                    if doc["category_slug"] not in CATS.values() or not re.fullmatch(r"genzone-[a-z0-9-]{8,70}",doc["slug"]):continue
+                    ev=doc["approval_evidence"]
+                    if host(ev["primary_url"]) not in ALLOWED or not exact_review(ev["visual_review"]):continue
+                    if ev.get("text_review")!={"pass":True,"issues":[]}:continue
+                    if len(doc["sources"])!=1 or doc["sources"][0]["url"]!=ev["primary_url"]:continue
+                    validate_pilot(doc)
+                    entries.setdefault(doc["slug"],doc)
+                except (KeyError,TypeError,ValueError):continue
+    queuepath=ROOT/"editorial/approved/queue.json"
+    q=json.loads(queuepath.read_text())
+    if q.get("edition_date")!=day:q["articles"]=[]
+    q["edition_date"]=day
+    for slug,doc in list(entries.items())[:15]:
+        rel="editorial/pilot/auto/"+day+"/"+slug+".json"
+        path=ROOT/rel;path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(json.dumps(doc,ensure_ascii=False,indent=2))
+        if not any(x.get("manifest")==rel for x in q["articles"]):q["articles"].append({"manifest":rel,"priority":25})
+    if entries:queuepath.write_text(json.dumps(q,ensure_ascii=False,indent=2))
+    print("AUTO APPROVED DOSSIERS AVAILABLE:",len(entries),flush=True)
+if __name__=="__main__":main()

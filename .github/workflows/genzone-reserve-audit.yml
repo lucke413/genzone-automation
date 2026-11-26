@@ -5,6 +5,7 @@ on:
     paths:
       - editorial/approved/reserve.json
       - editorial/pilot/**
+      - scripts/genzone_auto_approval.py
       - .github/workflows/genzone-reserve-audit.yml
 permissions:
   contents: read
@@ -25,6 +26,8 @@ jobs:
           from genzone_gemini_editorial import duplicate
           from genzone_daily_scheduler import public_posts
           from genzone_publish_pilot import commons_file,download_photo
+          from genzone_image_audit import ensure_unused,archive_inventory
+          inventory=archive_inventory()
           posts=public_posts({"per_page":100,"_fields":"slug,title","orderby":"date","order":"desc"})
           titles=[x.get("title",{}).get("rendered","") for x in posts]
           count=0
@@ -33,11 +36,16 @@ jobs:
               if already_online(item["slug"]) or duplicate(d["title"],titles):
                   print("RESERVE ALREADY ONLINE OR SIMILAR:",item["slug"])
                   continue
-              for spec in d["photo_specs"]:
-                  p=commons_file(spec)
-                  data=download_photo(p["image_url"])
-                  print("RESERVE MEDIA OK:",p["source_page"],len(data))
-              count+=1
+              try:
+                  photos=[commons_file(spec) for spec in d["photo_specs"]]
+                  ensure_unused(photos,d["slug"],inventory)
+                  for p in photos:
+                      data=download_photo(p["image_url"])
+                      print("RESERVE MEDIA OK:",p["source_page"],len(data))
+                  count+=1
+                  print("RESERVE READY:",d["slug"],flush=True)
+              except (RuntimeError,ValueError,OSError,KeyError) as exc:
+                  print("RESERVE BLOCKED:",d["slug"],str(exc)[:180],flush=True)
           print("RESERVE READY FOR RELEASE:",count)
           if not count:raise SystemExit("No unused, preflighted reserve available")
           PY

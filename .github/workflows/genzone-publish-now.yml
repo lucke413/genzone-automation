@@ -26,6 +26,7 @@ on:
     - cron: '0 9,10,12,13 * * *'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: genzone-live-publishing
   cancel-in-progress: false
@@ -43,6 +44,11 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_genzone_daily_scheduler.py' -v
           python3 -m unittest discover -s tests -p 'test_genzone_publish_pilot.py' -v
           python3 -m unittest discover -s tests -p 'test_genzone_bridge.py' -v
+      - name: Restore today's automatically approved official dossiers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/genzone_restore_auto_queue.py || echo 'Auto queue unavailable; continue with independently approved reserves.'
       - name: Publish eligible approved articles only, or check
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}

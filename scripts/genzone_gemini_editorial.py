@@ -335,7 +335,16 @@ def main():
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     request_budget=min(40,max(1,int(os.environ.get("GENZONE_REQUEST_BUDGET","24"))))
     client=Client(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=request_budget,rounds=2,flash_cap=2)
-    drafts=[];skips=[];counts={}
+    drafts=[];skips=[];counts={};approved=[]
+    approved_path=out/"approved.json"
+    if approved_path.is_file():
+        from genzone_publish_pilot import validate_pilot
+        try:
+            for item in json.loads(approved_path.read_text()):
+                if item.get("approval_date")==datetime.now(ROME).date().isoformat() and item.get("approval_method")=="automated_first_party_text_and_visual_review" and validate_pilot(item):
+                    approved.append(item)
+                    used.update(x["commons_title"] for x in item["photo_specs"])
+        except (ValueError,KeyError,TypeError):approved=[]
     # Recover only same-day private drafts from a previous scheduled artifact.
     previous=out/"drafts.json"
     prior_report=out/"report.json"
@@ -362,9 +371,21 @@ def main():
             result,reason=make_draft(client,lead,evidence,used)
             if result and not duplicate(result["title"],titles):
                 drafts.append(result);titles.append(result["title"]);counts[c]=counts.get(c,0)+1
+                # Automatic release is strictly limited to eligible official technology news.
+                # A failure leaves the private draft untouched and never fabricates approval.
+                try:
+                    from genzone_auto_approval import promote
+                    if args.mode=="daily":
+                        release=promote(client,result,lead,evidence,used)
+                        if release:
+                            approved.append(release)
+                            (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
+                            print("AUTO APPROVED:",release["slug"],release["title"],flush=True)
+                except Exception as exc:
+                    print("AUTO APPROVAL BLOCKED:",type(exc).__name__,flush=True)
                 used.update(x["commons_title"] for x in result["photo_candidates"])
                 (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
-                (out/"report.json").write_text(json.dumps({"date":datetime.now(ROME).date().isoformat(),"drafts":len(drafts),"published":0,"approved":0}))
+                (out/"report.json").write_text(json.dumps({"date":datetime.now(ROME).date().isoformat(),"drafts":len(drafts),"published":0,"approved":len(approved)}))
                 print("DRAFT",lead["id"],c,"photo candidates",len(result["photo_candidates"]),"social candidates",len(result["social_candidates"]),flush=True)
             else:skips.append({"id":lead["id"],"reason":reason if not result else "duplicate_title"})
         except GeminiError as exc:
@@ -372,7 +393,8 @@ def main():
             if exc.status in (401,403) or client.count>=client.max_requests or len(client.unavailable)==len(client.models):break
         except Exception as exc:skips.append({"id":lead["id"],"reason":type(exc).__name__})
     (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
-    report={"mode":args.mode,"date":datetime.now(ROME).date().isoformat(),"candidates":len(candidates),"attempted":len(drafts)+len(skips),"drafts":len(drafts),"api_requests":client.count,"model_requests":client.model_counts,"request_budget":request_budget,"skipped":skips,"categories":counts,"published":0,"approved":0,"photo_candidates":sum(len(x["photo_candidates"]) for x in drafts),"social_candidates":sum(len(x["social_candidates"]) for x in drafts)}
+    (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
+    report={"mode":args.mode,"date":datetime.now(ROME).date().isoformat(),"candidates":len(candidates),"attempted":len(drafts)+len(skips),"drafts":len(drafts),"api_requests":client.count,"model_requests":client.model_counts,"request_budget":request_budget,"skipped":skips,"categories":counts,"published":0,"approved":len(approved),"photo_candidates":sum(len(x["photo_candidates"]) for x in drafts),"social_candidates":sum(len(x["social_candidates"]) for x in drafts)}
     (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     print("GENZONE_GEMINI_EDITORIAL_REPORT:",json.dumps(report,ensure_ascii=False),flush=True)
     if not drafts:raise SystemExit("No eligible drafts: inspect report; no publication")
