@@ -13,6 +13,18 @@ OFFICIAL={
     "newsroom.spotify.com","newsroom.tiktok.com","xfactor.sky.it","wittytv.it",
     "mediasetinfinity.mediaset.it","rai.it","raiplay.it","blog.google",
 }
+CHANNELS={
+ "netflix.com":{"@netflix","@netflixitalia"},
+ "media.netflix.com":{"@netflix","@netflixitalia"},
+ "playstation.com":{"@playstation","@playstationsupport","@playstationitalia"},
+ "blog.playstation.com":{"@playstation","@playstationsupport"},
+ "blog.it.playstation.com":{"@playstation","@playstationitalia"},
+ "nintendo.com":{"@nintendoofamerica","@nintendo"},
+ "nintendo.it":{"@nintendoitalia"},
+ "news.xbox.com":{"@xbox"},
+ "newsroom.spotify.com":{"@spotify"},
+ "blog.google":{"@google"},
+}
 STOP=set("video official ufficiale trailer youtube della delle degli dello come cosa sulla nella the and for with from your you that this about watch season stagione oggi guida".split())
 def words(s):
     return {x for x in re.findall(r"[a-z0-9]{3,}",unescape(s).casefold()) if x not in STOP}
@@ -57,7 +69,7 @@ def discover(doc):
             # First-party page explicitly references the original embeddable video.
             # The author identity is reported by YouTube, not guessed.
             author=urlsplit(m.get("author_url","")).path.strip("/")
-            if not re.fullmatch(r"@[A-Za-z0-9._]{2,45}",author):continue
+            if author.casefold() not in CHANNELS.get(h,set()):continue
             return [{"provider":"youtube","url":video,"title":m["title"][:150],
                 "account":author,"evidence_url":page["url"],
                 "official_account_verified":True,"story_match_verified":True,"public_post_verified":True}]

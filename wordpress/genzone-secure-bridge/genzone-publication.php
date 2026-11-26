@@ -143,7 +143,19 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     $at = $scheduled ? gzbr_parse_slot($p['schedule_rome']??null) : null;
     if ($scheduled && !$at) return new WP_Error('gzbr_schedule_time','Orario futuro non valido.',array('status'=>400));
     $today=gzbr_today_scheduling_posts();
-    if (count($today)>=15) return new WP_Error('gzbr_daily_limit','Limite quotidiano raggiunto, inclusi programmati.',array('status'=>409));
+    $breaking=($p['publication_kind']??'')==='breaking';
+    if($breaking){
+        $stamp=$p['breaking_verified_at']??'';
+        $verified=is_string($stamp)?strtotime($stamp):false;
+        $reason=$p['breaking_reason']??'';
+        if($scheduled||!$verified||$verified>time()+60||time()-$verified>10800||
+            !is_string($reason)||strlen(trim($reason))<30||strlen($reason)>300||
+            count($p['sources']??array())<2)
+            return new WP_Error('gzbr_breaking_invalid','Notizia straordinaria non verificata o scaduta.',array('status'=>400));
+        if(count($today)-gzbr_ordinary_count($today)>=3)
+            return new WP_Error('gzbr_breaking_limit','Limite straordinario raggiunto.',array('status'=>409));
+    }elseif(gzbr_ordinary_count($today)>=15)
+        return new WP_Error('gzbr_daily_limit','Limite quotidiano raggiunto, inclusi programmati.',array('status'=>409));
     if ($scheduled) {
         $gmt=$at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
         foreach($today as $other)if($other->post_date_gmt===$gmt)
@@ -229,6 +241,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
         return new WP_REST_Response(array('id'=>$id,'status'=>'future','slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id),'schedule_rome'=>$p['schedule_rome']),201);
     }
+    if($breaking)update_post_meta($id,'_gzbr_publication_kind','breaking');
     $published=wp_update_post(array('ID'=>$id,'post_status'=>'publish'),true);
     if (is_wp_error($published) || get_post_status($id)!=='publish' ||
         !has_post_thumbnail($id)) {

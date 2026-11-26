@@ -71,7 +71,18 @@
       "filename": "nido-di-vipere-seconda-stagione-netflix-26-novembre-2.jpg"
     }
   ],
-  "social_embeds": [],
+  "social_embeds": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=Vhwp06fwk6k",
+      "title": "The Hunting Wives: Season 2 – trailer ufficiale Netflix",
+      "account": "@netflix",
+      "evidence_url": "https://www.youtube.com/watch?v=Vhwp06fwk6k",
+      "official_account_verified": true,
+      "story_match_verified": true,
+      "public_post_verified": true
+    }
+  ],
   "poll": {
     "question": "Come preferisci guardare un thriller?",
     "options": [

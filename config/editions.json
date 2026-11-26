@@ -105,7 +105,7 @@
       "20:30",
       "21:30"
     ],
-    "emergency_release": "Manual single or one approved current-edition dossier; daily quota retained",
+    "emergency_release": "Separate signed breaking queue, up to 3 additional verified articles per Rome day; two sources and maximum three hours since review",
     "morning_editorial_scan_rome": "08:00",
     "editorial_review_mode": "Gemini drafts and second-pass review are private. Source, subject, rights and embed verification still required; no fabricated approval flags.",
     "gemini_pilot": {
@@ -172,6 +172,12 @@
       "enabled": true,
       "last_failure": "2026-11-26, post X Factor: server returned gzbr_schedule_failed; do not retry slug until draft reconciled",
       "recovery": "Explicit draft edit_date; exact cron arguments; scoped X Factor recovery; signed overdue release"
+    },
+    "breaking": {
+      "max_additional": 3,
+      "queue": "editorial/approved/breaking.json",
+      "max_review_age_hours": 3,
+      "requires_two_verified_sources": true
     }
   },
   "media": {

@@ -359,7 +359,7 @@ def main():
     existing_ids={d["id"] for d in drafts}
     for lead in ordered:
         if lead["id"] in existing_ids:continue
-        if len(drafts)>=args.limit:break
+        if len(approved)>=args.limit or len(drafts)>=30:break
         c=category(lead)
         if counts.get(c,0)>=CAPS.get(c,1):continue
         try:

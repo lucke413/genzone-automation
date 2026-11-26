@@ -130,6 +130,7 @@ def main():
     parser.add_argument("--mode", choices=("check", "publish"), default="check")
     parser.add_argument("--confirm-live", default="")
     parser.add_argument("--schedule-rome", default="")
+    parser.add_argument("--breaking", action="store_true")
     args = parser.parse_args()
     path = (ROOT / args.manifest).resolve()
     allowed = (ROOT / "editorial" / "pilot").resolve()
@@ -137,6 +138,12 @@ def main():
         raise ValueError("Manifest must be a real JSON file inside editorial/pilot/")
     doc = json.loads(path.read_text(encoding="utf8"))
     validate_pilot(doc)
+    if args.breaking:
+        from genzone_breaking import validate_breaking
+        validate_breaking(doc)
+        if args.schedule_rome:raise ValueError("Breaking must be immediate")
+    elif doc.get("publication_kind")=="breaking":
+        raise ValueError("Breaking dossier requires separate approval queue")
     photos = [commons_file(spec) for spec in doc["photo_specs"]]
     print("PREFLIGHT: approved article and two Commons licenses/credits verified")
     for p in photos:
@@ -154,6 +161,7 @@ def main():
     ping = bridge_request("ping", {}, key)
     if ping.get("ok") is not True:
         raise RuntimeError("Signed WordPress bridge connectivity failed")
+    if args.breaking and ping.get("breaking_revision")!=1:raise RuntimeError("Bridge 1.5.2 required for breaking")
     if args.schedule_rome and ping.get("native_scheduling") is not True:
         raise RuntimeError("Native scheduling not supported by installed bridge")
     created = []

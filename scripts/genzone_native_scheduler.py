@@ -30,8 +30,8 @@ def run():
                     print("X FACTOR HELD; other independent dossiers can proceed:",str(exc)[:200],flush=True)
     inv=request("schedule-inventory",{},secret)
     if inv.get("ok") is not True:raise RuntimeError("Schedule inventory not verified")
-    today=inv["rows"];pending=inv["pending"]
-    known={x["slug"] for x in today+pending}
+    all_today=inv["rows"];today=[x for x in all_today if x.get("kind")!="breaking"];pending=inv["pending"]
+    known={x["slug"] for x in all_today+pending}
     taken={x["rome"][11:16] for x in today if x["status"]=="future"}
     # Existing posts consume today's allowance. Future slots also respect spacing.
     times=[datetime.fromisoformat(x["rome"]).replace(tzinfo=ROME) for x in today]
@@ -65,6 +65,8 @@ def run():
         slots.pop(0);used.update(keys);scheduled+=1
     confirmed=request("schedule-inventory",{},secret)
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")
+    ordinary=[x for x in confirmed["rows"] if x.get("kind")!="breaking"]
+    print("ORDINARY EDITION SHORTFALL:",max(0,15-len(ordinary)),flush=True)
     print("GENZONE NATIVE SCHEDULE:",json.dumps({"new":scheduled,"published":sum(x["status"]=="publish" for x in confirmed["rows"]),"future":sum(x["status"]=="future" for x in confirmed["rows"]),"rows":confirmed["rows"]},ensure_ascii=False),flush=True)
     if any(x["status"]=="future" and not x["cron_registered"] for x in confirmed["rows"]):raise RuntimeError("WordPress future post missing cron event")
     return 0

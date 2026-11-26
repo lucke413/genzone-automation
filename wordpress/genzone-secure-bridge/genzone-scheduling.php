@@ -40,9 +40,12 @@ function gzbr_today_scheduling_posts() {
     $zone=new DateTimeZone('Europe/Rome');$utc=new DateTimeZone('UTC');
     $start=new DateTimeImmutable('today',$zone);$end=$start->modify('+1 day');
     return get_posts(array('post_type'=>'post','post_status'=>array('publish','future'),
-      'posts_per_page'=>16,'no_found_rows'=>true,'suppress_filters'=>true,
+      'posts_per_page'=>19,'no_found_rows'=>true,'suppress_filters'=>true,
       'date_query'=>array(array('column'=>'post_date_gmt','after'=>$start->setTimezone($utc)->format('Y-m-d H:i:s'),
       'before'=>$end->setTimezone($utc)->modify('-1 second')->format('Y-m-d H:i:s'),'inclusive'=>true))));
+}
+function gzbr_ordinary_count($posts) {
+    return count(array_filter($posts,static function($post){return get_post_meta($post->ID,'_gzbr_publication_kind',true)!=='breaking';}));
 }
 function gzbr_pending_photo_conflict($cover,$inside) {
     if (($cover['media_id']??0)===($inside['media_id']??0) || ($cover['source_page']??'')===($inside['source_page']??'')) return true;
@@ -62,7 +65,7 @@ function gzbr_scheduling_inventory(WP_REST_Request $request) {
     $zone=new DateTimeZone('Europe/Rome');
     foreach(gzbr_today_scheduling_posts() as $post) {
         $stamp=new DateTimeImmutable($post->post_date_gmt,new DateTimeZone('UTC'));
-        $rows[]=array('id'=>(int)$post->ID,'slug'=>$post->post_name,'status'=>$post->post_status,
+        $rows[]=array('id'=>(int)$post->ID,'slug'=>$post->post_name,'status'=>$post->post_status,'kind'=>get_post_meta($post->ID,'_gzbr_publication_kind',true)==='breaking'?'breaking':'ordinary',
             'rome'=>$stamp->setTimezone($zone)->format('Y-m-d\TH:i:s'),
             'cron_registered'=>($post->post_status==='future' ? (bool)wp_next_scheduled('publish_future_post',array($post->ID)):null));
     }
@@ -134,7 +137,7 @@ function gzbr_recover_xfactor(WP_REST_Request $request) {
     }
     $cat=get_category_by_slug('reality-talent');
     if(!$cat||!has_category((int)$cat->term_id,$id))return new WP_Error('gzbr_recover_category','Categoria non corrispondente.',array('status'=>409));
-    if(count(gzbr_today_scheduling_posts())>=15)return new WP_Error('gzbr_daily_limit','Limite quotidiano raggiunto.',array('status'=>409));
+    if(gzbr_ordinary_count(gzbr_today_scheduling_posts())>=15)return new WP_Error('gzbr_daily_limit','Limite quotidiano raggiunto.',array('status'=>409));
     update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
     update_post_meta($id,'_gzbr_social_canonical','[]');
     $local=current_time('mysql');$utc=current_time('mysql',true);
