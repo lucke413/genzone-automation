@@ -22,9 +22,12 @@ def run():
             for row in json.loads(held.read_text())["articles"]:
                 doc=json.loads((ROOT/row["manifest"]).read_text())
                 if already_online(doc["slug"]):continue
-                result=request("recover-xfactor",doc,secret)
-                if result.get("ok") is not True or result.get("status")!="publish" or not already_online(doc["slug"]):raise RuntimeError("X Factor recovery not confirmed")
-                print("X FACTOR RECOVERED:",result["id"],result["url"],flush=True)
+                try:
+                    result=request("recover-xfactor",doc,secret)
+                    if result.get("ok") is not True or result.get("status")!="publish" or not already_online(doc["slug"]):raise RuntimeError("X Factor recovery not confirmed")
+                    print("X FACTOR RECOVERED:",result["id"],result["url"],flush=True)
+                except RuntimeError as exc:
+                    print("X FACTOR HELD; other independent dossiers can proceed:",str(exc)[:200],flush=True)
     inv=request("schedule-inventory",{},secret)
     if inv.get("ok") is not True:raise RuntimeError("Schedule inventory not verified")
     today=inv["rows"];pending=inv["pending"]

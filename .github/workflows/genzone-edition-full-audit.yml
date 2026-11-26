@@ -1,0 +1,41 @@
+name: GENZONE — verifica completa edizione approvata
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/genzone-edition-full-audit.yml
+      - editorial/approved/queue.json
+      - editorial/pilot/edition-2026-11-26/**
+permissions:
+  contents: read
+jobs:
+  full-edition-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every dossier, original photo identity and license (read-only)
+        run: |
+          python3 - <<'PY'
+          import sys,json
+          sys.path.insert(0,"scripts")
+          from genzone_daily_scheduler import ROOT,load_queue,already_online
+          from genzone_publish_pilot import commons_file,download_photo
+          from genzone_image_audit import archive_inventory,ensure_unused,source_key
+          inv=archive_inventory();ready=[];blocked=[];online=[];seen=set()
+          for row in load_queue():
+              slug=row["slug"];doc=json.loads((ROOT/row["manifest"]).read_text())
+              if already_online(slug):
+                  online.append(slug);print("EDITION ONLINE:",slug,flush=True);continue
+              try:
+                  photos=[commons_file(s) for s in doc["photo_specs"]]
+                  ensure_unused(photos,slug,inv)
+                  keys={source_key(p["source_page"]) for p in photos}
+                  if keys&seen:raise ValueError("Photo repeated across unpublished dossiers")
+                  for p in photos:download_photo(p["image_url"])
+                  seen.update(keys);ready.append(slug);print("EDITION READY:",slug,flush=True)
+              except (RuntimeError,ValueError,OSError,KeyError) as exc:
+                  blocked.append(slug);print("EDITION BLOCKED:",slug,str(exc)[:220],flush=True)
+          print("EDITION COUNTS:",json.dumps({"online":len(online),"ready":len(ready),"blocked":len(blocked)},ensure_ascii=False),flush=True)
+          if blocked:raise SystemExit("Some dossiers need correction")
+          PY
