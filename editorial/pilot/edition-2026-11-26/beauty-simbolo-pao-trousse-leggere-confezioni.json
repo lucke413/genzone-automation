@@ -1,0 +1,84 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "beauty-simbolo-pao-trousse-leggere-confezioni",
+  "category_slug": "beauty",
+  "title": "Quel barattolino sulla confezione del make-up: sai davvero cosa indica?",
+  "excerpt": "Il simbolo del periodo dopo l'apertura aiuta a orientarsi tra le informazioni presenti sui cosmetici. Piccola guida per organizzare la trousse.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Regolamento UE 1223/2009 – articolo 19 e allegato VII",
+      "url": "https://eur-lex.europa.eu/eli/reg/2009/1223/oj?locale=it"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Quando sistemi la tua trousse, capita di trovare un rossetto dimenticato o una crema di cui non ricordi più la data di apertura. Le confezioni dei cosmetici possono riportare un piccolo simbolo a forma di vasetto aperto, accompagnato da un numero e da una lettera. Non è un'indicazione della quantità rimasta nel contenitore e non è un invito a ricomprare immediatamente il prodotto."
+    },
+    {
+      "type": "h2",
+      "text": "Cosa significa il simbolo PAO"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il regolamento europeo sui cosmetici distingue la durata minima del prodotto dal periodo di utilizzo dopo l'apertura. Per i cosmetici con durata minima superiore a trenta mesi, quando il periodo dopo l'apertura è rilevante, l'informazione viene indicata mediante l'apposito simbolo e un intervallo espresso in mesi oppure anni. Per esempio, una scritta con dodici mesi si riferisce al periodo indicato dopo l'apertura, non alla data di acquisto."
+    },
+    {
+      "type": "paragraph",
+      "text": "Esistono eccezioni, quindi l'assenza del simbolo non permette da sola di concludere quanto duri un cosmetico. Leggi l'etichetta completa, comprese le istruzioni e le eventuali condizioni di conservazione. Per dubbi su un prodotto specifico, consulta le indicazioni del produttore."
+    },
+    {
+      "type": "h2",
+      "text": "Una trousse più semplice da usare"
+    },
+    {
+      "type": "paragraph",
+      "text": "Puoi tenere nota della data in cui apri un prodotto, specialmente se ne alterni diversi. Conserva le informazioni essenziali oppure fotografa la confezione prima di gettarla. È una piccola abitudine organizzativa che ti aiuta a non accumulare articoli che non usi. Non sostituisce le indicazioni del fabbricante, né un parere professionale se hai una reazione a un cosmetico."
+    },
+    {
+      "type": "h2",
+      "text": "Prima di acquistare un'altra tonalità"
+    },
+    {
+      "type": "paragraph",
+      "text": "Guarda quello che possiedi già e scegli i prodotti che usi davvero. Una palette piena di colori non è necessariamente più versatile di poche tonalità che ti piacciono. **Curare la propria trousse significa anche conoscere ciò che contiene.** Puoi dedicare qualche minuto a riordinarla prima di aggiungere un altro prodotto alla lista dei desideri."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Makeup cosmetics.jpg",
+      "credit": "Bairavi Arjunan3",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Prodotti da trucco, fotografia illustrativa",
+      "filename": "beauty-simbolo-pao-trousse-leggere-confezioni-1.jpg"
+    },
+    {
+      "commons_title": "File:Lipstick, Cosmetics.jpg",
+      "credit": "Jubair1985",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Rossetti e cosmetici, fotografia illustrativa",
+      "filename": "beauty-simbolo-pao-trousse-leggere-confezioni-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Come organizzi i tuoi cosmetici?",
+    "options": [
+      "Per tipo",
+      "Per colore",
+      "Uso sempre gli stessi",
+      "Non ho un metodo"
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "calendario-condiviso-amici-organizzare-impegni",
+  "category_slug": "lifestyle",
+  "title": "Il gruppo non decide mai quando vedersi? Provate un calendario condiviso",
+  "excerpt": "Una soluzione pratica per coordinare impegni e appuntamenti senza rendere pubblico tutto il proprio calendario.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Google Calendar – condividere un calendario",
+      "url": "https://support.google.com/calendar/answer/37082?hl=it"
+    },
+    {
+      "name": "Google Calendar – condividere eventi",
+      "url": "https://support.google.com/calendar/answer/13839531?co=GENIE.Platform%3DDesktop&hl=it"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Organizzare una serata con gli amici può richiedere più messaggi della serata stessa. Qualcuno risponde subito, qualcun altro dopo ore, e quando finalmente emerge una data comincia un secondo giro di conferme. Un calendario dedicato agli appuntamenti comuni può aiutare, purché tutti siano d'accordo su come utilizzarlo."
+    },
+    {
+      "type": "h2",
+      "text": "Un calendario per il gruppo, non tutta la tua agenda"
+    },
+    {
+      "type": "paragraph",
+      "text": "Google Calendar permette di condividere calendari sui quali si possiedono i permessi necessari. Puoi anche condividere un singolo evento, seguendo le istruzioni del servizio. È utile distinguere le due cose: una raccolta di appuntamenti comuni serve a organizzarsi nel tempo, mentre un evento isolato può bastare per un'unica uscita."
+    },
+    {
+      "type": "paragraph",
+      "text": "Prima di concedere accesso, controlla le autorizzazioni. Non è necessario rendere visibili appuntamenti personali o dettagli che non riguardano il gruppo. Le impostazioni per gli account scolastici e lavorativi possono dipendere dalle regole dell'organizzazione. Mantieni separati gli impegni che desideri condividere da quelli che devono restare privati."
+    },
+    {
+      "type": "h2",
+      "text": "Come evitare un altro strumento che nessuno usa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Concordate un metodo semplice: chi propone una data crea un evento con un titolo chiaro, gli altri confermano con il sistema scelto, e le modifiche vengono comunicate soltanto quando servono. Inserite un luogo di incontro e una durata indicativa, ma non trasformate ogni idea in un appuntamento definitivo prima che ci sia accordo."
+    },
+    {
+      "type": "h2",
+      "text": "Un piccolo patto tra amici"
+    },
+    {
+      "type": "paragraph",
+      "text": "Non usare il calendario per controllare dove sono gli altri o pretendere spiegazioni se qualcuno non è disponibile. Serve a ridurre il lavoro organizzativo, non a trasformare il tempo libero in un obbligo. Se una persona preferisce non condividere un'agenda, potete limitarvi a invitarla al singolo evento. **La tecnologia funziona meglio quando semplifica le relazioni senza invadere lo spazio personale.**"
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Notebook with pen, August, 2019.jpg",
+      "credit": "Maekju",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Quaderno e penna, immagine illustrativa della pianificazione",
+      "filename": "calendario-condiviso-amici-organizzare-impegni-1.jpg"
+    },
+    {
+      "commons_title": "File:Notebook by IbratWiki.jpg",
+      "credit": "Hamerican25",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Taccuino e penna, fotografia illustrativa",
+      "filename": "calendario-condiviso-amici-organizzare-impegni-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Come organizzate le uscite?",
+    "options": [
+      "Chat",
+      "Calendario",
+      "Telefonata",
+      "All'ultimo momento"
+    ]
+  }
+}

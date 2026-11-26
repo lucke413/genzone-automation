@@ -1,0 +1,84 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "spotify-qualita-audio-ascolto-cuffie",
+  "category_slug": "musica",
+  "title": "Spotify, perché la stessa canzone può sembrarti diversa nelle cuffie?",
+  "excerpt": "La guida ufficiale di Spotify distingue le impostazioni della qualità audio per piano e dispositivo. Ecco come sperimentare senza comprare accessori.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Spotify – qualità audio",
+      "url": "https://support.spotify.com/it/article/audio-quality/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Ci sono brani che conosci così bene da riconoscere il ritornello dopo due secondi. Eppure, passando dalle cuffie al telefono oppure cambiando connessione, potresti percepire un risultato diverso. La qualità del file riprodotto è soltanto uno degli elementi in gioco: contano anche l'ambiente, le cuffie e le impostazioni disponibili. Spotify mette a disposizione diverse opzioni audio che dipendono dal dispositivo e dal piano utilizzato."
+    },
+    {
+      "type": "h2",
+      "text": "Prima di cambiare cuffie, controlla le impostazioni"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella guida ufficiale Spotify spiega come regolare la qualità dello streaming e, sui dispositivi e piani compatibili, quella dei contenuti scaricati. Un'impostazione più elevata può richiedere più dati. Se ascolti spesso fuori casa, valuta il tuo consumo e non dare per scontato che l'opzione massima sia sempre quella più adatta alle tue esigenze."
+    },
+    {
+      "type": "paragraph",
+      "text": "Un buon metodo per confrontare le impostazioni è scegliere uno stesso brano che conosci bene, usare le stesse cuffie e mantenere il volume simile. Cambiare più elementi contemporaneamente rende difficile capire da dove provenga la differenza che stai percependo. Non è necessario trasformare l'ascolto in un esame tecnico."
+    },
+    {
+      "type": "h2",
+      "text": "Costruisci una piccola prova musicale"
+    },
+    {
+      "type": "paragraph",
+      "text": "Prova tre pezzi differenti: una voce accompagnata da pochi strumenti, una produzione molto ricca e un brano con ritmo particolarmente evidente. Concentrati su ciò che ti piace, non soltanto su quello che altri ascoltatori definiscono migliore. Evita di alzare il volume per convincerti che una versione sia superiore."
+    },
+    {
+      "type": "h2",
+      "text": "La musica non è una gara tra dispositivi"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se ascolti soprattutto mentre cammini, può interessarti più la praticità delle cuffie. Se invece ami dedicare una serata a un album intero, potresti preferire un ambiente tranquillo. **L'impostazione ideale è quella che rende l'esperienza piacevole e adatta alle tue abitudini.** Prima di spendere per un nuovo accessorio, scopri cosa riesci già a ottenere con quello che possiedi."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:AKG Acoustics headphones.jpg",
+      "credit": "Dorieo",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Cuffie AKG, fotografia illustrativa",
+      "filename": "spotify-qualita-audio-ascolto-cuffie-1.jpg"
+    },
+    {
+      "commons_title": "File:Studio Headphones.jpg",
+      "credit": "Melissa Ursula Dawn Goldsmith",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Cuffie da studio Ultrasone, fotografia illustrativa",
+      "filename": "spotify-qualita-audio-ascolto-cuffie-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Dove ascolti più spesso musica?",
+    "options": [
+      "In cuffia fuori casa",
+      "A casa",
+      "In auto",
+      "Con amici"
+    ]
+  }
+}

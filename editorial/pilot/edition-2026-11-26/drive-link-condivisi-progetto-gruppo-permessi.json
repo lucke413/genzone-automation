@@ -1,0 +1,88 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "drive-link-condivisi-progetto-gruppo-permessi",
+  "category_slug": "game-tech",
+  "title": "Google Drive, chi può vedere il tuo file? Il controllo da fare prima di mandare un link",
+  "excerpt": "Visualizzatore, commentatore o editor: scegliere l'accesso adatto evita di condividere più di quanto desideri.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Google Drive – accesso a file e cartelle",
+      "url": "https://support.google.com/drive/answer/7166529?hl=it"
+    },
+    {
+      "name": "Google Docs – condivisione file",
+      "url": "https://support.google.com/docs/answer/2494822?co=GENIE.Platform%3DDesktop&hl=it"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Hai preparato una presentazione per un lavoro di gruppo e la mandi in chat. Subito arrivano due messaggi opposti: una persona non riesce ad aprire il file, un'altra vorrebbe modificare una parte del documento. Il problema può dipendere dalle autorizzazioni impostate, non dal link stesso. Capire chi ha accesso è utile anche quando condividi una semplice raccolta di appunti."
+    },
+    {
+      "type": "h2",
+      "text": "Scegli il livello giusto"
+    },
+    {
+      "type": "paragraph",
+      "text": "La guida ufficiale di Google Drive distingue i ruoli di visualizzatore, commentatore ed editor. Il primo è pensato per consultare, il secondo permette di lasciare commenti nei contenuti compatibili, mentre l'editor ha possibilità di modifica. Non è necessario concedere a tutti il ruolo più ampio. Se una persona deve soltanto leggere, scegli un accesso coerente con quel compito."
+    },
+    {
+      "type": "paragraph",
+      "text": "Puoi anche gestire l'accesso generale tramite le impostazioni di condivisione. Un file accessibile a chiunque abbia il link può circolare oltre il gruppo originario. Per documenti contenenti dati personali, foto private o informazioni riservate, preferisci destinatari specifici e controlla le autorizzazioni delle cartelle in cui il file si trova."
+    },
+    {
+      "type": "h2",
+      "text": "Prima di inviare il collegamento"
+    },
+    {
+      "type": "paragraph",
+      "text": "Apri le impostazioni del file, verifica l'elenco delle persone autorizzate e assicurati che ognuna abbia il ruolo appropriato. Ricorda che le regole di un account scolastico o aziendale possono limitare la condivisione esterna. Non promettere accesso a qualcuno prima di avere controllato le eventuali restrizioni."
+    },
+    {
+      "type": "h2",
+      "text": "Il controllo dopo la consegna"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando il progetto è finito, chiediti se tutti devono continuare a poter modificare il documento. Se non serve più, aggiorna le autorizzazioni rispettando gli accordi del gruppo. Conserva una versione del lavoro quando è utile e non eliminare materiali di altri senza concordarlo. **Un link comodo non deve diventare un accesso permanente per distrazione.**"
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Uploading photos to google drive.jpg",
+      "credit": "JBequio",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Caricamento di immagini su Google Drive, fotografia illustrativa",
+      "filename": "drive-link-condivisi-progetto-gruppo-permessi-1.jpg"
+    },
+    {
+      "commons_title": "File:Laptop Keyboard 1.jpg",
+      "credit": "Example1134",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Tastiera di un computer portatile, fotografia illustrativa",
+      "filename": "drive-link-condivisi-progetto-gruppo-permessi-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Cosa condividi più spesso su Drive?",
+    "options": [
+      "Appunti",
+      "Progetti",
+      "Foto",
+      "Documenti"
+    ]
+  }
+}

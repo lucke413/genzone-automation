@@ -1,0 +1,88 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "liber-liber-classici-ebook-gratis-leggere",
+  "category_slug": "manga-libri",
+  "title": "Non sai cosa leggere? Scopri la biblioteca digitale dei classici gratuiti",
+  "excerpt": "Il progetto Manuzio di Liber Liber raccoglie testi accessibili gratuitamente: un'altra possibilità per scoprire libri fuori dalle classifiche social.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Liber Liber – progetto Manuzio e biblioteche digitali",
+      "url": "https://liberliber.it/servizi/link-utili/biblioteche-digitali/"
+    },
+    {
+      "name": "Liber Liber – criteri del progetto Manuzio",
+      "url": "https://liberliber.it/aiuta/progetti/manuzio/collaborare/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Quando una lista di libri desiderati diventa lunghissima, può essere piacevole cercare qualcosa di diverso senza acquistare subito un nuovo volume. Una possibilità è esplorare le biblioteche digitali. Liber Liber promuove il progetto Manuzio, dedicato alla costruzione di una raccolta di contenuti digitali accessibili gratuitamente. È un punto di partenza interessante soprattutto per chi vuole avvicinarsi ai classici."
+    },
+    {
+      "type": "h2",
+      "text": "Un progetto di lettura digitale"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il progetto raccoglie opere disponibili in formato digitale; secondo le indicazioni dell'associazione, i testi inseriti devono essere liberi dai diritti necessari oppure accompagnati dall'autorizzazione dei titolari. Questo non significa che qualunque libro recente circolante gratuitamente online sia stato distribuito legalmente. Controlla sempre la provenienza e le condizioni associate all'opera che desideri leggere."
+    },
+    {
+      "type": "paragraph",
+      "text": "Puoi esplorare il sito partendo da un autore che conosci già oppure da un titolo incontrato a scuola, in una citazione o durante un video. Non occorre avere un dispositivo dedicato alla lettura per iniziare a informarti: verifica il formato disponibile e scegli quello compatibile con gli strumenti che utilizzi."
+    },
+    {
+      "type": "h2",
+      "text": "Un esperimento per chi arriva da BookTok"
+    },
+    {
+      "type": "paragraph",
+      "text": "Scegli un racconto breve, un'opera di un autore di cui hai sentito parlare e un titolo che non avresti mai selezionato guardando soltanto la copertina. Leggi l'inizio e annota cosa ti incuriosisce. Il confronto può aiutarti a scoprire gusti che non coincidono con le tendenze del momento."
+    },
+    {
+      "type": "h2",
+      "text": "Non trasformare la lettura in una lista infinita"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se un testo non ti conquista, non devi finirlo per dimostrare qualcosa. Puoi riprenderlo in un altro momento oppure cercare un'opera diversa. Parlarne con gli amici, anche senza aver letto lo stesso libro, può essere un modo per condividere idee. **La biblioteca digitale non sostituisce ogni altra forma di lettura: aggiunge una scelta.** Cerca sempre le fonti legittime e rispetta le condizioni d'uso dei contenuti."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Ereader.jpg",
+      "credit": "117PXL",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Lettore elettronico per ebook, fotografia illustrativa",
+      "filename": "liber-liber-classici-ebook-gratis-leggere-1.jpg"
+    },
+    {
+      "commons_title": "File:Kindle 4th Generation.jpg",
+      "credit": "Hexafluoride",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Lettore Kindle di quarta generazione, fotografia illustrativa",
+      "filename": "liber-liber-classici-ebook-gratis-leggere-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Cosa preferisci leggere?",
+    "options": [
+      "Cartaceo",
+      "Ebook",
+      "Entrambi",
+      "Audiolibri"
+    ]
+  }
+}
