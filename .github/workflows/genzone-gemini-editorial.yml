@@ -1,8 +1,8 @@
 name: GENZONE — Redazione Gemini (collaudo privato)
 on:
   schedule:
-    # Rome 08:00 in CET or CEST; only the matching trigger performs research.
-    - cron: '0 6,7,8,10,11,13,14,16,17 * * *'
+    # Actual Rome clock and daily persisted session ledger handle delayed triggers.
+    - cron: '17 6,7,8,9,11,12,14,15,17,18,19 * * *'
   workflow_dispatch:
     inputs:
       limit:
@@ -16,7 +16,8 @@ on:
         default: daily
   push:
     paths:
-      - scripts/genzone_gemini_editorial.py
+      - scripts/genzone_editorial_clock.py
+      - scripts/genzone_editorial_guard.py
       - .github/workflows/genzone-gemini-editorial.yml
 permissions:
   contents: read
@@ -30,40 +31,21 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Guard Rome morning slot
+      - name: Recover due Rome session and reserve shared daily budget
         id: rome
-        run: |
-          hour=$(TZ=Europe/Rome date +%H)
-          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            case "$hour" in
-              08) echo 'run=true' >> "$GITHUB_OUTPUT"; echo 'budget=40' >> "$GITHUB_OUTPUT";;
-              09|12|15|18) echo 'run=true' >> "$GITHUB_OUTPUT"; echo 'budget=12' >> "$GITHUB_OUTPUT";;
-              *) echo 'run=false' >> "$GITHUB_OUTPUT";;
-            esac
-          else
-            echo 'run=true' >> "$GITHUB_OUTPUT"
-            echo 'budget=24' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Test offline
-        if: steps.rome.outputs.run == 'true'
-        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v
-      - name: Restore same-day draft checkpoint from previous scheduled execution
-        if: steps.rome.outputs.run == 'true' && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          day=$(TZ=Europe/Rome date +%F)
-          mkdir -p build/gemini-editorial
-          for run in $(gh run list --workflow genzone-gemini-editorial.yml --event schedule --status completed --limit 10 --json databaseId,createdAt --jq '.[].databaseId'); do
-            dir=$(mktemp -d)
-            if gh run download "$run" -n genzone-gemini-collaudo-privato -D "$dir" 2>/dev/null; then
-              report=$(find "$dir" -path '*/gemini-editorial/report.json' -print -quit)
-              if [ -n "$report" ] && [ "$(jq -r '.date' "$report")" = "$day" ]; then
-                cp "$(dirname "$report")/drafts.json" "$report" build/gemini-editorial/ 2>/dev/null || true
-                break
-              fi
-            fi
-          done
+        run: python3 scripts/genzone_editorial_guard.py
+      - uses: actions/upload-artifact@v4
+        if: steps.rome.outputs.run == 'true'
+        with:
+          name: genzone-budget-${{ steps.rome.outputs.day }}
+          path: build/reservation.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Test offline
+        if: steps.rome.outputs.run == 'true'
+        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v
       - name: Scouting RSS (solo metadati)
         if: steps.rome.outputs.run == 'true'
         run: python3 scripts/newsroom.py --research-mode --pool-limit 120 --per-category-limit 25 --output build/gemini-rss
@@ -71,15 +53,14 @@ jobs:
         if: steps.rome.outputs.run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          LIMIT: ${{ github.event_name == 'schedule' && '15' || inputs.limit || '3' }}
+          LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '15' }}
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
         run: python3 scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
       - uses: actions/upload-artifact@v4
         if: always() && steps.rome.outputs.run == 'true'
         with:
-          name: genzone-gemini-collaudo-privato
-          path: |
-            build/gemini-editorial/
-            build/gemini-rss/report.json
+          name: genzone-drafts-${{ steps.rome.outputs.day }}
+          path: build/gemini-editorial/
+          if-no-files-found: warn
           retention-days: 3

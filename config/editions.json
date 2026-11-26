@@ -122,7 +122,7 @@
         "gemini-3.6-flash",
         "gemini-3.8-flash"
       ],
-      "scheduled_scope": "Private drafts at 08:00 Europe/Rome only; never modifies approved queue or WordPress.",
+      "scheduled_scope": "Recover elapsed Rome sessions 08/09/12/15/18, through 21:59; daily reservations across workflow invocations, private drafts only",
       "recovery": {
         "rome_hours": [
           "08:00",
@@ -136,7 +136,7 @@
         "planned_scheduled_requests_max": 88,
         "flash_reserve_per_run_cap": 2,
         "rotation_rounds": 2,
-        "checkpoint": "same day private drafts only",
+        "checkpoint": "daily artifact ledger reserves full API session budget before generation; restore latest same-day private drafts",
         "billing": "never enable billing; no paid tools",
         "scope": "private drafts; no publication authorization"
       }
@@ -152,7 +152,8 @@
       "optional_social": "omit when not verified; never block solely for missing optional player",
       "freshness": "no outdated news passed off as fresh",
       "candidate_pool": "up to 60 eligible leads; local request budget retained",
-      "status": "implemented_pending_validation"
+      "status": "catchup_implemented_pending_live_validation",
+      "schedule_recovery": "Publish at most one per invocation after elapsed slot count; no less than 20 minutes apart, stop after 22:05 and at 15 daily"
     }
   },
   "media": {

@@ -43,6 +43,13 @@ def due_slot(at=None):
     return None
 
 
+def elapsed_slots(at):
+    at=at.astimezone(ROME)
+    minute=at.hour*60+at.minute
+    if minute>22*60+5:return 0
+    return sum(minute>=int(x[:2])*60+int(x[3:]) for x in SLOTS)
+
+
 def load_queue(tolerant=False):
     if not QUEUE.is_file():
         raise ValueError("Missing approved queue: " + str(QUEUE))
@@ -222,8 +229,8 @@ def run(mode, max_items=1, manifest=None):
         for item in queue:
             print("READY FOR READ-ONLY CHECK:", item["slug"])
         return 0
-    if mode == "due" and slot is None:
-        print("No due slot in Rome; GitHub UTC trigger skipped.")
+    if mode == "due" and not elapsed_slots(now):
+        print("No elapsed publication slot in Rome; outside release window.")
         return 0
     if not queue:
         print("No reviewed, new content in queue; never invent an article.")
@@ -238,8 +245,8 @@ def run(mode, max_items=1, manifest=None):
         raise ValueError("GENZONE_BRIDGE_SECRET missing: live publication blocked")
     times = today_times(now)
     count = len(times)
-    if mode == "due" and slot_occupied(times, now, slot):
-        print("Rome slot already contains a published article:", slot, flush=True)
+    if mode == "due" and (count>=elapsed_slots(now) or any(0<=(now-t).total_seconds()<20*60 for t in times)):
+        print("Publication pace up to date or last article less than 20 minutes ago.",flush=True)
         return 0
     remaining = max(0, MAX_DAILY - count)
     print("Public WP posts dated today:", count, "remaining:", remaining)
@@ -276,11 +283,8 @@ def run(mode, max_items=1, manifest=None):
         if current.date() != now.date():
             print("Rome day changed; stop safely.")
             break
-        if mode == "due" and due_slot(current) != slot:
-            print("Rome slot expired before publication; stop safely.")
-            break
         fresh_times = today_times(current)
-        if len(fresh_times) >= MAX_DAILY or (mode == "due" and slot_occupied(fresh_times,current,slot)):
+        if len(fresh_times) >= MAX_DAILY or (mode == "due" and (len(fresh_times)>=elapsed_slots(current) or any(0<=(current-t).total_seconds()<20*60 for t in fresh_times))):
             print("Daily limit or slot already occupied; stop safely.")
             break
         # Validate again within the publisher and verify real Commons licenses before writing.

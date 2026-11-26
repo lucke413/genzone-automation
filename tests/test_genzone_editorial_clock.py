@@ -1,0 +1,23 @@
+import sys,unittest
+from datetime import datetime
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from genzone_editorial_clock import budget_for,ROME
+from genzone_daily_scheduler import elapsed_slots
+class TestCatchup(unittest.TestCase):
+    def at(self,h,m=0):return datetime(2026,11,26,h,m,tzinfo=ROME)
+    def test_late_morning(self):
+        self.assertEqual(budget_for(self.at(10,42),[]),(8,40))
+        self.assertEqual(budget_for(self.at(10,42),[{"session":8,"budget":40}]),(9,12))
+    def test_no_repeat(self):
+        self.assertEqual(budget_for(self.at(8,45),[{"session":8,"budget":40}]),(None,0))
+    def test_full_day_cap(self):
+        self.assertEqual(budget_for(self.at(20),[{"session":h,"budget":b} for h,b in ((8,40),(9,12),(12,12),(15,12),(18,12))]),(None,0))
+    def test_night(self):
+        self.assertEqual(budget_for(self.at(2),[]),(None,0))
+    def test_elapsed_slots(self):
+        self.assertEqual(elapsed_slots(self.at(9,29)),0)
+        self.assertEqual(elapsed_slots(self.at(9,59)),1)
+        self.assertEqual(elapsed_slots(self.at(12,40)),5)
+        self.assertEqual(elapsed_slots(self.at(21,55)),15)
+        self.assertEqual(elapsed_slots(self.at(22,6)),0)
