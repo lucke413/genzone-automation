@@ -1,11 +1,6 @@
 {
   "edition_date": "2026-11-26",
-  "articles": [
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/x-factor-2026-semifinale-26-novembre-sayf-quattro-finalisti.json",
-      "priority": 1
-    }
-  ],
-  "reason": "Signed scheduling endpoint returned HTTP 500 gzbr_schedule_failed. A draft may remain; never automatically recreate the same slug.",
+  "articles": [],
+  "reason": "Withdrawn by site owner on 2026-11-26; do not recover or republish this exact dossier.",
   "run_id": 45790509270
 }

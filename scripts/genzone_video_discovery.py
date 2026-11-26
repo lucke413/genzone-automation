@@ -49,10 +49,18 @@ def metadata(video):
     d=json.loads(raw)
     if d.get("type")!="video" or not d.get("title") or not d.get("author_name"):raise ValueError("Invalid video metadata")
     return d
+ITALIAN_CHANNELS={"@netflixitalia","@playstationitalia","@nintendoitalia"}
+def italian_priority(title,account):
+    t=title.casefold()
+    if account.casefold() in ITALIAN_CHANNELS:return 2
+    if re.search(r"\\b(?:italiano|italiana|italian|sottotitoli|in italiano|doppiato)\\b",t):return 1
+    return 0
 def discover(doc):
     if doc.get("social_embeds"):return doc["social_embeds"]
     article=words(doc["title"]+" "+doc.get("excerpt","")+" "+" ".join(s["text"] for s in doc["sections"]))
     title_words=words(doc["title"])
+    candidates=[]
+    inspected=set()
     for source in doc.get("sources",[])[:3]:
         url=source.get("url","");h=host(url)
         if h not in OFFICIAL:continue
@@ -60,7 +68,9 @@ def discover(doc):
         except Exception:continue
         for raw in page["links"][:100]:
             vid=youtube_id(raw)
-            if not vid:continue
+            if not vid or vid in inspected:continue
+            inspected.add(vid)
+            if len(inspected)>8:break
             video="https://www.youtube.com/watch?v="+vid
             try:m=metadata(video)
             except Exception:continue
@@ -70,7 +80,7 @@ def discover(doc):
             # The author identity is reported by YouTube, not guessed.
             author=urlsplit(m.get("author_url","")).path.strip("/")
             if author.casefold() not in CHANNELS.get(h,set()):continue
-            return [{"provider":"youtube","url":video,"title":m["title"][:150],
+            candidates.append((italian_priority(m["title"],author),{"provider":"youtube","url":video,"title":m["title"][:150],
                 "account":author,"evidence_url":page["url"],
-                "official_account_verified":True,"story_match_verified":True,"public_post_verified":True}]
-    return []
+                "official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
+    return [max(candidates,key=lambda x:x[0])[1]] if candidates else []

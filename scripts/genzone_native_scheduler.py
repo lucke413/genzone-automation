@@ -16,18 +16,7 @@ def run():
     if released.get("ok") is not True:raise RuntimeError("Overdue release check failed")
     print("DUE WORDPRESS POSTS RELEASED:",released.get("published_ids",[]),flush=True)
     now=datetime.now(ROME);day=now.date().isoformat()
-    if day=="2026-11-26":
-        held=ROOT/"editorial/approved/held-2026-11-26.json"
-        if held.is_file():
-            for row in json.loads(held.read_text())["articles"]:
-                doc=json.loads((ROOT/row["manifest"]).read_text())
-                if already_online(doc["slug"]):continue
-                try:
-                    result=request("recover-xfactor",doc,secret)
-                    if result.get("ok") is not True or result.get("status")!="publish" or not already_online(doc["slug"]):raise RuntimeError("X Factor recovery not confirmed")
-                    print("X FACTOR RECOVERED:",result["id"],result["url"],flush=True)
-                except RuntimeError as exc:
-                    print("X FACTOR HELD; other independent dossiers can proceed:",str(exc)[:200],flush=True)
+    # X Factor dossier withdrawn by site owner; never retry this draft.
     inv=request("schedule-inventory",{},secret)
     if inv.get("ok") is not True:raise RuntimeError("Schedule inventory not verified")
     all_today=inv["rows"];today=[x for x in all_today if x.get("kind")!="breaking"];pending=inv["pending"]

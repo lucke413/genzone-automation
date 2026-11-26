@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.0
+ * Version: 18.10.1
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -68,6 +68,17 @@ function gz18_social_widget() {
       gz18_social_links(false).'</section>';
 }
 add_shortcode('gz18_follow_widget','gz18_social_widget');
+/** One central profile configuration, usable in any theme or widget area. */
+function gz1811_social_compact_shortcode(){return gz18_social_links(true);}
+add_shortcode('gz18_social_links','gz1811_social_compact_shortcode');
+function gz1811_photo_social_template(){
+    if(!is_singular('post') || is_admin() || is_feed())return;
+    $id=get_queried_object_id();
+    if(!$id)return;
+    echo '<template id="gz1811-photo-social-template">'.gz18_share_html($id).'</template>';
+}
+add_action('wp_footer','gz1811_photo_social_template',81);
+
 function gz18_sidebar_social($index) {
     static $placed=false;
     if ($placed || !is_singular('post') || is_admin() ||
@@ -301,7 +312,7 @@ add_filter('render_block_data','gz18_home_latest_block',30);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.0');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.1');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
 /* Keep the original card dimensions: display the FULL original image without distortion. */
 .gzav-story-photo,.gz10-recent-media,.gzpop-story a:has(img){background:#251238}
@@ -412,6 +423,10 @@ function gz18_assets() {
 .gz18-share strong{flex-basis:100%}
 .gz18-share a,.gz18-share button{display:inline-flex;padding:8px 12px;border:1px solid #a055d0;border-radius:99px;background:#271039;color:#fff!important;font-size:.79rem;font-weight:750;text-decoration:none!important;cursor:pointer}
 .gz18-copy-status{font-size:.75rem}
+.gz1811-photo-social{justify-content:center;max-width:100%;border:0;margin:12px auto 18px;padding:8px 12px;box-sizing:border-box}
+.gz1811-photo-social strong{flex-basis:auto;color:#241039;font-size:.85rem}
+.gz1811-photo-social a,.gz1811-photo-social button{min-height:42px;align-items:center;font-size:.85rem}
+@media(max-width:620px){.gz1811-photo-social strong{flex-basis:100%;text-align:center}}
 .gz18-look-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .gz18-look-link{display:flex;flex-direction:column;justify-content:center;padding:15px 11px;min-height:95px;background:#ffffff12;border:1px solid #d8ff6770;border-radius:13px;color:#fff!important;text-decoration:none!important}
 .gz18-look-link strong{color:#d9ff67;font-size:1.07rem}.gz18-look-link small{color:#eee4fa;font-size:.73rem;margin-top:5px}
@@ -468,7 +483,7 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
 @media(prefers-reduced-motion:reduce){.gz18-social-link{transition:none}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.0',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.1',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -478,6 +493,22 @@ function moduleBox(el) {
   return el.closest('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.pz-sidebar-panel,.card') || null;
 }
 function init(){
+ // Replace the theme's incomplete share strip near the article hero, not the photo.
+ if(document.body.classList.contains('single-post')){
+   var template=document.getElementById('gz1811-photo-social-template');
+   var hero=document.querySelector('.pz-article-hero,.single-post .post-thumbnail,.single-post .featured-image');
+   var nativeShare=Array.from(document.querySelectorAll('nav,div')).find(function(el){
+     if(el.closest('#wpadminbar,footer,.gz18-post-extras,.pz-article-aside') || el.children.length>8)return false;
+     return Array.from(el.children).some(function(c){return normalized(c.textContent)==='condividi la storia';}) &&
+       !!el.querySelector('a[href*="whatsapp"],a[href*="t.me/share"]');
+   });
+   if(template && !document.querySelector('.gz1811-photo-social')){
+     var nav=template.content.firstElementChild.cloneNode(true);
+     nav.classList.add('gz1811-photo-social');
+     if(nativeShare)nativeShare.replaceWith(nav);
+     else if(hero)hero.before(nav);
+   }
+ }
  document.querySelectorAll('.gz18-copy-link').forEach(function(button){
    button.addEventListener('click',async function(){
      var msg=button.parentElement.querySelector('.gz18-copy-status');
@@ -603,7 +634,7 @@ add_action('wp_enqueue_scripts','gz18_assets',95);
 /** Admin configuration of real profiles; don't make up URLs or counts. */
 function gz18_social_admin() {
     if (!current_user_can('manage_options')) return;
-    echo '<div class="wrap"><h1>GENZONE — Profili social</h1><p>Inserisci qui i cinque link ufficiali: verranno usati nella fascia Seguici e nei widget. Le icone senza URL restano visibili come anteprime non cliccabili. Non serve modificare il tema.</p>';
+    echo '<div class="wrap"><h1>GENZONE — Profili social</h1><p>Inserisci qui una sola volta i cinque link ufficiali: verranno usati nella fascia Seguici e in tutti i widget GENZONE. Per sostituire un widget social del tema o di AlterVista usa il blocco Shortcode [gz18_social_links] oppure [gz18_follow_widget]. Le icone senza URL restano visibili come anteprime non cliccabili. Non serve modificare il tema.</p>';
     echo '<form method="post" action="options.php">';settings_fields('gz18_social');
     foreach (gz18_social_platforms() as $slug=>$meta) {
         $value=get_option($meta['option'],'');

@@ -155,3 +155,16 @@ function gz189_backfill() {
     if ($ok) update_option('gz189_backfill_done','yes',false);
 }
 add_action('admin_init','gz189_backfill',70);
+
+/** Owner-requested withdrawal of exactly one signed draft, reversible trash only. */
+function gz1811_withdraw_xfactor() {
+    if (!gz189_live() || !current_user_can('manage_options')) return;
+    $slug='x-factor-2026-semifinale-26-novembre-sayf-quattro-finalisti';
+    $posts=get_posts(array('name'=>$slug,'post_type'=>'post','post_status'=>'draft','posts_per_page'=>2,'suppress_filters'=>true));
+    if(count($posts)!==1)return;
+    $post=$posts[0];
+    if($post->post_name!==$slug || $post->post_status!=='draft' ||
+       get_post_meta($post->ID,'_gzbr_signed_dossier',true)!=='1')return;
+    wp_trash_post($post->ID);
+}
+add_action('admin_init','gz1811_withdraw_xfactor',72);
