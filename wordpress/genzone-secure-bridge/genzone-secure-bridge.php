@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE Secure Bridge
  * Description: Collegamento firmato GitHub, fotografie con licenza e post/Reel Instagram o TikTok integrati nel magazine.
- * Version: 1.5.1
+ * Version: 1.5.2
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */
@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
@@ -162,7 +162,7 @@ function gzbr_create_draft(WP_REST_Request $request) {
         'post_type'=>'post','post_status'=>'draft','post_author'=>$author,
         'post_name'=>$slug,'post_title'=>sanitize_text_field($title),
         'post_excerpt'=>sanitize_textarea_field($excerpt),
-        'post_content'=>wp_kses_post($html),'comment_status'=>'closed',
+        'post_content'=>wp_slash(wp_kses_post($html)),'comment_status'=>'closed',
     ), true);
     if (is_wp_error($post_id)) {
         return new WP_Error('gzbr_insert','WordPress non ha creato la bozza.',array('status'=>500));

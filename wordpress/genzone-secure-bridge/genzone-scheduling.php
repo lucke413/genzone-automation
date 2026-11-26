@@ -111,8 +111,27 @@ function gzbr_recover_xfactor(WP_REST_Request $request) {
     $actual=preg_replace('~<figure\b[^>]*class="[^"]*genzone-licensed-photo[^"]*"[^>]*>.*?</figure>~s','',$post->post_content,1);
     $actual=preg_replace('~<details\b[^>]*class="gzbr-photo-credits"[^>]*>.*?</details>~s','',$actual,1);
     $plain=static function($value){return trim(preg_replace('/\s+/u',' ',html_entity_decode(wp_strip_all_tags($value),ENT_QUOTES,'UTF-8')));};
-    if($plain($actual)!==$plain($expected)||gzbr_poll_validate($d['poll']??null)!==json_decode(get_post_meta($id,'_gzbr_poll',true),true))
-        return new WP_Error('gzbr_recover_text','Testo o sondaggio non corrispondente.',array('status'=>409));
+    // Reconcile only this uniquely identified signed draft, using the approved dossier.
+    // Never change a published post, duplicate it, or replace a different poll.
+    $poll=gzbr_poll_validate($d['poll']??null);
+    $stored=json_decode(get_post_meta($id,'_gzbr_poll',true),true);
+    if(!$poll || $poll!==$stored)
+        return new WP_Error('gzbr_recover_poll','Sondaggio non corrispondente.',array('status'=>409));
+    if($plain($actual)!==$plain($expected)){
+        foreach(array('facts_checked','primary_sources_verified','original_text_approved','media_rights_approved','title_checked','editor_approved') as $flag)
+            if(($d['review'][$flag]??false)!==true)return new WP_Error('gzbr_recover_review','Verifica mancante.',array('status'=>409));
+        if(!preg_match('~<figure\\b[^>]*class="[^"]*genzone-licensed-photo[^"]*"[^>]*>.*?</figure>~s',$post->post_content,$figure) ||
+           !preg_match('~<details\\b[^>]*class="gzbr-photo-credits"[^>]*>.*?</details>~s',$post->post_content,$credits))
+            return new WP_Error('gzbr_recover_markup','Markup originale non verificato.',array('status'=>409));
+        $first=strpos($expected,'</p>');$second=$first===false?false:strpos($expected,'</p>',$first+4);
+        if($second===false)return new WP_Error('gzbr_recover_blocks','Paragrafi mancanti.',array('status'=>409));
+        $new=substr_replace($expected,$figure[0],$second+4,0).$credits[0];
+        $saved=wp_update_post(array('ID'=>$id,'post_content'=>wp_slash(wp_kses_post($new))),true);
+        if(is_wp_error($saved)||get_post_status($id)!=='draft')return new WP_Error('gzbr_recover_save','Ripristino non confermato.',array('status'=>500));
+        $stored_content=get_post($id)->post_content;
+        $stored_content=str_replace(array($figure[0],$credits[0]),'', $stored_content);
+        if($plain($stored_content)!==$plain($expected))return new WP_Error('gzbr_recover_text','Testo ripristinato non verificato; bozza conservata.',array('status'=>409));
+    }
     $cat=get_category_by_slug('reality-talent');
     if(!$cat||!has_category((int)$cat->term_id,$id))return new WP_Error('gzbr_recover_category','Categoria non corrispondente.',array('status'=>409));
     if(count(gzbr_today_scheduling_posts())>=15)return new WP_Error('gzbr_daily_limit','Limite quotidiano raggiunto.',array('status'=>409));

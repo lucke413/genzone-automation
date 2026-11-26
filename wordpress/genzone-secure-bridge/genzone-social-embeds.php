@@ -11,9 +11,12 @@ function gzbr_social_parse($provider, $url) {
     $parsed = wp_parse_url($url);
     if (!is_array($parsed) || ($parsed['scheme'] ?? '') !== 'https' ||
         isset($parsed['user']) || isset($parsed['pass']) || isset($parsed['port']) ||
-        !empty($parsed['query']) || !empty($parsed['fragment'])) return false;
+        ($provider!=='youtube' && !empty($parsed['query'])) || !empty($parsed['fragment'])) return false;
     $path = $parsed['path'] ?? '';
     $host = strtolower((string)($parsed['host'] ?? ''));
+    if ($provider === 'youtube' && $host==='www.youtube.com' && $path==='/watch' &&
+        preg_match('/^v=([A-Za-z0-9_-]{11})$/D',(string)($parsed['query']??''),$m))
+        return array('provider'=>'youtube','url'=>'https://www.youtube.com/watch?v='.$m[1],'kind'=>'video','id'=>$m[1]);
     if ($provider === 'instagram' && in_array($host, array('www.instagram.com','instagram.com'), true)) {
         if (!preg_match('~^/(p|reel|tv)/([A-Za-z0-9_-]{6,30})/?$~D', $path, $m)) return false;
         return array('provider'=>'instagram',
@@ -37,7 +40,7 @@ function gzbr_social_shortcode($atts=array()) {
     $provider=$item['provider'];
     $title=trim(sanitize_text_field($a['title']));
     if ($title==='') $title=($provider==='instagram'?'Post Instagram ufficiale':'Video TikTok ufficiale');
-    $host=$provider==='instagram'?'Instagram':'TikTok';
+    $host=$provider==='youtube'?'YouTube':($provider==='instagram'?'Instagram':'TikTok');
     return '<section class="gzbr-social-player" data-gz-provider="'.esc_attr($provider).
        '" data-gz-url="'.esc_attr($item['url']).'" data-gz-kind="'.esc_attr($item['kind']).'" data-gz-id="'.esc_attr($item['id']).
        '" aria-label="'.esc_attr($title).'">'.
@@ -93,7 +96,14 @@ function renderPost(box){
   var stage=box.querySelector('.gzbr-social-stage');
   if(!stage)return;
   box.dataset.gzLoaded='1';
-  if(provider==='tiktok' && /^[0-9]{14,25}$/.test(id)){
+  if(provider==='youtube' && /^[A-Za-z0-9_-]{11}$/.test(id)){
+    var frame=document.createElement('iframe');
+    frame.src='https://www.youtube-nocookie.com/embed/'+id;
+    frame.title=box.getAttribute('aria-label')||'Video YouTube';
+    frame.allow='encrypted-media; picture-in-picture; fullscreen';
+    frame.setAttribute('allowfullscreen','');frame.loading='lazy';
+    frame.style.aspectRatio='16/9';frame.style.height='auto';stage.appendChild(frame);
+  }else if(provider==='tiktok' && /^[0-9]{14,25}$/.test(id)){
     var iframe=document.createElement('iframe');
     iframe.src='https://www.tiktok.com/player/v1/'+id+'?autoplay=0&controls=1&description=0&music_info=0';
     iframe.title=box.getAttribute('aria-label')||'Video TikTok';
@@ -278,7 +288,7 @@ function gzbr_repair_social(WP_REST_Request $request) {
     }
     $id=$data['post_id'];
     $post=get_post($id);
-    if (!$post || $post->post_type!=='post' || $post->post_status!=='publish' ||
+    if (!$post || $post->post_type!=='post' || !in_array($post->post_status,array('publish','future'),true) ||
         $post->post_name!==$data['slug'] ||
         get_post_meta($id,'_gzbr_editorial_release',true)!=='approved-hmac') {
         return new WP_Error('gzbr_repair_not_managed','Post non pubblicato dal Bridge GENZONE.',array('status'=>403));
@@ -287,7 +297,14 @@ function gzbr_repair_social(WP_REST_Request $request) {
     if (!is_array($embeds) || count($embeds)<1) {
         return new WP_Error('gzbr_repair_unverified','Account, post o fonti non verificati.',array('status'=>400));
     }
-    update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
+    $existing=json_decode((string)get_post_meta($id,'_gzbr_social_canonical',true),true);
+    $merged=array();
+    foreach(array_merge(is_array($existing)?$existing:array(),$embeds) as $item){
+        if(!is_array($item)||!gzbr_social_parse($item['provider']??null,$item['url']??null))continue;
+        $merged[$item['url']]=$item;
+    }
+    if(count($merged)>3)return new WP_Error('gzbr_repair_limit','Troppi player.',array('status'=>409));
+    update_post_meta($id,'_gzbr_social_canonical',wp_json_encode(array_values($merged)));
     return rest_ensure_response(array('ok'=>true,'post_id'=>$id,'social_count'=>count($embeds),'status'=>'ready'));
 }
 add_action('rest_api_init',static function(){
