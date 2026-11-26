@@ -13,6 +13,22 @@
     {
       "manifest": "editorial/pilot/booktok-trovare-libri-biblioteca-catalogo-sbn.json",
       "priority": 92
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-11-26/x-factor-2026-semifinale-26-novembre-sayf-quattro-finalisti.json",
+      "priority": 1
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-11-26/google-maps-offline-weekend-scaricare-mappa-prima-di-partire.json",
+      "priority": 55
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-11-26/google-foto-album-ricordi-organizzare-fotografie.json",
+      "priority": 60
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-11-26/moda-leggere-etichette-lavaggio-capi-preferiti.json",
+      "priority": 45
     }
   ],
   "edition_date": "2026-11-26"

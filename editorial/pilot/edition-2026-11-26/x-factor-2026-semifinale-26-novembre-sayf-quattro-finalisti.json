@@ -1,0 +1,88 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "x-factor-2026-semifinale-26-novembre-sayf-quattro-finalisti",
+  "category_slug": "reality-talent",
+  "title": "X Factor 2026, stasera la semifinale: Sayf ospite e solo quattro posti per la finale",
+  "excerpt": "Sei artisti per quattro posti: cosa sappiamo della puntata del 26 novembre e perché le cover possono cambiare la percezione dei concorrenti.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Sky TG24 – anticipazioni della semifinale",
+      "url": "https://tg24.sky.it/spettacolo/tv-show/2026/11/26/x-factor-semifinale-2026"
+    },
+    {
+      "name": "X Factor – sito ufficiale Sky",
+      "url": "https://xfactor.sky.it/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Stasera, giovedì 26 novembre, X Factor entra nell'ultima curva prima della finale. Il talent di Sky arriva alla semifinale con sei artisti ancora in corsa e appena quattro posti disponibili per l'appuntamento conclusivo. Il programma ufficiale ha inoltre annunciato Sayf come ospite della serata. **È la puntata in cui ogni scelta musicale può pesare parecchio**, anche per chi finora sembrava avere un percorso molto solido."
+    },
+    {
+      "type": "h2",
+      "text": "Due manche, una sfida di interpretazione"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le anticipazioni diffuse da Sky TG24 indicano che il live si svolgerà in due manche. Dopo la presentazione degli inediti della settimana precedente, i concorrenti devono nuovamente dimostrare di saper costruire un'esibizione riconoscibile. È interessante guardare non soltanto chi arriva alla nota più difficile, ma anche il modo in cui ciascuno riesce a far proprio un brano. A volte una scelta apparentemente semplice lascia più il segno di un'esecuzione molto spettacolare."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per chi ha perso il quinto live, il sito ufficiale di X Factor raccoglie i video delle esibizioni e le clip delle prove. È un modo utile per ripercorrere le performance senza affidarsi esclusivamente ai montaggi dei fan o alle classifiche che circolano sui social."
+    },
+    {
+      "type": "h2",
+      "text": "Sayf arriva sul palco della semifinale"
+    },
+    {
+      "type": "paragraph",
+      "text": "L'ospite annunciato da Sky è Sayf. La sua presenza aggiunge un momento dedicato alla musica fuori dalla gara, mentre i concorrenti si giocano l'accesso alla serata decisiva. Non anticipiamo eventuali brani dell'ospite non confermati nella comunicazione ufficiale: anche questo fa parte della sorpresa del live."
+    },
+    {
+      "type": "h2",
+      "text": "Quando arriva la finale?"
+    },
+    {
+      "type": "paragraph",
+      "text": "La finale è prevista per giovedì 3 dicembre all'Unipol Forum di Assago. La semifinale è trasmessa su Sky e NOW. Per guardarla con gli amici, provate un piccolo gioco: scegliete prima della puntata tre criteri diversi, interpretazione, originalità e capacità di coinvolgere, e confrontate le vostre impressioni alla fine. Non serve trasformare il tifo in una guerra tra fandom. ==Il bello di una semifinale è poter cambiare idea ascoltando la musica.=="
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Studio di X Factor 2020.jpg",
+      "credit": "Tbbbt",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Studio di X Factor nell'edizione 2020, fotografia di repertorio",
+      "filename": "xfactor-semifinale-studio-repertorio.jpg"
+    },
+    {
+      "commons_title": "File:Gooseneck microphone on podium with stage bokeh lights 01.jpg",
+      "credit": "A S M Jobaer",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Microfono con luci sfocate sullo sfondo, immagine illustrativa, non il palco della semifinale",
+      "filename": "xfactor-semifinale-microfono-luci.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Cosa conta di più per te in semifinale?",
+    "options": [
+      "La voce",
+      "L'originalità",
+      "La presenza sul palco",
+      "La scelta dei brani"
+    ]
+  }
+}

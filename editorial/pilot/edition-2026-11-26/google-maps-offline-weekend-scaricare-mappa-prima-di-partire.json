@@ -1,0 +1,92 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "google-maps-offline-weekend-scaricare-mappa-prima-di-partire",
+  "category_slug": "lifestyle",
+  "title": "Weekend fuori porta? Il trucco delle mappe offline da preparare prima di partire",
+  "excerpt": "Come scaricare una zona su Google Maps e quali funzioni non sono disponibili quando manca Internet.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Google Maps – guida ufficiale alle mappe offline Android",
+      "url": "https://support.google.com/maps/answer/6291838?hl=it"
+    },
+    {
+      "name": "Google Maps – guida per iPhone e iPad",
+      "url": "https://support.google.com/maps/answer/6291838?co=GENIE.Platform%3DiOS&hl=it"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Un weekend con gli amici, una gita o un viaggio in un posto nuovo: il telefono può diventare il compagno di viaggio più comodo, finché non arriva quel tratto di strada in cui sparisce il segnale. Preparare le informazioni essenziali prima della partenza è un'abitudine utile anche quando il piano sembra semplicissimo. Google Maps offre una funzione per conservare sul dispositivo una porzione di mappa da consultare senza collegamento a Internet."
+    },
+    {
+      "type": "h2",
+      "text": "Scegli l'area, non soltanto il punto di arrivo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nell'app, con Internet disponibile, apri le impostazioni delle mappe offline dal menu del tuo account e seleziona la zona che vuoi conservare. Regola il riquadro in modo che includa le strade che prevedi di percorrere, poi avvia il download. Non tutte le aree geografiche possono essere scaricate. Prima di uscire controlla che il salvataggio sia terminato e che la mappa sia effettivamente presente."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per una gita in gruppo, pensa anche alla strada di ritorno e alle eventuali soste già decise. Puoi organizzare il viaggio insieme agli amici, dividere i compiti e tenere un promemoria degli indirizzi utili in una nota che rimanga consultabile sul dispositivo."
+    },
+    {
+      "type": "h2",
+      "text": "Cosa cambia senza connessione?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le istruzioni di Google precisano che la navigazione in auto può funzionare offline se il percorso rientra completamente nell'area salvata. Senza Internet non sono disponibili le indicazioni per i mezzi pubblici, per la bici o per i percorsi a piedi. Anche le informazioni in tempo reale sul traffico e i percorsi alternativi non sono accessibili."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per questo non partire contando soltanto su una mappa scaricata, soprattutto per un'escursione. Informati sulle condizioni e sui percorsi con fonti appropriate, porta i riferimenti necessari e mantieni una soluzione alternativa."
+    },
+    {
+      "type": "h2",
+      "text": "Il piccolo controllo della sera prima"
+    },
+    {
+      "type": "paragraph",
+      "text": "Verifica gli aggiornamenti delle aree offline e lo spazio disponibile sul telefono. Poi prepara una nota con i punti principali, gli orari e il luogo dell'appuntamento. **Una buona organizzazione lascia più spazio all'improvvisazione quando sei già in viaggio.** Se sei alla guida, lascia la gestione del telefono a un passeggero oppure fermati in sicurezza."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Smartphone with navigation map app.jpg",
+      "credit": "Santeri Viinamäki",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Smartphone con applicazione di navigazione, fotografia illustrativa",
+      "filename": "mappe-offline-smartphone-navigazione.jpg"
+    },
+    {
+      "commons_title": "File:Compass and map.jpg",
+      "credit": "Smorteza",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Bussola appoggiata su una cartina, fotografia illustrativa",
+      "filename": "mappe-offline-cartina-bussola.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Come ti orienti quando sei in viaggio?",
+    "options": [
+      "Google Maps",
+      "Altra app di navigazione",
+      "Cartina e appunti",
+      "Mi affido agli amici"
+    ]
+  }
+}

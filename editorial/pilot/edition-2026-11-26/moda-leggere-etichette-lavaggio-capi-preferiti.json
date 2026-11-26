@@ -1,0 +1,92 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "moda-leggere-etichette-lavaggio-capi-preferiti",
+  "category_slug": "moda",
+  "title": "Il maglione preferito si è rovinato? Impara a leggere le etichette prima di lavarlo",
+  "excerpt": "Piccola guida ai simboli di cura dei vestiti: lavaggio, asciugatura e stiratura per non rovinare i capi che ami.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "GINETEX – guida ai simboli di manutenzione tessile",
+      "url": "https://www.ginetex.net/gb/labelling/care-symbols.asp"
+    },
+    {
+      "name": "GINETEX – etichettatura dei prodotti tessili",
+      "url": "https://www.ginetex.net/gb/labelling/care-labelling/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Hai trovato il maglione perfetto, oppure una giacca vintage che finalmente completa i tuoi outfit. Poi arriva il primo lavaggio e scopri che quel piccolo pezzo di tessuto cucito all'interno non era affatto inutile. Le indicazioni di manutenzione servono a capire quali trattamenti può sopportare il capo. Imparare a leggerle è un modo concreto per prenderti cura del guardaroba che possiedi già."
+    },
+    {
+      "type": "h2",
+      "text": "La vaschetta, il triangolo e il quadrato"
+    },
+    {
+      "type": "paragraph",
+      "text": "GINETEX, l'organizzazione internazionale per l'etichettatura della cura tessile, spiega che i simboli rappresentano diverse famiglie di trattamento. La vaschetta riguarda il lavaggio, il triangolo il candeggio e il quadrato l'asciugatura. Il ferro indica la stiratura e il cerchio il trattamento professionale. Una croce sopra un simbolo indica che quel trattamento non è ammesso."
+    },
+    {
+      "type": "paragraph",
+      "text": "Il numero nella vaschetta è un'indicazione della temperatura massima del lavaggio previsto, non una temperatura da usare obbligatoriamente. Altri segni specificano quanto deve essere delicato il trattamento. Prima di mescolare capi diversi, confronta le loro etichette e considera anche il colore e il tessuto."
+    },
+    {
+      "type": "h2",
+      "text": "Il momento delicato arriva dopo la lavatrice"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un quadrato che contiene un cerchio riguarda l'asciugatura in tamburo; altri simboli possono indicare l'asciugatura naturale. Non tutti i maglioni, le magliette o i pantaloni sopportano lo stesso trattamento. In caso di dubbio, cerca il simbolo nella guida ufficiale, anziché seguire un trucco generico trovato in un video."
+    },
+    {
+      "type": "h2",
+      "text": "Prima del prossimo shopping"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando provi un capo, fai anche un piccolo controllo dell'etichetta. Se richiede una manutenzione impegnativa, chiediti se si adatta davvero alle tue abitudini. Un vestito che rimane nell'armadio perché non sai come lavarlo non diventa automaticamente un buon acquisto soltanto perché era in promozione."
+    },
+    {
+      "type": "paragraph",
+      "text": "Puoi fotografare l'etichetta dei tuoi capi più delicati per ritrovarla quando ne hai bisogno, senza tagliarla prima di aver annotato le informazioni. **Il tuo stile non dipende dal numero di vestiti che compri.** Anche imparare a conservare quelli che ti rappresentano può essere parte della tua moda."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Laundry symbol for multiple countries.jpg",
+      "credit": "Roland Russwurm",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Etichetta tessile con simboli di manutenzione, fotografia illustrativa",
+      "filename": "moda-etichette-simboli-lavaggio.jpg"
+    },
+    {
+      "commons_title": "File:Klestørk 3.jpg",
+      "credit": "Kristian Vaksdal",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Vestiti stesi ad asciugare in un ambiente interno, fotografia illustrativa",
+      "filename": "moda-etichette-asciugatura-capi.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Leggi sempre le etichette prima di lavare un capo?",
+    "options": [
+      "Sempre",
+      "Solo per i capi delicati",
+      "Quasi mai",
+      "Da oggi ci proverò"
+    ]
+  }
+}

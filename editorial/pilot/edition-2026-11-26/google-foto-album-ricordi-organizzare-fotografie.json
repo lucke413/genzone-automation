@@ -1,0 +1,92 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "google-foto-album-ricordi-organizzare-fotografie",
+  "category_slug": "game-tech",
+  "title": "Google Foto, basta cercare per ore: crea un album per ogni ricordo",
+  "excerpt": "Organizza i ricordi di una festa o di un viaggio con gli album, senza confonderli con la cancellazione definitiva delle fotografie.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "sources": [
+    {
+      "name": "Google Foto – creare e modificare album fotografici",
+      "url": "https://support.google.com/photos/answer/6128849?hl=it"
+    },
+    {
+      "name": "Google Foto – condivisione di foto e video",
+      "url": "https://support.google.com/photos/answer/6131416?co=GENIE.Platform%3DAndroid&hl=it"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Scatti una foto, poi un'altra, poi altri dieci tentativi per trovare quello giusto. Alla fine di una giornata importante la galleria è piena, ma ritrovare il momento che cercavi può diventare una piccola impresa. Gli album digitali servono proprio a dare un filo ai ricordi. E non devono essere per forza perfetti o identici ai caroselli che trovi sui social."
+    },
+    {
+      "type": "h2",
+      "text": "Un album per la storia, non per ogni singolo scatto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Google Foto consente di creare album e aggiungere alla raccolta le immagini e i video scelti. Puoi partire dalle foto già presenti nella tua libreria, selezionare quelle che vuoi riunire e dare un titolo all'album. La posizione dei comandi può cambiare a seconda del dispositivo, quindi fai riferimento alle istruzioni della tua versione dell'app."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per una festa, per esempio, seleziona qualche immagine dell'inizio, un momento divertente e una fotografia che rappresenti il finale. Puoi conservare anche gli scatti meno riusciti nella libreria, senza doverli inserire tutti nella raccolta che vuoi sfogliare. Questa selezione è personale: non è una gara a chi ha la galleria più bella."
+    },
+    {
+      "type": "h2",
+      "text": "Rimuovere dall'album non è eliminare"
+    },
+    {
+      "type": "paragraph",
+      "text": "La guida di Google distingue la rimozione di un elemento dall'album dalla sua eliminazione dalla libreria principale. Anche cancellare un album non cancella automaticamente tutte le foto che vi erano contenute. Prima di eliminare realmente un'immagine, controlla le impostazioni e assicurati di avere una copia di ciò che desideri conservare."
+    },
+    {
+      "type": "h2",
+      "text": "Quando vuoi condividere il ricordo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un album condiviso può essere comodo per raccogliere gli scatti di una gita. Tuttavia, prima di generare un link o un codice da inviare, pensa a chi potrà accedervi. Non inserire immagini private di altre persone senza il loro consenso e non condividere dettagli che rivelano informazioni personali."
+    },
+    {
+      "type": "paragraph",
+      "text": "Il consiglio GENZONE è scegliere un ricordo al mese e costruire un piccolo album con le immagini che contano per te. Puoi anche aggiungere una breve nota con il contesto, se lo desideri. ==I ricordi meritano di essere ritrovati, non soltanto accumulati.=="
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Kodak S series film camera.jpg",
+      "credit": "Sgroey",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Fotocamera Kodak analogica, immagine illustrativa del tema dei ricordi fotografici",
+      "filename": "google-foto-ricordi-fotocamera-kodak.jpg"
+    },
+    {
+      "commons_title": "File:Album Photos-(1).jpg",
+      "credit": "Bertrand Labévue",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Album fotografico degli anni Duemila, fotografia illustrativa",
+      "filename": "google-foto-ricordi-album-cartaceo.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Come conservi i tuoi ricordi?",
+    "options": [
+      "Album digitali",
+      "Galleria senza ordine",
+      "Album stampati",
+      "Un po' di tutto"
+    ]
+  }
+}
