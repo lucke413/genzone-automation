@@ -3,7 +3,7 @@
  * Plugin Name: GENZONE Suite Altervista
  * Plugin URI: https://genzone.altervista.org/
  * Description: GENZONE magazine, rubriche, widget, media e allestimento iniziale.
- * Version: 18.10.5
+ * Version: 18.10.6
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Text Domain: genzone-altervista-suite

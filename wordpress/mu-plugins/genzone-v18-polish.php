@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.5
+ * Version: 18.10.6
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -321,9 +321,16 @@ function gz18_home_latest_block($block) {
 }
 add_filter('render_block_data','gz18_home_latest_block',30);
 
+/** Public pages only. Hidden until the visitor scrolls away from navigation. */
+function gz1816_back_to_categories() {
+    if(is_admin() || is_feed())return;
+    echo '<button type="button" id="gz1816-back-top" class="gz1816-back-top" aria-label="Torna su alle categorie" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span>Torna su</span></button>';
+}
+add_action('wp_footer','gz1816_back_to_categories',90);
+
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.5');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.6');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
 /* Keep the original card dimensions: display the FULL original image without distortion. */
 .gzav-story-photo,.gz10-recent-media,.gzpop-story a:has(img){background:#251238}
@@ -506,7 +513,7 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
 .gz1815-share-hint{flex-basis:100%;font-size:.72rem;color:#594763;line-height:1.4}
 .gz18-article-aside-panel>.gz18-lookbook{margin:0;min-width:0;width:100%;box-sizing:border-box}
 .gz18-article-aside-panel>.gz18-lookbook .gz183-lookbook-shopping{max-width:100%;box-sizing:border-box}
- /* V18.10.5: compact image frames and muted plum, scoped to article modules. */
+ /* V18.10.6: compact image frames and muted plum, scoped to article modules. */
 body.single-post .gz18-newsbox,body.single-post .gz18-follow-widget,body.single-post .gz18-sidebar-poll,body.single-post .gz18-sidebar-explore{background:linear-gradient(135deg,#50385f,#644b75)!important;border-color:#9e87ad!important;color:#fff}
 body.single-post .gz18-sidebar-poll .gz-box{background:transparent!important}
 body.single-post .gz18-eyebrow{color:#644b75!important}
@@ -525,9 +532,17 @@ body.single-post .gz1814-continuation img:not(.gz1814-hero-image){max-height:220
 body.single-post .gz1814-continuation :is(article,.pz-card,.pz-story-card){min-height:0!important;height:auto!important;align-self:start!important;border-color:#e1d7e9!important}
 body.single-post .gz1814-continuation :is(article,.pz-card,.pz-story-card) a{box-shadow:none!important}
 
+/* Floating return to editorial navigation, independent of the magazine layout. */
+.gz1816-back-top[hidden]{display:none!important}
+.gz1816-back-top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border:1px solid #b49dc4;border-radius:999px;background:#644b75;color:#fff!important;font:inherit;font-size:.82rem;font-weight:800;line-height:1;box-shadow:0 4px 16px #28133930;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.gz1816-back-top svg{flex:none;color:#d9ff67}
+.gz1816-back-top:hover{background:#50385f;transform:translateY(-2px)}
+.gz1816-back-top:focus-visible{outline:3px solid #d9ff67;outline-offset:3px}
+@media(max-width:600px){.gz1816-back-top{right:max(12px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:44px;padding:9px 12px;font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.gz1816-back-top{transition:none!important;transform:none!important}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.5',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.6',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -649,6 +664,38 @@ function init(){
    parent.classList.add('gz1810-category-row');
    if(!parent.hasAttribute('tabindex'))parent.setAttribute('tabindex','0');
  });
+ // Return to the visible category rail; on mobile use the header/menu control
+ // when the theme collapses its desktop navigation. No automatic menu opening.
+ var back=document.getElementById('gz1816-back-top');
+ if(back){
+   var visible=function(el){return el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&el.getBoundingClientRect().height>0;};
+   var destination=function(){
+     return Array.from(document.querySelectorAll('.gz1810-category-row')).find(visible)||
+       Array.from(document.querySelectorAll('header, .pz-header, #masthead')).find(visible);
+   };
+   var updateBack=function(){
+     var target=destination();
+     back.hidden=window.scrollY<Math.max(320,window.innerHeight*.65)||!!(target&&target.getBoundingClientRect().bottom>0);
+   };
+   // When a theme uses a sticky header, the header stays visible even on deep
+   // scroll. Only hide near the top; do not suppress the control indefinitely.
+   updateBack=function(){back.hidden=window.scrollY<Math.max(320,window.innerHeight*.65);};
+   window.addEventListener('scroll',updateBack,{passive:true});
+   window.addEventListener('resize',updateBack,{passive:true});
+   updateBack();
+   back.addEventListener('click',function(){
+     var target=destination(),bar=document.getElementById('wpadminbar');
+     var offset=(bar&&visible(bar)?bar.getBoundingClientRect().height:0)+16;
+     var y=target?target.getBoundingClientRect().top+window.scrollY-offset:0;
+     if(target&&getComputedStyle(target).position==='fixed')y=0;
+     if(target&&target.getBoundingClientRect().top>=0&&target.getBoundingClientRect().top<window.innerHeight&&window.scrollY>320)y=0;
+     if(target){
+       if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
+       target.focus({preventScroll:true});
+     }
+     window.scrollTo({top:Math.max(0,y),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   });
+ }
  // The fourth playful card is hardcoded by Popzine (not a managed WP page).
  // Remove exactly that card, never the whole section.
  var oldPoster=document.querySelector('body.home .pz-playful-row > a.pz-rubric-poster');

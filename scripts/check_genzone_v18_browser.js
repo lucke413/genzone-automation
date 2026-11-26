@@ -99,6 +99,21 @@ async function check(browser,url,label,viewport){
    if(data.share<3||data.followWidgets<1)throw Error(label+' sharing/follow blocks missing');
   }
   if(label.startsWith('social')&&data.hubCards<1)throw Error(label+' hub empty');
+  // A successful click must actually return near the navigation, not just render an arrow.
+  const back=page.locator('#gz1816-back-top');
+  if(await back.count()!==1)throw Error(label+' missing unique return button');
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await page.waitForFunction(()=>document.getElementById('gz1816-back-top').hidden);
+  const deep=await page.evaluate(()=>{window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});return document.documentElement.scrollHeight-innerHeight;});
+  if(deep>Math.max(320,viewport.height*.65)+10){
+    await back.waitFor({state:'visible',timeout:5000});
+    await back.click();
+    await page.waitForFunction(()=>{
+      const nav=[...document.querySelectorAll('.gz1810-category-row')].find(e=>e.getClientRects().length&&e.getBoundingClientRect().height>0);
+      return scrollY<60||!!(nav&&nav.getBoundingClientRect().top>=-10&&nav.getBoundingClientRect().bottom<=innerHeight);
+    },null,{timeout:5000});
+  }
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await page.screenshot({path:'genzone-v18-'+label+'.png',fullPage:false,timeout:15000});
  }finally{await page.close();}
 }
