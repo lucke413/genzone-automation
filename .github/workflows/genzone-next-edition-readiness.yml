@@ -1,6 +1,8 @@
 name: GENZONE — Prontezza prossima edizione (senza pubblicare)
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '35 18,19 * * *'
   push:
     paths:
       - .github/workflows/genzone-next-edition-readiness.yml
@@ -29,14 +31,23 @@ jobs:
           if not key:raise SystemExit("Bridge secret missing")
           if request("ping",{},key).get("ok") is not True:raise SystemExit("Signed bridge ping failed")
           print("SIGNED WORDPRESS BRIDGE: OK",flush=True)
+          inventory=request("schedule-inventory",{},key)
+          if inventory.get("ok") is not True:raise SystemExit("Schedule inventory unavailable")
+          pending={row["slug"] for row in inventory["pending"]}
+          from genzone_image_audit import archive_inventory,ensure_unused,source_key
+          used={source_key(src) for row in inventory["pending"] for src in row["sources"]}
+          archive=archive_inventory()
           ready=[]
           for item in load_reserve(tomorrow):
-              if already_online(item["slug"]):continue
+              if item["slug"] in pending or already_online(item["slug"]):continue
               d=json.loads((ROOT/item["manifest"]).read_text())
               try:
-                  for spec in d["photo_specs"]:
-                      p=commons_file(spec)
-                      download_photo(p["image_url"])
+                  photos=[commons_file(spec) for spec in d["photo_specs"]]
+                  ensure_unused(photos,item["slug"],archive)
+                  keys={source_key(p["source_page"]) for p in photos}
+                  if len(keys)!=2 or keys&used:raise ValueError("Duplicate/reserved image")
+                  for p in photos:download_photo(p["image_url"])
+                  used.update(keys)
               except Exception as ex:
                   print("RESERVE FAILED:",item["slug"],type(ex).__name__,flush=True)
                   continue
@@ -50,5 +61,5 @@ jobs:
           print("NEXT EDITION READY RESERVES:",len(ready),flush=True)
           print("TARGET SHORTFALL:",max(0,15-len(ready)),flush=True)
           print("NO WORDPRESS CONTENT WRITTEN",flush=True)
-          if not ready:raise SystemExit("No unused reserve ready")
+          if len(ready)<15:raise SystemExit("Reserve shortfall: fewer than 15 verified unused articles")
           PY
