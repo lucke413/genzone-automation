@@ -60,7 +60,8 @@ jobs:
           MANIFEST: ${{ inputs.manifest }}
           PYTHONUNBUFFERED: '1'
         run: |
-          if [ "$MODE" = due ]; then
+          native=$(python3 -c 'import json; print("yes" if json.load(open("config/editions.json"))["publication"].get("native_schedule",{}).get("enabled") is True else "no")')
+          if [ "$MODE" = due ] && [ "$native" = yes ]; then
             set +e
             python3 scripts/genzone_native_scheduler.py
             result=$?

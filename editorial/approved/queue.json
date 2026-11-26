@@ -1,11 +1,7 @@
 {
   "version": 1,
-  "description": "Edizione 26 novembre: dossier approvati, ordinati per priorità. Programmazione nativa WordPress dopo preflight di ogni articolo; la pubblicazione già effettuata non va ripetuta.",
+  "description": "Edizione 26 novembre: dossier approvati; X Factor trattenuto per verifica della bozza WordPress dopo errore di programmazione. Pubblicazione diretta degli altri articoli.",
   "articles": [
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/x-factor-2026-semifinale-26-novembre-sayf-quattro-finalisti.json",
-      "priority": 1
-    },
     {
       "manifest": "editorial/pilot/edition-2026-11-26/moda-leggere-etichette-lavaggio-capi-preferiti.json",
       "priority": 45
