@@ -1,6 +1,8 @@
 name: GENZONE — collaudo V18 browser reale
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '20 9 * * *'
   push:
     paths:
       - scripts/check_genzone_v18_browser.js

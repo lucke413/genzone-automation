@@ -319,3 +319,11 @@ function gz1813_full_featured_size($size,$post_id){
     return get_post_type($post_id)==='post'?'full':$size;
 }
 add_filter('post_thumbnail_size','gz1813_full_featured_size',90,2);
+
+/** Also cover themes that request the featured image URL directly. */
+function gz1813_full_featured_url($url,$post,$size){
+    if(!gz189_live() || is_admin() || is_feed() || !$post || $post->post_type!=='post')return $url;
+    $full=wp_get_attachment_image_url(get_post_thumbnail_id($post),'full');
+    return $full?:$url;
+}
+add_filter('post_thumbnail_url','gz1813_full_featured_url',90,3);
