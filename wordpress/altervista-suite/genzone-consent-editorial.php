@@ -316,13 +316,13 @@ add_action('admin_init','gz1813_restore_poll_text',75);
  * featured attachment on the public magazine, leaving editor previews untouched. */
 function gz1813_full_featured_size($size,$post_id){
     if(!gz189_live() || is_admin() || is_feed())return $size;
-    return get_post_type($post_id)==='post'?'full':$size;
+    return get_post_type($post_id)==='post' && !in_array($size,array('thumbnail','medium','medium_large'),true)?'full':$size;
 }
 add_filter('post_thumbnail_size','gz1813_full_featured_size',90,2);
 
 /** Also cover themes that request the featured image URL directly. */
 function gz1813_full_featured_url($url,$post,$size){
-    if(!gz189_live() || is_admin() || is_feed() || !$post || $post->post_type!=='post')return $url;
+    if(!gz189_live() || is_admin() || is_feed() || !$post || $post->post_type!=='post' || in_array($size,array('thumbnail','medium','medium_large'),true))return $url;
     $full=wp_get_attachment_image_url(get_post_thumbnail_id($post),'full');
     return $full?:$url;
 }

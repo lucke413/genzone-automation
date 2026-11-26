@@ -7,6 +7,14 @@ async function check(browser,url,label,viewport){
  try{
   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
   await page.waitForTimeout(1700);
+  // Scroll each real article module into view so lazy-loaded images have a fair chance.
+  if(label.startsWith('article')){
+    for(const img of await page.locator('.gz18-news-thumb img,.gz1814-continuation img').all()){
+      await img.scrollIntoViewIfNeeded({timeout:8000});
+      await img.evaluate(el=>Promise.race([el.decode().catch(()=>{}),new Promise(r=>setTimeout(r,4000))]));
+    }
+    await page.evaluate(()=>window.scrollTo(0,0));
+  }
   const data=await page.evaluate(()=>{
    const visible=e=>{const x=getComputedStyle(e),r=e.getBoundingClientRect();return x.visibility!=='hidden'&&x.display!=='none'&&r.width>0&&r.height>0};
    const heads=[...document.querySelectorAll('h1,h2,h3,h4')].filter(visible).map(x=>x.innerText.trim());
@@ -32,6 +40,9 @@ async function check(browser,url,label,viewport){
     pollEncodingErrors:[...document.querySelectorAll('.gzbr-poll h2,.gzbr-poll-option span,.gz-box.gz-poll h3')].map(x=>x.innerText).filter(x=>/�|u00[a-f0-9]{2}|u20[a-f0-9]{2}|Ã.|â€/.test(x)),
     menuOverflow:[...document.querySelectorAll('.gz1810-category-row')].filter(visible).map(x=>({width:x.clientWidth,scroll:x.scrollWidth,overflow:getComputedStyle(x).overflowX})),
     covers:[...document.querySelectorAll('img.wp-post-image,.pz-article-hero img,.gz1813-main-cover img,.gz1813-cover-frame img')].filter(visible).slice(0,30).map(x=>({src:x.currentSrc.slice(0,180),fit:getComputedStyle(x).objectFit,natural:x.naturalWidth,width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height})),
+    thumbnailChecks:[...document.querySelectorAll('.gz18-news-thumb')].filter(visible).map(el=>{const im=el.querySelector('img'),r=el.getBoundingClientRect(),ir=im?.getBoundingClientRect();return {w:r.width,h:r.height,imgWidth:ir?.width||0,imgHeight:ir?.height||0,loaded:!!im?.naturalWidth,fit:im?getComputedStyle(im).objectFit:null}}),
+    tallSecondary:[...document.querySelectorAll('body.single-post img.wp-post-image:not(.gz1814-hero-image),.gz1814-continuation img,.gz18-news-thumb img')].filter(visible).map(x=>({src:x.currentSrc.slice(0,120),height:x.getBoundingClientRect().height})).filter(x=>x.height>260),
+    socialBeforePoll:(()=>{const w=document.querySelector('.pz-article-aside .gz18-follow-widget'),p=document.querySelector('.pz-article-aside .gz18-sidebar-poll');return !!(w&&p&&(w.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING))})(),
     width:innerWidth,docWidth:document.documentElement.scrollWidth,
     images:imgs.length,broken:imgs.filter(x=>x.complete&&x.naturalWidth===0).slice(0,5).map(x=>x.currentSrc.slice(0,120))
    };
@@ -76,6 +87,9 @@ async function check(browser,url,label,viewport){
    if(data.extraPop.length)console.warn(label+' EXTRA POP heading remains');
   }
   if(label.startsWith('article')){
+   if(data.thumbnailChecks.length<8||data.thumbnailChecks.some(x=>!x.loaded||x.h>85||x.imgHeight>85||x.imgHeight<1||x.imgWidth<1||x.fit!=='contain'))throw Error(label+' invalid or unloaded news thumbnails: '+JSON.stringify(data.thumbnailChecks));
+   if(data.tallSecondary.length)throw Error(label+' disproportionate secondary images: '+JSON.stringify(data.tallSecondary));
+   if(!data.socialBeforePoll)throw Error(label+' social order incorrect');
    if(data.related!==4)throw Error(label+' requires 4 related, got '+data.related);
    if(data.share<3||data.followWidgets<1)throw Error(label+' sharing/follow blocks missing');
   }
@@ -90,6 +104,7 @@ async function check(browser,url,label,viewport){
    await check(b,SITE+'/','home-'+kind,v);
    await check(b,SITE+'/ghosting-crush-non-risponde-messaggi-cosa-fare-consigli/','article-'+kind,v);
    await check(b,SITE+'/amici-26-senza-cri-incontro-allievi-25-novembre/','article-amici-'+kind,v);
+   await check(b,SITE+'/laura-pausini-io-canto-tour-2027-unipol-dome-milano-date/','article-laura-'+kind,v);
   }
   await check(b,SITE+'/social/','social-desktop',{width:1320,height:900});
  }finally{await b.close();}
