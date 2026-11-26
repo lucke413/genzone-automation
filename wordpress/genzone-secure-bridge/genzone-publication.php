@@ -139,6 +139,18 @@ function gzbr_publish_approved(WP_REST_Request $request) {
             return new WP_Error('gzbr_media_mismatch','Foto non presente tra le immagini Commons approvate.',array('status'=>400));
         }
     }
+    $scheduled = $request->get_route()==='/genzone-bridge/v1/schedule-approved';
+    $at = $scheduled ? gzbr_parse_slot($p['schedule_rome']??null) : null;
+    if ($scheduled && !$at) return new WP_Error('gzbr_schedule_time','Orario futuro non valido.',array('status'=>400));
+    $today=gzbr_today_scheduling_posts();
+    if (count($today)>=15) return new WP_Error('gzbr_daily_limit','Limite quotidiano raggiunto, inclusi programmati.',array('status'=>409));
+    if ($scheduled) {
+        $gmt=$at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        foreach($today as $other)if($other->post_date_gmt===$gmt)
+            return new WP_Error('gzbr_slot_taken','Orario già occupato.',array('status'=>409));
+    }
+    if (gzbr_pending_photo_conflict($cover,$inside))
+        return new WP_Error('gzbr_photo_reserved','Immagine già riservata in un articolo programmato.',array('status'=>409));
     // Validate requested social blocks BEFORE creating any draft.
     // An incorrect account or unrelated TikTok must not leave a stale post.
     $embeds = gzbr_social_approved($p['social_embeds'] ?? array());
@@ -205,6 +217,19 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     if ($slug && preg_match('/^[a-z0-9-]{3,50}$/D',$slug)) {
         $cat = get_category_by_slug($slug);
         if ($cat) wp_set_post_categories($id,array((int)$cat->term_id));
+    }
+    if ($scheduled) {
+        if (!gzbr_parse_slot($p['schedule_rome']??null))return new WP_Error('gzbr_schedule_elapsed','Orario scaduto; bozza non pubblicata.',array('status'=>409));
+        $gmt=$at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $published=wp_update_post(array('ID'=>$id,'post_status'=>'future','post_date_gmt'=>$gmt,'post_date'=>get_date_from_gmt($gmt)),true);
+        if (is_wp_error($published) || get_post_status($id)!=='future' || !has_post_thumbnail($id) ||
+            !wp_next_scheduled('publish_future_post',array($id))) {
+            wp_update_post(array('ID'=>$id,'post_status'=>'draft'));
+            return new WP_Error('gzbr_schedule_failed','Programmazione non confermata; lasciato in bozza.',array('status'=>500));
+        }
+        update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
+        update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
+        return new WP_REST_Response(array('id'=>$id,'status'=>'future','slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id),'schedule_rome'=>$p['schedule_rome']),201);
     }
     $published=wp_update_post(array('ID'=>$id,'post_status'=>'publish'),true);
     if (is_wp_error($published) || get_post_status($id)!=='publish' ||

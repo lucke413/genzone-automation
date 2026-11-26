@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Schedule approved dossiers directly on WordPress if the installed bridge supports it.
+Exit 20 means legacy bridge; no writes attempted. All other failures stop, never fall back after writes.
+"""
+import json,os,subprocess,sys
+from datetime import datetime,timedelta
+from genzone_daily_scheduler import ROME,SLOTS,ROOT,QUEUE,load_queue,load_reserve,combined_queue,already_online
+from genzone_bridge import request
+from genzone_publish_pilot import commons_file,download_photo
+from genzone_image_audit import ensure_unused,source_key,archive_inventory
+def run():
+    secret=os.environ.get("GENZONE_BRIDGE_SECRET","").strip()
+    if request("ping",{},secret).get("native_scheduling") is not True:return 20
+    now=datetime.now(ROME);day=now.date().isoformat()
+    inv=request("schedule-inventory",{},secret)
+    if inv.get("ok") is not True:raise RuntimeError("Schedule inventory not verified")
+    today=inv["rows"];pending=inv["pending"]
+    known={x["slug"] for x in today+pending}
+    taken={x["rome"][11:16] for x in today if x["status"]=="future"}
+    # Existing posts consume today's allowance. Future slots also respect spacing.
+    times=[datetime.fromisoformat(x["rome"]).replace(tzinfo=ROME) for x in today]
+    slots=[]
+    for slot in SLOTS:
+        at=datetime.fromisoformat(day+"T"+slot+":00").replace(tzinfo=ROME)
+        if slot not in taken and at>=now+timedelta(minutes=3) and all(abs((at-t).total_seconds())>=20*60 for t in times):slots.append(at)
+    slots=slots[:max(0,15-len(today))]
+    print("WORDPRESS TODAY INVENTORY:",len(today),"future slots available",len(slots),flush=True)
+    daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
+    queue=combined_queue(daily,load_reserve(now,tolerant=True))
+    used={source_key(x) for row in pending for x in row["sources"]}
+    archive=archive_inventory()
+    scheduled=0
+    for item in queue:
+        if not slots:break
+        if item["slug"] in known or already_online(item["slug"]):continue
+        doc=json.loads((ROOT/item["manifest"]).read_text())
+        keys={source_key(x["commons_title"]) for x in doc["photo_specs"]}
+        if keys&used:
+            print("SKIP reserved image:",item["slug"],flush=True);continue
+        try:
+            photos=[commons_file(x) for x in doc["photo_specs"]]
+            ensure_unused(photos,doc["slug"],archive)
+            for photo in photos:download_photo(photo["image_url"])
+        except (ValueError,RuntimeError,OSError,KeyError) as exc:
+            print("SKIP media:",item["slug"],str(exc)[:180],flush=True);continue
+        at=slots[0]
+        if at<datetime.now(ROME)+timedelta(minutes=3):slots.pop(0);continue
+        subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO","--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")],cwd=ROOT,check=True,timeout=320)
+        slots.pop(0);used.update(keys);scheduled+=1
+    confirmed=request("schedule-inventory",{},secret)
+    if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")
+    print("GENZONE NATIVE SCHEDULE:",json.dumps({"new":scheduled,"published":sum(x["status"]=="publish" for x in confirmed["rows"]),"future":sum(x["status"]=="future" for x in confirmed["rows"]),"rows":confirmed["rows"]},ensure_ascii=False),flush=True)
+    if any(x["status"]=="future" and not x["cron_registered"] for x in confirmed["rows"]):raise RuntimeError("WordPress future post missing cron event")
+    return 0
+if __name__=="__main__":sys.exit(run())

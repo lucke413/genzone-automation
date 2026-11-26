@@ -60,4 +60,13 @@ jobs:
           MANIFEST: ${{ inputs.manifest }}
           PYTHONUNBUFFERED: '1'
         run: |
+          if [ "$MODE" = due ]; then
+            set +e
+            python3 scripts/genzone_native_scheduler.py
+            result=$?
+            set -e
+            if [ "$result" = 0 ]; then exit 0; fi
+            if [ "$result" != 20 ]; then exit "$result"; fi
+            echo 'Legacy Bridge: using verified immediate release.'
+          fi
           python3 scripts/genzone_daily_scheduler.py --mode "${MODE:-check}" --manifest "${MANIFEST:-}" --max-items 15

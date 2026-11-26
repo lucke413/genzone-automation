@@ -129,6 +129,7 @@ def main():
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--mode", choices=("check", "publish"), default="check")
     parser.add_argument("--confirm-live", default="")
+    parser.add_argument("--schedule-rome", default="")
     args = parser.parse_args()
     path = (ROOT / args.manifest).resolve()
     allowed = (ROOT / "editorial" / "pilot").resolve()
@@ -153,6 +154,8 @@ def main():
     ping = bridge_request("ping", {}, key)
     if ping.get("ok") is not True:
         raise RuntimeError("Signed WordPress bridge connectivity failed")
+    if args.schedule_rome and ping.get("native_scheduling") is not True:
+        raise RuntimeError("Native scheduling not supported by installed bridge")
     created = []
     for item in photos:
         data = dict(item)
@@ -168,13 +171,18 @@ def main():
         print("VERIFIED MEDIA:", media_id, result.get("status"))
     article = {key: value for key, value in doc.items() if key != "photo_specs"}
     article["cover"], article["inside_photo"] = created
-    result = bridge_request("publish-approved", article, key)
-    if not isinstance(result, dict) or result.get("status") != "publish":
+    endpoint="schedule-approved" if args.schedule_rome else "publish-approved"
+    if args.schedule_rome:article["schedule_rome"]=args.schedule_rome
+    result = bridge_request(endpoint, article, key)
+    if not isinstance(result, dict) or result.get("status") != ("future" if args.schedule_rome else "publish"):
         raise RuntimeError("WordPress did not confirm publication; examine WordPress admin")
     url = result.get("url", "")
     if not isinstance(url, str) or not url.startswith(SITE + "/"):
         raise RuntimeError("WordPress returned unexpected public permalink")
-    print("PUBLISHED GENZONE ARTICLE:", url)
+    if args.schedule_rome:
+        if result.get("schedule_rome")!=args.schedule_rome:raise RuntimeError("WordPress returned incorrect schedule")
+        print("SCHEDULED GENZONE ARTICLE:",args.schedule_rome,result["id"],doc["slug"],flush=True)
+    else:print("PUBLISHED GENZONE ARTICLE:", url)
     print("PUBLICATION ID:", result["id"])
     return 0
 

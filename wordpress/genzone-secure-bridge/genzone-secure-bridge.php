@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE Secure Bridge
  * Description: Collegamento firmato GitHub, fotografie con licenza e post/Reel Instagram o TikTok integrati nel magazine.
- * Version: 1.4.1
+ * Version: 1.5.0
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */
@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/')));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
@@ -216,7 +216,7 @@ function gzbr_admin_page() {
     echo '<input type="hidden" name="action" value="gzbr_rotate">';
     wp_nonce_field('gzbr_rotate','gzbr_nonce');
     submit_button(get_option(GZBR_OPT)?'Rigenera e revoca la chiave precedente':'Genera chiave per GitHub');
-    echo '</form><p>Questa connessione può verificare la firma e creare <strong>solo bozze</strong> con documenti editoriali approvati e due fotografie autorizzate già presenti in Media. Non pubblica mai post visibili.</p>';
+    echo '</form><p>Questa connessione accetta dossier approvati, pubblicazione immediata e programmazione nativa WordPress con due immagini autorizzate. La chiave già configurata rimane valida.</p>';
     echo '<p>Per prima cosa eseguire il workflow «GENZONE — test bridge firmato» che verifica la firma senza creare bozze.</p></div>';
 }
 add_action('admin_menu',static function(){
@@ -229,3 +229,5 @@ require_once plugin_dir_path(__FILE__) . 'genzone-polls.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-social-embeds.php';
 
 require_once plugin_dir_path(__FILE__) . 'genzone-photo-repair.php';
+
+require_once plugin_dir_path(__FILE__) . 'genzone-scheduling.php';

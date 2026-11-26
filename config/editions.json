@@ -162,6 +162,13 @@
       "candidate_pool": "up to 60 eligible leads; local request budget retained",
       "status": "catchup_implemented_pending_live_validation",
       "schedule_recovery": "Publish at most one per invocation after elapsed slot count; no less than 20 minutes apart, stop after 22:05 and at 15 daily"
+    },
+    "native_schedule": {
+      "status": "bridge_v1.5.0_pending_installation",
+      "wordpress_status": "future",
+      "slot_timezone": "Europe/Rome",
+      "scope": "Approved daily dossiers and eligible reserves, same-day native scheduling, cron event verification",
+      "fallback": "Legacy bridge: continue existing due publication until upgraded; no fallback after ambiguous writes"
     }
   },
   "media": {
