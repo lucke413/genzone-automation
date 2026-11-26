@@ -3,9 +3,17 @@
   "description": "Daily Rome edition. Only actually verified original article dossiers. Nonempty queue must carry today's edition_date (YYYY-MM-DD); never recycle old stories.",
   "articles": [
     {
-      "manifest": "editorial/pilot/youtube-guarda-piu-tardi-organizzare-video-salvati.json",
-      "priority": 10
+      "manifest": "editorial/pilot/playlist-con-amici-spotify-creare-soundtrack-gruppo.json",
+      "priority": 90
+    },
+    {
+      "manifest": "editorial/pilot/ps5-accessibilita-giocare-meglio-impostazioni.json",
+      "priority": 91
+    },
+    {
+      "manifest": "editorial/pilot/booktok-trovare-libri-biblioteca-catalogo-sbn.json",
+      "priority": 92
     }
   ],
-  "edition_date": "2026-11-25"
+  "edition_date": "2026-11-26"
 }

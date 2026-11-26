@@ -19,6 +19,10 @@ on:
         description: 'Solo per single: percorso esatto in editorial/approved/queue.json'
         required: false
         type: string
+  push:
+    branches: [main]
+    paths:
+      - editorial/approved/queue.json
   schedule:
     - cron: '15 8,9,11,12,14,15 * * *'
     - cron: '30 7,8,10,11,13,14,15,16,17,18,19,20 * * *'
@@ -52,7 +56,7 @@ jobs:
       - name: Publish eligible approved articles only, or check
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
-          MODE: ${{ github.event_name == 'schedule' && 'due' || inputs.mode }}
+          MODE: ${{ github.event_name != 'workflow_dispatch' && 'due' || inputs.mode }}
           MANIFEST: ${{ inputs.manifest }}
           PYTHONUNBUFFERED: '1'
         run: |
