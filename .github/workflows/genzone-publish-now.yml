@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'one = un articolo pronto; ready = tutti i pronti (massimo 15 oggi); check = non pubblica; single = un dossier specifico'
+        description: 'schedule = programma tutta la giornata su WordPress; one = un articolo pronto; ready = tutti i pronti (massimo 15 oggi); check = non pubblica; single = un dossier specifico'
         required: true
-        default: one
+        default: schedule
         type: choice
         options:
+          - schedule
           - one
           - ready
           - single
@@ -23,6 +24,8 @@ on:
     branches: [main]
     paths:
       - editorial/approved/queue.json
+      - .github/workflows/genzone-publish-now.yml
+      - scripts/genzone_native_scheduler.py
   schedule:
     - cron: '15 8,9,11,12,14,15 * * *'
     - cron: '30 7,8,10,11,13,14,15,16,17,18,19,20 * * *'
@@ -61,13 +64,21 @@ jobs:
           PYTHONUNBUFFERED: '1'
         run: |
           native=$(python3 -c 'import json; print("yes" if json.load(open("config/editions.json"))["publication"].get("native_schedule",{}).get("enabled") is True else "no")')
-          if [ "$MODE" = due ] && [ "$native" = yes ]; then
+          if [ "$MODE" = schedule ] && [ "$native" != yes ]; then
+            echo 'Native scheduling is disabled.' >&2
+            exit 1
+          fi
+          if { [ "$MODE" = due ] || [ "$MODE" = schedule ]; } && [ "$native" = yes ]; then
             set +e
             python3 scripts/genzone_native_scheduler.py
             result=$?
             set -e
             if [ "$result" = 0 ]; then exit 0; fi
             if [ "$result" != 20 ]; then exit "$result"; fi
+            if [ "$MODE" = schedule ]; then
+              echo 'Installed bridge does not support schedule revision 2.' >&2
+              exit 1
+            fi
             echo 'Legacy Bridge: using verified immediate release.'
           fi
           python3 scripts/genzone_daily_scheduler.py --mode "${MODE:-check}" --manifest "${MANIFEST:-}" --max-items 15
