@@ -58,7 +58,7 @@ class V16EditorialTests(unittest.TestCase):
         self.assertNotIn("& wp ",text)
         self.assertNotIn(" WP @(",text)
     def test_workflow_explicit_and_no_automatic_delete(self):
-        workflow=(ROOT/".github/workflows/build-genzone-v16-relaunch.yml").read_text(encoding="utf-8")
+        workflow=(ROOT/"docs/archive/workflows/build-genzone-v16-relaunch.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:",workflow)
         self.assertNotIn("powershell.exe -File tools/RESET-GENZONE-V16.ps1 -Execute",workflow)
         self.assertIn("GENZONE-V16-RELAUNCH-LOCALWP",workflow)
