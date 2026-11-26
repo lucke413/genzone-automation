@@ -54,7 +54,7 @@ def build_preview(posts, today, now):
         if len(excerpt) > 280:
             excerpt = excerpt[:277].rsplit(" ", 1)[0] + "…"
         url = post["link"]
-        item = {"article_id":pid,"published_rome":published.isoformat(),"title":title,"url":url,"mode":"preview_only","facebook":{"key":f"facebook:{pid}","text":title + ("\n\n"+excerpt if excerpt else ""),"link":url},"telegram":{"key":f"telegram:{pid}","text":title + ("\n\n"+excerpt if excerpt else "")+"\n\nLeggi su GENZONE: "+url},"instagram":{"status":"awaiting_editorial_selection_and_original_media","caption_seed":title+"\n\nLeggi su GENZONE, link in bio."},"tiktok":{"status":"awaiting_editorial_selection_and_original_video","story_seed":title},"whatsapp":{"status":"manual_selection","text":title+"\n"+url}}
+        item = {"article_id":pid,"published_rome":published.isoformat(),"title":title,"url":url,"mode":"preview_only","facebook":{"key":f"facebook:{pid}","text":title + ("\n\n"+excerpt if excerpt else ""),"link":url},"telegram":{"key":f"telegram:{pid}","text":title + ("\n\n"+excerpt if excerpt else "")+"\n\nLeggi su GENZONE: "+url},"instagram":{"key":f"instagram:{pid}","status":"awaiting_editorial_selection_and_original_media","timing":"after_confirmed_wordpress_publication","caption_seed":title + ("\n\n"+excerpt if excerpt else "")+"\n\nLeggi su GENZONE, link in bio."},"tiktok":{"status":"deferred_by_owner"},"whatsapp":{"key":f"whatsapp:{pid}","status":"awaiting_supported_channel_delivery","text":title + ("\n\n"+excerpt if excerpt else "")+"\n\nLeggi su GENZONE: "+url}}
         out.append(item)
     return sorted(out,key=lambda row: row["published_rome"])
 
