@@ -43,9 +43,12 @@
     },
     "264": {
       "url": "https://genzone.altervista.org/spotify-qualita-audio-ascolto-cuffie/",
-      "status": "pending",
-      "updated": "2026-11-26T23:14:09.766304+00:00",
-      "attempts": 1
+      "status": "sent",
+      "updated": "2026-11-26T23:14:14.821767+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122101607349560058",
+      "photo_id": "122101607313560058",
+      "format": "photo_with_link"
     }
   },
   "last_scan": "2026-11-26T15:14:30.400637+01:00"
