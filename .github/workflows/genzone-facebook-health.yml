@@ -1,0 +1,57 @@
+name: GENZONE — verifica token Facebook
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/genzone-facebook-health.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verifica identità pagina e lettura feed (nessuna pubblicazione)
+        env:
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          page = "1502157899640565"
+          token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
+          if not token:
+              sys.exit("Secret FACEBOOK_PAGE_ACCESS_TOKEN assente")
+          def get(path):
+              req = Request("https://graph.facebook.com/v27.0/" + path,
+                            headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
+              try:
+                  with urlopen(req, timeout=25) as response:
+                      if urlsplit(response.geturl()).hostname != "graph.facebook.com":
+                          sys.exit("Host inatteso")
+                      result = json.load(response)
+              except HTTPError as exc:
+                  try:
+                      error = json.load(exc).get("error", {})
+                      code = error.get("code")
+                      sub = error.get("error_subcode")
+                  except Exception:
+                      code = sub = None
+                  sys.exit(f"Meta HTTP {exc.code}; code={code}; subcode={sub}. Verificare token e permessi.")
+              except (URLError, TimeoutError, ValueError):
+                  sys.exit("Errore di rete o risposta Meta non valida")
+              if "error" in result:
+                  sys.exit("Meta ha restituito un errore")
+              return result
+          identity = get("me?fields=id,name")
+          if str(identity.get("id")) != page:
+              sys.exit("Il secret non identifica la pagina Gen-Zone. Serve il token della pagina, non quello utente.")
+          print("OK: token valido per la pagina Gen-Zone (ID verificato)")
+          posts = get(page + "/published_posts?fields=id&limit=1")
+          if not isinstance(posts.get("data"), list):
+              sys.exit("Risposta feed inattesa")
+          print("OK: lettura dei post pubblicati autorizzata")
+          print("Nessuna scrittura Facebook. Scadenza e permesso di pubblicazione non verificati da questo test.")
+          PY
