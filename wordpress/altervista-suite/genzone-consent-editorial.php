@@ -96,13 +96,14 @@ add_action('admin_init','gz189_refresh_legal_copy',71);
 function gz189_category_slugs($slug) {
     if (!is_string($slug)) return array();
     $out=array();
+    if (preg_match('~^(?:moda-|cozy-chic-|streetwear-|fashion-)~i',$slug)) $out[]='moda';
     if (preg_match('~(?:^|-)(?:grande-fratello|sanremo-giovani|x-factor|the-voice|ballando-con-le-stelle|isola-dei-famosi|temptation-island|uomini-e-donne|pechino-express|amici-(?:serale|finale|allievi|di-maria|20[0-9]{2}))(?=-|$)~i',$slug)
         || $slug==='elodie-amici-ricordo-social-due-album-2027-tappe-tour') $out[]='reality-talent';
     if (preg_match('~(?:^|-)(?:tiktok-live-fest|creator-competition)(?=-|$)~i',$slug)) $out[]='creator-social';
     return $out;
 }
 function gz189_assign_categories($id,$post) {
-    if (!gz189_live() || !$post || $post->post_type!=='post' || $post->post_status!=='publish') return true;
+    if (!gz189_live() || !$post || $post->post_type!=='post' || !in_array($post->post_status,array('publish','future'),true)) return true;
     foreach (gz189_category_slugs($post->post_name) as $slug) {
         $term=get_category_by_slug($slug);
         if (!$term) return false;
@@ -168,3 +169,41 @@ function gz1811_withdraw_xfactor() {
     wp_trash_post($post->ID);
 }
 add_action('admin_init','gz1811_withdraw_xfactor',72);
+
+/** Reuse the exact Moda taxonomy; append its link only to the primary editorial menu. */
+function gz1811_sync_fashion(){
+    if(!gz189_live() || !current_user_can('manage_options') || get_option('gz1811_fashion_done')==='yes')return;
+    $cat=get_category_by_slug('moda');
+    if(!$cat){
+        $new=wp_insert_term('Moda','category',array('slug'=>'moda'));
+        if(is_wp_error($new))return;
+        $cat=get_category_by_slug('moda');
+        if(!$cat)return;
+    }
+    $ok=true;
+    foreach(array('cozy-chic-inverno-2026-outfit-capi-gia-nell-armadio','moda-inverno-2026-abiti-maglia-cappotti-look','moda-leggere-etichette-lavaggio-capi-preferiti') as $slug){
+        $post=get_page_by_path($slug,OBJECT,'post');
+        if($post && in_array($post->post_status,array('publish','future'),true) && !gz189_assign_categories($post->ID,$post))$ok=false;
+    }
+    $locations=get_theme_mod('nav_menu_locations',array());
+    $menu_id=0;
+    foreach(array('primary','menu-1','main','header','main-menu') as $key){
+        if(!empty($locations[$key])){$menu_id=(int)$locations[$key];break;}
+    }
+    if(!$menu_id){$menu=wp_get_nav_menu_object('GENZONE — Navigazione');if($menu)$menu_id=(int)$menu->term_id;}
+    if($menu_id){
+        $exists=false;
+        $url=get_category_link($cat->term_id);
+        foreach((array)wp_get_nav_menu_items($menu_id) as $item){
+            if(($item->object==='category' && (int)$item->object_id===(int)$cat->term_id) ||
+               untrailingslashit((string)$item->url)===untrailingslashit($url)){$exists=true;break;}
+        }
+        if(!$exists){
+            $res=wp_update_nav_menu_item($menu_id,0,array('menu-item-object-id'=>(int)$cat->term_id,
+                'menu-item-object'=>'category','menu-item-type'=>'taxonomy','menu-item-title'=>'Moda','menu-item-status'=>'publish'));
+            if(is_wp_error($res)||!$res)$ok=false;
+        }
+    }
+    if($ok)update_option('gz1811_fashion_done','yes',false);
+}
+add_action('admin_init','gz1811_sync_fashion',73);

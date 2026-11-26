@@ -78,6 +78,14 @@ function gz1811_photo_social_template(){
     echo '<template id="gz1811-photo-social-template">'.gz18_share_html($id).'</template>';
 }
 add_action('wp_footer','gz1811_photo_social_template',81);
+function gz1811_fashion_nav_template(){
+    if(is_admin() || is_feed())return;
+    $cat=get_category_by_slug('moda');
+    if(!$cat)return;
+    echo '<template id="gz1811-fashion-nav"><a href="'.esc_url(get_category_link($cat->term_id)).'">Moda</a></template>';
+}
+add_action('wp_footer','gz1811_fashion_nav_template',82);
+
 
 function gz18_sidebar_social($index) {
     static $placed=false;
@@ -552,6 +560,23 @@ function init(){
  });
  groups.forEach(function(slugs,parent){
    if(slugs.size<6)return;
+   // Some themes render a static category rail rather than wp_nav_menu.
+   var fashion=document.getElementById('gz1811-fashion-nav');
+   if(fashion && fashion.content.firstElementChild){
+     var fashionLink=fashion.content.firstElementChild;
+     var already=Array.from(parent.querySelectorAll('a[href]')).some(function(a){
+       return normalized(a.textContent)==='moda'||a.href.replace(/\\/$/,'')===fashionLink.href.replace(/\\/$/,'');
+     });
+     if(!already){
+       var a=fashionLink.cloneNode(true);
+       var first=parent.firstElementChild;
+       var entry=a;
+       if(first && (first.tagName==='LI'||first.tagName==='DIV')){
+         entry=document.createElement(first.tagName.toLowerCase());entry.className=first.className;entry.appendChild(a);
+       }
+       parent.appendChild(entry);
+     }
+   }
    parent.classList.add('gz1810-category-row');
    if(!parent.hasAttribute('tabindex'))parent.setAttribute('tabindex','0');
  });

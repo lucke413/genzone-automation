@@ -16,3 +16,10 @@ class VideoTests(unittest.TestCase):
             self.assertEqual(len(discover(doc)),1)
             meta["author_url"]="https://www.youtube.com/@unverified"
             self.assertEqual(discover(doc),[])
+
+    def test_italian_priority(self):
+        from genzone_video_discovery import italian_priority,tiktok_url
+        self.assertGreater(italian_priority("Trailer ufficiale","@netflixitalia"),italian_priority("Official trailer","@netflix"))
+        self.assertGreater(italian_priority("Trailer in italiano","@netflix"),0)
+        self.assertEqual(tiktok_url("https://www.tiktok.com/@creator/video/7551234567890123456?x=1"),"https://www.tiktok.com/@creator/video/7551234567890123456")
+        self.assertEqual(tiktok_url("https://evil.example/@creator/video/7551234567890123456"),"")

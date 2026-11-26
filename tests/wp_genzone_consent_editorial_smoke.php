@@ -20,3 +20,6 @@ yes(gz189_category_slugs('grande-fratello-vip-2026')===array('reality-talent'),'
 yes(gz189_category_slugs('tiktok-live-fest-2026-creator')===array('creator-social'),'Creator category not matched');
 yes(gz189_category_slugs('consigli-per-amici')===array(),'Generic friends incorrectly classified');
 echo "GENZONE consent and editorial repair: PASS\n";
+
+yes(gz189_category_slugs('moda-leggere-etichette-lavaggio-capi-preferiti')===array('moda'),'Fashion category not matched');
+yes(gz189_category_slugs('cozy-chic-inverno-2026-outfit-capi-gia-nell-armadio')===array('moda'),'Existing fashion not matched');

@@ -25,3 +25,5 @@ yes(gz18_validate_social_url('facebook','https://evil.example/facebook')==='','U
 yes(gz18_validate_social_url('whatsapp','https://whatsapp.com/send?phone=123')==='','Personal WhatsApp link accepted');
 yes(gz18_validate_social_url('telegram','https://t.me/genzone')==='https://t.me/genzone','Telegram link rejected');
 echo "GENZONE header social links: PASS\n";
+
+yes(gz1811_social_compact_shortcode()===gz18_social_links(true),'Widget does not use central social configuration');

@@ -40,6 +40,22 @@ def youtube_id(url):
         else:return ""
         return v if re.fullmatch(r"[A-Za-z0-9_-]{11}",v) else ""
     except ValueError:return ""
+def tiktok_url(raw):
+    try:
+        u=urlsplit(raw)
+        if u.scheme!="https" or u.hostname not in ("www.tiktok.com","tiktok.com") or u.username or u.password or u.port not in (None,443):return ""
+        m=re.fullmatch(r"/@([A-Za-z0-9._]{2,45})/video/([0-9]{14,25})/?",u.path)
+        return "https://www.tiktok.com/@"+m[1]+"/video/"+m[2] if m else ""
+    except ValueError:return ""
+def tiktok_metadata(video):
+    url="https://www.tiktok.com/oembed?"+urlencode({"url":video})
+    with urlopen(Request(url,headers={"User-Agent":"GENZONE editorial video verification"}),timeout=10) as r:
+        if urlsplit(r.geturl()).hostname!="www.tiktok.com":raise ValueError("Unexpected oEmbed host")
+        raw=r.read(100001)
+    if len(raw)>100000:raise ValueError("Oversized oEmbed")
+    d=json.loads(raw)
+    if not d.get("title") or not d.get("author_url"):raise ValueError("Invalid TikTok metadata")
+    return d
 def metadata(video):
     url="https://www.youtube.com/oembed?"+urlencode({"url":video,"format":"json"})
     with urlopen(Request(url,headers={"User-Agent":"GENZONE editorial video verification"}),timeout=10) as r:
@@ -53,7 +69,7 @@ ITALIAN_CHANNELS={"@netflixitalia","@playstationitalia","@nintendoitalia"}
 def italian_priority(title,account):
     t=title.casefold()
     if account.casefold() in ITALIAN_CHANNELS:return 2
-    if re.search(r"\\b(?:italiano|italiana|italian|sottotitoli|in italiano|doppiato)\\b",t):return 1
+    if re.search(r"\b(?:italiano|italiana|italian|sottotitoli|in italiano|doppiato)\b",t):return 1
     return 0
 def discover(doc):
     if doc.get("social_embeds"):return doc["social_embeds"]
@@ -66,7 +82,26 @@ def discover(doc):
         if h not in OFFICIAL:continue
         try:page=read_page(url,{h})
         except Exception:continue
-        for raw in page["links"][:100]:
+        links=page["links"][:200]
+        # A first-party source must link both the exact TikTok and its account.
+        # Official oEmbed independently confirms the canonical author.
+        profiles={x.rstrip("/").casefold().replace("https://tiktok.com/","https://www.tiktok.com/") for x in links}
+        for raw in links[:100]:
+            tt=tiktok_url(raw)
+            if tt:
+                account=tt.split("/video/")[0]
+                if account.casefold() not in profiles or tt in inspected:continue
+                inspected.add(tt)
+                if len(inspected)>8:break
+                try:m=tiktok_metadata(tt)
+                except Exception:continue
+                if m["author_url"].rstrip("/").casefold().replace("https://tiktok.com/","https://www.tiktok.com/")!=account.casefold():continue
+                tokens=words(m["title"])
+                if len(tokens&article)<2 or not tokens&title_words:continue
+                handle=account.rsplit("/",1)[-1]
+                candidates.append((italian_priority(m["title"],handle),{"provider":"tiktok","url":tt,"title":m["title"][:150],
+                    "account":handle,"evidence_url":page["url"],"official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
+                continue
             vid=youtube_id(raw)
             if not vid or vid in inspected:continue
             inspected.add(vid)
@@ -83,4 +118,4 @@ def discover(doc):
             candidates.append((italian_priority(m["title"],author),{"provider":"youtube","url":video,"title":m["title"][:150],
                 "account":author,"evidence_url":page["url"],
                 "official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
-    return [max(candidates,key=lambda x:x[0])[1]] if candidates else []
+    return [max(candidates,key=lambda x:(x[0],x[1]['provider']=='tiktok'))[1]] if candidates else []

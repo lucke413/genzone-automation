@@ -235,6 +235,8 @@ class GZAV_Magazine_Widget extends WP_Widget {
         echo $args['before_widget'];
         if ($kind==='poll') {
             echo '<h3>Sondaggio POP</h3>'.do_shortcode('[genzone_poll id="battle_pop"]');
+        } elseif ($kind==='social' && function_exists('gz18_social_widget')) {
+            echo gz18_social_widget();
         } elseif ($kind==='links') {
             echo '<h3>Esplora GENZONE</h3><nav class="gzav-hub-links">'.
                 gzav_page_link('quiz-del-giorno','Quiz').gzav_page_link('oroscopo','Oroscopo').
@@ -247,14 +249,14 @@ class GZAV_Magazine_Widget extends WP_Widget {
     public function form($instance) {
         $kind=$instance['kind']??'latest';
         echo '<p><label>Contenuto: <select class="widefat" name="'.esc_attr($this->get_field_name('kind')).'">';
-        foreach (array('latest'=>'Ultime notizie','poll'=>'Sondaggio','links'=>'Rubriche') as $key=>$label) {
+        foreach (array('latest'=>'Ultime notizie','poll'=>'Sondaggio','links'=>'Rubriche','social'=>'Social (configurazione unica)') as $key=>$label) {
             echo '<option value="'.esc_attr($key).'" '.selected($kind,$key,false).'>'.esc_html($label).'</option>';
         }
         echo '</select></label></p>';
     }
     public function update($new,$old) {
         $kind=sanitize_key($new['kind']??'latest');
-        return array('kind'=>in_array($kind,array('latest','poll','links'),true)?$kind:'latest');
+        return array('kind'=>in_array($kind,array('latest','poll','links','social'),true)?$kind:'latest');
     }
 }
 function gzav_register_widgets() {
@@ -361,7 +363,7 @@ function gzav_run_setup($make_home=false) {
     gzav_setup_widgets();
     gzav_setup_navigation('GENZONE — Navigazione',array(
        'ultime-notizie','gossip-vip','reality-talent','creator-social',
-       'musica-pop','tv-serie','trend-virali','pop-love','cuori-consigli','quiz-del-giorno','oroscopo',
+       'musica-pop','tv-serie','trend-virali','moda-beauty','gaming-tech','pop-love','cuori-consigli','quiz-del-giorno','oroscopo',
        'sondaggi-pop'),
        array('primary','menu-1','main','header','main-menu'));
     gzav_setup_navigation('GENZONE — Footer',array('chi-siamo','contatti','community-genzone'),
