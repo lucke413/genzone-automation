@@ -52,3 +52,7 @@ insist(strpos($updatedNote,'Le fotografie presenti in questa pagina')===false,'O
 insist(strpos($updatedNote,'Le immagini autentiche della coppia')!==false,'Original couple photography explanation missing');
 insist(strpos($updatedNote,'Foto originali e immagini di repertorio')!==false,'Editorial section title not updated');
 echo "GENZONE Instagram and TikTok official renderer runtime: PASS\n";
+
+$yt=gzbr_social_parse('youtube','https://www.youtube.com/watch?v=bCKEJrYKkFs');
+insist(is_array($yt)&&$yt['id']==='bCKEJrYKkFs','YouTube exact video accepted');
+insist(gzbr_social_parse('youtube','https://www.youtube.com/watch?v=bCKEJrYKkFs&other=1')===false,'Unexpected query rejected');

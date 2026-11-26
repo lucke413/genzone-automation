@@ -170,6 +170,10 @@ def main():
         created.append(data)
         print("VERIFIED MEDIA:", media_id, result.get("status"))
     article = {key: value for key, value in doc.items() if key != "photo_specs"}
+    if ping.get("video_revision")==1 and not article.get("social_embeds"):
+        from genzone_video_discovery import discover
+        article["social_embeds"]=discover(doc)
+        print("VERIFIED VIDEO COUNT:",len(article["social_embeds"]),flush=True)
     article["cover"], article["inside_photo"] = created
     endpoint="schedule-approved" if args.schedule_rome else "publish-approved"
     if args.schedule_rome:article["schedule_rome"]=args.schedule_rome

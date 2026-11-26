@@ -26,6 +26,8 @@ on:
       - editorial/approved/queue.json
       - .github/workflows/genzone-publish-now.yml
       - scripts/genzone_native_scheduler.py
+      - scripts/genzone_video_discovery.py
+      - scripts/genzone_enrich_scheduled.py
   workflow_run:
     workflows: ['GENZONE — Redazione Gemini (collaudo privato)']
     types: [completed]
@@ -90,3 +92,9 @@ jobs:
             echo 'Legacy Bridge: using verified immediate release.'
           fi
           python3 scripts/genzone_daily_scheduler.py --mode "${MODE:-check}" --manifest "${MANIFEST:-}" --max-items 15
+
+      - name: Enrich today's signed scheduled and published posts with verified videos
+        if: success()
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_enrich_scheduled.py

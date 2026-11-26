@@ -207,7 +207,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         if ($at === false) $post_html .= $social_html;
         else $post_html = substr($post_html,0,$at).$social_html.substr($post_html,$at);
     }
-    wp_update_post(array('ID'=>$id,'post_content'=>$post_html.$credits));
+    wp_update_post(array('ID'=>$id,'post_content'=>wp_slash($post_html.$credits)));
     if ($poll !== null && !gzbr_poll_install($id,$poll)) {
         return new WP_Error('gzbr_poll_failed','Sondaggio non installato; articolo rimasto in bozza.',array('status'=>500));
     }
