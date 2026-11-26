@@ -29,6 +29,7 @@ def main():
     if not secret:raise RuntimeError("Missing bridge key")
     # Verify all target posts/credits before any media upload or content change.
     for payload,photo,data in ready:
+        print("SIGNED TARGET CHECK:",payload["slug"],payload["role"],flush=True)
         if request("repair-duplicate-photo",payload,secret).get("ok") is not True:raise RuntimeError("Target preflight failed")
     for payload,photo,data in ready:
         result=request("upload-commons-photo",{**photo,"content_base64":base64.b64encode(data).decode("ascii")},secret)

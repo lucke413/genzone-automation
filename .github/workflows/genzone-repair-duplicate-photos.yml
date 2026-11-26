@@ -25,7 +25,7 @@ jobs:
       - name: Verify or repair only the six known photos
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
-          MODE: ${{ inputs.mode || 'check' }}
+          MODE: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Apply approved six photo repairs after bridge installation' && 'apply' || inputs.mode || 'check' }}
         run: |
           if [ "$MODE" = apply ]; then
             python3 scripts/genzone_repair_duplicate_photos.py --apply
