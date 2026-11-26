@@ -31,7 +31,10 @@ def main():
         file=(ROOT/row["manifest"]).resolve()
         if not file.is_relative_to((ROOT/"editorial/pilot").resolve()) or file.suffix!=".json":raise ValueError("Invalid breaking path")
         d=json.loads(file.read_text())
-        try:validate_breaking(d)
+        try:
+            validate_breaking(d)
+            from genzone_image_audit import ensure_editorial_relevance
+            ensure_editorial_relevance(d)
         except (ValueError,KeyError,TypeError) as ex:print("BREAKING SKIPPED:",str(ex));continue
         if d["slug"] in known or already_online(d["slug"]):continue
         subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",row["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO","--breaking"],cwd=ROOT,check=True,timeout=320)

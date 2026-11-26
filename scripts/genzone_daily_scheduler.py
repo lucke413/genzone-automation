@@ -269,7 +269,8 @@ def run(mode, max_items=1, manifest=None):
         try:
             from genzone_publish_pilot import commons_file,download_photo
             doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
-            from genzone_image_audit import ensure_unused
+            from genzone_image_audit import ensure_unused,ensure_editorial_relevance
+            ensure_editorial_relevance(doc)
             photos=[commons_file(spec) for spec in doc["photo_specs"]]
             ensure_unused(photos,doc["slug"])
             for photo in photos:download_photo(photo["image_url"])

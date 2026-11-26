@@ -43,6 +43,8 @@ def run():
         if keys&used:
             print("SKIP reserved image:",item["slug"],flush=True);continue
         try:
+            from genzone_image_audit import ensure_editorial_relevance
+            ensure_editorial_relevance(doc)
             photos=[commons_file(x) for x in doc["photo_specs"]]
             ensure_unused(photos,doc["slug"],archive)
             for photo in photos:download_photo(photo["image_url"])
