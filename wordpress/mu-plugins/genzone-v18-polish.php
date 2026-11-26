@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.4
+ * Version: 18.10.5
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -106,6 +106,7 @@ function gz18_article_aside_html($post_id) {
     $out='<div class="gz18-article-aside-panel"><span class="gz18-eyebrow">NON PERDERTI IL MEGLIO</span>'.
       gz18_latest_html(4,(int)$post_id,false);
     $out.=gz18_social_widget();
+    $out.=gz18_lookbook();
     if (shortcode_exists('genzone_poll')) {
         $out.='<section class="gz18-sidebar-poll" aria-label="Sondaggio POP"><h2>Sondaggio POP</h2>'.
           do_shortcode('[genzone_poll id="magazine"]').'</section>';
@@ -170,7 +171,9 @@ function gz18_share_html($id) {
       '<a href="https://www.facebook.com/sharer/sharer.php?u='.$enc.'" target="_blank" rel="noopener noreferrer">Facebook</a>'.
       '<a href="https://t.me/share/url?url='.$enc.'&amp;text='.$title.'" target="_blank" rel="noopener noreferrer">Telegram</a>'.
       '<a href="https://api.whatsapp.com/send?text='.$title.'%20'.$enc.'" target="_blank" rel="noopener noreferrer">WhatsApp</a>'.
-      '<button type="button" class="gz18-copy-link" data-url="'.esc_attr($url).'">Copia link per Instagram / TikTok</button>'.
+      '<a class="gz1815-share-platform gz1815-share-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" data-url="'.esc_attr($url).'" data-platform="Instagram" title="Copia il link e apri Instagram">Instagram</a>'.
+      '<a class="gz1815-share-platform gz1815-share-tiktok" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" data-url="'.esc_attr($url).'" data-platform="TikTok" title="Copia il link e apri TikTok">TikTok</a>'.
+      '<small class="gz1815-share-hint">Instagram e TikTok: copia il link e apri il social per condividerlo manualmente.</small>'.
       '<span class="gz18-copy-status" aria-live="polite"></span></nav>';
 }
 function gz18_post_extras($content) {
@@ -320,7 +323,7 @@ add_filter('render_block_data','gz18_home_latest_block',30);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.4');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.5');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
 /* Keep the original card dimensions: display the FULL original image without distortion. */
 .gzav-story-photo,.gz10-recent-media,.gzpop-story a:has(img){background:#251238}
@@ -500,7 +503,10 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
  .gz18-side-news{position:static}
 }
 @media(prefers-reduced-motion:reduce){.gz18-social-link{transition:none}}
-/* V18.10.4: compact image frames and muted plum, scoped to article modules. */
+.gz1815-share-hint{flex-basis:100%;font-size:.72rem;color:#594763;line-height:1.4}
+.gz18-article-aside-panel>.gz18-lookbook{margin:0;min-width:0;width:100%;box-sizing:border-box}
+.gz18-article-aside-panel>.gz18-lookbook .gz183-lookbook-shopping{max-width:100%;box-sizing:border-box}
+ /* V18.10.5: compact image frames and muted plum, scoped to article modules. */
 body.single-post .gz18-newsbox,body.single-post .gz18-follow-widget,body.single-post .gz18-sidebar-poll,body.single-post .gz18-sidebar-explore{background:linear-gradient(135deg,#50385f,#644b75)!important;border-color:#9e87ad!important;color:#fff}
 body.single-post .gz18-sidebar-poll .gz-box{background:transparent!important}
 body.single-post .gz18-eyebrow{color:#644b75!important}
@@ -521,7 +527,7 @@ body.single-post .gz1814-continuation :is(article,.pz-card,.pz-story-card) a{box
 
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.4',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.5',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -573,10 +579,10 @@ function init(){
      else if(hero)hero.before(nav);
    }
  }
- document.querySelectorAll('.gz18-copy-link').forEach(function(button){
+ document.querySelectorAll('.gz18-copy-link,.gz1815-share-platform').forEach(function(button){
    button.addEventListener('click',async function(){
      var msg=button.parentElement.querySelector('.gz18-copy-status');
-     try {await navigator.clipboard.writeText(button.dataset.url);if(msg)msg.textContent='Link copiato.';}
+     try {await navigator.clipboard.writeText(button.dataset.url);if(msg)msg.textContent=button.dataset.platform?'Link copiato. Incollalo su '+button.dataset.platform+'.':'Link copiato.';}
      catch(e){if(msg)msg.textContent='Copia l’indirizzo dalla barra del browser.';}
    });
  });
@@ -633,6 +639,13 @@ function init(){
        parent.appendChild(entry);
      }
    }
+   // Reorder only the direct Moda item; retain every other editorial item.
+   var directItem=function(a){var node=a;while(node.parentElement&&node.parentElement!==parent)node=node.parentElement;return node.parentElement===parent?node:null;};
+   var links=Array.from(parent.querySelectorAll('a[href]'));
+   var trend=links.find(function(a){var slug=new URL(a.href,location.href).pathname.split('/').filter(Boolean).pop();return ['trend-virali','trend-viral','trend-e-viral','trend-viralita'].includes(slug)||/^trend\s*(?:&|e)\s*viral(?:i)?$/.test(normalized(a.textContent));});
+   var moda=links.find(function(a){return normalized(a.textContent)==='moda'||new URL(a.href,location.href).pathname.replace(/[/]$/,'').endsWith('/category/moda');});
+   var trendItem=trend&&directItem(trend),modaItem=moda&&directItem(moda);
+   if(trendItem&&modaItem&&trendItem!==modaItem&&trendItem.nextElementSibling!==modaItem)trendItem.after(modaItem);
    parent.classList.add('gz1810-category-row');
    if(!parent.hasAttribute('tabindex'))parent.setAttribute('tabindex','0');
  });

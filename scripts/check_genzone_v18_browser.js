@@ -42,6 +42,9 @@ async function check(browser,url,label,viewport){
     covers:[...document.querySelectorAll('img.wp-post-image,.pz-article-hero img,.gz1813-main-cover img,.gz1813-cover-frame img')].filter(visible).slice(0,30).map(x=>({src:x.currentSrc.slice(0,180),fit:getComputedStyle(x).objectFit,natural:x.naturalWidth,width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height})),
     thumbnailChecks:[...document.querySelectorAll('.gz18-news-thumb')].filter(visible).map(el=>{const im=el.querySelector('img'),r=el.getBoundingClientRect(),ir=im?.getBoundingClientRect();return {w:r.width,h:r.height,imgWidth:ir?.width||0,imgHeight:ir?.height||0,loaded:!!im?.naturalWidth,fit:im?getComputedStyle(im).objectFit:null}}),
     tallSecondary:[...document.querySelectorAll('body.single-post img.wp-post-image:not(.gz1814-hero-image),.gz1814-continuation img,.gz18-news-thumb img')].filter(visible).map(x=>({src:x.currentSrc.slice(0,120),height:x.getBoundingClientRect().height})).filter(x=>x.height>260),
+    fashionBeforePoll:(()=>{const w=document.querySelector('.pz-article-aside .gz18-lookbook'),p=document.querySelector('.pz-article-aside .gz18-sidebar-poll');return !!(w&&p&&(w.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING))})(),
+    splitShare:!!extras?.querySelector('.gz18-share a[data-platform="Instagram"]')&&!!extras?.querySelector('.gz18-share a[data-platform="TikTok"]'),
+    fashionOrder:[...document.querySelectorAll('.gz1810-category-row')].filter(visible).map(el=>[...el.querySelectorAll('a[href]')].map(a=>a.textContent.trim())),
     socialBeforePoll:(()=>{const w=document.querySelector('.pz-article-aside .gz18-follow-widget'),p=document.querySelector('.pz-article-aside .gz18-sidebar-poll');return !!(w&&p&&(w.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING))})(),
     width:innerWidth,docWidth:document.documentElement.scrollWidth,
     images:imgs.length,broken:imgs.filter(x=>x.complete&&x.naturalWidth===0).slice(0,5).map(x=>x.currentSrc.slice(0,120))
@@ -82,6 +85,7 @@ async function check(browser,url,label,viewport){
   if(data.covers.some(x=>x.fit==='cover'))throw Error(label+' cropped cover remains');
   if(data.docWidth>data.width+14)throw Error(label+' horizontal overflow '+data.docWidth+' > '+data.width);
   if(label.startsWith('home')){
+   for(const names of data.fashionOrder){const i=names.findIndex(x=>/^trend\s*(?:&|e)\s*viral(?:i)?$/i.test(x));if(i>=0&&names[i+1]?.toLowerCase()!=='moda')throw Error(label+' Moda order incorrect: '+names.join(', '));}
    if(!data.socialGroups.some(x=>x.count===5))throw Error(label+' 5 social icons missing');
    if(!data.lookbookCount)console.warn(label+' lookbook not visible');
    if(data.extraPop.length)console.warn(label+' EXTRA POP heading remains');
@@ -90,6 +94,7 @@ async function check(browser,url,label,viewport){
    if(data.thumbnailChecks.length<8||data.thumbnailChecks.some(x=>!x.loaded||x.h>85||x.imgHeight>85||x.imgHeight<1||x.imgWidth<1||x.fit!=='contain'))throw Error(label+' invalid or unloaded news thumbnails: '+JSON.stringify(data.thumbnailChecks));
    if(data.tallSecondary.length)throw Error(label+' disproportionate secondary images: '+JSON.stringify(data.tallSecondary));
    if(!data.socialBeforePoll)throw Error(label+' social order incorrect');
+   if(!data.fashionBeforePoll||!data.splitShare)throw Error(label+' fashion placement or split share links incorrect');
    if(data.related!==4)throw Error(label+' requires 4 related, got '+data.related);
    if(data.share<3||data.followWidgets<1)throw Error(label+' sharing/follow blocks missing');
   }

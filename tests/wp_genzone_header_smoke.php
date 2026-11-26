@@ -27,3 +27,10 @@ yes(gz18_validate_social_url('telegram','https://t.me/genzone')==='https://t.me/
 echo "GENZONE header social links: PASS\n";
 
 yes(gz1811_social_compact_shortcode()===gz18_social_links(true),'Widget does not use central social configuration');
+
+function get_permalink($id){return 'https://genzone.altervista.org/test-article/';}
+function get_the_title($id){return 'Test article';}
+$share=gz18_share_html(123);
+yes(substr_count($share,'data-platform="Instagram"')===1 && substr_count($share,'data-platform="TikTok"')===1,'Separate Instagram and TikTok links missing');
+yes(strpos($share,'Copia link per Instagram / TikTok')===false,'Combined share button remains');
+yes(strpos($share,'href="https://www.instagram.com/"')!==false && strpos($share,'href="https://www.tiktok.com/"')!==false,'Social destination missing');
