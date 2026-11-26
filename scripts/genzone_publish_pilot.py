@@ -144,6 +144,10 @@ def main():
         if args.schedule_rome:raise ValueError("Breaking must be immediate")
     elif doc.get("publication_kind")=="breaking":
         raise ValueError("Breaking dossier requires separate approval queue")
+    # Additional semantic release gate, separate from historical dossier validation.
+    # Generic studio/equipment photos must not illustrate a named person/event.
+    from genzone_image_audit import ensure_editorial_relevance
+    ensure_editorial_relevance(doc)
     photos = [commons_file(spec) for spec in doc["photo_specs"]]
     print("PREFLIGHT: approved article and two Commons licenses/credits verified")
     for p in photos:

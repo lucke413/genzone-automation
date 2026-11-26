@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.1
+ * Version: 18.10.2
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -105,12 +105,12 @@ add_action('dynamic_sidebar_after','gz18_sidebar_social',20,1);
 function gz18_article_aside_html($post_id) {
     $out='<div class="gz18-article-aside-panel"><span class="gz18-eyebrow">NON PERDERTI IL MEGLIO</span>'.
       gz18_latest_html(4,(int)$post_id,false);
+    $out.=gz18_social_widget();
     if (shortcode_exists('genzone_poll')) {
         $out.='<section class="gz18-sidebar-poll" aria-label="Sondaggio POP"><h2>Sondaggio POP</h2>'.
           do_shortcode('[genzone_poll id="magazine"]').'</section>';
     }
     // Google AdSense Auto ads owns placement. No manual/legacy ad slot.
-    $out.=gz18_social_widget();
     $out.='<nav class="gz18-sidebar-explore" aria-label="Scopri le rubriche"><h2>Esplora GenZone</h2>'.
       '<a href="'.esc_url(home_url('/quiz-del-giorno/')).'">Quiz del giorno</a>'.
       '<a href="'.esc_url(home_url('/oroscopo/')).'">Oroscopo</a>'.
@@ -320,7 +320,7 @@ add_filter('render_block_data','gz18_home_latest_block',30);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.1');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.2');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
 /* Keep the original card dimensions: display the FULL original image without distortion. */
 .gzav-story-photo,.gz10-recent-media,.gzpop-story a:has(img){background:#251238}
@@ -431,6 +431,12 @@ function gz18_assets() {
 .gz18-share strong{flex-basis:100%}
 .gz18-share a,.gz18-share button{display:inline-flex;padding:8px 12px;border:1px solid #a055d0;border-radius:99px;background:#271039;color:#fff!important;font-size:.79rem;font-weight:750;text-decoration:none!important;cursor:pointer}
 .gz18-copy-status{font-size:.75rem}
+.gz1812-official-clip{padding:18px;border-radius:14px;background:#281339;color:#fff!important;margin:22px 0;border:1px solid #9958c0}
+.gz1812-official-clip p,.gz1812-official-clip strong{color:#fff!important}
+.gz1812-official-clip a{display:inline-block;background:#d9ff6c;color:#241034!important;padding:10px 14px;border-radius:9px;font-weight:800;text-decoration:none!important}
+.gz1812-editorial-cover{display:flex;min-height:150px;aspect-ratio:16/9;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#21102e,#5c227c);color:#fff!important;padding:12px;box-sizing:border-box;border-radius:12px}
+.gz1812-editorial-cover strong{color:#fff!important;font-size:clamp(1rem,3vw,2rem)}
+.gz1812-editorial-cover small{color:#d9ff6c!important;font-weight:700}
 .gz1811-photo-social{justify-content:center;max-width:100%;border:0;margin:12px auto 18px;padding:8px 12px;box-sizing:border-box}
 .gz1811-photo-social strong{flex-basis:auto;color:#241039;font-size:.85rem}
 .gz1811-photo-social a,.gz1811-photo-social button{min-height:42px;align-items:center;font-size:.85rem}
@@ -491,7 +497,7 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
 @media(prefers-reduced-motion:reduce){.gz18-social-link{transition:none}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.1',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.2',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";

@@ -27,6 +27,11 @@ class PilotChecks(unittest.TestCase):
         self.assertGreaterEqual(len(doc["sources"]),3)
         for source in doc["sources"]:
             self.assertTrue(source["url"].startswith("https://"))
+    def test_reject_generic_event_photos(self):
+        from genzone_image_audit import ensure_editorial_relevance
+        p=ROOT/"editorial/pilot/edition-2026-11-26/amici-26-senza-cri-incontro-allievi-25-novembre.json"
+        with self.assertRaises(ValueError):ensure_editorial_relevance(json.loads(p.read_text()))
+        self.assertTrue(ensure_editorial_relevance(self.sample()))
     def test_wrong_site_rejected(self):
         doc=self.sample()
         doc["site"]="https://example.com"

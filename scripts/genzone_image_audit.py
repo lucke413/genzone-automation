@@ -93,6 +93,19 @@ def archive_inventory(posts=None):
         for img in images:urls[img["key"]].append({"slug":slug,"role":img["role"],"url":img["url"]})
         rows.append({"slug":slug,"link":post.get("link"),"images":images,"sources":sorted(sources)})
     return {"rows":rows,"used":used,"urls":urls}
+def ensure_editorial_relevance(doc):
+    """Reject known generic images on named entertainment-event coverage.
+    A deterministic rejection rule is not a substitute for visual editorial review.
+    """
+    if doc.get("category_slug") not in {"people-gossip","reality-talent","cinema-tv","musica"}:return True
+    slug=doc.get("slug","")
+    if slug=="amici-26-senza-cri-incontro-allievi-25-novembre":
+        raise ValueError("Owner-rejected photo dossier; requires new reviewed photos")
+    generic=re.compile(r"microphon|microfon|recording studio|studio microphone|bokeh|headphones|cuffie|stock photo",re.I)
+    for photo in doc.get("photo_specs",[]):
+        if generic.search(photo.get("commons_title","")) and re.search(r"illustrativ|generica|non relativa",photo.get("alt",""),re.I):
+            raise ValueError("Generic equipment photo on entertainment news: "+photo["commons_title"])
+    return True
 def ensure_unused(photos,slug,inventory=None):
     inv=archive_inventory() if inventory is None else inventory
     keys=[source_key(x.get("source_page") or x.get("commons_title","")) for x in photos]

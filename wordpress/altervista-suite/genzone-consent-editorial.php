@@ -207,3 +207,33 @@ function gz1811_sync_fashion(){
     if($ok)update_option('gz1811_fashion_done','yes',false);
 }
 add_action('admin_init','gz1811_sync_fashion',73);
+
+/** Explicit owner-reported mismatch. Correct presentation only for exact article ID.
+ * Do not delete shared attachments, change post dates or imply a photo of the event.
+ */
+function gz1812_amici_target($id){
+    if(!gz189_live() || (int)$id!==260)return false;
+    $post=get_post(260);
+    return $post && $post->post_name==='amici-26-senza-cri-incontro-allievi-25-novembre' && $post->post_type==='post';
+}
+function gz1812_amici_cover($html,$post_id,$thumbnail_id,$size,$attr){
+    if(!gz1812_amici_target($post_id))return $html;
+    $source=rawurldecode((string)get_post_meta($thumbnail_id,'_gzbr_commons_source',true));
+    $source=str_replace('_',' ',$source);
+    if(stripos($source,'Dornbirn-ORF Vorarlberg-Television studio-recording studio-microphone-13ASD.jpg')===false)return $html;
+    return '<div class="gz1812-editorial-cover" role="img" aria-label="Copertina editoriale testuale, non una foto della puntata"><small>GENZONE / REALITY &amp; TALENT</small><strong>Amici 26: incontro con Senza Cri</strong><small>25 NOVEMBRE · CLIP UFFICIALE</small></div>';
+}
+add_filter('post_thumbnail_html','gz1812_amici_cover',99,5);
+function gz1812_amici_content($content){
+    if(!is_singular('post') || !in_the_loop() || !is_main_query() || !gz1812_amici_target(get_the_ID()))return $content;
+    $clip='<aside class="gz1812-official-clip"><strong>Il video originale di Amici</strong><p>Incontro con Senza Cri del 25 novembre, circa 12 minuti. Guarda la registrazione integrale sul sito ufficiale.</p><a href="https://www.wittytv.it/amici/gli-allievi-di-amici-incontrano-senza-cri-25-novembre/" target="_blank" rel="noopener noreferrer">Guarda la clip su Witty TV</a></aside>';
+    if(strpos($content,'gz1812-official-clip')!==false)return $content;
+    $count=0;
+    $out=preg_replace_callback('~<figure\\b[^>]*class="[^"]*genzone-licensed-photo[^"]*"[^>]*>.*?</figure>~si',static function($m)use($clip,&$count){
+        if(stripos($m[0],'amici-26-senza-cri-incontro-allievi-25-novembre-2')===false && stripos($m[0],'Hyperthreat')===false)return $m[0];
+        $count++;
+        return $clip;
+    },$content);
+    return $count===1?$out:($count===0?$clip.$content:$content);
+}
+add_filter('the_content','gz1812_amici_content',33);
