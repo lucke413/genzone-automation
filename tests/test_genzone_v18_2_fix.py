@@ -79,4 +79,16 @@ class V182Tests(unittest.TestCase):
         version = re.search(r"(?m)^ \* Version: (\d+)\.(\d+)\.(\d+)\s*$", self.suite)
         self.assertIsNotNone(version, "WordPress suite version header missing")
         self.assertGreaterEqual(tuple(map(int, version.groups())), (18, 8, 1))
+    def test_scoped_article_community_banner_and_title(self):
+        js=self.v.split("function removeArticleCommunityBanners(){",1)[1].split("function init(){",1)[0]
+        self.assertIn("entra nella gen-zone!",js)
+        self.assertIn("la community gen-zone",js)
+        self.assertIn("news, quiz, video e nuove storie",js)
+        self.assertIn(".pz-article-aside",js)
+        self.assertIn(".gz18-follow-widget",js)
+        self.assertIn(".gzbr-poll",js)
+        self.assertIn("box.remove()",js)
+        self.assertIn("if(single){\n   removeArticleCommunityBanners();",self.v)
+        self.assertIn("body.single-post h1.gz1817-article-title",self.v)
+        self.assertIn("font-style:italic!important",self.v)
 if __name__=="__main__":unittest.main()
