@@ -14,6 +14,7 @@ import html
 import json
 import os
 import re
+import time
 from zoneinfo import ZoneInfo
 
 from newsroom import canonical_url, normalized, stamp
@@ -25,7 +26,7 @@ ROOT=Path(__file__).resolve().parents[1]
 UA="GENZONEEditorial/1.0 (+https://genzone.altervista.org/)"
 OFFICIAL={"rai.it","rainews.it","mediasetinfinity.mediaset.it","mediaset.it","netflix.com",
           "newsroom.tiktok.com","nintendo.com","nintendo.it","playstation.com","xbox.com",
-          "spotify.com","newsroom.spotify.com","livenation.it","blog.google","blog.playstation.com",
+          "spotify.com","newsroom.spotify.com","about.netflix.com","press.disneyplus.com","livenation.it","blog.google","blog.playstation.com",
           "about.instagram.com","about.fb.com","blog.it.playstation.com","news.xbox.com","support.spotify.com"}
 SOCIAL={
     "instagram": ({"instagram.com","www.instagram.com"},r"/(?:p|reel|tv)/[A-Za-z0-9_-]+/?"),
@@ -195,8 +196,8 @@ def evidence_for(lead, pool=()):
     # Primary evidence only from actual links to configured publisher/official domains.
     primary=[]
     # Explicitly whitelisted first-party brand announcements, not general news sites.
-    first_party={"blog.it.playstation.com","blog.playstation.com","news.xbox.com","newsroom.spotify.com","newsroom.tiktok.com","nintendo.com","nintendo.it"}
-    if h in first_party:
+    from genzone_auto_approval import allowed_primary
+    if allowed_primary(category(lead),page["url"]):
         primary.append({k:page[k] for k in ("url","title","text")})
     for link in page["links"]:
         if len(primary)>=2:break
@@ -313,6 +314,8 @@ def main():
     p.add_argument("--limit",type=int,default=3);p.add_argument("--mode",choices=("daily","breaking"),default="daily")
     args=p.parse_args()
     if not 1<=args.limit<=15:raise SystemExit("limit 1..15")
+    deadline=time.monotonic()+max(60,min(1800,int(os.environ.get("GENZONE_EDITORIAL_SECONDS","1500"))))
+    from genzone_auto_approval import ALLOWED,APPROVAL_CAPS,CATS,allowed_primary
     pool=json.loads(args.input.read_text());titles,urls,used=archives()
     now=datetime.now(timezone.utc);maxage=timedelta(hours=3 if args.mode=="breaking" else 36)
     candidates=[]
@@ -322,15 +325,15 @@ def main():
         if canonical_url(lead["source_url"]) in urls or duplicate(lead["source_title"],titles):continue
         if RISK.search(lead["source_title"]):continue
         candidates.append(lead)
-    candidates.sort(key=lambda x:(host(x["source_url"]) not in {"blog.it.playstation.com","blog.playstation.com","news.xbox.com","newsroom.spotify.com","newsroom.tiktok.com","nintendo.com","nintendo.it"},-x.get("score",0),x["id"]))
+    candidates.sort(key=lambda x:(host(x["source_url"]) not in ALLOWED,-x.get("score",0),x["id"]))
     # Round-robin by category, with a bounded pool and priority to pop coverage.
     groups={}
     for lead in candidates:groups.setdefault(category(lead),[]).append(lead)
     ordered=[]
-    for round_ in range(5):
+    for round_ in range(12):
         for c in CAPS:
             if len(groups.get(c,[]))>round_:ordered.append(groups[c][round_])
-    ordered.sort(key=lambda x:host(x["source_url"]) not in {"blog.it.playstation.com","blog.playstation.com","news.xbox.com","newsroom.spotify.com","newsroom.tiktok.com","nintendo.com","nintendo.it"})
+    ordered.sort(key=lambda x:host(x["source_url"]) not in ALLOWED)
     ordered=ordered[:min(60,max(18,args.limit*5))]
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     request_budget=min(40,max(1,int(os.environ.get("GENZONE_REQUEST_BUDGET","24"))))
@@ -357,28 +360,40 @@ def main():
                         drafts.append(d);titles.append(d["title"]);counts[d["category"]]=counts.get(d["category"],0)+1
         except (ValueError,KeyError,TypeError):pass
     existing_ids={d["id"] for d in drafts}
+    approved_counts={c:sum(x.get("category_slug")==slug for x in approved) for c,slug in CATS.items()}
+    approved_urls={canonical_url(s["url"]) for d in approved for s in d.get("sources",[]) if s.get("url")}
+    for d in approved:titles.append(d["title"])
     for lead in ordered:
-        if lead["id"] in existing_ids:continue
-        if len(approved)>=args.limit or len(drafts)>=30:break
+        if time.monotonic()>=deadline:
+            print("SOFT DEADLINE: preserving approved checkpoint and private drafts",flush=True);break
+        if lead["id"] in existing_ids or canonical_url(lead["source_url"]) in approved_urls:continue
+        if len(approved)>=args.limit or client.count>=client.max_requests:break
         c=category(lead)
-        if counts.get(c,0)>=CAPS.get(c,1):continue
+        # Private research quotas never consume the independent release quotas.
+        eligible_category=args.mode=="daily" and c in APPROVAL_CAPS and approved_counts.get(c,0)<APPROVAL_CAPS[c]
+        if not eligible_category and (len(drafts)>=30 or counts.get(c,0)>=CAPS.get(c,1)):continue
         try:
             evidence=evidence_for(lead,pool)
             print("EVIDENCE",lead["id"],"primary",len(evidence["primary_candidates"]),"corroborating",len(evidence["corroborating_candidates"]),"social",len(evidence["social_candidates"]),flush=True)
             if category(lead) in {"People & Gossip","Reality & Talent"} and not evidence["primary_candidates"] and not evidence["corroborating_candidates"] and not evidence["social_candidates"]:
                 skips.append({"id":lead["id"],"reason":"insufficient_external_evidence_before_ai"})
                 continue
+            if eligible_category and not any(allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in approved_urls for p in evidence["primary_candidates"]) and (len(drafts)>=30 or counts.get(c,0)>=CAPS.get(c,1)):
+                skips.append({"id":lead["id"],"reason":"private_quota_and_no_eligible_primary"});continue
             result,reason=make_draft(client,lead,evidence,used)
             if result and not duplicate(result["title"],titles):
                 drafts.append(result);titles.append(result["title"]);counts[c]=counts.get(c,0)+1
-                # Automatic release is strictly limited to eligible official technology news.
-                # A failure leaves the private draft untouched and never fabricates approval.
+                # Persist the private checkpoint before visual review; failures never fabricate approval.
+                (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
+                (out/"report.json").write_text(json.dumps({"date":datetime.now(ROME).date().isoformat(),"drafts":len(drafts),"published":0,"approved":len(approved)}))
                 try:
                     from genzone_auto_approval import promote
-                    if args.mode=="daily":
+                    if eligible_category:
                         release=promote(client,result,lead,evidence,used)
-                        if release:
+                        if release and not any(canonical_url(s["url"]) in approved_urls for s in release["sources"]):
                             approved.append(release)
+                            approved_counts[c]=approved_counts.get(c,0)+1
+                            approved_urls.update(canonical_url(s["url"]) for s in release["sources"])
                             (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
                             print("AUTO APPROVED:",release["slug"],release["title"],flush=True)
                 except Exception as exc:

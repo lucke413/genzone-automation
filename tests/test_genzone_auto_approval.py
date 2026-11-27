@@ -23,3 +23,12 @@ class AutoApprovalTests(unittest.TestCase):
         expected=editorial_poll({})
         self.assertEqual(len(expected["options"]),3)
         self.assertEqual(editorial_poll({"poll":{"question":"x"}}),expected)
+
+    def test_expanded_nonpersonal_primary_scope(self):
+        from genzone_auto_approval import allowed_primary,APPROVAL_CAPS
+        self.assertTrue(allowed_primary("Musica","https://newsroom.spotify.com/2026/11/27/new-music-feature/"))
+        self.assertTrue(allowed_primary("Cinema & TV","https://www.netflix.com/tudum/articles/new-series-release-date"))
+        self.assertFalse(allowed_primary("People & Gossip","https://newsroom.spotify.com/2026/11/27/new-music-feature/"))
+        self.assertFalse(allowed_primary("Cinema & TV","https://netflix.com/login"))
+        self.assertFalse(allowed_primary("Musica","https://example.com/news/new-feature"))
+        self.assertGreaterEqual(sum(APPROVAL_CAPS.values()),15)

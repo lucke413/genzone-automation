@@ -122,7 +122,7 @@
         "gemini-3.6-flash",
         "gemini-3.8-flash"
       ],
-      "scheduled_scope": "Recover elapsed Rome sessions and prepare private drafts plus separately gated official technology dossiers",
+      "scheduled_scope": "Recover Rome sessions; private drafts and separately validated first-party announcements with independent release quotas.",
       "recovery": {
         "rome_hours": [
           "08:00",
@@ -136,12 +136,12 @@
         "planned_scheduled_requests_max": 88,
         "flash_reserve_per_run_cap": 2,
         "rotation_rounds": 2,
-        "checkpoint": "daily artifact ledger reserves full API session budget before generation; restore latest same-day private drafts",
+        "checkpoint": "Daily reservation ledger, soft generation deadline and checkpointed approved dossiers; restore latest same-day artifacts.",
         "billing": "never enable billing; no paid tools",
         "scope": "private drafts; no publication authorization"
       },
       "auto_approval": {
-        "scope": "Non-sensitive official technology/app/game updates only. Private drafts and gossip not automatically approved.",
+        "scope": "Non-sensitive verified first-party product, app, gaming, music, cinema/TV and lifestyle service announcements only; no gossip or personal stories; per-source category allowlist.",
         "source": "Exact official first-party URL with substantial retrieved evidence and independent text review",
         "media": "Two distinct licensed Commons photos downloaded and verified by independent multimodal review; no person identification; duplicate guard again at release",
         "approval_method": "automated_first_party_text_and_visual_review",
