@@ -294,13 +294,19 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
     primary={f"P{i+1}":p for i,p in enumerate(evidence["primary_candidates"])}
     compact=lambda p:{**p,"text":p["text"][:3500]}
     facts={"lead":{k:lead[k] for k in ("source_title","category","published_at") if k in lead},"sources":{"secondary":{"id":"S1",**compact(evidence["secondary"])},"primary_candidates":[{"id":k,**compact(p)} for k,p in primary.items()],"corroborating_candidates":[{"id":f"S{i+2}",**compact(p)} for i,p in enumerate(evidence.get("corroborating_candidates",[])[:1])]}}
+    if release_only:
+        if not primary:return None,"no_eligible_primary"
+        # The release gate accepts exactly one primary source. Do not present a
+        # duplicate secondary copy of that source or unrelated corroboration as evidence.
+        facts["sources"]={"primary_candidates":[{"id":k,**p} for k,p in primary.items()]}
+        instruction+="\nPer questo percorso usa esclusivamente una fonte primaria P1 oppure P2 realmente sufficiente, indicando un solo ID. Se non basta, restituisci skip: non inventare fatti."
     reason="format"
     for attempt in range(2):
         correction="" if attempt==0 else "\nCorreggi il precedente rifiuto: "+reason+". Rispetta lo schema, scrivi almeno 280 parole originali e usa solo ID di fonti presenti."
         doc,model=client.generate(json.dumps(facts,ensure_ascii=False),max_tokens=3600,system=instruction+correction,prefer_alternative=attempt>0)
         if isinstance(doc,dict) and doc.get("status")=="skip":
             reason="insufficient_evidence"
-            if attempt==0 and evidence["primary_candidates"]:continue
+            if attempt==0 and evidence["primary_candidates"] and not release_only:continue
             return None,reason
         if not article_valid(doc):
             reason="format"
@@ -313,6 +319,9 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
             reason="invalid_primary_id"
             continue
         claimed={primary[x]["url"] for x in ids}
+        if release_only and len(claimed)!=1:
+            reason="release_requires_one_primary"
+            continue
         break
     else:return None,reason
     if release_only and not claimed:return None,"no_primary_claimed"
@@ -399,6 +408,8 @@ def main():
             print("SOFT DEADLINE: preserving approved checkpoint and private drafts",flush=True);break
         if lead["id"] in existing_ids or canonical_url(lead["source_url"]) in approved_urls:continue
         if len(approved)>=args.limit or client.count>=client.max_requests:break
+        if primary_only and client.max_requests-client.count<3:
+            print("RELEASE BUDGET: fewer than three calls remain; no new dossier started",flush=True);break
         c=category(lead)
         # Private research quotas never consume the independent release quotas.
         eligible_category=args.mode=="daily" and not private_research and c in APPROVAL_CAPS and approved_counts.get(c,0)<APPROVAL_CAPS[c]
@@ -439,7 +450,12 @@ def main():
         except GeminiError as exc:
             skips.append({"id":lead["id"],"reason":"gemini_"+str(exc.status)})
             if exc.status in (401,403) or client.count>=client.max_requests or len(client.unavailable)==len(client.models):break
-        except Exception as exc:skips.append({"id":lead["id"],"reason":type(exc).__name__})
+        except Exception as exc:
+            reason=type(exc).__name__
+            if isinstance(exc,ValueError) and str(exc) in {"public access not verified","not an HTML article","insufficient publicly readable article evidence","cross-domain redirect blocked","oversize response","unapproved host"}:
+                reason=str(exc)
+            print("EDITORIAL SKIP:",lead["id"],reason,flush=True)
+            skips.append({"id":lead["id"],"reason":reason})
     (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
     (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
     report={"mode":args.mode,"date":datetime.now(ROME).date().isoformat(),"candidates":len(candidates),"attempted":len(drafts)+len(skips),"drafts":len(drafts),"api_requests":client.count,"model_requests":client.model_counts,"request_budget":request_budget,"skipped":skips,"categories":counts,"published":0,"approved":len(approved),"photo_candidates":sum(len(x["photo_candidates"]) for x in drafts),"social_candidates":sum(len(x["social_candidates"]) for x in drafts)}

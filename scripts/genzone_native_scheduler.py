@@ -33,7 +33,8 @@ def run():
     daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
     queue=combined_queue(daily,load_reserve(now,tolerant=True))
     used={source_key(x) for row in pending for x in row["sources"]}
-    archive=archive_inventory()
+    # Avoid a full media inventory on empty queues, exhausted slots or already-online reserves.
+    archive=None
     scheduled=0
     for item in queue:
         if not slots:break
@@ -48,6 +49,7 @@ def run():
             if doc.get('poll') is not None:
                 from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
+            if archive is None:archive=archive_inventory()
             photos=[commons_file(x) for x in doc["photo_specs"]]
             ensure_unused(photos,doc["slug"],archive)
             for photo in photos:download_photo(photo["image_url"])

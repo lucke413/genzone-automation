@@ -59,4 +59,26 @@ class EditorialTests(unittest.TestCase):
             self.assertEqual(len(found),1)
             self.assertEqual(found[0]["commons_title"],"File:Example.jpg")
             self.assertFalse(found[0]["subject_match_verified"])
+    def test_release_explicit_skip_uses_one_call(self):
+        from unittest.mock import Mock
+        lead={"id":"x","source_title":"Nuovo dispositivo di prova","source_name":"test","category":"Game & Tech"}
+        source={"url":"https://official.example/announcement","title":"annuncio","text":"testo primario"}
+        evidence={"secondary":source,"primary_candidates":[source],"social_candidates":[]}
+        client=Mock()
+        client.generate.return_value=({"status":"skip","reason":"insufficient evidence"},"model")
+        result,reason=make_draft(client,lead,evidence,set(),release_only=True)
+        self.assertIsNone(result)
+        self.assertEqual(reason,"insufficient_evidence")
+        self.assertEqual(client.generate.call_count,1)
+        import json
+        prompt=json.loads(client.generate.call_args.args[0])
+        self.assertEqual(set(prompt["sources"]),{"primary_candidates"})
+        self.assertEqual(prompt["sources"]["primary_candidates"][0]["id"],"P1")
+    def test_release_without_primary_never_calls_model(self):
+        from unittest.mock import Mock
+        lead={"id":"x","source_title":"Notizia di prova","source_name":"test","category":"Game & Tech"}
+        evidence={"secondary":{"url":"https://source.example/story","title":"test","text":"testo"},"primary_candidates":[],"social_candidates":[]}
+        client=Mock()
+        self.assertEqual(make_draft(client,lead,evidence,set(),release_only=True),(None,"no_eligible_primary"))
+        client.generate.assert_not_called()
 if __name__=="__main__":unittest.main()
