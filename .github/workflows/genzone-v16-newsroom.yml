@@ -3,14 +3,6 @@ on:
   workflow_dispatch:
   # Daily research is consolidated into the 08:00 Rome editorial task.
   # This legacy scout remains available manually and on code changes.
-  push:
-    paths:
-      - scripts/v16_select_news.py
-      - scripts/v17_media_recon.py
-      - scripts/v17_media_gate.py
-      - scripts/newsroom.py
-      - config/feeds.json
-      - .github/workflows/genzone-v16-newsroom.yml
 
 permissions:
   contents: read

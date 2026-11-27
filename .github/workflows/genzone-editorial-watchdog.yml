@@ -1,14 +1,9 @@
 name: GENZONE — watchdog redazione
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/genzone-editorial-watchdog.yml
-      - scripts/genzone_editorial_watchdog.py
-      - tests/test_genzone_editorial_watchdog.py
   schedule:
-    - cron: '7,37 4-20 * * *'
+    - cron: '7 7,13,19 * * *'
+      timezone: Europe/Rome
 permissions:
   contents: read
   actions: write
@@ -17,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   watchdog:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -25,6 +21,7 @@ jobs:
           ref: main
           persist-credentials: false
       - name: Test cancellation boundaries
+        if: github.event_name == 'workflow_dispatch'
         run: python3 -m unittest discover -s tests -p test_genzone_editorial_watchdog.py -v
       - name: Request cancellation only of stale editorial runs
         env:

@@ -1,20 +1,14 @@
 name: GENZONE — Facebook automatico
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/genzone-facebook-publish.yml'
-      - 'scripts/genzone_facebook_publish.py'
-  schedule:
-    - cron: '7,37 * * * *'
 permissions:
   contents: write
 concurrency:
-  group: genzone-facebook-publish
+  group: genzone-social-delivery
   cancel-in-progress: false
 jobs:
   publish:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -2,15 +2,13 @@ name: GENZONE — controllo quotidiano sito e SEO
 on:
   workflow_dispatch:
   schedule:
-    - cron: '27 5 * * *'
-  push:
-    paths:
-      - scripts/genzone_site_audit.py
-      - .github/workflows/genzone-site-audit.yml
+    - cron: '27 5 * * 1,4'
+      timezone: Europe/Rome
 permissions:
   contents: read
 jobs:
   read-only-audit:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

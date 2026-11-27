@@ -7,21 +7,14 @@ on:
         type: choice
         options: [check, publish]
         default: check
-  push:
-    branches: [main]
-    paths:
-      - scripts/genzone_telegram_publish.py
-      - tests/test_genzone_telegram_publish.py
-      - .github/workflows/genzone-telegram-publish.yml
-  schedule:
-    - cron: '12,27,42,57 * * * *'
 permissions:
   contents: write
 concurrency:
-  group: genzone-telegram-publish
+  group: genzone-social-delivery
   cancel-in-progress: false
 jobs:
   publish:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true' || inputs.mode == 'check'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -40,7 +33,7 @@ jobs:
           mode=disabled
           if [ "$EVENT" = push ] || { [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = check ]; }; then
             mode=check
-          elif [ "$ENABLED" = true ] && { [ "$EVENT" = schedule ] || { [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = publish ]; }; }; then
+          elif [ "$ENABLED" = true ] && { [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = publish ]; }; then
             mode=publish
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"

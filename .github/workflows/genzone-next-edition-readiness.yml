@@ -2,10 +2,8 @@ name: GENZONE — Prontezza prossima edizione (senza pubblicare)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '35 18,19 * * *'
-  push:
-    paths:
-      - .github/workflows/genzone-next-edition-readiness.yml
+    - cron: '35 20 * * 1,4'
+      timezone: Europe/Rome
 permissions:
   contents: read
 jobs:

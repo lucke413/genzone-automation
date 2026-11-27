@@ -188,9 +188,9 @@ def make_id(canonical: str) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:20]
 
 
-def deduplicate(items: list[dict], previous_ids: set[str]) -> list[dict]:
+def deduplicate(items: list[dict], previous_ids: set[str], prefer_primary: bool=False) -> list[dict]:
     selected: list[dict] = []
-    for item in sorted(items, key=lambda row: (-row["score"], row["id"])):
+    for item in sorted(items, key=lambda row: (not row.get("primary_source_candidate",False) if prefer_primary else False,-row["score"], row["id"])):
         if item["id"] in previous_ids:
             continue
         title = normalized(item["source_title"])
@@ -249,6 +249,7 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
                 "id": id_, "source_title": title, "source_name": src["name"],
                 "source_url": link, "url_key": canon, "published_at": date.isoformat(),
                 "category": category, "score": score + max(0, int(72 - (at - date).total_seconds() / 3600) // 12),
+                "primary_source_candidate":src.get("primary_candidate") is True,
                 "editorial_status": "requires_human_review",
                 "verification": ["Controllare la notizia sulla fonte originale",
                                  "Cercare conferma indipendente quando pertinente",
@@ -256,7 +257,7 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
                                  "Scrivere testo originale, senza copiare la fonte",
                                  "Controllare privacy, minori, tono e accuratezza"]
             })
-    uniques = deduplicate(candidates, set())
+    uniques = deduplicate(candidates, set(), prefer_primary=research_mode)
     # Distribuzione a turni: prima una segnalazione per ogni rubrica disponibile,
     # poi il secondo giro, ecc. Non inventare una notizia per riempire categorie vuote.
     buckets: dict[str, list[dict]] = {category: [] for category in TOPICS}
@@ -325,17 +326,20 @@ def main() -> None:
     cfg = json.loads(args.feeds.read_text(encoding="utf-8"))
     if not cfg.get("feeds"):
         raise SystemExit("Configurare almeno un feed.")
+    from concurrent.futures import ThreadPoolExecutor
     sources, errors = [], []
-    for source in cfg["feeds"]:
-        try:
-            data = fetch_feed(source)
-            parsed = parse_rss(data, source)
-            sources.append((source, parsed))
-            print(f"[OK] {source['name']}: {len(parsed)} segnalazioni nel feed")
-        except Exception as exc:
-            # Ogni sorgente è indipendente; una non blocca le altre.
-            errors.append({"source": source["name"], "error": str(exc)[:220]})
-            print(f"[AVVISO] {source['name']}: {type(exc).__name__}: {str(exc)[:100]}", file=sys.stderr)
+    def collect(source):
+        try:return source,parse_rss(fetch_feed(source),source),None
+        except Exception as exc:return source,None,exc
+    # At most four concurrent requests across independent feeds. Keep deterministic order.
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        for source,parsed,exc in executor.map(collect,cfg["feeds"]):
+            if exc is None:
+                sources.append((source,parsed))
+                print(f"[OK] {source['name']}: {len(parsed)} segnalazioni nel feed")
+            else:
+                errors.append({"source":source["name"],"error":str(exc)[:220]})
+                print(f"[AVVISO] {source['name']}: {type(exc).__name__}: {str(exc)[:100]}",file=sys.stderr)
     previous = {}
     if args.previous.is_file():
         try:

@@ -8,7 +8,7 @@ class TestCatchup(unittest.TestCase):
     def at(self,h,m=0):return datetime(2026,11,26,h,m,tzinfo=ROME)
     def test_late_morning(self):
         self.assertEqual(budget_for(self.at(10,42),[]),(8,40))
-        self.assertEqual(budget_for(self.at(10,42),[{"session":8,"budget":40}]),(9,12))
+        self.assertEqual(budget_for(self.at(10,42),[{"session":8,"budget":40}]),(None,0))
     def test_no_repeat(self):
         self.assertEqual(budget_for(self.at(8,45),[{"session":8,"budget":40}]),(None,0))
     def test_full_day_cap(self):
@@ -17,7 +17,10 @@ class TestCatchup(unittest.TestCase):
         self.assertEqual(budget_for(self.at(5,59),[]),(None,0))
         self.assertEqual(budget_for(self.at(6,17),[]),(8,40))
         self.assertEqual(budget_for(self.at(7,47),[{"session":8,"budget":40}]),(None,0))
-        self.assertEqual(budget_for(self.at(9,17),[{"session":8,"budget":40}]),(9,12))
+        self.assertEqual(budget_for(self.at(9,17),[{"session":8,"budget":40}]),(None,0))
+        self.assertEqual(budget_for(self.at(12,17),[{"session":8,"budget":40},{"session":9,"budget":12}]),(12,24))
+        self.assertEqual(budget_for(self.at(18,17),[{"session":8,"budget":40},{"session":9,"budget":12},{"session":12,"budget":24}]),(18,12))
+        self.assertEqual(budget_for(self.at(18,17),[{"session":8,"budget":40},{"session":12,"budget":24}]),(18,24))
     def test_night(self):
         self.assertEqual(budget_for(self.at(2),[]),(None,0))
     def test_elapsed_slots(self):

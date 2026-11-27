@@ -1,12 +1,6 @@
 name: GENZONE — verifica riserva reale
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - editorial/approved/reserve.json
-      - editorial/pilot/**
-      - scripts/genzone_auto_approval.py
-      - .github/workflows/genzone-reserve-audit.yml
 permissions:
   contents: read
 jobs:

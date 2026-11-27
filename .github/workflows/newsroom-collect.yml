@@ -1,11 +1,6 @@
 name: Raccolta editoriale Gen-Zone (solo dossier)
 
 on:
-  push:
-    paths:
-      - 'scripts/newsroom.py'
-      - 'config/feeds.json'
-      - '.github/workflows/newsroom-collect.yml'
   workflow_dispatch:
   # V16 replaces automatic legacy feed collection; manual historical trigger retained.
 

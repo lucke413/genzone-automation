@@ -1,14 +1,6 @@
 name: Prepara edizione quotidiana Gen-Zone (bozze e riserve)
 
 on:
-  push:
-    paths:
-      - 'scripts/daily_issue.py'
-      - 'tests/test_daily_issue.py'
-      - 'config/editions.json'
-      - 'config/content_policy.json'
-      - 'content/drafts/**'
-      - '.github/workflows/daily-edition.yml'
   workflow_dispatch:
   # V16 replaces this obsolete scheduled V1 editorial edition.
   # Manual trigger retained for historical research only.

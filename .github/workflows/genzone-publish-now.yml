@@ -24,21 +24,14 @@ on:
     branches: [main]
     paths:
       - editorial/approved/queue.json
-      - .github/workflows/genzone-publish-now.yml
-      - scripts/genzone_native_scheduler.py
-      - scripts/genzone_video_discovery.py
-      - scripts/genzone_enrich_scheduled.py
-      - scripts/genzone_breaking.py
       - editorial/approved/breaking.json
   workflow_run:
     workflows: ['GENZONE — Redazione Gemini (collaudo privato)']
     types: [completed]
     branches: [main]
   schedule:
-    - cron: '15 8,9,11,12,14,15 * * *'
-    - cron: '30 7,8,10,11,13,14,15,16,17,18,19,20 * * *'
-    - cron: '45 9,10,12,13,16,17,18,19,20 * * *'
-    - cron: '0 9,10,12,13 * * *'
+    - cron: '42 8,14,21 * * *'
+      timezone: Europe/Rome
 permissions:
   contents: read
   actions: read
@@ -47,7 +40,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verified-publication:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -59,6 +52,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate scheduler and publication gates
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python3 -m unittest discover -s tests -p 'test_genzone_daily_scheduler.py' -v
           python3 -m unittest discover -s tests -p 'test_genzone_publish_pilot.py' -v

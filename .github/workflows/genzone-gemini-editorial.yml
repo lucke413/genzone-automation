@@ -1,10 +1,8 @@
 name: GENZONE — Redazione Gemini (collaudo privato)
 on:
   schedule:
-    # Actual Rome clock and daily persisted session ledger handle delayed triggers.
-    # UTC, with Rome-local guard: starts at 06:17 in CET/CEST; earlier retry ticks are harmless.
-    - cron: '17 4-20 * * *'
-    - cron: '47 4-7 * * *'
+    - cron: '17 6,12,18 * * *'
+      timezone: Europe/Rome
   workflow_dispatch:
     inputs:
       limit:
@@ -16,15 +14,6 @@ on:
         type: choice
         options: [daily, breaking]
         default: daily
-  push:
-    paths:
-      - scripts/genzone_editorial_clock.py
-      - scripts/genzone_editorial_guard.py
-      - scripts/genzone_auto_approval.py
-      - scripts/genzone_gemini_editorial.py
-      - config/feeds.json
-      - tests/test_genzone_auto_approval.py
-      - .github/workflows/genzone-gemini-editorial.yml
 permissions:
   contents: read
   actions: read
@@ -33,8 +22,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   editorial-pilot:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Recover due Rome session and reserve shared daily budget
@@ -52,7 +42,7 @@ jobs:
           retention-days: 3
       - name: Test offline
         timeout-minutes: 3
-        if: steps.rome.outputs.run == 'true'
+        if: steps.rome.outputs.run == 'true' && github.event_name == 'workflow_dispatch'
         run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v
       - name: Scouting RSS (solo metadati)
         timeout-minutes: 5
@@ -65,8 +55,9 @@ jobs:
           LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '15' }}
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
-          GENZONE_EDITORIAL_SECONDS: '1200'
-        timeout-minutes: 26
+          GENZONE_EDITORIAL_SECONDS: '600'
+          GENZONE_PRIMARY_ONLY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+        timeout-minutes: 14
         run: python3 -u scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
       - uses: actions/upload-artifact@v4
         if: always() && steps.rome.outputs.run == 'true'

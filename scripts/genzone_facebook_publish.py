@@ -291,9 +291,13 @@ def run(directory):
     if last:
         since=max(START,min(since,datetime.fromisoformat(last)-timedelta(days=1)))
     rows=public_articles(since,now)
+    entries=ledger.data["entries"]
+    outstanding=any(e.get("status") in ("pending","uncertain","held_metricool") for e in entries.values())
+    if not outstanding and not select_rows(recent_candidates(rows,now),entries,{},ledger.data["verified"]):
+        print("FACEBOOK: no new eligible public article; no Meta calls",flush=True)
+        return
     token=page_token()
     links=remote_links(token,since)
-    entries=ledger.data["entries"]
     for row in rows:
         prior=entries.get(row["id"],{})
         if row["url"] in links and prior.get("status") not in ("sent","external"):

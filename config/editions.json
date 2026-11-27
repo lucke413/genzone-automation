@@ -122,28 +122,32 @@
         "gemini-3.6-flash",
         "gemini-3.8-flash"
       ],
-      "scheduled_scope": "Recover Rome sessions; private drafts and separately validated first-party announcements with independent release quotas.",
+      "scheduled_scope": "Three budgeted Rome-local sessions; automatically attempt verified official dossiers only. Personal/gossip research remains manual review.",
       "recovery": {
         "rome_hours": [
           "06:00",
-          "09:00",
           "12:00",
-          "15:00",
           "18:00"
         ],
         "morning_request_cap": 40,
-        "recovery_request_cap": 12,
+        "recovery_request_cap": 24,
         "planned_scheduled_requests_max": 88,
         "flash_reserve_per_run_cap": 2,
-        "rotation_rounds": 2,
+        "rotation_rounds": 1,
         "checkpoint": "Daily reservation ledger, soft generation deadline and checkpointed approved dossiers; restore latest same-day artifacts.",
         "billing": "never enable billing; no paid tools",
         "scope": "private drafts; no publication authorization",
         "morning_session_ledger_id": 8,
-        "soft_generation_seconds": 1200,
-        "hard_generation_minutes": 26,
-        "job_timeout_minutes": 40,
-        "watchdog_stale_minutes": 45
+        "soft_generation_seconds": 600,
+        "hard_generation_minutes": 14,
+        "job_timeout_minutes": 20,
+        "watchdog_stale_minutes": 45,
+        "scheduled_source_gate": "No AI requests for unsupported leads; private manual drafting remains available",
+        "watchdog_rome_hours": [
+          "07:07",
+          "13:07",
+          "19:07"
+        ]
       },
       "auto_approval": {
         "scope": "Non-sensitive verified first-party product, app, gaming, music, cinema/TV and lifestyle service announcements only; no gossip or personal stories; per-source category allowlist.",

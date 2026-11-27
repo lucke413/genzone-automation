@@ -1,10 +1,6 @@
 name: GENZONE — Audit fotografie duplicate
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - scripts/genzone_image_audit.py
-      - .github/workflows/genzone-image-audit.yml
 permissions:
   contents: read
 jobs:

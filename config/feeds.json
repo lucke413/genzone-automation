@@ -167,17 +167,8 @@
       "country": "IT",
       "max_items": 25,
       "scope": "metadata_only",
-      "verification": "runtime RSS validation required"
-    },
-    {
-      "name": "Xbox Wire Italia — ufficiale",
-      "url": "https://news.xbox.com/it-it/feed/",
-      "site_host": "news.xbox.com",
-      "default_category": "Game & Tech",
-      "country": "IT",
-      "max_items": 25,
-      "scope": "metadata_only",
-      "verification": "runtime RSS validation required"
+      "verification": "runtime RSS validation required",
+      "primary_candidate": true
     },
     {
       "name": "Spotify Newsroom — ufficiale",
@@ -187,7 +178,8 @@
       "country": "IT",
       "max_items": 25,
       "scope": "metadata_only",
-      "verification": "runtime RSS validation required"
+      "verification": "runtime RSS validation required",
+      "primary_candidate": true
     },
     {
       "name": "Google The Keyword — ufficiale",
@@ -197,7 +189,8 @@
       "country": "IT",
       "max_items": 25,
       "scope": "metadata_only",
-      "verification": "runtime RSS and primary article validation required"
+      "verification": "runtime RSS and primary article validation required",
+      "primary_candidate": true
     }
   ]
 }

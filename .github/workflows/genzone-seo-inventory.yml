@@ -2,15 +2,13 @@ name: GENZONE — SEO e statistiche (audit pubblico)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '47 5 * * *'
-  push:
-    paths:
-      - scripts/genzone_seo_inventory.py
-      - .github/workflows/genzone-seo-inventory.yml
+    - cron: '47 5 * * 1'
+      timezone: Europe/Rome
 permissions:
   contents: read
 jobs:
   inventory:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:

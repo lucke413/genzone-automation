@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Autonomous Gemini research + draft pilot. No WordPress write access or approvals."""
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from html.parser import HTMLParser
@@ -80,17 +81,23 @@ def get(url,allowed,limit=1_500_000):
         if len(data)>limit:raise ValueError("oversize response")
         return data,r.geturl(),r.headers.get("Content-Type","")
 
-def robots_allowed(url):
-    h=host(url)
+@lru_cache(maxsize=64)
+def robots_policy(netloc):
+    h=host("https://"+netloc+"/")
     if not h:return False
     try:
-        data,_,_=get("https://"+urlsplit(url).netloc+"/robots.txt",{h},200000)
+        data,_,_=get("https://"+netloc+"/robots.txt",{h},200000)
         rp=RobotFileParser()
         rp.parse(data.decode("utf-8","replace").splitlines())
-        return rp.can_fetch(UA,url)
+        return rp
     except Exception as exc:
-        # A real HTTP 404 means no robots file; ambiguous failures fail closed.
+        # Cache only within this process. A failure remains conservative.
         return getattr(exc,"code",0)==404
+
+def robots_allowed(url):
+    if not host(url):return False
+    policy=robots_policy(urlsplit(url).netloc)
+    return policy if isinstance(policy,bool) else policy.can_fetch(UA,url)
 
 class Page(HTMLParser):
     def __init__(self):
@@ -186,7 +193,7 @@ def search_photos(query,used):
                       "subject_match_verified":False})
     return found[:5]
 
-def evidence_for(lead, pool=()):
+def evidence_for(lead, pool=(), primary_only=False):
     url=lead["source_url"];h=host(url)
     page=read_page(url,{h})
     social={}
@@ -199,10 +206,15 @@ def evidence_for(lead, pool=()):
     from genzone_auto_approval import allowed_primary
     if allowed_primary(category(lead),page["url"]):
         primary.append({k:page[k] for k in ("url","title","text")})
+        if primary_only:
+            return {"secondary":{k:page[k] for k in ("url","title","text")},"corroborating_candidates":[],"primary_candidates":primary,"social_candidates":list(social.values())[:12]}
+    attempts=0
     for link in page["links"]:
         if len(primary)>=2:break
         if host(link) not in OFFICIAL or host(link)==h or len(urlsplit(link).path)<12:continue
-        if social_url(link):continue
+        if social_url(link) or (primary_only and not allowed_primary(category(lead),link)):continue
+        if attempts>=4:break
+        attempts+=1
         try:
             p=read_page(link,{host(link)})
             primary.append({k:p[k] for k in ("url","title","text")})
@@ -228,7 +240,7 @@ def evidence_for(lead, pool=()):
     used_hosts={h}
     for _,other in related[:4]:
         u=other["source_url"];other_host=host(u)
-        if other_host in used_hosts:continue
+        if other_host in used_hosts or (primary_only and not allowed_primary(category(lead),u)):continue
         try:
             p=read_page(u,{other_host})
             used_hosts.add(other_host)
@@ -316,6 +328,8 @@ def main():
     if not 1<=args.limit<=15:raise SystemExit("limit 1..15")
     deadline=time.monotonic()+max(60,min(1800,int(os.environ.get("GENZONE_EDITORIAL_SECONDS","1500"))))
     from genzone_auto_approval import ALLOWED,APPROVAL_CAPS,CATS,allowed_primary
+    primary_only=args.mode=="daily" and os.environ.get("GENZONE_PRIMARY_ONLY")=="1"
+    if primary_only:os.environ["GENZONE_API_TIMEOUT"]="35"
     pool=json.loads(args.input.read_text());titles,urls,used=archives()
     now=datetime.now(timezone.utc);maxage=timedelta(hours=3 if args.mode=="breaking" else 36)
     candidates=[]
@@ -337,7 +351,7 @@ def main():
     ordered=ordered[:min(60,max(18,args.limit*5))]
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     request_budget=min(40,max(1,int(os.environ.get("GENZONE_REQUEST_BUDGET","24"))))
-    client=Client(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=request_budget,rounds=2,flash_cap=2)
+    client=Client(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=request_budget,rounds=1 if primary_only else 2,flash_cap=2,retry_transient=not primary_only)
     drafts=[];skips=[];counts={};approved=[]
     approved_path=out/"approved.json"
     if approved_path.is_file():
@@ -371,14 +385,15 @@ def main():
         c=category(lead)
         # Private research quotas never consume the independent release quotas.
         eligible_category=args.mode=="daily" and c in APPROVAL_CAPS and approved_counts.get(c,0)<APPROVAL_CAPS[c]
+        if primary_only and not eligible_category:continue
         if not eligible_category and (len(drafts)>=30 or counts.get(c,0)>=CAPS.get(c,1)):continue
         try:
-            evidence=evidence_for(lead,pool)
+            evidence=evidence_for(lead,pool,primary_only=primary_only)
             print("EVIDENCE",lead["id"],"primary",len(evidence["primary_candidates"]),"corroborating",len(evidence["corroborating_candidates"]),"social",len(evidence["social_candidates"]),flush=True)
             if category(lead) in {"People & Gossip","Reality & Talent"} and not evidence["primary_candidates"] and not evidence["corroborating_candidates"] and not evidence["social_candidates"]:
                 skips.append({"id":lead["id"],"reason":"insufficient_external_evidence_before_ai"})
                 continue
-            if eligible_category and not any(allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in approved_urls for p in evidence["primary_candidates"]) and (len(drafts)>=30 or counts.get(c,0)>=CAPS.get(c,1)):
+            if eligible_category and not any(allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in approved_urls for p in evidence["primary_candidates"]) and (primary_only or len(drafts)>=30 or counts.get(c,0)>=CAPS.get(c,1)):
                 skips.append({"id":lead["id"],"reason":"private_quota_and_no_eligible_primary"});continue
             result,reason=make_draft(client,lead,evidence,used)
             if result and not duplicate(result["title"],titles):

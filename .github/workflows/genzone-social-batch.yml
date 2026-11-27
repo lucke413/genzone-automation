@@ -1,0 +1,57 @@
+name: GENZONE — distribuzione social congiunta
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 10 * * *'
+      timezone: Europe/Rome
+    - cron: '55 12,17,21 * * *'
+      timezone: Europe/Rome
+    - cron: '10 15,20 * * *'
+      timezone: Europe/Rome
+permissions:
+  contents: write
+concurrency:
+  group: genzone-social-delivery
+  cancel-in-progress: false
+jobs:
+  distribute:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          ref: main
+      - name: Facebook - confirmed articles and persistent ledger
+        env:
+          FACEBOOK_SYSTEM_USER_TOKEN: ${{ secrets.FACEBOOK_SYSTEM_USER_TOKEN }}
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin social-facebook-state
+          git worktree add --detach "$RUNNER_TEMP/genzone-fb-state" FETCH_HEAD
+          python3 scripts/genzone_facebook_publish.py --state-dir "$RUNNER_TEMP/genzone-fb-state"
+      - name: Telegram - independent result, same runner
+        if: always() && !cancelled() && steps.checkout.outcome == 'success' && vars.TELEGRAM_ENABLED == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_EXPECTED_USERNAME: genzoneitalia
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/genzone-tg-state"
+          set +e
+          git ls-remote --exit-code origin refs/heads/social-telegram-state >/dev/null
+          status=$?
+          set -e
+          if [ "$status" = 0 ]; then
+            git fetch --depth=1 origin social-telegram-state
+            git worktree add --detach "$dest" FETCH_HEAD
+            test -s "$dest/telegram-distribution-state.json"
+          elif [ "$status" = 2 ]; then
+            git worktree add --detach "$dest" HEAD
+            git -C "$dest" switch --orphan social-telegram-state
+          else
+            exit "$status"
+          fi
+          python3 scripts/genzone_telegram_publish.py --mode publish --state-dir "$dest"

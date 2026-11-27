@@ -2,7 +2,22 @@ name: Verifica editoriale Gen-Zone (offline)
 
 on:
   push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - 'config/**'
+      - 'wordpress/**'
+      - '.github/workflows/**'
+      - 'examples/**'
   pull_request:
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - 'config/**'
+      - 'wordpress/**'
+      - '.github/workflows/**'
+      - 'examples/**'
   workflow_dispatch:
 
 permissions:

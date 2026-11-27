@@ -2,10 +2,8 @@ name: GENZONE — verifica token Facebook
 on:
   workflow_dispatch:
   schedule:
-    - cron: '19 6 * * *'
-  push:
-    paths:
-      - '.github/workflows/genzone-facebook-health.yml'
+    - cron: '19 7 * * 1'
+      timezone: Europe/Rome
 permissions:
   contents: read
 jobs:

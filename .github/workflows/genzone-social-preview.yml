@@ -1,13 +1,6 @@
 name: GENZONE — anteprima distribuzione social
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - config/social_distribution.json
-      - scripts/genzone_social_preview.py
-      - tests/test_genzone_social_preview.py
-      - .github/workflows/genzone-social-preview.yml
 permissions:
   contents: read
 jobs:

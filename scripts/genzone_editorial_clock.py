@@ -3,9 +3,10 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 ROME=ZoneInfo("Europe/Rome")
 DAILY_CAP=88
-SESSIONS=((8,40),(9,12),(12,12),(15,12),(18,12))
-# Keep reservation ID 8 for compatibility with existing daily ledgers.
-SESSION_STARTS={8:6,9:9,12:12,15:15,18:18}
+SESSIONS=((8,40),(12,24),(18,24))
+# Preserve previous reservation IDs/caps for the cutover day, without re-spending.
+RESERVATION_LIMITS={**dict(SESSIONS),9:12,15:12}
+SESSION_STARTS={8:6,12:12,18:18}
 OPEN_HOUR=6
 CLOSE_HOUR=21
 def budget_for(at,prior):
@@ -17,7 +18,7 @@ def budget_for(at,prior):
     spent=0
     for item in prior:
         session=item["session"];budget=item["budget"]
-        if session not in dict(SESSIONS) or type(budget) is not int or not 0<budget<=dict(SESSIONS)[session]:
+        if session not in RESERVATION_LIMITS or type(budget) is not int or not 0<budget<=RESERVATION_LIMITS[session]:
             raise ValueError("Invalid reservation ledger")
         if session in seen:raise ValueError("Duplicate session reservation")
         seen.add(session);spent+=budget
