@@ -37,4 +37,26 @@ class EditorialTests(unittest.TestCase):
     def test_verbatim_overlap_block(self):
         phrase="uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici"
         self.assertTrue(overlap({"sections":[{"text":phrase}]},{"secondary":{"text":phrase},"primary_candidates":[]}))
+    def test_release_photo_gate_saves_review_call(self):
+        from unittest.mock import Mock
+        lead={"id":"x","source_title":"Nuovo dispositivo di prova","source_name":"test","category":"Game & Tech"}
+        evidence={"secondary":{"url":"https://source.example/story","title":"test","text":"fonte di prova"},"primary_candidates":[{"url":"https://official.example/announcement","title":"annuncio","text":"testo primario"}],"social_candidates":[]}
+        doc={"status":"draft","title":"Un titolo originale di prova","excerpt":"Un sommario editoriale originale e completo.","sections":[{"type":"paragraph","text":"parola "*70} for _ in range(4)],"photo_query":"test","photo_queries":["device test","device model"],"primary_evidence_used":["P1"]}
+        client=Mock()
+        client.generate.return_value=(doc,"model")
+        with patch("genzone_gemini_editorial.search_photos",return_value=[]) as search:
+            result,reason=make_draft(client,lead,evidence,set(),release_only=True)
+        self.assertIsNone(result)
+        self.assertEqual(reason,"insufficient_licensed_photo_candidates")
+        self.assertEqual(client.generate.call_count,1)
+        self.assertEqual(search.call_count,4)
+    def test_commons_original_url_fallback_keeps_license_gate(self):
+        from genzone_gemini_editorial import search_photos
+        info={"mime":"image/jpeg","width":900,"height":700,"url":"https://upload.wikimedia.org/example.jpg","extmetadata":{"LicenseShortName":{"value":"CC BY 4.0"},"Artist":{"value":"Example author"}}}
+        pages={"1":{"title":"File:Example.jpg","imageinfo":[info]},"2":{"title":"File:Bad.jpg","imageinfo":[{**info,"extmetadata":{"LicenseShortName":{"value":"Unknown"},"Artist":{"value":"Example author"}}}]}}
+        with patch("genzone_gemini_editorial.fetch_json",return_value={"query":{"pages":pages}}):
+            found=search_photos("example object",set())
+            self.assertEqual(len(found),1)
+            self.assertEqual(found[0]["commons_title"],"File:Example.jpg")
+            self.assertFalse(found[0]["subject_match_verified"])
 if __name__=="__main__":unittest.main()

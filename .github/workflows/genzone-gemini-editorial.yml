@@ -14,6 +14,10 @@ on:
         type: choice
         options: [daily, breaking]
         default: daily
+      private_research:
+        description: 'Ricerca privata estesa, senza autorizzare la pubblicazione'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -56,7 +60,8 @@ jobs:
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
           GENZONE_EDITORIAL_SECONDS: '600'
-          GENZONE_PRIMARY_ONLY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          GENZONE_PRIMARY_ONLY: ${{ inputs.private_research && '0' || '1' }}
+          GENZONE_PRIVATE_RESEARCH: ${{ inputs.private_research && '1' || '0' }}
         timeout-minutes: 14
         run: python3 -u scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
       - uses: actions/upload-artifact@v4

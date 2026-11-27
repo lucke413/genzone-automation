@@ -63,4 +63,10 @@ class GeminiTests(unittest.TestCase):
         with patch("genzone_gemini.api",side_effect=GeminiError(401,"UNAUTHENTICATED")) as call:
             with self.assertRaises(GeminiError):client.generate("test")
             self.assertEqual(call.call_count,1)
+    def test_alternative_prefers_second_lite_over_gemma(self):
+        client=Client("dummy",max_requests=1,models=["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemma-4-26b-a4b-it"],min_interval=0)
+        client.last_good="gemini-3.5-flash-lite"
+        good={"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":'{"ok":true}'}]}}]}
+        with patch("genzone_gemini.api",return_value=good):
+            self.assertEqual(client.generate("test",prefer_alternative=True)[1],"gemini-3.1-flash-lite")
 if __name__=="__main__":unittest.main()
