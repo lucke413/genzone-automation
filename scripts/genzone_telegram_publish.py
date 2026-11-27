@@ -41,6 +41,9 @@ def verify_channel(token, chat):
     target=api(token,"getChat",{"chat_id":chat})
     if me.get("is_bot") is not True or target.get("type")!="channel" or not isinstance(target.get("id"),int):
         raise TelegramError("Bot or broadcast channel identity not verified")
+    expected=os.environ.get("TELEGRAM_EXPECTED_USERNAME","").strip().lstrip("@").casefold()
+    if expected and str(target.get("username","")).casefold()!=expected:
+        raise TelegramError("Configured channel does not match the official GENZONE username")
     member=api(token,"getChatMember",{"chat_id":target["id"],"user_id":me["id"]})
     if member.get("status") not in ("administrator","creator") or (member.get("status")!="creator" and member.get("can_post_messages") is not True):
         raise TelegramError("Bot cannot publish to the channel")

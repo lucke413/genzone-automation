@@ -38,7 +38,7 @@ jobs:
           REQUESTED: ${{ inputs.mode }}
         run: |
           mode=disabled
-          if [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = check ]; then
+          if [ "$EVENT" = push ] || { [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = check ]; }; then
             mode=check
           elif [ "$ENABLED" = true ] && { [ "$EVENT" = schedule ] || { [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = publish ]; }; }; then
             mode=publish
@@ -68,4 +68,5 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MODE: ${{ steps.mode.outputs.mode }}
+          TELEGRAM_EXPECTED_USERNAME: genzoneitalia
         run: python3 scripts/genzone_telegram_publish.py --mode "$MODE" --state-dir "$RUNNER_TEMP/genzone-tg-state"

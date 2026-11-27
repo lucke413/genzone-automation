@@ -32,3 +32,7 @@ class TelegramTests(unittest.TestCase):
     def test_permissions_required(self):
         with patch.object(tg,"api",side_effect=[{"is_bot":True,"id":2},{"type":"channel","id":-100123456},{"status":"administrator","can_post_messages":False}]):
             with self.assertRaises(tg.TelegramError):tg.verify_channel("unused","@GenZoneTest")
+
+    def test_wrong_channel_username_rejected(self):
+        with patch.dict(tg.os.environ,{"TELEGRAM_EXPECTED_USERNAME":"genzoneitalia"}), patch.object(tg,"api",side_effect=[{"is_bot":True,"id":2},{"type":"channel","id":-100123456,"username":"otherchannel"}]):
+            with self.assertRaises(tg.TelegramError):tg.verify_channel("unused","@GenZoneTest")
