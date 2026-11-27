@@ -1,7 +1,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from genzone_auto_approval import exact_review,promote
+from genzone_auto_approval import exact_review,promote,editorial_poll
 class AutoApprovalTests(unittest.TestCase):
     def test_incomplete_visual_review_never_passes(self):
         self.assertFalse(exact_review({"eligible":True,"issues":[]}))
@@ -15,3 +15,11 @@ class AutoApprovalTests(unittest.TestCase):
         self.assertIsNone(promote(None,{"category":"People & Gossip"},{"source_url":"https://blog.it.playstation.com/a"},None,set()))
     def test_unofficial_source_not_auto_approved(self):
         self.assertIsNone(promote(None,{"category":"Game & Tech"},{"source_url":"https://example.com/a"},None,set()))
+
+    def test_valid_poll_preserved(self):
+        poll={"question":"Quale funzione vuoi provare?","options":["Audio","Video"]}
+        self.assertEqual(editorial_poll({"poll":poll}),poll)
+    def test_missing_or_invalid_poll_has_neutral_fallback(self):
+        expected=editorial_poll({})
+        self.assertEqual(len(expected["options"]),3)
+        self.assertEqual(editorial_poll({"poll":{"question":"x"}}),expected)

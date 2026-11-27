@@ -4,7 +4,7 @@ Private drafts are never approved merely because they exist or passed text gener
 import base64,json,re
 from datetime import datetime
 from genzone_editorial_clock import ROME
-from genzone_publish_pilot import commons_file,download_photo,validate_pilot
+from genzone_publish_pilot import commons_file,download_photo,validate_pilot,validate_poll_text
 from genzone_image_audit import ensure_unused,source_key
 ALLOWED={"blog.it.playstation.com","blog.playstation.com","news.xbox.com","newsroom.spotify.com","newsroom.tiktok.com","nintendo.com","nintendo.it"}
 CATS={"Game & Tech":"game-tech","Trend & Viral":"trend-viral"}
@@ -13,6 +13,17 @@ def exact_review(review):
     if not isinstance(review,dict):return False
     keys=("eligible","all_facts_supported","original","title_supported","both_images_relevant","images_distinct","no_person_identification","illustrations_not_event_claims")
     return all(review.get(k) is True for k in keys) and review.get("issues")==[] and isinstance(review.get("alt"),list) and len(review["alt"])==2 and all(isinstance(a,str) and 12<=len(a)<=135 and not re.search(r"[<>]|https?://",a) for a in review["alt"])
+def editorial_poll(draft):
+    # Preserve a valid editorial question. If the private draft omitted it,
+    # use a neutral reading-feedback poll, never invented facts or personal data.
+    poll=draft.get("poll")
+    try:
+        validate_poll_text(poll)
+    except ValueError:
+        poll={"question":"Hai trovato utile questa notizia?","options":["Sì, molto","In parte","Vorrei più approfondimenti"]}
+    validate_poll_text(poll)
+    return poll
+
 def promote(client,draft,lead,evidence,used):
     from genzone_gemini_editorial import host,RISK
     category=draft.get("category")
@@ -50,7 +61,7 @@ def promote(client,draft,lead,evidence,used):
         specs.append({**spec,"alt":alt})
     doc={"site":"https://genzone.altervista.org","slug":slug,"category_slug":CATS[category],"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],
         "sources":[{"name":primary[0]["title"],"url":primary[0]["url"]}],"photo_specs":specs,"social_embeds":[],
-        "publication_authorized":True,"review":{k:True for k in FLAGS},
+        "poll":editorial_poll(draft),"publication_authorized":True,"review":{k:True for k in FLAGS},
         "approval_method":"automated_first_party_text_and_visual_review","approval_date":datetime.now(ROME).date().isoformat(),
         "approval_evidence":{"primary_url":primary[0]["url"],"review_model":model,"visual_review":review,"text_review":draft["model_review"]}}
     validate_pilot(doc)

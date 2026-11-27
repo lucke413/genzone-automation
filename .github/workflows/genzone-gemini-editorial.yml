@@ -18,6 +18,9 @@ on:
     paths:
       - scripts/genzone_editorial_clock.py
       - scripts/genzone_editorial_guard.py
+      - scripts/genzone_auto_approval.py
+      - scripts/genzone_gemini_editorial.py
+      - tests/test_genzone_auto_approval.py
       - .github/workflows/genzone-gemini-editorial.yml
 permissions:
   contents: read
@@ -45,7 +48,7 @@ jobs:
           retention-days: 3
       - name: Test offline
         if: steps.rome.outputs.run == 'true'
-        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v
+        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v
       - name: Scouting RSS (solo metadati)
         if: steps.rome.outputs.run == 'true'
         run: python3 scripts/newsroom.py --research-mode --pool-limit 120 --per-category-limit 25 --output build/gemini-rss
@@ -64,3 +67,18 @@ jobs:
           path: build/gemini-editorial/
           if-no-files-found: warn
           retention-days: 3
+      - name: Report actual draft and approval counts
+        if: always() && steps.rome.outputs.run == 'true'
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path("build/gemini-editorial/report.json")
+          report=json.loads(p.read_text()) if p.is_file() else {}
+          drafts=report.get("drafts",0)
+          approved=report.get("approved",0)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write(f"### Redazione GENZONE\n- Bozze private: {drafts}\n- Dossier auto-approvati: {approved}\n- Pubblicazioni: non verificate da questo workflow\n")
+          if approved<15:
+              print(f"::warning title=GENZONE redazione::Solo {approved} dossier auto-approvati; le bozze non contano come pubblicazioni.")
+          PY
