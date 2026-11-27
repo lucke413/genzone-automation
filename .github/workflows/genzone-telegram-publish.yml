@@ -1,0 +1,71 @@
+name: GENZONE — Telegram automatico
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = verifica senza invio; publish = pubblica soltanto se attivato'
+        type: choice
+        options: [check, publish]
+        default: check
+  push:
+    branches: [main]
+    paths:
+      - scripts/genzone_telegram_publish.py
+      - tests/test_genzone_telegram_publish.py
+      - .github/workflows/genzone-telegram-publish.yml
+  schedule:
+    - cron: '12,27,42,57 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: genzone-telegram-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Test offline Telegram
+        run: python3 -m unittest discover -s tests -p test_genzone_telegram_publish.py -v
+      - name: Determine explicitly enabled mode
+        id: mode
+        env:
+          ENABLED: ${{ vars.TELEGRAM_ENABLED }}
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.mode }}
+        run: |
+          mode=disabled
+          if [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = check ]; then
+            mode=check
+          elif [ "$ENABLED" = true ] && { [ "$EVENT" = schedule ] || { [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = publish ]; }; }; then
+            mode=publish
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - name: Prepare persistent Telegram delivery ledger
+        if: steps.mode.outputs.mode == 'publish'
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/genzone-tg-state"
+          set +e
+          git ls-remote --exit-code origin refs/heads/social-telegram-state >/dev/null
+          status=$?
+          set -e
+          if [ "$status" = 0 ]; then
+            git fetch --depth=1 origin social-telegram-state
+            git worktree add --detach "$dest" FETCH_HEAD
+            test -s "$dest/telegram-distribution-state.json"
+          elif [ "$status" = 2 ]; then
+            git worktree add --detach "$dest" HEAD
+            git -C "$dest" switch --orphan social-telegram-state
+          else
+            exit "$status"
+          fi
+      - name: Verify or distribute confirmed WordPress posts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: python3 scripts/genzone_telegram_publish.py --mode "$MODE" --state-dir "$RUNNER_TEMP/genzone-tg-state"

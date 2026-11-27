@@ -4,6 +4,9 @@ import json
 import re
 import sys
 from html import unescape
+from html.parser import HTMLParser
+from urllib.robotparser import RobotFileParser
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -46,6 +49,53 @@ def live_posts():
     return all_posts
 
 
+class ArticleMarkers(HTMLParser):
+    """Count actual rendered elements, never classes mentioned in JS/CSS."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.article_polls=0
+        self.poll_ids=[]
+        self.community_polls=0
+        self.affiliate_boxes=0
+        self.context_links=0
+        self.credit_blocks=0
+        self.noindex=False
+        self.canonicals=[]
+        self.amazon_tags=[]
+        self.in_head=False
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        cls=set((a.get("class") or "").split())
+        if tag=="head":self.in_head=True
+        if tag=="form" and "gzbr-poll-form" in cls:
+            self.article_polls+=1
+            self.poll_ids.append(a.get("data-poll-id"))
+        if tag=="section" and "gz-poll" in cls:self.community_polls+=1
+        if tag=="aside" and "gz183-auto-affiliate" in cls:self.affiliate_boxes+=1
+        if tag=="a" and "gz183-context-link" in cls:self.context_links+=1
+        if tag in ("details","section") and "gzbr-photo-credits" in cls:self.credit_blocks+=1
+        if tag=="meta" and self.in_head and (a.get("name") or "").lower() in ("robots","googlebot"):
+            if re.search(r"\b(?:noindex|none)\b",a.get("content") or "",re.I):self.noindex=True
+        if tag=="link" and self.in_head and "canonical" in (a.get("rel") or "").lower().split():
+            self.canonicals.append(a.get("href"))
+        if tag=="a":
+            from urllib.parse import parse_qs
+            try:
+                u=urlsplit(a.get("href") or "")
+                if u.hostname in ("amazon.it","www.amazon.it"):
+                    self.amazon_tags.extend(parse_qs(u.query).get("tag",[]))
+            except ValueError:pass
+    def handle_endtag(self,tag):
+        if tag=="head":self.in_head=False
+
+def google_seller_rows(body):
+    rows=[]
+    for line in body.splitlines():
+        fields=[x.strip() for x in line.split("#",1)[0].split(",")]
+        if len(fields) in (3,4) and fields[0].lower()=="google.com" and re.fullmatch(r"pub-\d{16}",fields[1]) and fields[2].upper() in ("DIRECT","RESELLER"):
+            rows.append(fields)
+    return rows
+
 def inspect_article(post):
     slug=post.get("slug","")
     link=post.get("link","")
@@ -60,7 +110,17 @@ def inspect_article(post):
         main=(re.search(r"<main\b[\s\S]*?</main>",html,re.I) or [html])[0]
         row["h1"]=bool(re.search(r"<h1\b",html,re.I))
         row["images_in_main"]=len(re.findall(r"<img\b",main,re.I))
-        row["poll"]=bool(re.search(r"(gz-poll|gzbr-poll)",html,re.I))
+        markers=ArticleMarkers();markers.feed(html)
+        row["poll"]=bool(markers.article_polls)
+        row["article_poll_count"]=markers.article_polls
+        row["article_poll_ids"]=markers.poll_ids
+        row["community_poll_count"]=markers.community_polls
+        row["article_affiliate_boxes"]=markers.affiliate_boxes
+        row["article_context_links"]=markers.context_links
+        row["photo_credit_blocks"]=markers.credit_blocks
+        row["noindex"]=markers.noindex
+        row["canonical_urls"]=markers.canonicals
+        row["amazon_it_wrong_tag"]=sum(tag!="lavocdelweb-21" for tag in markers.amazon_tags)
         row["player"]=bool(re.search(r"(gzbr-social-player|gzmedia-frame|gzpop-video-frame)",html,re.I))
         row["canonical"]=bool(re.search(r'<link[^>]+rel=["\x27]canonical',html,re.I))
         row["og_image"]=bool(re.search(r'<meta[^>]+property=["\x27]og:image',html,re.I))
@@ -77,6 +137,13 @@ def inspect_article(post):
         row["public_amazon_links_with_tag"]=sum(1 for x in amazon_hrefs
              if re.search(r"[?&]tag=[^&#]+",x,re.I))
 
+        if row["noindex"]:row["issues"].append("article noindex in HTML")
+        if markers.canonicals and (len(markers.canonicals)!=1 or (markers.canonicals[0] or "").rstrip("/")!=link.rstrip("/")):
+            row["warnings"].append("canonical mismatch or duplicate")
+        if not markers.article_polls:row["warnings"].append("editorial article poll absent")
+        elif markers.article_polls!=1 or markers.poll_ids!=[str(post.get("id"))]:row["warnings"].append("editorial poll duplicate or wrong ID")
+        if markers.affiliate_boxes>1:row["warnings"].append("duplicate article affiliate boxes")
+        if row["amazon_it_wrong_tag"]:row["warnings"].append("Amazon Italy links with unexpected tracking tag")
         if not row["h1"]: row["issues"].append("H1 missing")
         if row["images_in_main"]<1: row["issues"].append("no image detected in main")
         if not row["title"]: row["issues"].append("HTML title missing")
@@ -134,15 +201,15 @@ def check_ads_txt():
         status,body=get(url,500_000)
         lines=[x.strip() for x in body.splitlines()
                if x.strip() and not x.lstrip().startswith("#")]
-        google_lines=[x for x in lines if x.lower().startswith("google.com,")]
+        google_lines=google_seller_rows(body)
         # A Google account partnered with AlterVista may use platform-specific
         # ads.txt handling: an absent personal pub-ID is not proof of rejection.
         return {"http_status":status,
                 "content_looks_like_ads_txt":any("," in x for x in lines),
                 "non_comment_lines":len(lines),
                 "google_seller_lines":len(google_lines),
-                "user_publisher_id_in_ads_txt":any(ADSENSE_PUBLISHER_ID in x
-                                                    for x in google_lines)}
+                "user_publisher_id_in_ads_txt":any(x[1]==ADSENSE_PUBLISHER_ID for x in google_lines),
+                "publisher_relationships":sorted({x[2].upper() for x in google_lines if x[1]==ADSENSE_PUBLISHER_ID})}
     except HTTPError as ex:
         return {"http_status":ex.code,"error":"HTTP "+str(ex.code)}
     except (URLError,OSError,RuntimeError,TimeoutError) as ex:
@@ -175,6 +242,15 @@ def run():
     report["ads_txt"]=check_ads_txt()
     report["pages"]=check_pages()
     report["homepage"]=inspect_homepage()
+    try:
+        status,body=get(SITE+"/robots.txt",250_000)
+        robots=RobotFileParser();robots.parse(body.splitlines())
+        blocked=[p["link"] for p in posts if not robots.can_fetch("Googlebot",p["link"])]
+        report["robots"]={"http_status":status,"googlebot_blocked_articles":blocked,
+                          "sitemap_directives":[line.split(":",1)[1].strip() for line in body.splitlines() if line.lower().startswith("sitemap:")]}
+        print("ROBOTS STATUS:",json.dumps(report["robots"],ensure_ascii=False),flush=True)
+    except (HTTPError,URLError,RuntimeError,TimeoutError) as ex:
+        report["robots"]={"error":type(ex).__name__}
     for url in (SITE+"/wp-sitemap.xml",SITE+"/sitemap_index.xml"):
         try:
             status,body=get(url,500_000)
@@ -190,6 +266,15 @@ def run():
           len(report["warnings"]),"article warnings; report:",OUTPUT,flush=True)
     print("V18 ARTICLE MARKERS:",json.dumps({key:sum(int(bool(p.get(key))) for p in report["posts"]) for key in ("v18_plugin_styles","v18_related_articles","v18_share_toolbar","v18_social_widget")},ensure_ascii=False),flush=True)
     print("ADS.TXT STATUS:",json.dumps(report["ads_txt"],ensure_ascii=False),flush=True)
+    print("ARTICLE SPECIFIC MARKERS:",json.dumps({
+       "checked":len(report["posts"]),
+       "editorial_poll":sum(p.get("article_poll_count",0)==1 for p in report["posts"]),
+       "missing_editorial_poll":[p["slug"] for p in report["posts"] if not p.get("article_poll_count")],
+       "affiliate_box":sum(p.get("article_affiliate_boxes",0)>0 for p in report["posts"]),
+       "context_links":sum(p.get("article_context_links",0) for p in report["posts"]),
+       "noindex":[p["slug"] for p in report["posts"] if p.get("noindex")],
+       "warning_details":report["warnings"]
+    },ensure_ascii=False),flush=True)
     print("PUBLIC AMAZON AFFILIATE LINKS:",json.dumps({
         "articles_checked":len(report["posts"]),
         "amazon_links":sum(p.get("public_amazon_links",0) for p in report["posts"]),

@@ -23,7 +23,7 @@ def inspect(url):
     return {"url":url,"title":p.title,"description":count("name","description"),"canonical":sum(x.get("rel")=="canonical" for x in p.links),"og_title":count("property","og:title"),"og_description":count("property","og:description"),"og_image":count("property","og:image"),"schema":p.schema,"yoast":("yoast-seo" in body.lower() or "yoast seo" in body.lower()),"rank_math":("rank-math" in body.lower()),"site_kit":("google-site-kit" in body.lower() or "site kit by google" in body.lower()),"analytics_tag":("googletagmanager.com/gtag/js" in body or "google-analytics.com" in body),"jetpack":("stats.wp.com" in body or "jetpack-stats" in body),"noindex":any(x.get("name")=="robots" and "noindex" in x.get("content","").lower() for x in p.meta)}
 def main():
     posts=live_posts()
-    rows=[inspect(SITE+"/")]+[inspect(p["link"]) for p in posts[:40]]
+    rows=[inspect(SITE+"/")]+[inspect(p["link"]) for p in posts]
     result={"checked_posts":len(rows)-1,"counts":{k:sum(bool(x[k]) for x in rows[1:]) for k in rows[0] if k!="url"},"home":rows[0],"sitemap":{}}
     for path in ("/sitemap_index.xml","/wp-sitemap.xml"):
         try:

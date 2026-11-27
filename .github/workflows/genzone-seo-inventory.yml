@@ -1,6 +1,8 @@
 name: GENZONE — SEO e statistiche (audit pubblico)
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '47 5 * * *'
   push:
     paths:
       - scripts/genzone_seo_inventory.py
