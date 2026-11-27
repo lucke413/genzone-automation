@@ -3,20 +3,20 @@
 import json,os,subprocess,sys
 from datetime import datetime
 from pathlib import Path
-from genzone_editorial_clock import ROME,budget_for
+from genzone_editorial_clock import ROME,budget_for,OPEN_HOUR,CLOSE_HOUR
 def main():
     now=datetime.now(ROME);day=now.date().isoformat()
     output=Path(os.environ["GITHUB_OUTPUT"])
     def setout(**fields):
         with output.open("a") as f:
             for k,v in fields.items():f.write(f"{k}={v}\n")
-    if not 8<=now.hour<=21:
+    if not OPEN_HOUR<=now.hour<=CLOSE_HOUR:
         print("OUTSIDE ROME EDITORIAL WINDOW:",now.isoformat(),flush=True)
         setout(run="false",budget=0);return
     repo=os.environ["GITHUB_REPOSITORY"]
     current=int(os.environ["GITHUB_RUN_ID"])
     def gh(*args):
-        return subprocess.check_output(["gh",*args],text=True)
+        return subprocess.check_output(["gh",*args],text=True,timeout=60)
     def artifacts(name):
         raw=gh("api","--paginate",f"repos/{repo}/actions/artifacts?name={name}&per_page=100","--jq",".artifacts[] | select(.expired == false) | [.id,.workflow_run.id] | @tsv")
         return [(int(x.split("\t")[0]),int(x.split("\t")[1])) for x in raw.splitlines() if x.strip()]

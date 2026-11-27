@@ -4,9 +4,13 @@ from zoneinfo import ZoneInfo
 ROME=ZoneInfo("Europe/Rome")
 DAILY_CAP=88
 SESSIONS=((8,40),(9,12),(12,12),(15,12),(18,12))
+# Keep reservation ID 8 for compatibility with existing daily ledgers.
+SESSION_STARTS={8:6,9:9,12:12,15:15,18:18}
+OPEN_HOUR=6
+CLOSE_HOUR=21
 def budget_for(at,prior):
     at=at.astimezone(ROME)
-    if not 8<=at.hour<=21:return None,0
+    if not OPEN_HOUR<=at.hour<=CLOSE_HOUR:return None,0
     # A delayed first execution still runs the morning session; later runs recover
     # missed sessions in chronological order. A reservation consumes its whole cap.
     seen=set()
@@ -19,6 +23,6 @@ def budget_for(at,prior):
         seen.add(session);spent+=budget
     if spent>DAILY_CAP:raise ValueError("Daily budget already exceeded")
     for hour,cap in SESSIONS:
-        if hour<=at.hour and hour not in seen:
+        if SESSION_STARTS[hour]<=at.hour and hour not in seen:
             return hour,min(cap,DAILY_CAP-spent)
     return None,0

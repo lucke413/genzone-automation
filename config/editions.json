@@ -106,7 +106,7 @@
       "21:30"
     ],
     "emergency_release": "Separate signed breaking queue, up to 3 additional verified articles per Rome day; two sources and maximum three hours since review",
-    "morning_editorial_scan_rome": "08:00",
+    "morning_editorial_scan_rome": "06:00",
     "editorial_review_mode": "Gemini drafts and second-pass review are private. Source, subject, rights and embed verification still required; no fabricated approval flags.",
     "gemini_pilot": {
       "workflow": ".github/workflows/genzone-gemini-editorial.yml",
@@ -125,7 +125,7 @@
       "scheduled_scope": "Recover Rome sessions; private drafts and separately validated first-party announcements with independent release quotas.",
       "recovery": {
         "rome_hours": [
-          "08:00",
+          "06:00",
           "09:00",
           "12:00",
           "15:00",
@@ -138,7 +138,12 @@
         "rotation_rounds": 2,
         "checkpoint": "Daily reservation ledger, soft generation deadline and checkpointed approved dossiers; restore latest same-day artifacts.",
         "billing": "never enable billing; no paid tools",
-        "scope": "private drafts; no publication authorization"
+        "scope": "private drafts; no publication authorization",
+        "morning_session_ledger_id": 8,
+        "soft_generation_seconds": 1200,
+        "hard_generation_minutes": 26,
+        "job_timeout_minutes": 40,
+        "watchdog_stale_minutes": 45
       },
       "auto_approval": {
         "scope": "Non-sensitive verified first-party product, app, gaming, music, cinema/TV and lifestyle service announcements only; no gossip or personal stories; per-source category allowlist.",

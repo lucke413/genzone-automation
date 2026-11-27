@@ -13,6 +13,11 @@ class TestCatchup(unittest.TestCase):
         self.assertEqual(budget_for(self.at(8,45),[{"session":8,"budget":40}]),(None,0))
     def test_full_day_cap(self):
         self.assertEqual(budget_for(self.at(20),[{"session":h,"budget":b} for h,b in ((8,40),(9,12),(12,12),(15,12),(18,12))]),(None,0))
+    def test_morning_advanced_and_compatible_ledger(self):
+        self.assertEqual(budget_for(self.at(5,59),[]),(None,0))
+        self.assertEqual(budget_for(self.at(6,17),[]),(8,40))
+        self.assertEqual(budget_for(self.at(7,47),[{"session":8,"budget":40}]),(None,0))
+        self.assertEqual(budget_for(self.at(9,17),[{"session":8,"budget":40}]),(9,12))
     def test_night(self):
         self.assertEqual(budget_for(self.at(2),[]),(None,0))
     def test_elapsed_slots(self):
