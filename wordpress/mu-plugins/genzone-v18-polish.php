@@ -564,16 +564,22 @@ function removeArticleCommunityBanners(){
   document.querySelectorAll('h2,h3,h4').forEach(function(h){
     if(normalized(h.textContent)!=='entra nella gen-zone!')return;
     if(h.closest('#wpadminbar,footer,.pz-article-aside,.gz18-article-aside-panel,.gz18-follow-widget,.pz-social-rail,.gz18-follow-bar,.gz18-share'))return;
-    var box=h.parentElement;
+    var box=h.parentElement, candidate=null;
     for(var depth=0;box&&depth<5;depth++,box=box.parentElement){
       if(box.matches('body,main,article,footer,header,.pz-article-columns,.entry-content,.pz-article-content'))break;
       var copy=normalized(box.textContent);
       if(!copy.includes('la community gen-zone')||!copy.includes('news, quiz, video e nuove storie'))continue;
       if(box.querySelectorAll('h1,h2,h3,h4').length!==1)break;
       if(box.querySelector('.gzbr-poll,.gz183-auto-affiliate,.gz18-share,.gz18-follow-widget,.gz18-newsbox,.gz18-lookbook,.pz-article-aside,article,iframe'))break;
-      if(box.matches('section,aside,div'))box.remove();
-      break;
+      // Prefer the dedicated outer banner over its inner text column.
+      // Bound the match to the short banner, never a general article wrapper.
+      if(copy.length>800||box.querySelector('img,video,figure,form'))break;
+      if(box.matches('section,aside,div')){
+        candidate=box;
+        if(box.matches('section,aside')||/community|(?:^|[-_])cta(?:[-_]|$)/i.test(String(box.className)))break;
+      }
     }
+    if(candidate){var box=candidate;box.remove();}
   });
 }
 function init(){
