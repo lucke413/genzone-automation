@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   readiness:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

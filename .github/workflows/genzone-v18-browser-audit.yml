@@ -2,15 +2,13 @@ name: GENZONE — collaudo V18 browser reale
 on:
   workflow_dispatch:
   schedule:
-    - cron: '20 9 * * *'
-  push:
-    paths:
-      - scripts/check_genzone_v18_browser.js
-      - .github/workflows/genzone-v18-browser-audit.yml
+    - cron: '20 10 * * 1'
+      timezone: Europe/Rome
 permissions:
   contents: read
 jobs:
   read-only-browser:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

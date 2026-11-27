@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -1,10 +1,6 @@
 name: GENZONE — test API Gemini
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - scripts/genzone_gemini.py
-      - .github/workflows/genzone-gemini-diagnostic.yml
 permissions:
   contents: read
 jobs:
