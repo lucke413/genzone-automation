@@ -47,7 +47,7 @@ def editorial_poll(draft):
 def promote(client,draft,lead,evidence,used):
     from genzone_gemini_editorial import host,RISK
     category=draft.get("category")
-    if category not in CATS:return None
+    if category not in CATS or not isinstance(evidence,dict) or not isinstance(draft.get("title"),str) or not isinstance(draft.get("sections"),list):return None
     if RISK.search(draft["title"]) or RISK.search(" ".join(x["text"] for x in draft["sections"])):return None
     claimed={s.get("url") for s in draft["sources"] if s.get("role")=="primary_candidate"}
     primary=[p for p in evidence["primary_candidates"] if p["url"] in claimed and allowed_primary(category,p["url"])]
