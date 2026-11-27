@@ -60,7 +60,14 @@ def run():
     confirmed=request("schedule-inventory",{},secret)
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")
     ordinary=[x for x in confirmed["rows"] if x.get("kind")!="breaking"]
-    print("ORDINARY EDITION SHORTFALL:",max(0,15-len(ordinary)),flush=True)
+    shortfall=max(0,15-len(ordinary))
+    print("ORDINARY EDITION SHORTFALL:",shortfall,flush=True)
+    if shortfall:
+        print(f"::warning title=GENZONE quota editoriale::{shortfall} dossier ordinari mancanti; nessuna approvazione forzata",flush=True)
+    summary=os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary,"a",encoding="utf-8") as f:
+            f.write(f"### Edizione GENZONE {day}\n- Pubblicati ordinari: {sum(x['status']=='publish' for x in ordinary)}\n- Programmati ordinari: {sum(x['status']=='future' for x in ordinary)}\n- Mancanti: {shortfall}\n")
     print("GENZONE NATIVE SCHEDULE:",json.dumps({"new":scheduled,"published":sum(x["status"]=="publish" for x in confirmed["rows"]),"future":sum(x["status"]=="future" for x in confirmed["rows"]),"rows":confirmed["rows"]},ensure_ascii=False),flush=True)
     if any(x["status"]=="future" and not x["cron_registered"] for x in confirmed["rows"]):raise RuntimeError("WordPress future post missing cron event")
     return 0

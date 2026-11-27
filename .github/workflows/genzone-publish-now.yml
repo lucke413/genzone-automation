@@ -78,6 +78,7 @@ jobs:
           from genzone_bridge import request
           p=request("ping",{},os.environ["GENZONE_BRIDGE_SECRET"].strip())
           if p.get("ok") is not True:raise SystemExit("Bridge authentication failed")
+          if p.get("schedule_revision")!=2 or p.get("video_revision")!=1 or p.get("breaking_revision")!=1:raise SystemExit("Bridge 1.5.2 capabilities required; no publication")
           print("LIVE BRIDGE CAPABILITIES:",json.dumps({k:p.get(k) for k in ("native_scheduling","schedule_revision","video_revision","breaking_revision")}),flush=True)
           PY
       - name: Publish eligible approved articles only, or check
@@ -103,7 +104,8 @@ jobs:
               echo 'Installed bridge does not support schedule revision 2.' >&2
               exit 1
             fi
-            echo 'Legacy Bridge: using verified immediate release.'
+            echo 'Legacy Bridge: publication blocked until upgrade.' >&2
+            exit 1
           fi
           python3 scripts/genzone_daily_scheduler.py --mode "${MODE:-check}" --manifest "${MANIFEST:-}" --max-items 15
 

@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from genzone_facebook_publish import article_rows, select_rows, normalize_url, START, METRICOOL_TEST, cover_credit, valid_media_url
+from genzone_facebook_publish import article_rows, select_rows, normalize_url, START, METRICOOL_TEST, cover_credit, valid_media_url, photo_caption, recent_candidates
 
 class FacebookTests(unittest.TestCase):
     def test_inventory(self):
@@ -36,3 +36,14 @@ class FacebookTests(unittest.TestCase):
         self.assertTrue(valid_media_url("https://genzone.altervista.org/wp-content/uploads/2026/11/photo.jpg"))
         self.assertFalse(valid_media_url("https://other.example/wp-content/uploads/photo.jpg"))
         self.assertFalse(valid_media_url("https://genzone.altervista.org/other.jpg"))
+
+    def test_compact_caption(self):
+        credit="Foto: Autore · CC BY 4.0\nhttps://commons.wikimedia.org/wiki/File:Example.jpg\nhttps://creativecommons.org/licenses/by/4.0/"
+        caption=photo_caption("Notizia",credit)
+        self.assertIn("Autore · CC BY 4.0",caption)
+        self.assertNotIn("commons.wikimedia.org",caption)
+
+    def test_recent_candidates(self):
+        now=datetime(2026,11,27,9,tzinfo=ZoneInfo("Europe/Rome"))
+        rows=[{"date":"2026-11-26T08:00:00+01:00"},{"date":"2026-11-26T10:00:00+01:00"},{"date":"2026-11-27T10:00:00+01:00"}]
+        self.assertEqual(recent_candidates(rows,now),[rows[1]])

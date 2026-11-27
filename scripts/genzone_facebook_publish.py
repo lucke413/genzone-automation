@@ -221,7 +221,14 @@ def prepare_photo(row):
     if not credit:
         raise RuntimeError("Attribuzione della copertina non verificabile: non riutilizzo la foto")
     check_image(url)
-    return {"url":url,"caption":row["message"]+"\n\n"+credit,"published":"true"}
+    return {"url":url,"caption":photo_caption(row["message"],credit),"published":"true"}
+
+def photo_caption(message, credit):
+    # Full Commons and license URLs remain in the linked article.
+    return message+"\n\n"+credit.splitlines()[0]+" — crediti completi e licenza nell’articolo."
+
+def recent_candidates(rows, now):
+    return [r for r in rows if now-timedelta(hours=24)<=datetime.fromisoformat(r["date"])<=now]
 
 def refresh_preview(token,url):
     # This refreshes URL metadata, not the contents of an existing post.
@@ -297,7 +304,7 @@ def run(directory):
     outstanding=[k for k,e in entries.items() if e.get("status") in ("pending","uncertain")]
     if outstanding:
         raise RuntimeError("Invii non confermati da riconciliare prima di proseguire: "+",".join(outstanding))
-    candidates=select_rows(rows,entries,links,ledger.data["verified"])
+    candidates=select_rows(recent_candidates(rows,now),entries,links,ledger.data["verified"])
     print(f"Articoli pubblici verificati: {len(rows)}; candidati: {len(candidates)}")
     media_blocked=[]
     for row in candidates:

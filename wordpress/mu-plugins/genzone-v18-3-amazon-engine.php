@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.6.1
+ * Version: 18.6.2
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -187,34 +187,30 @@ function gz183_auto_box($content) {
     $specs=gz183_for_post($post);
     if (!$specs) return $content;
 
-    // WordPress has already rendered paragraph blocks and shortcodes at priority 18.
-    // Only insert after safe <p> blocks; never rewrite article text or nest a card in embeds.
-    preg_match_all('~<p\b[^>]*>.*?</p\s*>~is',$content,$paragraphs,PREG_OFFSET_CAPTURE);
-    $positions=array();
-    $at_end=array();
+    // Only link actual mentions in plain safe paragraphs; do not rewrite attributes or nested anchors.
     foreach ($specs as $spec) {
         $pattern=gz183_product_paragraph_pattern($spec);
-        $location=null;
-        if ($pattern!=='') {
-            foreach ($paragraphs[0] as $paragraph) {
-                $plain=strtolower(remove_accents(wp_strip_all_tags($paragraph[0])));
-                if (!preg_match($pattern,$plain) ||
-                    !gz183_safe_paragraph_parent($content,$paragraph[1])) continue;
-                $location=$paragraph[1]+strlen($paragraph[0]);
-                break;
-            }
+        $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
+        if ($pattern==='' || $url==='') continue;
+        preg_match_all('~<p\b[^>]*>([^<>]*)</p\s*>~is',$content,$paragraphs,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
+        foreach ($paragraphs as $paragraph) {
+            if (!gz183_safe_paragraph_parent($content,$paragraph[0][1])) continue;
+            $body=$paragraph[1][0];
+            if (!preg_match($pattern,$body,$match,PREG_OFFSET_CAPTURE)) continue;
+            $word=$match[0][0];$offset=$paragraph[1][1]+$match[0][1];
+            if (strpos($word,'&')!==false || strpos($word,';')!==false) continue;
+            $label=empty($spec['asin'])?'Cerca su Amazon (link affiliato)':'Vedi su Amazon (link affiliato)';
+            $link='<a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a>';
+            $content=substr_replace($content,$link,$offset,strlen($word));
+            break;
         }
-        if ($location===null) $at_end[]=$spec;
-        else $positions[$location][]=$spec;
     }
-    // Descending offsets preserve the original paragraph locations.
-    krsort($positions,SORT_NUMERIC);
-    foreach ($positions as $position=>$offers) {
-        $content=substr_replace($content,gz183_article_affiliate_box($offers,true),(int)$position,0);
-    }
-    // For unmentioned products, show one compact grouped block directly at article end.
-    // gz18_post_extras appends sharing and related stories later (priority 120).
-    if ($at_end) $content.=gz183_article_affiliate_box($at_end,false);
+    // A single box before the Bridge poll insertion point (collapsed credits).
+    $box=gz183_article_affiliate_box($specs,false);
+    $at=strpos($content,'<details class="gzbr-photo-credits"');
+    if ($at===false) $at=strpos($content,'<section class="gzbr-photo-credits"');
+    if ($at!==false) $content=substr_replace($content,$box,$at,0);
+    else $content.=$box;
     return $content;
 }
 add_filter('the_content','gz183_auto_box',18);
@@ -266,6 +262,7 @@ function gz183_front_assets() {
 .gz183-auto-affiliate,.gz183-lookbook-shopping{box-sizing:border-box;color:#fff;background:linear-gradient(135deg,#241034,#451560);border:1px solid #a45bc5;border-radius:17px;padding:20px;margin:28px 0}
 .gz183-auto-affiliate h2,.gz183-lookbook-shopping h2{color:#fff!important;margin:8px 0!important;line-height:1.2!important}
 .gz183-auto-affiliate h2{font-size:1.38rem!important}
+.gz183-context-link{color:inherit;text-decoration:underline;text-decoration-color:#9c61bd;text-underline-offset:.18em}.gz183-context-link:hover,.gz183-context-link:focus-visible{color:#9c61bd;text-decoration-thickness:2px}
 .gz183-inline-affiliate{margin:12px 0 22px;padding:14px 16px;border-radius:13px}
 .gz183-inline-affiliate h2{font-size:1.06rem!important}
 .gz183-inline-affiliate .gz183-buy-link{min-height:88px}

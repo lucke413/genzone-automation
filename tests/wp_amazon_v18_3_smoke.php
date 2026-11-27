@@ -82,48 +82,25 @@ yes(strpos($out,'Original news content untouched.')!==false,'original article pr
 yes(gz183_auto_box('<p><a href="https://www.amazon.it/dp/B0F2J4SYJ2?tag=genzone-news-21">Manual approved link</a></p>')==='<p><a href="https://www.amazon.it/dp/B0F2J4SYJ2?tag=genzone-news-21">Manual approved link</a></p>','manual AlterVista links never duplicated');
 
 
-// V18.4: contextual placement after the *specific* paragraph rather than after related stories.
+// One grouped box and clickable product mentions in safe paragraphs.
 $article='<p>Il nostro abito in maglia è perfetto per i giorni freddi.</p>'.
          '<p>Tra le alternative troviamo cappotti e stivali eleganti.</p>'.
-         '<p>Questa è la conclusione originale.</p>';
+         '<p>Questa è la conclusione originale.</p>'.
+         '<details class="gzbr-photo-credits"><p>Crediti</p></details>';
 $placed=gz183_auto_box($article);
-yes(substr_count($placed,'class="gz183-auto-affiliate gz183-inline-affiliate"')===2,
-    'two separate inline cards for distinct product paragraphs');
-yes(substr_count($placed,'class="gz183-buy-link"')===2,
-    'each product link is displayed only once');
-yes(strpos($placed,'abito in maglia è')<strpos($placed,'Abiti in maglia'),
-    'first card after matching abito paragraph');
-yes(strpos($placed,'Abiti in maglia')<strpos($placed,'Tra le alternative'),
-    'first card before the next unrelated paragraph');
-yes(strpos($placed,'cappotti e stivali eleganti')<strpos($placed,'Cappotti e stivali'),
-    'cappotto card follows its own paragraph');
-yes(strpos($placed,'Cappotti e stivali')<strpos($placed,'Questa è la conclusione'),
-    'last paragraph remains after second inline suggestion');
-yes(substr_count($placed,'In qualità di Affiliato Amazon')===2,
-    'disclosure accompanies every separate card');
-
-$both=gz183_auto_box('<p>Per il tuo look: abito in maglia, cappotto e stivali.</p>'.
-                    '<p>Resto del testo.</p>');
-yes(substr_count($both,'class="gz183-auto-affiliate gz183-inline-affiliate"')===1 &&
-    substr_count($both,'class="gz183-buy-link"')===2,
-    'two products mentioned together share one box after that paragraph');
-
-$fallback=gz183_auto_box('<p>Testo generico senza prodotti menzionati.</p>');
-yes(strpos($fallback,'</p>')<strpos($fallback,'gz183-auto-affiliate') &&
-    substr_count($fallback,'class="gz183-inline-affiliate"')===0,
-    'when no mention occurs, grouped suggestions remain at the article end');
+yes(substr_count($placed,'class="gz183-context-link"')===2,'two contextual text links');
+yes(substr_count($placed,'class="gz183-auto-affiliate"')===1,'one grouped affiliate box');
+yes(substr_count($placed,'class="gz183-buy-link"')===2,'two product cards');
+yes(strpos($placed,'Questa è la conclusione')<strpos($placed,'class="gz183-auto-affiliate"'),'box after story');
+yes(strpos($placed,'class="gz183-auto-affiliate"')<strpos($placed,'<details class="gzbr-photo-credits"'),'box before Bridge poll insertion point');
+yes(substr_count($placed,'In qualità di Affiliato Amazon')===1,'one disclosure');
 yes(gz183_auto_box($placed)===$placed,'repeated rendering never duplicates boxes');
-
 $quoted='<blockquote><p>Abito in maglia</p></blockquote>'.
         '<ul><li><p>Cappotto e stivali</p></li></ul>'.
-        '<p>Chiusura dell’articolo.</p>';
+        '<p><a href="https://example.org">Abito in maglia</a></p>';
 $protected=gz183_auto_box($quoted);
-yes(strpos($protected,'</blockquote>')<strpos($protected,'gz183-auto-affiliate') &&
-    strpos($protected,'</ul>')<strpos($protected,'gz183-auto-affiliate'),
-    'cards never inserted inside quotations or list elements');
-yes(strpos($protected,'<blockquote>')===0 && strpos($protected,'<ul>')!==false,
-    'original HTML article remains intact');
-
+yes(strpos($protected,'class="gz183-context-link"')===false,'no nested, quoted or list text links');
+yes(strpos($protected,$quoted)===0,'original protected HTML preserved');
 // The public sidebar uses ONLY the real owner's Affiliate ID.
 $GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='lavocdelweb-21';
 $sidebar=gz183_widget_lookbook('<div>OLD Crea la tua moda tiles</div>');
