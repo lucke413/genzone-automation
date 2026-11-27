@@ -187,24 +187,35 @@ function gz183_auto_box($content) {
     $specs=gz183_for_post($post);
     if (!$specs) return $content;
 
-    // Only link actual mentions in plain safe paragraphs; do not rewrite attributes or nested anchors.
+    // Find all replacements against the original HTML. Apply in descending
+    // order so inserting an anchor never changes later offsets or parent checks.
+    $edits=array();
+    preg_match_all('~<p\b[^>]*>([^<>]*)</p\s*>~is',$content,$paragraphs,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
     foreach ($specs as $spec) {
         $pattern=gz183_product_paragraph_pattern($spec);
         $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
         if ($pattern==='' || $url==='') continue;
-        preg_match_all('~<p\b[^>]*>([^<>]*)</p\s*>~is',$content,$paragraphs,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
         foreach ($paragraphs as $paragraph) {
             if (!gz183_safe_paragraph_parent($content,$paragraph[0][1])) continue;
             $body=$paragraph[1][0];
-            if (!preg_match($pattern,$body,$match,PREG_OFFSET_CAPTURE)) continue;
-            $word=$match[0][0];$offset=$paragraph[1][1]+$match[0][1];
-            if (strpos($word,'&')!==false || strpos($word,';')!==false) continue;
-            $label=empty($spec['asin'])?'Cerca su Amazon (link affiliato)':'Vedi su Amazon (link affiliato)';
-            $link='<a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a>';
-            $content=substr_replace($content,$link,$offset,strlen($word));
-            break;
+            if (!preg_match_all($pattern,$body,$matches,PREG_OFFSET_CAPTURE)) continue;
+            foreach ($matches[0] as $match) {
+                $word=$match[0];$offset=$paragraph[1][1]+$match[1];$length=strlen($word);
+                if (strpos($word,'&')!==false || strpos($word,';')!==false) continue;
+                $overlap=false;
+                foreach ($edits as $edit) {
+                    if ($offset<$edit['offset']+$edit['length'] && $offset+$length>$edit['offset']) {$overlap=true;break;}
+                }
+                if ($overlap) continue;
+                $label=empty($spec['asin'])?'Cerca su Amazon (link affiliato)':'Vedi su Amazon (link affiliato)';
+                $link='<a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a>';
+                $edits[]=array('offset'=>$offset,'length'=>$length,'link'=>$link);
+                break 2;
+            }
         }
     }
+    usort($edits,static function($a,$b){return $b['offset']<=>$a['offset'];});
+    foreach ($edits as $edit) $content=substr_replace($content,$edit['link'],$edit['offset'],$edit['length']);
     // A single box before the Bridge poll insertion point (collapsed credits).
     $box=gz183_article_affiliate_box($specs,false);
     $at=strpos($content,'<details class="gzbr-photo-credits"');
