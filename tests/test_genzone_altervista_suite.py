@@ -1,5 +1,6 @@
 """GENZONE migration check: stageable plugin and exact host compatibility."""
 import unittest
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,7 @@ class AltervistaMigrationTest(unittest.TestCase):
         main=(ROOT/"wordpress/altervista-suite/genzone-altervista-suite.php").read_bytes()
         self.assertTrue(main.startswith(b"<?php\n/**\n * Plugin Name: GENZONE Suite Altervista\n"))
         self.assertIn(b" * Text Domain: genzone-altervista-suite",main[:1024])
-        self.assertIn(b" * Version: 18.10.6",main[:1024])
+        self.assertRegex(main[:1024],rb"(?m)^ \* Version: [0-9]+\.[0-9]+\.[0-9]+$")
         self.assertEqual(main[:1024].count(b" * Plugin Name:"),1)
 
     def test_packager_includes_all_plugin_modules(self):
@@ -44,9 +45,15 @@ class AltervistaMigrationTest(unittest.TestCase):
                 self.assertIn("'"+name+"'",plugin)
                 self.assertIn("wordpress/mu-plugins/"+name,workflow)
                 self.assertIn('"' + name + '"',packager)
-        self.assertIn("unzip -Z1 ../genzone-altervista-suite-v18-10-6.zip",workflow)
+        version = re.search(r"(?m)^ \* Version: (\d+\.\d+\.\d+)$",plugin[:1024])
+        self.assertIsNotNone(version)
+        release = version.group(1)
+        archive = "genzone-altervista-suite-v"+release.replace(".","-")+".zip"
+        self.assertIn("unzip -Z1 ../"+archive,workflow)
+        self.assertIn("zip -qr ../"+archive,workflow)
+        self.assertIn("path: build/"+archive,workflow)
         self.assertIn("genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php",workflow)
-        self.assertIn("Version: 18.10.6",plugin)
+        self.assertIn("Version: "+release,workflow)
 
     def test_module_files_present(self):
         for name in MODULES:
