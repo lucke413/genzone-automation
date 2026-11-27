@@ -94,5 +94,12 @@ class V182Tests(unittest.TestCase):
         self.assertIn("function styleSiteWordmark()",self.v)
         self.assertIn("function movePhotoCredits()",self.v)
         self.assertIn("target.after(details)",self.v)
+        credits=self.v.split("function movePhotoCredits(){",1)[1].split("function init(){",1)[0]
+        self.assertIn("summary.textContent='ⓘ'",credits)
+        self.assertNotIn("summary.textContent='Crediti immagini'",credits)
+        self.assertIn("details.removeAttribute('open')",credits)
+        self.assertIn("section.gzbr-photo-credits",credits)
+        self.assertIn("while(block.firstChild)details.appendChild(block.firstChild)",credits)
+        self.assertIn("Autori, fonti e licenze delle fotografie",credits)
         self.assertIn("font-style:italic!important",self.v)
 if __name__=="__main__":unittest.main()

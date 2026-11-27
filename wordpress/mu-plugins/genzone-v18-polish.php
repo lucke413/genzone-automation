@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.9
+ * Version: 18.10.10
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -330,9 +330,9 @@ add_action('wp_footer','gz1816_back_to_categories',90);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.9');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.10');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
-/* V18.10.9: brand wordmark only; restore all editorial headline typography. */
+/* V18.10.10: brand wordmark only; restore all editorial headline typography. */
 .gz1819-brand-wordmark{
   font-family:"Arial Black",Arial,system-ui,sans-serif!important;
   font-weight:900!important;font-style:italic!important;letter-spacing:-.055em!important;
@@ -341,7 +341,10 @@ function gz18_assets() {
 }
 .gz1819-brand-wordmark .gz1819-brand-zone{color:#dfff00!important;-webkit-text-stroke:1px #211029}
 .gz1819-image-credits{font-size:.75rem!important;margin:.35rem 0 1rem!important;opacity:1!important;max-width:100%;overflow-wrap:anywhere}
-.gz1819-image-credits summary{cursor:pointer;color:inherit;font-weight:600}
+.gz1819-image-credits summary{cursor:pointer;color:inherit;font-weight:600;list-style:none;width:max-content;min-width:24px;min-height:24px;padding:3px 6px;font-size:1rem}
+.gz1819-image-credits summary::-webkit-details-marker{display:none}
+.gz1819-image-credits summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.gz1819-image-credits:not([open])>p{display:none!important}
 .gzbr-poll-disclaimer{display:none!important}
 /* Keep the original card dimensions: display the FULL original image without distortion. */
 .gzav-story-photo,.gz10-recent-media,.gzpop-story a:has(img){background:#251238}
@@ -524,7 +527,7 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
 .gz1815-share-hint{flex-basis:100%;font-size:.72rem;color:#594763;line-height:1.4}
 .gz18-article-aside-panel>.gz18-lookbook{margin:0;min-width:0;width:100%;box-sizing:border-box}
 .gz18-article-aside-panel>.gz18-lookbook .gz183-lookbook-shopping{max-width:100%;box-sizing:border-box}
- /* V18.10.9: compact image frames and muted plum, scoped to article modules. */
+ /* V18.10.10: compact image frames and muted plum, scoped to article modules. */
 body.single-post .gz18-newsbox,body.single-post .gz18-follow-widget,body.single-post .gz18-sidebar-poll,body.single-post .gz18-sidebar-explore{background:linear-gradient(135deg,#50385f,#644b75)!important;border-color:#9e87ad!important;color:#fff}
 body.single-post .gz18-sidebar-poll .gz-box{background:transparent!important}
 body.single-post .gz18-eyebrow{color:#644b75!important}
@@ -553,7 +556,7 @@ body.single-post .gz1814-continuation :is(article,.pz-card,.pz-story-card) a{box
 @media(prefers-reduced-motion:reduce){.gz1816-back-top{transition:none!important;transform:none!important}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.9',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.10',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -600,21 +603,43 @@ function styleSiteWordmark(){
   });
 }
 function movePhotoCredits(){
-  // Preserve the actual license links and photographer names; only relocate
-  // the existing disclosure to the article photograph rather than the footer.
-  var hero=document.querySelector('.pz-article-hero,.gz1813-main-cover,.post-thumbnail,.featured-image');
-  if(hero&&!hero.querySelector('img'))hero=null;
-  var inside=document.querySelector('figure.genzone-licensed-photo');
+  // Retain every existing photographer and license link; change presentation only.
+  var excluded='#wpadminbar,.gz18-newsbox,.pz-article-aside,.gz18-post-extras,.gz18-social-hub,.pz-card,.pz-story-card,footer';
+  var hero=Array.from(document.querySelectorAll('.pz-article-hero,.gz1813-main-cover,.post-thumbnail,.featured-image')).find(function(el){
+    return el.querySelector('img')&&!el.closest(excluded);
+  });
+  var inside=Array.from(document.querySelectorAll('figure.genzone-licensed-photo')).find(function(el){return !el.closest(excluded);});
   var target=hero||inside;
-  if(!target||target.closest('.gz18-newsbox,.pz-article-aside,footer'))return;
-  document.querySelectorAll('details.gzbr-photo-credits').forEach(function(details){
-    if(details.closest('.pz-article-aside,footer,.gz18-newsbox'))return;
+  if(!target){
+    var image=Array.from(document.querySelectorAll('main article img.wp-post-image,main article figure img,.entry-content figure img,.pz-article-content figure img')).find(function(el){return !el.closest(excluded);});
+    if(image)target=image.closest('figure')||image.closest('picture')||image;
+    // Do not insert disclosures inside an image link.
+    if(target&&target.closest('a'))target=target.closest('a');
+  }
+  document.querySelectorAll('details.gzbr-photo-credits,section.gzbr-photo-credits').forEach(function(block){
+    if(block.closest('.pz-article-aside,footer,.gz18-newsbox'))return;
+    var details=block;
+    if(block.tagName==='SECTION'){
+      // Legacy sections: preserve all nodes except the redundant heading.
+      if(!block.querySelector('a[href*="creativecommons.org/licenses"],a[href*="commons.wikimedia.org"]'))return;
+      details=document.createElement('details');
+      details.className='gzbr-photo-credits';
+      var heading=block.querySelector('h2,h3,h4');
+      if(heading&&/^(crediti fotografici|crediti immagini|fonti foto|attribuzioni immagini)$/i.test(heading.textContent.trim()))heading.remove();
+      while(block.firstChild)details.appendChild(block.firstChild);
+      block.replaceWith(details);
+    }
     var summary=details.querySelector('summary');
-    if(!summary)return;
-    summary.textContent='Crediti immagini';
+    if(!summary){summary=document.createElement('summary');details.prepend(summary);}
+    summary.textContent='ⓘ';
+    summary.setAttribute('aria-label','Autori, fonti e licenze delle fotografie');
+    summary.setAttribute('title','Informazioni sulle immagini');
+    summary.removeAttribute('style');
     details.classList.add('gz1819-image-credits');
     details.removeAttribute('style');
-    target.after(details);
+    details.removeAttribute('open');
+    // Keep an accessible icon even if a legacy layout has no identifiable photo.
+    if(target&&!details.contains(target)&&!target.contains(details))target.after(details);
   });
 }
 function init(){
