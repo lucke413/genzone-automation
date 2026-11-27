@@ -72,7 +72,8 @@ function gzbr_poll_counts($post_id,$options) {
 }
 
 function gzbr_poll_markup($post_id,$poll) {
-    $name='gzbr-choice-'.$post_id;
+    static $instance=0;
+    $name='gzbr-choice-'.$post_id.'-'.(++$instance);
     $out='<section class="gzbr-poll" aria-label="Sondaggio GENZONE">' .
          '<p class="gzbr-poll-kicker">SONDAGGIO DELLA COMMUNITY</p>' .
          '<h2>'.esc_html($poll['question']).'</h2>' .
@@ -88,7 +89,7 @@ function gzbr_poll_markup($post_id,$poll) {
     return $out.'<button type="submit" class="gzbr-poll-vote">Vota</button>' .
        '<div class="gzbr-poll-feedback" role="status" aria-live="polite"></div>' .
        '<div class="gzbr-poll-results" aria-live="polite" hidden></div>' .
-       '</form><p class="gzbr-poll-disclaimer">Sondaggio di intrattenimento: risultati indicativi, non rappresentativi. Un voto per browser; nessun dato personale richiesto.</p></section>';
+       '</form></section>';
 }
 
 function gzbr_poll_in_article($content) {
@@ -113,7 +114,7 @@ function gzbr_poll_state(WP_REST_Request $request) {
     if ($poll===false) return new WP_Error('gzbr_poll_unavailable','Sondaggio non disponibile.',array('status'=>404));
     nocache_headers();
     return rest_ensure_response(array(
-       'ok'=>true,'counts'=>gzbr_poll_counts($id,$poll['options']),
+       'ok'=>true,'post_id'=>$id,'counts'=>gzbr_poll_counts($id,$poll['options']),
        'nonce'=>wp_create_nonce('gzbr_poll_'.$id)
     ));
 }
@@ -137,7 +138,7 @@ function gzbr_poll_vote(WP_REST_Request $request) {
     // No IP, email or personal account information is stored.
     $key='gzbr_poll_ballot_'.substr(hash_hmac('sha256',$id.'|'.$token,wp_salt('auth')),0,40);
     if (get_transient($key)!==false) {
-        return rest_ensure_response(array('ok'=>true,'already_voted'=>true,
+        return rest_ensure_response(array('ok'=>true,'post_id'=>$id,'already_voted'=>true,
             'counts'=>gzbr_poll_counts($id,$poll['options'])));
     }
     // Guard repeated requests using an anonymous, short-lived token fingerprint.
@@ -152,7 +153,7 @@ function gzbr_poll_vote(WP_REST_Request $request) {
         return new WP_Error('gzbr_poll_failed','Voto non registrato.',array('status'=>503));
     }
     wp_cache_delete($id,'post_meta');
-    return rest_ensure_response(array('ok'=>true,'already_voted'=>false,
+    return rest_ensure_response(array('ok'=>true,'post_id'=>$id,'already_voted'=>false,
         'counts'=>gzbr_poll_counts($id,$poll['options'])));
 }
 add_action('rest_api_init',static function() {
@@ -184,12 +185,18 @@ function gzbr_poll_assets() {
         '.gzbr-poll-fill{background:#d9ff67;height:100%;border-radius:99px}'.
         '.gzbr-poll-feedback{font:.9rem system-ui;margin-top:.5rem}'
     );
-    wp_register_script('gzbr-poll-js',false,array(),'1.0',true);
+    wp_register_script('gzbr-poll-js',false,array(),'1.1',true);
     wp_enqueue_script('gzbr-poll-js');
     $js=<<<'JS'
 (function(){
  "use strict";
- function store(){try{return window.localStorage}catch(e){return null}}
+ function store(){
+   // Storage denial must not prevent voting. Never use a global "voted" flag.
+   const volatile=new Map();
+   return {getItem(key){try{return window.localStorage.getItem(key)||volatile.get(key)||null}catch(e){return volatile.get(key)||null}},
+           setItem(key,value){volatile.set(key,value);try{window.localStorage.setItem(key,value)}catch(e){}}};
+ }
+ const memory=store();
  function render(form,counts){
    const results=form.querySelector('.gzbr-poll-results');
    const labels=[...form.querySelectorAll('.gzbr-poll-option span')].map(el=>el.textContent);
@@ -217,13 +224,16 @@ function gzbr_poll_assets() {
  }
  function init(){
   document.querySelectorAll('.gzbr-poll-form').forEach(form=>{
-    const id=form.dataset.pollId, memory=store();
+    const id=form.dataset.pollId;
+    if(!/^[1-9][0-9]*$/.test(id))return;
     const prefix='gzbr-poll-v1-'+id;
-    const stateUrl=form.dataset.pollStateEndpoint+'?post_id='+encodeURIComponent(id);
+    const stateUrl=new URL(form.dataset.pollStateEndpoint,location.href);
+    stateUrl.searchParams.set('post_id',id);
+    stateUrl.searchParams.set('_gz',String(Date.now()));
     const statePromise=fetch(stateUrl,{credentials:'same-origin',cache:'no-store'})
       .then(r=>r.ok?r.json():Promise.reject(new Error('state unavailable')))
       .then(result=>{
-        if(result?.ok!==true||!Array.isArray(result.counts)||typeof result.nonce!=='string')throw new Error('state invalid');
+        if(result?.ok!==true||Number(result.post_id)!==Number(id)||!Array.isArray(result.counts)||typeof result.nonce!=='string')throw new Error('state invalid');
         form.dataset.pollCounts=JSON.stringify(result.counts);
         form.dataset.pollNonce=result.nonce;
         if(memory?.getItem(prefix+'-voted'))render(form,result.counts);
@@ -256,10 +266,13 @@ function gzbr_poll_assets() {
         });
         if(!response.ok)throw new Error('Registrazione momentaneamente non disponibile');
         const result=await response.json();
-        if(result?.ok!==true||!Array.isArray(result.counts))throw new Error('Risposta non valida');
+        if(result?.ok!==true||Number(result.post_id)!==Number(id)||!Array.isArray(result.counts))throw new Error('Risposta non valida');
         memory?.setItem(prefix+'-voted','1');
         if(status)status.textContent=result.already_voted?'Voto già registrato.':'Grazie, voto registrato!';
-        render(form,result.counts);
+        // Refresh duplicate renderings of this poll only; every other ID stays votable.
+        document.querySelectorAll('.gzbr-poll-form').forEach(other=>{
+          if(other.dataset.pollId===id)render(other,result.counts);
+        });
       }catch(error){
         if(status)status.textContent='Non è stato possibile registrare il voto. Riprova.';
         if(button)button.disabled=false;

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE Secure Bridge
  * Description: Collegamento firmato GitHub, fotografie con licenza e post/Reel Instagram o TikTok integrati nel magazine.
- * Version: 1.5.3
+ * Version: 1.5.4
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */

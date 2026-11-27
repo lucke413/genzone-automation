@@ -39,10 +39,10 @@ jobs:
           grep -q 'Plugin Name: GENZONE Secure Bridge' wordpress/genzone-secure-bridge/genzone-secure-bridge.php
           mkdir -p build/genzone-secure-bridge
           cp wordpress/genzone-secure-bridge/genzone-secure-bridge.php wordpress/genzone-secure-bridge/genzone-publication.php wordpress/genzone-secure-bridge/genzone-social-embeds.php wordpress/genzone-secure-bridge/genzone-polls.php wordpress/genzone-secure-bridge/genzone-photo-repair.php wordpress/genzone-secure-bridge/genzone-scheduling.php build/genzone-secure-bridge/
-          cd build && zip -qr genzone-secure-bridge-v1-5-3.zip genzone-secure-bridge
+          cd build && zip -qr genzone-secure-bridge-v1-5-4.zip genzone-secure-bridge
       - name: Download the WordPress-installable plugin ZIP
         uses: actions/upload-artifact@v4
         with:
           name: GENZONE-SECURE-BRIDGE-WORDPRESS
-          path: build/genzone-secure-bridge-v1-5-3.zip
+          path: build/genzone-secure-bridge-v1-5-4.zip
           retention-days: 30

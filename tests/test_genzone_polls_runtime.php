@@ -16,13 +16,13 @@ function rest_url($p){return 'https://genzone.altervista.org/wp-json/'.$p;}
 function wp_create_nonce($s){return 'test-nonce-'.$s;}
 function wp_verify_nonce($token,$action){return $token===wp_create_nonce($action);}
 function wp_salt($scope){return str_repeat('secret',12);}
-function get_post_status($id){return $id===1001?'publish':'draft';}
+function get_post_status($id){return in_array($id,array(1001,1002),true)?'publish':'draft';}
 function get_post(){return (object)array('ID'=>1001);}
 function is_singular($s){return $s==='post';}
 function in_the_loop(){return true;}
 function is_main_query(){return true;}
 function add_post_meta($id,$key,$value,$unique){if(isset($GLOBALS['metadata'][$id][$key]))return false;$GLOBALS['metadata'][$id][$key]=stripslashes($value);return true;}
-function get_post_meta($id,$key,$single){if($id===1001&&$key==='_gzbr_editorial_release')return 'approved-hmac';return $GLOBALS['metadata'][$id][$key]??'';}
+function get_post_meta($id,$key,$single){if(in_array($id,array(1001,1002),true)&&$key==='_gzbr_editorial_release')return 'approved-hmac';return $GLOBALS['metadata'][$id][$key]??'';}
 function get_transient($key){return $GLOBALS['transient'][$key]??false;}
 function set_transient($key,$value,$ttl){$GLOBALS['transient'][$key]=$value;return true;}
 function delete_transient($key){unset($GLOBALS['transient'][$key]);}
@@ -68,6 +68,16 @@ insist($first['ok']===true&&$first['counts'][1]===1&&!$first['already_voted'],'V
 $again=gzbr_poll_vote($vote);
 insist($again['already_voted']===true&&$again['counts'][1]===1,'Duplicate ballot counted twice');
 insist($GLOBALS['wpdb']->queryCount===1,'Unexpected database update count');
+insist(gzbr_poll_install(1002,$poll),'Second independent poll not stored');
+$other=new WP_REST_Request(array('post_id'=>1002,'choice'=>0,'ballot'=>str_repeat('b',32),'nonce'=>'test-nonce-gzbr_poll_1002'));
+$second=gzbr_poll_vote($other);
+insist($second['ok']===true&&$second['post_id']===1002&&!$second['already_voted']&&$second['counts'][0]===1,'Same browser cannot vote in different poll');
+insist(gzbr_poll_vote($other)['already_voted']===true,'Second poll duplicate accepted');
+insist(gzbr_poll_counts(1001,$poll['options'])===array(0,1,0),'Second poll contaminated first counts');
+insist($GLOBALS['wpdb']->queryCount===2,'Independent ballots did not update exactly twice');
+insist(strpos($out,'Sondaggio di intrattenimento')===false,'Unrequested poll disclaimer still present');
+insist(gzbr_poll_state(new WP_REST_Request(array('post_id'=>1002)))['post_id']===1002,'Wrong poll identity in state response');
+insist(gzbr_poll_markup(1001,$poll)!==gzbr_poll_markup(1001,$poll),'Radio groups collide across instances');
 $bad=gzbr_poll_vote(new WP_REST_Request(array('post_id'=>1001,'choice'=>0,'ballot'=>str_repeat('b',32),'nonce'=>'wrong')));
 insist($bad instanceof WP_Error,'Missing nonce accepted');
 echo "GENZONE first-party polls: validation, rendering, stored votes, deduplication PASS\n";

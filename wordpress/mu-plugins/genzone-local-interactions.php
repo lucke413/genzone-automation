@@ -79,16 +79,18 @@ function genzone_poll_shortcode($atts) {
     $GLOBALS['genzone_has_polls'] = true;
     $data = $polls[$id];
     $nonce = wp_create_nonce('genzone_poll_local_' . $id);
+    static $instance = 0;
+    $instance++;
     $html = genzone_local_style() .
       '<section class="gz-box gz-poll" data-gz-poll="'.esc_attr($id).'" data-nonce="'.esc_attr($nonce).'">' .
       '<p class="gz-label">SONDAGGIO GENZONE</p><h3>'.esc_html($data['question']).'</h3>' .
       '<div class="gz-choices" role="group" aria-label="'.esc_attr($data['question']).'">';
     foreach ($data['options'] as $i=>$option) {
-        $html .= '<label class="gz-choice"><input type="radio" name="gz-'.esc_attr($id).'" value="'.(int)$i.'"><span>'.esc_html($option).'</span></label>';
+        $html .= '<label class="gz-choice"><input type="radio" name="gz-'.esc_attr($id).'-'.$instance.'" value="'.(int)$i.'"><span>'.esc_html($option).'</span></label>';
     }
     $html .= '</div><button type="button" class="gz-vote">Vota</button>' .
        '<p class="gz-msg" role="status" aria-live="polite"></p><div class="gz-results" hidden></div>' .
-       '<p style="font-size:.76rem;margin-top:18px;color:#e8d5f4">Sondaggio GENZONE: una scelta per browser per 90 giorni. I risultati mostrano soltanto voti realmente registrati; nessun account richiesto.</p></section>';
+       '</section>';
     return $html;
 }
 add_shortcode('genzone_poll','genzone_poll_shortcode');
@@ -140,9 +142,12 @@ function genzone_local_poll_script() {
     $url=wp_json_encode(admin_url('admin-ajax.php'));
     echo '<script>(function(){
       const ajax='.$url.';
-      document.querySelectorAll(".gz-poll").forEach(box=>{
-        const vote=box.querySelector(".gz-vote"),msg=box.querySelector(".gz-msg");
-        vote.addEventListener("click",async()=>{
+      document.addEventListener("click",async(event)=>{
+          const vote=event.target.closest(".gz-vote");
+          if(!vote||vote.disabled)return;
+          const box=vote.closest(".gz-poll");
+          if(!box)return;
+          const msg=box.querySelector(".gz-msg");
           const selection=box.querySelector("input[type=radio]:checked");
           if(!selection){msg.textContent="Seleziona una risposta.";return;}
           vote.disabled=true;msg.textContent="Registrazione del voto…";
@@ -170,7 +175,6 @@ function genzone_local_poll_script() {
             vote.hidden=true;msg.textContent=(data.data.already_voted?"Voto già registrato. ":"Grazie per aver votato! ") +
               total+" voti totali.";
           }catch(err){msg.textContent=err.message||"Errore.";vote.disabled=false;}
-        });
       });
     })();</script>';
 }
