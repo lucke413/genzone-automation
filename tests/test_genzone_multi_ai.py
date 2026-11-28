@@ -43,10 +43,10 @@ class RouterTests(unittest.TestCase):
             with self.assertRaises(GeminiError):self.client(2).generate_draft("{}")
             post.assert_not_called()
     def test_tavily_metadata_only_bounded(self):
-        with patch.dict("os.environ",ENV,clear=True),patch.object(m,"post_json",return_value={"results":[{"url":"https://example.com/a","published_date":"2026-11-28","content":"untrusted"}]}) as post:
+        with patch.dict("os.environ",ENV,clear=True),patch.object(m,"post_json",return_value={"results":[{"url":"https://example.com/a","title":"Official announcement","published_date":"2026-11-28","content":"untrusted"}]}) as post:
             t=m.TavilyDiscovery()
             for _ in range(m.TAVILY_CAP):
-                self.assertEqual(set(t.search("title",{"example.com"})[0]),{"url","published_date"})
+                self.assertEqual(t.search("title",{"example.com"})[0],{"url":"https://example.com/a","title":"Official announcement","published_date":"2026-11-28"})
             self.assertEqual(t.search("title",{"example.com"}),[])
             self.assertEqual(post.call_count,m.TAVILY_CAP)
             self.assertEqual(post.call_args.args[2]["search_depth"],"basic")
