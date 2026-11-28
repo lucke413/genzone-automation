@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE Secure Bridge
  * Description: Collegamento firmato GitHub, fotografie con licenza e post/Reel Instagram o TikTok integrati nel magazine.
- * Version: 1.5.4
+ * Version: 1.5.5
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */
@@ -169,6 +169,8 @@ function gzbr_create_draft(WP_REST_Request $request) {
     }
     set_post_thumbnail($post_id, (int)$cover['media_id']);
     update_post_meta($post_id,'_gzbr_signed_dossier', '1');
+    // Store editorial references separately from mandatory photo attribution.
+    gzbr_store_editorial_sources($post_id,$sources);
     update_post_meta($post_id,'_gzbr_photo_credit', sanitize_text_field($cover['credit']));
     update_post_meta($post_id,'_gzbr_photo_license', sanitize_text_field($cover['license']));
     if (get_post_status($post_id) !== 'draft' || !has_post_thumbnail($post_id)) {
@@ -224,6 +226,7 @@ add_action('admin_menu',static function(){
       'manage_options','genzone-secure-bridge','gzbr_admin_page');
 });
 
+require_once plugin_dir_path(__FILE__) . 'genzone-editorial-sources.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-publication.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-polls.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-social-embeds.php';
