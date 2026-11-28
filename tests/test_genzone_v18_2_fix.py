@@ -25,6 +25,17 @@ class V182Tests(unittest.TestCase):
         self.assertNotIn("do_shortcode('[gz_ad_slot",self.v)
         self.assertIn("body.single-post .pz-article-columns",self.v)
         self.assertNotIn("do_shortcode('[gz_ad_slot position=",self.v)
+    def test_automatic_ads_keep_provider_nodes_intact(self):
+        self.assertIn("function hasAdvertisingInfrastructure(node)",self.v)
+        self.assertIn("aside.appendChild(source.content.cloneNode(true))",self.v)
+        self.assertNotIn("aside.replaceChildren(source.content.cloneNode(true))",self.v)
+        self.assertIn("!hasAdvertisingInfrastructure(target)",self.v)
+        self.assertIn("!hasAdvertisingInfrastructure(old)",self.v)
+        self.assertIn("minmax(0,320px)",self.v)
+        self.assertIn("max-width:1099px",self.v)
+        self.assertIn("gzpop-ad-preview[aria-label=",self.v)
+        self.assertNotIn("document.querySelectorAll('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.gzpop-ad-preview')",self.v)
+
     def test_four_related_on_posts_and_editorial_pages(self):
         self.assertIn("gz18_latest_html(4,$id,true)",self.v)
         self.assertIn("gz18_latest_html(4,0,true)",self.v)

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.10
+ * Version: 18.10.11
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -330,9 +330,9 @@ add_action('wp_footer','gz1816_back_to_categories',90);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.10');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.11');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
-/* V18.10.10: brand wordmark only; restore all editorial headline typography. */
+/* V18.10.11: brand wordmark only; restore all editorial headline typography. */
 .gz1819-brand-wordmark{
   font-family:"Arial Black",Arial,system-ui,sans-serif!important;
   font-weight:900!important;font-style:italic!important;letter-spacing:-.055em!important;
@@ -484,10 +484,10 @@ function gz18_assets() {
 body.home .pz-rubric-poster{display:none!important}
 body.home .pz-playful-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 /* The Popzine article has a pre-existing right-hand column. */
-body.single-post .pz-article-columns{grid-template-columns:minmax(0,1fr) minmax(245px,275px);gap:28px}
+body.single-post .pz-article-columns{grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:28px}
 body.single-post .pz-article-prose{min-width:0}
 body.single-post .pz-article-aside.gz18-article-aside-ready{
-   display:block!important;align-self:start;min-width:0;position:sticky;top:88px
+   display:block!important;align-self:start;min-width:0;position:static;top:auto
 }
 .gz18-article-aside-panel{display:grid;gap:15px}
 .gz18-article-aside-panel .gz18-newsbox,.gz18-article-aside-panel .gz18-follow-widget{
@@ -502,9 +502,15 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
 .gz18-sidebar-poll .gz-box{margin:0!important;padding:9px!important;border:0!important;box-shadow:none!important}
 .gz18-sidebar-explore a{display:block;color:#d9ff67!important;font-weight:800;padding:7px 0;text-decoration:none!important}
 .gz18-post-extras .gz18-related{display:block!important;visibility:visible}
+/* Allow standard 300px ads in a separate desktop column, without scaling the creative. */
+@media (min-width:821px) and (max-width:1099px){
+ body.single-post .pz-article-columns{grid-template-columns:minmax(0,1fr)!important}
+ body.single-post .pz-article-aside.gz18-article-aside-ready{width:100%;margin:20px 0}
+}
+body.home :is(.pz-sidebar-panel,.pz-sidebar,.pz-main),body.single-post :is(.pz-article-prose,.pz-article-aside){min-width:0;box-sizing:border-box}
 @media(max-width:820px){
  body.home .pz-playful-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- body.single-post .pz-article-columns{grid-template-columns:1fr!important}
+ body.single-post .pz-article-columns{grid-template-columns:minmax(0,1fr)!important}
  body.single-post .pz-article-aside.gz18-article-aside-ready{
    display:block!important;position:static!important;top:auto!important;width:100%;margin:20px 0
  }
@@ -527,7 +533,7 @@ body.single-post .pz-article-aside.gz18-article-aside-ready{
 .gz1815-share-hint{flex-basis:100%;font-size:.72rem;color:#594763;line-height:1.4}
 .gz18-article-aside-panel>.gz18-lookbook{margin:0;min-width:0;width:100%;box-sizing:border-box}
 .gz18-article-aside-panel>.gz18-lookbook .gz183-lookbook-shopping{max-width:100%;box-sizing:border-box}
- /* V18.10.10: compact image frames and muted plum, scoped to article modules. */
+ /* V18.10.11: compact image frames and muted plum, scoped to article modules. */
 body.single-post .gz18-newsbox,body.single-post .gz18-follow-widget,body.single-post .gz18-sidebar-poll,body.single-post .gz18-sidebar-explore{background:linear-gradient(135deg,#50385f,#644b75)!important;border-color:#9e87ad!important;color:#fff}
 body.single-post .gz18-sidebar-poll .gz-box{background:transparent!important}
 body.single-post .gz18-eyebrow{color:#644b75!important}
@@ -556,7 +562,7 @@ body.single-post .gz1814-continuation :is(article,.pz-card,.pz-story-card) a{box
 @media(prefers-reduced-motion:reduce){.gz1816-back-top{transition:none!important;transform:none!important}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.10',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.11',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -567,6 +573,17 @@ function moduleBox(el) {
 }
 // The native Popzine community banner is separate from the configured social
 // rail and the sidebar follow widget. Match its own heading and copy, not a generic section.
+// Guard editorial DOM substitutions. A provider may initialize its existing
+// slot asynchronously, so empty ad containers are not safe to delete either.
+function hasAdvertisingInfrastructure(node){
+ if(!node || !node.querySelectorAll)return false;
+ const candidates=[node,...node.querySelectorAll('[id],[class],[data-ad-client],[data-ad-slot],iframe,ins,script,object,embed')];
+ return candidates.some(el=>{
+   if(el.matches('iframe,ins,script,object,embed,[data-ad-client],[data-ad-slot]'))return true;
+   const tokens=((el.id||'')+' '+(el.getAttribute('class')||'')).toLowerCase();
+   return /(?:^|[\s_-])(?:ad|ads|adv|advert|advertisement|advertising|banner|pubblicita|pubblicità)(?:$|[\s_-])|adsbygoogle|av_adv|altervista.*(?:ad|banner)|(?:ad|ads|adv)[_-]?(?:slot|container|unit|wrapper|widget)|google_ads_iframe/.test(tokens);
+ });
+}
 function removeArticleCommunityBanners(){
   document.querySelectorAll('h2,h3,h4').forEach(function(h){
     if(normalized(h.textContent)!=='entra nella gen-zone!')return;
@@ -577,7 +594,7 @@ function removeArticleCommunityBanners(){
       var copy=normalized(box.textContent);
       if(!copy.includes('la community gen-zone')||!copy.includes('news, quiz, video e nuove storie'))continue;
       if(box.querySelectorAll('h1,h2,h3,h4').length!==1)break;
-      if(box.querySelector('.gzbr-poll,.gz183-auto-affiliate,.gz18-share,.gz18-follow-widget,.gz18-newsbox,.gz18-lookbook,.pz-article-aside,article,iframe'))break;
+      if(hasAdvertisingInfrastructure(box)||box.querySelector('.gzbr-poll,.gz183-auto-affiliate,.gz18-share,.gz18-follow-widget,.gz18-newsbox,.gz18-lookbook,.pz-article-aside,article,iframe'))break;
       // Prefer the dedicated outer banner over its inner text column.
       // Bound the match to the short banner, never a general article wrapper.
       if(copy.length>800||box.querySelector('img,video,figure,form'))break;
@@ -684,7 +701,7 @@ function init(){
    if(template && !document.querySelector('.gz1811-photo-social')){
      var nav=template.content.firstElementChild.cloneNode(true);
      nav.classList.add('gz1811-photo-social');
-     if(nativeShare)nativeShare.replaceWith(nav);
+     if(nativeShare&&!hasAdvertisingInfrastructure(nativeShare))nativeShare.replaceWith(nav);
      else if(hero)hero.before(nav);
    }
  }
@@ -708,7 +725,7 @@ function init(){
      row.className='gz1810-social-row';
      row.appendChild(oldRailIntro);
      row.appendChild(copy);
-     rail.replaceChildren(row);
+     if(!hasAdvertisingInfrastructure(rail))rail.replaceChildren(row);
      rail.classList.add('gz18-native-social');
      freshBar.remove();
    }
@@ -793,7 +810,7 @@ function init(){
  // The fourth playful card is hardcoded by Popzine (not a managed WP page).
  // Remove exactly that card, never the whole section.
  var oldPoster=document.querySelector('body.home .pz-playful-row > a.pz-rubric-poster');
- if(oldPoster)oldPoster.remove();
+ if(oldPoster&&!hasAdvertisingInfrastructure(oldPoster))oldPoster.remove();
  // Popzine's native article aside is intentionally present but contains a
  // static placeholder. Fill it with real, non-duplicated article widgets.
  if(document.body.classList.contains('single-post')){
@@ -807,7 +824,11 @@ function init(){
    }
    var source=document.querySelector('#gz18-article-aside-template');
    if(aside && source){
-     aside.replaceChildren(source.content.cloneNode(true));
+     // Preserve all native children, including an unfilled Altervista slot.
+     // Only the GENZONE panel is appended, once; no provider node is moved.
+     if(!aside.querySelector('.gz18-article-aside-panel')){
+       aside.appendChild(source.content.cloneNode(true));
+     }
      aside.classList.add('gz18-article-aside-ready');
      document.querySelectorAll('.gz18-post-extras > .gz18-follow-widget').forEach(function(w){w.remove();});
    }
@@ -820,11 +841,11 @@ function init(){
  if(document.querySelector('.gz18-follow-widget:not(.gz18-post-extras .gz18-follow-widget)')) {
    document.querySelectorAll('.gz18-post-extras .gz18-follow-widget').forEach(function(w){w.remove();});
  }
- // Never show advertising placeholders as if they were real paid advertisements.
- document.querySelectorAll('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.gzpop-ad-preview').forEach(function(w){
-   if(w.querySelector('iframe,ins.adsbygoogle,script[src*="ads"],.gzpop-ad-widget iframe'))return;
-   var t=normalized(w.textContent);
-   if(t==='spazio pubblicitario'||t==='banner pubblicitario'||t==='pubblicita qui'||w.classList.contains('gzpop-ad-preview'))w.remove();
+ // Only our own empty, explicitly marked editorial preview may be removed.
+ // Never remove a provider widget just because it has no creative yet.
+ document.querySelectorAll('.gzpop-ad-preview[aria-label="Anteprima posizione pubblicitaria"]').forEach(function(w){
+   if(w.querySelector('iframe,ins,script,object,embed,[data-ad-client],[data-ad-slot],.gzpop-ad-widget'))return;
+   if(normalized(w.textContent).includes('non e un annuncio attivo'))w.remove();
  });
  if(document.body.classList.contains('home')||document.body.classList.contains('page-template')){
    var headings=[].slice.call(document.querySelectorAll('h2,h3,h4'));
@@ -838,8 +859,8 @@ function init(){
      if(sec && !sec.contains(target) && sec.querySelectorAll('h2,h3').length<=3)old=sec;
    }
    var template=document.getElementById('gz18-lookbook-template');
-   if(target && template){
-     if(old && old!==target && !old.contains(target))old.remove();
+   if(target && template && !hasAdvertisingInfrastructure(target)){
+     if(old && old!==target && !old.contains(target) && !hasAdvertisingInfrastructure(old))old.remove();
      target.replaceWith(template.content.cloneNode(true));
    }
    // The theme hides its magazine sidebar on mobile. Move this one component
@@ -847,7 +868,7 @@ function init(){
    if(window.matchMedia('(max-width:700px)').matches){
      var main=document.querySelector('main')||document.querySelector('#content');
      var existing=document.querySelector('.gz18-lookbook');
-     if(main && existing && existing.getBoundingClientRect().width===0){
+     if(main && existing && existing.getBoundingClientRect().width===0 && !hasAdvertisingInfrastructure(existing)){
        main.appendChild(existing);
        existing.classList.add('gz18-mobile-lookbook');
      }else if(main && !existing && template){

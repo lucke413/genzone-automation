@@ -1,0 +1,9 @@
+# GENZONE – compatibilità Pilota automatico Altervista (V18.10.11)
+
+Richiesta: mantenere il magazine Popzine e attivare Altervista Banner durante la revisione AdSense. Altervista rimane l'unico responsabile della scelta del formato, del posizionamento automatico e dell'erogazione. Non modificare codici banner, iframe, dimensioni creative, consenso CMP o ads.txt. Non generare clic, refresh automatici o impressioni artificiali.
+
+Correzioni predisposte: sidebar articolo desktop 320 px (ad es. per formati 300 px, se previsti dal circuito); su tablet fino a 1099 px colonna unica, come già su smartphone; sidebar non sticky per evitare trascinamento improprio del banner. Il pannello editoriale è aggiunto senza sostituire i figli nativi, inclusi slot ancora vuoti. Le sostituzioni di moduli editoriali sono protette se contengono infrastruttura ads. La pulizia dei placeholder è limitata all'anteprima redazionale GENZONE. Nessuna nuova posizione pubblicitaria manuale, nessun annuncio fittizio, nessun cambio delle opzioni Altervista. Lasciare vuoti gli spazi pubblicitari manuali non configurati; verificare quelli eventualmente già configurati prima di combinarli con il Pilota.
+
+Verifica necessaria dopo attivazione e installazione: homepage, articolo e categoria, desktop/tablet/mobile; assenza di overflow, sovrapposizioni, banner tagliati o adiacenti, separazione da pulsanti/menu/sondaggi/player e dal box Amazon, consenso rispettato, contenuti prevalenti. Non dichiarare erogazione pubblicitaria dalla sola presenza di uno script. Il tema Popzine caricato manualmente può non supportare tutte le posizioni del Pilota: non forzare posizioni assenti. Se un formato non entra, usare le impostazioni del circuito, non ritagliare il banner. Nessuna garanzia di approvazione AdSense.
+
+Riferimenti: https://tutorial.altervista.org/guadagna-blog-pilota-automatico/ e https://it.altervista.org/regolamento.php (6.1.8–6.1.12).
