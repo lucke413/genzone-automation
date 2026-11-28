@@ -1,6 +1,12 @@
 name: GENZONE — Test accesso Groq e Cloudflare
 on:
   workflow_dispatch:
+    inputs:
+      local_key_fingerprint:
+        description: 'Impronta SHA256 di 16 caratteri della chiave Groq verificata sul PC (NON la chiave API)'
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -18,11 +24,12 @@ jobs:
       - name: Diagnostica accesso e singola generazione per provider (nessuna pubblicazione)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_LOCAL_FINGERPRINT: ${{ inputs.local_key_fingerprint }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           PYTHONPATH=scripts python3 - <<'PY'
-          import json, os, re
+          import json, os, re, hashlib, hmac
           from genzone_multi_ai import GROQ_MODEL, CF_MODEL, post_json
           from genzone_gemini import GeminiError
           from genzone_multi_ai import NoRedirect
@@ -87,6 +94,20 @@ jobs:
                   continue
               payload={"model":model,"messages":[{"role":"system","content":"Return only a JSON object."},{"role":"user","content":"Return the JSON object {\"ok\":true}."}],"temperature":0.2,"response_format":{"type":"json_object"},limit_field:512}
               if name=="Groq":
+                  expected=os.environ.get("GROQ_LOCAL_FINGERPRINT","").strip().lower()
+                  if expected:
+                      if not re.fullmatch(r"[a-f0-9]{16}",expected):
+                          print("Groq credential comparison: INVALID FINGERPRINT FORMAT",flush=True)
+                          failed=True
+                          continue
+                      actual=hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+                      if not hmac.compare_digest(actual,expected):
+                          print("Groq credential comparison: MISMATCH; no Groq API requests",flush=True)
+                          failed=True
+                          continue
+                      print("Groq credential comparison: MATCH",flush=True)
+                  else:
+                      print("Groq credential comparison: NOT REQUESTED",flush=True)
                   try:
                       catalogue=groq_request(key)
                       models=catalogue.get("data",[]) if isinstance(catalogue,dict) else []
@@ -94,7 +115,12 @@ jobs:
                       print("Groq models GET: PASS; target listed="+str(visible),flush=True)
                   except GeminiError as exc:
                       print("Groq models GET: unavailable HTTP "+str(exc.status),flush=True)
-                  # One completion request only; never retry or switch models on access denial.
+                      failed=True
+                      continue
+                  if not visible:
+                      failed=True
+                      continue
+                  # One completion request only after successful catalogue access.
               try:
                   result=groq_request(key,payload) if name=="Groq" else post_json(url,key,payload)
                   choice=result["choices"][0]

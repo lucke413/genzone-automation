@@ -304,7 +304,7 @@ def evidence_with_primary_recovery(lead,pool,primary_only=False,discovery=None,e
         evidence=None
     if not primary_only:return evidence
     c=category(lead)
-    excluded=set(excluded_urls)
+    excluded={canonical_url(url) for url in excluded_urls if isinstance(url,str)}
     if evidence is not None and any(allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in excluded for p in evidence["primary_candidates"]):
         return evidence
     now=datetime.now(timezone.utc)
