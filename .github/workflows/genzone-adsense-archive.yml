@@ -22,6 +22,36 @@ jobs:
           persist-credentials: false
       - name: Inventario completo e piano revisioni (sola lettura)
         run: python3 scripts/genzone_adsense_archive.py
+      - name: Verify the four archive repairs on the public site
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          root=pathlib.Path("build/genzone-adsense")
+          records=json.loads((root/"reader-text-and-dossier-diffs.json").read_text())
+          posts={r["id"]:r for r in records}
+          targets={179:"format",99:"format",123:"social",323:"revision"}
+          for i,kind in targets.items():
+              r=posts.get(i)
+              if not r:
+                  print("REPAIR VERIFY",i,"MISSING FROM PUBLIC INVENTORY")
+                  continue
+              text=" ".join(b[1] for b in r["reader_blocks"])
+              refs=r["visible_editorial_references"]
+              expected={s["url"] for s in r["candidate_dossier_sources"]}
+              source_ok=bool(expected) and expected.issubset(set(refs))
+              checks={"references_match_dossier":source_ok}
+              if kind=="format":
+                  checks["no_legacy_markers"]="**" not in text and "==" not in text
+                  checks["approved_body_matches"]=not r["diff"]
+              if kind=="social":
+                  checks["obsolete_placeholder_absent"]="La community GENZONE sta arrivando" not in text
+                  checks["approved_body_matches"]=not r["diff"]
+              if kind=="revision":
+                  checks["revised_headline"]="cosa cambia per chi torna a giocare" in r["title"].lower()
+                  checks["new_reader_guidance"]="Devi ricominciare se hai lasciato il gioco?" in text
+                  checks["reward_conditions_explained"]="condizioni delle singole ricompense" in text
+              print("REPAIR VERIFY",i,"PASS" if all(checks.values()) else "CHECK",json.dumps(checks))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
