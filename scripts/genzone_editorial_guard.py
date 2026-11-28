@@ -23,7 +23,10 @@ def main():
     reservations=[]
     tmp=Path("build/editorial-ledger");tmp.mkdir(parents=True,exist_ok=True)
     for aid,rid in artifacts("genzone-budget-"+day):
-        if rid==current:raise RuntimeError("Reservation already exists for this run; no duplicate API calls")
+        if rid==current:
+            # GitHub reruns preserve GITHUB_RUN_ID. Read existing reservations
+            # without spending the same daily budget twice.
+            print("REUSED RUN RESERVATION:",rid,"artifact",aid,flush=True)
         dest=tmp/str(aid);dest.mkdir(exist_ok=True)
         gh("run","download",str(rid),"-n","genzone-budget-"+day,"-D",str(dest))
         d=json.loads((dest/"reservation.json").read_text())
