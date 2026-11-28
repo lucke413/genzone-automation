@@ -29,3 +29,19 @@ class TestCatchup(unittest.TestCase):
         self.assertEqual(elapsed_slots(self.at(12,40)),5)
         self.assertEqual(elapsed_slots(self.at(21,55)),15)
         self.assertEqual(elapsed_slots(self.at(22,6)),0)
+
+    def test_recovery_requires_verified_zero_evening_run(self):
+        prior=[{"session":8,"budget":40,"run":1},{"session":12,"budget":24,"run":2},{"session":18,"budget":24,"run":3}]
+        self.assertEqual(budget_for(self.at(19),prior),(None,0))
+        self.assertEqual(budget_for(self.at(19),prior,{2}),(None,0))
+        self.assertEqual(budget_for(self.at(19),prior,{3}),(20,24))
+        recovered=prior+[{"session":20,"budget":24,"run":4}]
+        self.assertEqual(budget_for(self.at(20),recovered,{3}),(None,0))
+        with self.assertRaises(ValueError):budget_for(self.at(20),recovered)
+    def test_zero_usage_proof_rejects_partial_or_consumed_report(self):
+        from genzone_editorial_guard import verified_zero_report
+        report={"mode":"daily","date":"2026-11-26","request_budget":24,"api_requests":0,"model_requests":{},"drafts":0,"published":0,"attempted":1,"skipped":[{}]}
+        self.assertTrue(verified_zero_report(report,"2026-11-26",24))
+        self.assertFalse(verified_zero_report({**report,"api_requests":1},"2026-11-26",24))
+        self.assertFalse(verified_zero_report({"date":"2026-11-26","drafts":0},"2026-11-26",24))
+        self.assertFalse(verified_zero_report(report,"2026-11-27",24))

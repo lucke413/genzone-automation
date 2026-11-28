@@ -509,7 +509,8 @@ def main():
     multi=primary_only and multi_ai_enabled()
     client_class=MultiClient if multi else Client
     client=client_class(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=request_budget,rounds=1 if primary_only else 2,flash_cap=2,retry_transient=not primary_only)
-    discovery=TavilyDiscovery() if multi else None
+    recovery_only=os.environ.get("GENZONE_RECOVERY_ONLY")=="1"
+    discovery=TavilyDiscovery() if multi and not recovery_only else None
     drafts=[];skips=[];counts={};approved=[]
     approved_path=out/"approved.json"
     if approved_path.is_file() and not private_research:
@@ -535,6 +536,8 @@ def main():
     approved_counts={c:sum(x.get("category_slug")==slug for x in approved) for c,slug in CATS.items()}
     approved_urls={canonical_url(s["url"]) for d in approved for s in d.get("sources",[]) if s.get("url")}
     for d in approved:titles.append(d["title"])
+    # Prefer the usual category mix. Defer eligible technology leads for a second pass.
+    overflow_ids=set()
     for lead in ordered:
         if time.monotonic()>=deadline:
             print("SOFT DEADLINE: preserving approved checkpoint and private drafts",flush=True);break
@@ -544,8 +547,15 @@ def main():
             print("RELEASE BUDGET: fewer than three calls remain; no new dossier started",flush=True);break
         c=category(lead)
         # Private research quotas never consume the independent release quotas.
-        eligible_category=args.mode=="daily" and not private_research and c in APPROVAL_CAPS and approved_counts.get(c,0)<APPROVAL_CAPS[c]
-        if primary_only and not eligible_category:continue
+        cap=APPROVAL_CAPS.get(c,0)
+        if lead["id"] in overflow_ids and c=="Game & Tech":cap=10
+        eligible_category=args.mode=="daily" and not private_research and c in APPROVAL_CAPS and approved_counts.get(c,0)<cap
+        if primary_only and not eligible_category:
+            if (c=="Game & Tech" and approved_counts.get(c,0)<10 and lead["id"] not in overflow_ids
+                and allowed_primary(c,lead["source_url"])):
+                overflow_ids.add(lead["id"]);ordered.append(lead)
+            continue
+        if recovery_only and not allowed_primary(c,lead["source_url"]):continue
         if not eligible_category and (len(drafts)>=30 or counts.get(c,0)>=CAPS.get(c,1)):continue
         try:
             evidence=evidence_with_primary_recovery(lead,pool,primary_only=primary_only,

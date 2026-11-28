@@ -3,7 +3,52 @@
 import json,os,subprocess,sys
 from datetime import datetime
 from pathlib import Path
-from genzone_editorial_clock import ROME,budget_for,OPEN_HOUR,CLOSE_HOUR
+from genzone_editorial_clock import ROME,budget_for,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
+def verified_zero_report(report,day,budget):
+    # Partial checkpoints have no final counters. Require exact final fields.
+    return (isinstance(report,dict) and report.get("mode")=="daily" and
+            report.get("date")==day and report.get("request_budget")==budget and
+            type(report.get("api_requests")) is int and report["api_requests"]==0 and
+            report.get("model_requests")=={} and report.get("drafts")==0 and
+            report.get("published")==0 and type(report.get("attempted")) is int and
+            report["attempted"]>0 and isinstance(report.get("skipped"),list) and
+            len(report["skipped"])==report["attempted"])
+
+def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp):
+    rid=reservation["run"]
+    # Reconciliation fails closed on canceled, rerun, incomplete or ambiguous jobs.
+    try:
+        run=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}"))
+        if (run.get("id")!=rid or run.get("head_branch")!="main" or
+            run.get("path")!=".github/workflows/genzone-gemini-editorial.yml" or
+            run.get("run_attempt")!=1 or run.get("status")!="completed" or
+            run.get("conclusion")!="failure"):return False
+        rows=[(aid,r) for aid,r in artifact_rows if r==rid]
+        if len(rows)!=1:return False
+        dest=tmp/("zero-proof-"+str(rows[0][0]));dest.mkdir(exist_ok=True)
+        gh("run","download",str(rid),"-n","genzone-drafts-"+day,"-D",str(dest))
+        files=list(dest.rglob("report.json"))
+        if len(files)!=1:return False
+        report=json.loads(files[0].read_text())
+        if not verified_zero_report(report,day,reservation["budget"]):return False
+        jobs=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}/jobs?filter=latest&per_page=100"))
+        if jobs.get("total_count")!=1:return False
+        job=jobs["jobs"][0]
+        if job.get("name")!="editorial-pilot" or job.get("status")!="completed":return False
+        steps={s["name"]:s.get("conclusion") for s in job.get("steps",[])}
+        if steps.get("Gemini genera bozze e valida separatamente dossier ufficiali")!="failure" or steps.get("Report actual draft and approval counts")!="success":return False
+        log=gh("run","view","--job",str(job["id"]),"--log")
+        marker="GENZONE_GEMINI_EDITORIAL_REPORT: "
+        final=[]
+        for line in log.splitlines():
+            if marker in line:
+                try:final.append(json.loads(line.split(marker,1)[1]))
+                except ValueError:pass
+        return len(final)==1 and final[0]==report
+    except Exception as exc:
+        print("ZERO USAGE PROOF UNAVAILABLE:",rid,type(exc).__name__,flush=True)
+        return False
+
 def main():
     now=datetime.now(ROME);day=now.date().isoformat()
     output=Path(os.environ["GITHUB_OUTPUT"])
@@ -31,14 +76,21 @@ def main():
         dest=tmp/str(aid);dest.mkdir(exist_ok=True)
         gh("run","download",str(rid),"-n","genzone-budget-"+day,"-D",str(dest))
         d=json.loads((dest/"reservation.json").read_text())
-        if d["date"]!=day:raise ValueError("Wrong reservation date")
+        if d["date"]!=day or d.get("run")!=rid:raise ValueError("Wrong reservation identity")
         reservations.append(d)
-    session,budget=budget_for(now,reservations)
+    # A completed evening job with matching full artifact AND final log earns a credit.
+    candidates=artifacts("genzone-drafts-"+day)
+    verified_zero_runs=set()
+    if now.hour>=18:
+        for d in reservations:
+            if d["session"]==18 and completed_zero_usage(gh,repo,d,day,candidates,tmp):
+                verified_zero_runs.add(d["run"])
+                print("ZERO AI USAGE RECONCILED:",d["run"],"credit",d["budget"],flush=True)
+    session,budget=budget_for(now,reservations,verified_zero_runs)
     if not budget:
         print("NO NEW SESSION DUE:",day,"reserved",sum(x["budget"] for x in reservations),flush=True)
         setout(run="false",budget=0);return
     # Restore most recent successful checkpoint (even if the previous job failed).
-    candidates=artifacts("genzone-drafts-"+day)
     out=Path("build/gemini-editorial");out.mkdir(parents=True,exist_ok=True)
     for aid,rid in sorted(candidates,reverse=True):
         dest=tmp/("draft-"+str(aid));dest.mkdir(exist_ok=True)
@@ -57,5 +109,5 @@ def main():
                 break
     Path("build/reservation.json").write_text(json.dumps({"date":day,"session":session,"budget":budget,"run":current}))
     print("ROME SESSION RECOVERED:",session,"budget",budget,"prior reserved",sum(x["budget"] for x in reservations),flush=True)
-    setout(run="true",budget=budget,day=day)
+    setout(run="true",budget=budget,day=day,recovery="true" if session==RECOVERY_SESSION else "false")
 if __name__=="__main__":main()

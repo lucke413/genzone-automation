@@ -1,14 +1,18 @@
 name: GENZONE — Redazione Gemini (collaudo privato)
 on:
   schedule:
-    - cron: '17 6,12,18 * * *'
+    - cron: '17 6,12,18,20 * * *'
       timezone: Europe/Rome
+  push:
+    branches: [main]
+    paths:
+      - 'config/editorial-recovery.json'
   workflow_dispatch:
     inputs:
       limit:
         description: 'Numero massimo di bozze (1-15)'
         type: string
-        default: '3'
+        default: '15'
       mode:
         description: 'Edizione o radar straordinario (solo bozze)'
         type: choice
@@ -46,7 +50,7 @@ jobs:
           retention-days: 3
       - name: Test offline
         timeout-minutes: 3
-        if: steps.rome.outputs.run == 'true' && github.event_name == 'workflow_dispatch'
+        if: steps.rome.outputs.run == 'true' && github.event_name != 'schedule'
         run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v
       - name: Scouting RSS (solo metadati)
         timeout-minutes: 5
@@ -65,6 +69,7 @@ jobs:
           LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '15' }}
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
+          GENZONE_RECOVERY_ONLY: ${{ steps.rome.outputs.recovery == 'true' && '1' || '0' }}
           GENZONE_EDITORIAL_SECONDS: '600'
           GENZONE_PRIMARY_ONLY: ${{ inputs.private_research && '0' || '1' }}
           GENZONE_PRIVATE_RESEARCH: ${{ inputs.private_research && '1' || '0' }}
