@@ -128,7 +128,8 @@ def analyse(posts,archive):
 def review_snapshots(posts, archive):
     """Export actual reader-visible blocks for editorial inspection, without WordPress writes."""
     candidates={}
-    for path in sorted(Path("editorial/pilot").rglob("*.json")):
+    paths=list(Path("editorial/pilot").rglob("*.json"))+list(Path("editorial/archive-approved").rglob("*.json"))
+    for path in sorted(paths):
         try:
             d=json.loads(path.read_text(encoding="utf-8"))
             validate_pilot(d)
@@ -156,6 +157,12 @@ def run():
         posts=list(pages())
         if not posts:raise RuntimeError("No public posts returned; verify REST inventory")
         archive=collect()
+        recovered=collect(Path("editorial/archive-approved"))
+        for slug,entry in recovered.items():
+            if slug in archive and archive[slug]!=entry:
+                del archive[slug]  # conflicting evidence fails closed
+            else:
+                archive[slug]=entry
         rows=analyse(posts,archive)
         snapshots=review_snapshots(posts,archive)
         (OUT/"reader-text-and-dossier-diffs.json").write_text(json.dumps(snapshots,ensure_ascii=False,indent=2),encoding="utf-8")

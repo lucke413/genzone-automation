@@ -1,0 +1,100 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "genzone-63aa37fd5021de3697d5",
+  "category_slug": "game-tech",
+  "title": "Infinity Nikki sbarca su PS5 con l’aggiornamento 3.0 tra nuove città e magia",
+  "excerpt": "L'aggiornamento 3.0 di Infinity Nikki introduce le città gemelle di Cicia e Ceremius, nuove meccaniche di combattimento, abilità inedite e premi per festeggiare il compleanno di Nikki su PlayStation 5.",
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "L’universo di **Infinity Nikki** si espande ufficialmente su PlayStation 5 con l’arrivo della versione 3.0, intitolata *Di ieri e di domani*. Questo nuovo aggiornamento porta con sé quasi dieci ore di narrazione cinematografica e proietta i giocatori nelle due città gemelle della regione di Arte: Cicia e Ceremius. Oltre alle novità di trama che coinvolgono Nikki e Momo tra anomalie urbane e indagini sui Rogue, l’aggiornamento celebra il compleanno del personaggio principale offrendo un totale di ==160 estrazioni gratuite== e ben 19 set di abiti sbloccabili."
+    },
+    {
+      "type": "h2",
+      "text": "Nuove abilità di esplorazione e modalità urbane"
+    },
+    {
+      "type": "paragraph",
+      "text": "L’esplorazione del mondo aperto guadagna una notevole profondità grazie a quattro abilità chiave introdotte con questa patch. La funzione ==Veiling== consente di lanciare lo Shadow Beetle per teletrasportarsi e modificare la prospettiva degli oggetti scenici. Tramite l’**Alchemy**, i giocatori possono raccogliere risorse per creare pozioni da impiegare in combattimento o nella risoluzione dei puzzle ambientali. L’abilità **Enhanced Floating** permette di eseguire doppi salti e scatti aerei avanzati, mentre **Gemwork** serve a individuare ed esaminare gemme grezze per la creazione di outfit."
+    },
+    {
+      "type": "paragraph",
+      "text": "A Cicia è possibile svolgere attività urbane come guidare un veicolo **Brise Automobile**, gestire la ==Warmheated Boutique== oppure visitare la gelateria Scoop & Smile Creamery. A Ceremius, città sommersa dalla nebbia, il gameplay si focalizza invece su attività quali la divinazione e il restauro di vecchie foto o reliquie."
+    },
+    {
+      "type": "h2",
+      "text": "Combattimento rinnovato e comparto tecnico evoluto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il sistema di combattimento si arricchisce con l’introduzione delle armi da fuoco, come i moschetti corti e lunghi, e dei bastoni magici per scagliare le **Oracle Arts**. Tra i costumi inediti spiccano l’abito **Star Crown Resonance** *Where Stars Shine Again* e il set a 5 stelle *When Light Falls Upon*. Dal punto di vista tecnico, l'aggiornamento migliora il ray-tracing su PS5 con riflessi più dettagliati su pozzanghere e vetrate, rendendo l'esperienza visiva decisamente ==più immersiva e dinamica== per tutti i videogiocatori. Dal nostro punto di vista editoriale, questa evoluzione dimostra la volontà di arricchire la struttura di gioco senza sacrificare lo stile pop distintivo del franchise."
+    }
+  ],
+  "sources": [
+    {
+      "name": "“Di ieri e di domani”, l’aggiornamento della versione 3.0 di Infinity Nikki è live su PS5 a partire da oggi – Il Blog Italiano di PlayStation",
+      "url": "https://blog.it.playstation.com/2026/11/27/di-ieri-e-di-domani-laggiornamento-della-versione-3-0-di-infinity-nikki-e-live-su-ps5-a-partire-da-oggi/"
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Gamescom 2025 Infinity Nikki.jpg",
+      "credit": "Dulamas",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Panoramica dello stand fieristico di Infinity Nikki con postazioni di gioco e visitatori (immagine illustrativa)",
+      "filename": "genzone-63aa37fd5021de3697d5-1.jpg"
+    },
+    {
+      "commons_title": "File:Gamescom 2025 Infinity Nikki 1.jpg",
+      "credit": "Dulamas",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Inquadratura ravvicinata dello stand con grandi schermi e decorazioni a tema videoludico (immagine illustrativa)",
+      "filename": "genzone-63aa37fd5021de3697d5-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "poll": {
+    "question": "Quale novità dell'aggiornamento 3.0 di Infinity Nikki ti incuriosisce di più?",
+    "options": [
+      "Le due nuove città Cicia e Ceremius",
+      "Il nuovo sistema di combattimento con armi e magia",
+      "I 19 set di abiti e le 160 estrazioni gratuite"
+    ]
+  },
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "approval_method": "automated_first_party_text_and_visual_review",
+  "approval_date": "2026-11-28",
+  "approval_evidence": {
+    "primary_url": "https://blog.it.playstation.com/2026/11/27/di-ieri-e-di-domani-laggiornamento-della-versione-3-0-di-infinity-nikki-e-live-su-ps5-a-partire-da-oggi/",
+    "review_model": "gemini-3.5-flash-lite",
+    "visual_review": {
+      "eligible": true,
+      "all_facts_supported": true,
+      "original": true,
+      "title_supported": true,
+      "both_images_relevant": true,
+      "images_distinct": true,
+      "no_person_identification": true,
+      "illustrations_not_event_claims": true,
+      "issues": [],
+      "alt": [
+        "Panoramica dello stand fieristico di Infinity Nikki con postazioni di gioco e visitatori",
+        "Inquadratura ravvicinata dello stand con grandi schermi e decorazioni a tema videoludico"
+      ]
+    },
+    "text_review": {
+      "pass": true,
+      "issues": []
+    }
+  }
+}
