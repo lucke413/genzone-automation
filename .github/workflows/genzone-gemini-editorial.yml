@@ -59,6 +59,7 @@ jobs:
       - name: Gemini genera bozze e valida separatamente dossier ufficiali
         if: steps.rome.outputs.run == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GENZONE_MULTI_AI_FREE_CONFIRMED: ${{ vars.GENZONE_MULTI_AI_FREE_CONFIRMED }}
           GENZONE_GROQ_ENABLED: ${{ vars.GENZONE_GROQ_ENABLED }}
@@ -82,6 +83,13 @@ jobs:
           path: build/gemini-editorial/
           if-no-files-found: warn
           retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.rome.outputs.run == 'true' && hashFiles('build/reserve-bank/bank.json') != ''
+        with:
+          name: genzone-evergreen-bank-v1
+          path: build/reserve-bank/bank.json
+          if-no-files-found: error
+          retention-days: 45
       - name: Report actual draft and approval counts
         if: always() && steps.rome.outputs.run == 'true'
         run: |

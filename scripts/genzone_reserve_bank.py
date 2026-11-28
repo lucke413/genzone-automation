@@ -1,0 +1,143 @@
+"""Rolling approved evergreen bank; same API budget, no WordPress writes."""
+import argparse,hashlib,json,os,re,subprocess,tempfile,time
+from datetime import datetime,date
+from pathlib import Path
+from genzone_editorial_clock import ROME
+from newsroom import canonical_url,make_id
+ROOT=Path(__file__).resolve().parents[1]
+BANK_NAME="genzone-evergreen-bank-v1"
+BANK_FILE=ROOT/"build/reserve-bank/bank.json"
+TARGET=30
+MINIMUM=15
+def topics():
+    return json.loads((ROOT/"config/reserve-topics.json").read_text())["topics"]
+def allowed_seed(category,url):
+    from genzone_gemini_editorial import host
+    if not host(url):return False
+    return any(t["category"]==category and canonical_url(t["url"])==canonical_url(url) for t in topics())
+def source_digest(value):
+    return hashlib.sha256(" ".join(value.split()).encode()).hexdigest()
+def trusted_run(run,repo):
+    return (run.get("head_branch")=="main" and run.get("path")==".github/workflows/genzone-gemini-editorial.yml"
+            and run.get("status")=="completed" and (run.get("head_repository") or {}).get("full_name")==repo
+            and (run.get("repository") or {}).get("full_name")==repo)
+def valid_reserve(doc,day=None):
+    from genzone_auto_approval import CATS,exact_review
+    from genzone_publish_pilot import validate_pilot
+    from genzone_image_audit import ensure_editorial_relevance
+    day=day or datetime.now(ROME).date()
+    try:
+        if doc.get("approval_method")!="automated_evergreen_text_and_visual_review" or doc.get("publication_kind")=="breaking":return False
+        start=date.fromisoformat(doc["reserve_valid_from"]);end=date.fromisoformat(doc["reserve_valid_until"])
+        if not start<=day<=end or (end-start).days>30 or doc.get("approval_date")!=start.isoformat():return False
+        if not re.fullmatch(r"genzone-[a-z0-9-]{8,70}",doc["slug"]):return False
+        ev=doc["approval_evidence"];category=next((k for k,v in CATS.items() if v==doc["category_slug"]),None)
+        if not allowed_seed(category,ev["primary_url"]) or len(doc["sources"])!=1 or doc["sources"][0]["url"]!=ev["primary_url"]:return False
+        if not exact_review(ev["visual_review"]) or ev["visual_review"].get("evergreen") is not True:return False
+        if ev.get("text_review")!={"pass":True,"issues":[]} or not re.fullmatch(r"[a-f0-9]{64}",ev.get("primary_text_sha256","")):return False
+        validate_pilot(doc);ensure_editorial_relevance(doc)
+        return True
+    except (ValueError,TypeError,KeyError,OSError,AttributeError):return False
+def gh(*args):
+    return subprocess.check_output(["gh",*args],text=True,timeout=60)
+def load_bank():
+    repo=os.environ.get("GITHUB_REPOSITORY")
+    if not repo or not os.environ.get("GH_TOKEN"):raise RuntimeError("Reserve artifact access unavailable")
+    raw=gh("api","--paginate",f"repos/{repo}/actions/artifacts?name={BANK_NAME}&per_page=100","--jq",".artifacts[] | select(.expired == false) | [.id,.workflow_run.id] | @tsv")
+    rows=[tuple(map(int,x.split("\t"))) for x in raw.splitlines() if x.strip()]
+    docs={}
+    for aid,rid in sorted(rows,reverse=True)[:6]:
+        try:
+            if not trusted_run(json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}")),repo):continue
+            with tempfile.TemporaryDirectory() as tmp:
+                gh("run","download",str(rid),"-n",BANK_NAME,"-D",tmp)
+                files=list(Path(tmp).rglob("bank.json"))
+                if len(files)!=1:continue
+                bank=json.loads(files[0].read_text())
+                if not isinstance(bank,list):continue
+                for doc in bank:
+                    if isinstance(doc,dict) and valid_reserve(doc):docs.setdefault(doc["slug"],doc)
+        except (ValueError,OSError,subprocess.SubprocessError):continue
+    return list(docs.values())
+def prune_bank(bank,titles,urls,used):
+    from genzone_gemini_editorial import duplicate
+    from genzone_image_audit import source_key
+    seen={source_key(x) or x for x in used};source_urls=set(urls);known=list(titles);out=[]
+    for d in bank:
+        if not valid_reserve(d):continue
+        u=canonical_url(d["sources"][0]["url"])
+        keys={source_key(x["commons_title"]) for x in d["photo_specs"]}
+        if u in source_urls or duplicate(d["title"],known) or keys&seen:continue
+        out.append(d);source_urls.add(u);known.append(d["title"]);seen.update(keys)
+    return out[:TARGET]
+def save_bank(bank):
+    BANK_FILE.parent.mkdir(parents=True,exist_ok=True)
+    tmp=BANK_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(bank,ensure_ascii=False,indent=2))
+    tmp.replace(BANK_FILE)
+def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
+    from genzone_gemini_editorial import host,read_page,duplicate,search_photos,make_draft
+    from genzone_auto_approval import promote,CATS
+    from collections import Counter
+    counts=Counter(x["category_slug"] for x in bank)
+    start=client.count;added=0
+    original_limit=client.max_requests
+    client.max_requests=min(original_limit,start+budget)
+    try:
+        for t in sorted(topics(),key=lambda x:(counts[CATS[x["category"]]],x["category"]=="Game & Tech")):
+            if len(bank)>=TARGET or added>=max_new or time.monotonic()>=deadline or client.max_requests-client.count<3:break
+            url=t["url"];key=canonical_url(url)
+            if key in urls or duplicate(t["title"],titles):continue
+            try:
+                page=read_page(url,{host(url)})
+                if not allowed_seed(t["category"],page["url"]):continue
+                # Check that two actual licensed JPEG candidates exist before paying for text.
+                photos=search_photos(t["photo_query"],used)
+                if len(photos)<2:continue
+                lead={"id":make_id(key),"source_title":t["title"],"source_name":"Official guide","category":t["category"],"source_url":page["url"],"reserve_guide":True,"reserve_photo_query":t["photo_query"],"reserve_photo_candidates":photos}
+                primary={k:page[k] for k in ("url","title","text")}
+                evidence={"secondary":primary,"primary_candidates":[primary],"corroborating_candidates":[],"social_candidates":[]}
+                draft,reason=make_draft(client,lead,evidence,used,release_only=True,draft_generator=getattr(client,"generate_draft",None))
+                if not draft:
+                    print("RESERVE GUIDE REJECTED:",lead["id"],reason,flush=True);continue
+                if duplicate(draft["title"],titles):continue
+                doc=promote(client,draft,lead,evidence,used)
+                if not doc or not valid_reserve(doc):continue
+                bank.append(doc);titles.append(doc["title"]);urls.add(key)
+                used.update(x["commons_title"] for x in doc["photo_specs"])
+                counts[doc["category_slug"]]+=1;added+=1;save_bank(bank)
+                print("EVERGREEN APPROVED:",doc["slug"],doc["category_slug"],flush=True)
+            except Exception as exc:
+                print("RESERVE GUIDE SKIP:",type(exc).__name__,flush=True)
+    finally:
+        client.max_requests=original_limit
+        save_bank(bank)
+    print("EVERGREEN BANK:",len(bank),"new approved",added,flush=True)
+def restore():
+    from genzone_gemini_editorial import archives,host,read_page
+    from genzone_daily_scheduler import RESERVE
+    titles,urls,used=archives()
+    bank=prune_bank(load_bank(),titles,urls,used)
+    q=json.loads(RESERVE.read_text()) if RESERVE.is_file() else {"version":1,"articles":[]}
+    existing={x.get("manifest") for x in q["articles"]}
+    restored=0
+    for doc in bank:
+        try:
+            # Materially changed documentation must be reviewed again.
+            u=doc["sources"][0]["url"];p=read_page(u,{host(u)})
+            if source_digest(p["text"])!=doc["approval_evidence"]["primary_text_sha256"]:continue
+            rel="editorial/pilot/auto-reserve/"+doc["slug"]+".json"
+            path=ROOT/rel
+            if path.exists() and json.loads(path.read_text())!=doc:continue
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_text(json.dumps(doc,ensure_ascii=False,indent=2))
+            if rel not in existing:
+                q["articles"].append({"manifest":rel,"priority":60,"valid_from":doc["reserve_valid_from"],"valid_until":doc["reserve_valid_until"],"type":"evergreen"})
+                existing.add(rel)
+            restored+=1
+        except (ValueError,OSError,RuntimeError,KeyError):continue
+    if restored:RESERVE.write_text(json.dumps(q,ensure_ascii=False,indent=2))
+    print("AUTO EVERGREEN RESERVES RESTORED:",restored,flush=True)
+    if restored<MINIMUM:print("::warning title=GENZONE reserve::Automatic reserve below 15; no artificial approval",flush=True)
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("--restore",action="store_true",required=True);p.parse_args();restore()

@@ -24,13 +24,15 @@ on:
     branches: [main]
     paths:
       - editorial/approved/queue.json
+      - editorial/approved/reserve.json
+      - '.github/workflows/genzone-publish-now.yml'
       - editorial/approved/breaking.json
   workflow_run:
     workflows: ['GENZONE — Redazione Gemini (collaudo privato)']
     types: [completed]
     branches: [main]
   schedule:
-    - cron: '42 8,14,21 * * *'
+    - cron: '42 8,12,16,20,21 * * *'
       timezone: Europe/Rome
 permissions:
   contents: read
@@ -40,7 +42,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verified-publication:
-    if: vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -63,6 +65,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/genzone_restore_auto_queue.py || echo 'Auto queue unavailable; continue with independently approved reserves.'
+      - name: Restore independently approved evergreen reserve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/genzone_reserve_bank.py --restore || echo 'Auto reserve unavailable; retain manual reserve.'
       - name: Confirm installed WordPress bridge capabilities (read only)
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}

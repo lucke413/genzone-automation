@@ -19,7 +19,7 @@ def run():
     # X Factor dossier withdrawn by site owner; never retry this draft.
     inv=request("schedule-inventory",{},secret)
     if inv.get("ok") is not True:raise RuntimeError("Schedule inventory not verified")
-    all_today=inv["rows"];today=[x for x in all_today if x.get("kind")!="breaking"];pending=inv["pending"]
+    all_today=inv["rows"];today=[x for x in all_today if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}];pending=inv["pending"]
     known={x["slug"] for x in all_today+pending}
     taken={x["rome"][11:16] for x in today if x["status"]=="future"}
     # Existing posts consume today's allowance. Future slots also respect spacing.
@@ -30,8 +30,13 @@ def run():
         if slot not in taken and at>=now+timedelta(minutes=3) and all(abs((at-t).total_seconds())>=20*60 for t in times):slots.append(at)
     slots=slots[:max(0,15-len(today))]
     print("WORDPRESS TODAY INVENTORY:",len(today),"future slots available",len(slots),flush=True)
-    daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
-    queue=combined_queue(daily,load_reserve(now,tolerant=True))
+    try:daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
+    except (ValueError,OSError,TypeError,KeyError):
+        print("DAILY QUEUE UNAVAILABLE; independent reserve remains eligible",flush=True);daily=[]
+    try:reserve=load_reserve(now,tolerant=True)
+    except (ValueError,OSError,TypeError,KeyError):
+        print("RESERVE QUEUE UNAVAILABLE; daily articles remain eligible",flush=True);reserve=[]
+    queue=combined_queue(daily,reserve)
     used={source_key(x) for row in pending for x in row["sources"]}
     # Avoid a full media inventory on empty queues, exhausted slots or already-online reserves.
     archive=None
@@ -61,9 +66,10 @@ def run():
         slots.pop(0);used.update(keys);scheduled+=1
     confirmed=request("schedule-inventory",{},secret)
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")
-    ordinary=[x for x in confirmed["rows"] if x.get("kind")!="breaking"]
+    ordinary=[x for x in confirmed["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}]
     shortfall=max(0,15-len(ordinary))
     print("ORDINARY EDITION SHORTFALL:",shortfall,flush=True)
+    print("ORDINARY EDITION CONFIRMED:",json.dumps({"published":sum(x["status"]=="publish" for x in ordinary),"scheduled":sum(x["status"]=="future" for x in ordinary),"missing":shortfall}),flush=True)
     if shortfall:
         print(f"::warning title=GENZONE quota editoriale::{shortfall} dossier ordinari mancanti; nessuna approvazione forzata",flush=True)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")

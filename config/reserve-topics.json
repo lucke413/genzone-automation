@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "policy": "Only candidate first-party URLs; every source, original article and two JPEGs must pass actual API-based editorial and visual review. Never turn personal gossip into evergreen.",
+  "topics": [
+    {
+      "category": "Moda",
+      "title": "Leggere la composizione tessile e scegliere consapevolmente",
+      "url": "https://europa.eu/youreurope/business/product-requirements/labels-markings/textile-label/index_it.htm",
+      "photo_query": "textile clothing composition label"
+    },
+    {
+      "category": "Moda",
+      "title": "Prendersi cura delle sneakers senza rovinarle",
+      "url": "https://www.nike.com/it/a/come-pulire-le-scarpe",
+      "photo_query": "sneakers shoe cleaning brush"
+    },
+    {
+      "category": "Beauty",
+      "title": "Come leggere l'etichetta di un cosmetico",
+      "url": "https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-products-specific-topics/labelling_en",
+      "photo_query": "cosmetic packaging ingredient label"
+    },
+    {
+      "category": "Beauty",
+      "title": "Riconoscere gli ingredienti nei cosmetici",
+      "url": "https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosing-cosmetic-ingredient-database_en",
+      "photo_query": "cosmetics ingredient packaging"
+    },
+    {
+      "category": "Musica",
+      "title": "Regolare le transizioni fra brani Spotify",
+      "url": "https://support.spotify.com/it/article/tracks-transitions/",
+      "photo_query": "music player smartphone audio"
+    },
+    {
+      "category": "Musica",
+      "title": "Ascoltare musica in gruppo con Spotify Jam",
+      "url": "https://support.spotify.com/it/article/jam/",
+      "photo_query": "friends listening music speaker"
+    },
+    {
+      "category": "Cinema & TV",
+      "title": "Personalizzare sottotitoli e lingua audio Netflix",
+      "url": "https://help.netflix.com/it/node/372",
+      "photo_query": "television subtitles streaming"
+    },
+    {
+      "category": "Cinema & TV",
+      "title": "Audiodescrizione nelle serie e nei film Netflix",
+      "url": "https://help.netflix.com/it/node/25079",
+      "photo_query": "television remote streaming"
+    },
+    {
+      "category": "Trend & Viral",
+      "title": "Aggiungere capitoli a un video YouTube",
+      "url": "https://support.google.com/youtube/answer/9884579",
+      "photo_query": "video camera tripod filming"
+    },
+    {
+      "category": "Trend & Viral",
+      "title": "Organizzare un canale YouTube con playlist",
+      "url": "https://support.google.com/youtube/answer/57792",
+      "photo_query": "video production smartphone"
+    },
+    {
+      "category": "Manga & Libri",
+      "title": "Cercare libri e fumetti nei cataloghi bibliotecari",
+      "url": "https://www.iccu.sbn.it/it/SBN/",
+      "photo_query": "library books shelves"
+    },
+    {
+      "category": "Manga & Libri",
+      "title": "Leggere ebook di pubblico dominio",
+      "url": "https://www.gutenberg.org/about/",
+      "photo_query": "ebook reader library"
+    },
+    {
+      "category": "Lifestyle",
+      "title": "Scegliere una licenza Creative Commons per una propria opera",
+      "url": "https://creativecommons.org/share-your-work/cclicenses/",
+      "photo_query": "photography camera creative commons"
+    },
+    {
+      "category": "Lifestyle",
+      "title": "Ridurre gli sprechi alimentari organizzando la dispensa",
+      "url": "https://food.ec.europa.eu/safety/food-waste_en",
+      "photo_query": "food pantry storage jars"
+    },
+    {
+      "category": "Quiz & Curiosità",
+      "title": "Perché cambiano le fasi lunari",
+      "url": "https://science.nasa.gov/moon/moon-phases/",
+      "photo_query": "moon phases lunar photograph"
+    },
+    {
+      "category": "Quiz & Curiosità",
+      "title": "Come distinguere pianeti e stelle osservando il cielo",
+      "url": "https://science.nasa.gov/solar-system/",
+      "photo_query": "night sky planets astronomy"
+    },
+    {
+      "category": "Game & Tech",
+      "title": "Trasferire screenshot Nintendo Switch al computer via USB",
+      "url": "https://www.nintendo.com/en-gb/Support/Troubleshooting/How-to-Transfer-Screenshots-and-Video-Captures-from-Nintendo-Switch-to-a-Computer-Via-a-USB-Cable-1886300.html",
+      "photo_query": "Nintendo Switch USB console"
+    },
+    {
+      "category": "Game & Tech",
+      "title": "Giocare con PS Remote Play da PC o Mac",
+      "url": "https://www.playstation.com/it-it/support/games/playstation-remote-play-on-pc-and-mac/",
+      "photo_query": "PlayStation DualSense controller"
+    },
+    {
+      "category": "Game & Tech",
+      "title": "Come leggere le sigle delle schede di memoria SD",
+      "url": "https://www.sdcard.org/consumers/about-sd-memory-card-choices/speed-class-standards-for-video-recording/",
+      "photo_query": "SD memory card speed class"
+    },
+    {
+      "category": "Amore & Vita",
+      "title": "Proteggere la privacy nelle chat WhatsApp",
+      "url": "https://faq.whatsapp.com/330710270955996",
+      "photo_query": "smartphone messaging privacy"
+    }
+  ]
+}

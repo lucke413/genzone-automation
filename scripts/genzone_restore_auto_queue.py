@@ -19,9 +19,15 @@ def main():
     if not rows:
         print("NO SAME-DAY AUTO APPROVED ARTIFACT");return
     entries={}
+    from genzone_reserve_bank import trusted_run
     for _,rid in sorted(rows,reverse=True):
         with tempfile.TemporaryDirectory() as tmp:
-            subprocess.check_call(["gh","run","download",str(rid),"-n",name,"-D",tmp])
+            try:
+                run=json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs/{rid}"],text=True,timeout=60))
+                if not trusted_run(run,repo):continue
+                subprocess.check_call(["gh","run","download",str(rid),"-n",name,"-D",tmp],timeout=60)
+            except (subprocess.SubprocessError,OSError,ValueError):
+                print("AUTO ARTIFACT UNAVAILABLE:",rid,flush=True);continue
             file=next(Path(tmp).rglob("approved.json"),None)
             if not file:continue
             for doc in json.loads(file.read_text()):
