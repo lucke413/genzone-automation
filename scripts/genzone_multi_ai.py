@@ -43,7 +43,9 @@ class MultiClient(Client):
         self.external=[]
         if enabled():
             key=os.environ.get("GROQ_API_KEY","").strip()
-            if key:self.external.append(("groq",GROQ_MODEL,"https://api.groq.com/openai/v1/chat/completions",key,GROQ_CAP))
+            # Groq rejected both catalog and chat with 403; quarantine until a successful access check.
+            if key and os.environ.get("GENZONE_GROQ_ENABLED","").lower()=="true":
+                self.external.append(("groq",GROQ_MODEL,"https://api.groq.com/openai/v1/chat/completions",key,GROQ_CAP))
             key=os.environ.get("CLOUDFLARE_API_TOKEN","").strip()
             account=os.environ.get("CLOUDFLARE_ACCOUNT_ID","").strip()
             if key and re.fullmatch(r"[a-fA-F0-9]{32}",account):

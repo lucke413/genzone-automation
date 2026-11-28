@@ -7,7 +7,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from genzone_site_audit import SITE, get, check_pages, inspect_homepage, check_ads_txt
-from genzone_editorial_source_index import collect
+from genzone_editorial_source_index import collect, fingerprint, plain
+from genzone_publish_pilot import validate_pilot
+from difflib import unified_diff
 
 OUT=Path("build/genzone-adsense")
 VOID={"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
@@ -123,13 +125,40 @@ def analyse(posts,archive):
                     byslug[s]["actions"].append("Valutare consolidamento o riscrittura specifica, mantenendo URL e redirect appropriati; nessuna cancellazione automatica.")
     return rows
 
+def review_snapshots(posts, archive):
+    """Export actual reader-visible blocks for editorial inspection, without WordPress writes."""
+    candidates={}
+    for path in sorted(Path("editorial/pilot").rglob("*.json")):
+        try:
+            d=json.loads(path.read_text(encoding="utf-8"))
+            validate_pilot(d)
+            if d["slug"] not in archive or fingerprint(d["sections"])!=archive[d["slug"]]["fingerprint"]:continue
+            candidates[d["slug"]]=d
+        except (ValueError,TypeError,KeyError,AttributeError,OSError):continue
+    result=[]
+    for p in posts:
+        body=Body();body.feed(p.get("content",{}).get("rendered",""))
+        d=candidates.get(p["slug"])
+        actual=[k+":"+s for k,s in body.blocks]
+        expected=[("p" if s["type"]=="paragraph" else s["type"])+":"+plain(s["text"]) for s in d["sections"]] if d else []
+        result.append({"id":p["id"],"slug":p["slug"],"url":p["link"],"title":p.get("title",{}).get("rendered",""),
+                       "modified":p.get("modified"),"reader_blocks":body.blocks,"visible_editorial_references":body.refs,
+                       "candidate_dossier_sources":d["sources"] if d else [],
+                       "candidate_dossier_blocks":expected,
+                       "diff":list(unified_diff(expected,actual,fromfile="approved-dossier",tofile="public-rendered",lineterm="")) if d else [],
+                       "note":"Dossier sources remain candidates until the visible article is checked; no automatic authorization or rewrite."})
+    return result
+
 def run():
     OUT.mkdir(parents=True,exist_ok=True)
     # Fetch all public articles before claiming complete coverage.
     try:
         posts=list(pages())
         if not posts:raise RuntimeError("No public posts returned; verify REST inventory")
-        rows=analyse(posts,collect())
+        archive=collect()
+        rows=analyse(posts,archive)
+        snapshots=review_snapshots(posts,archive)
+        (OUT/"reader-text-and-dossier-diffs.json").write_text(json.dumps(snapshots,ensure_ascii=False,indent=2),encoding="utf-8")
     except Exception as exc:
         print("ARCHIVE AUDIT BLOCKED:",type(exc).__name__,flush=True)
         return 2

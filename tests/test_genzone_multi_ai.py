@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import genzone_multi_ai as m
 from genzone_gemini import Client,GeminiError
 
-ENV={"GENZONE_MULTI_AI_FREE_CONFIRMED":"true","GROQ_API_KEY":"fake","CLOUDFLARE_API_TOKEN":"fake","CLOUDFLARE_ACCOUNT_ID":"a"*32,"TAVILY_API_KEY":"fake"}
+ENV={"GENZONE_MULTI_AI_FREE_CONFIRMED":"true","GENZONE_GROQ_ENABLED":"true","GROQ_API_KEY":"fake","CLOUDFLARE_API_TOKEN":"fake","CLOUDFLARE_ACCOUNT_ID":"a"*32,"TAVILY_API_KEY":"fake"}
 OK={"choices":[{"finish_reason":"stop","message":{"content":"{\"status\":\"draft\"}"}}]}
 
 class RouterTests(unittest.TestCase):
@@ -17,6 +17,12 @@ class RouterTests(unittest.TestCase):
             with patch.object(m,"post_json") as post:
                 self.assertEqual(m.TavilyDiscovery().search("title",{"example.com"}),[])
                 post.assert_not_called()
+    def test_groq_quarantined_default(self):
+        with patch.dict("os.environ",{**ENV,"GENZONE_GROQ_ENABLED":""},clear=True),patch.object(m,"post_json",return_value=OK) as post:
+            c=self.client()
+            self.assertEqual([x[0] for x in c.external],["cloudflare"])
+            self.assertEqual(c.generate_draft("{}")[1],"cloudflare:"+m.CF_MODEL)
+            self.assertEqual(post.call_count,1)
     def test_groq_drafts_only(self):
         with patch.dict("os.environ",ENV,clear=True),patch.object(m,"post_json",return_value=OK) as post,patch.object(Client,"generate",return_value=({"pass":True},"gemini")) as review:
             c=self.client()
