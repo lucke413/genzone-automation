@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Test singolo per ciascun provider (nessuna pubblicazione)
+      - name: Diagnostica accesso e singola generazione per provider (nessuna pubblicazione)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -25,6 +25,54 @@ jobs:
           import json, os, re
           from genzone_multi_ai import GROQ_MODEL, CF_MODEL, post_json
           from genzone_gemini import GeminiError
+          from genzone_multi_ai import NoRedirect
+          from urllib.request import Request, build_opener
+          from urllib.error import HTTPError, URLError
+
+          def groq_request(key, payload=None):
+              url="https://api.groq.com/openai/v1/"+("models" if payload is None else "chat/completions")
+              req=Request(url,data=None if payload is None else json.dumps(payload).encode(),
+                          headers={"Authorization":"Bearer "+key,"Accept":"application/json","Content-Type":"application/json"},
+                          method="GET" if payload is None else "POST")
+              try:
+                  with build_opener(NoRedirect()).open(req,timeout=20) as res:
+                      return json.loads(res.read(1000001))
+              except HTTPError as exc:
+                  # Never emit provider-supplied messages, headers, IDs, secrets or raw HTML.
+                  raw=exc.read(16384)
+                  category="unclassified"
+                  try:
+                      body=json.loads(raw)
+                      error=body.get("error",{})
+                      if isinstance(error,dict):
+                          code=str(error.get("code","")).lower()
+                          msg=str(error.get("message","")).lower()
+                          joined=code+" "+msg
+                          rules=[
+                              ("unsupported_region",("unsupported_country","unsupported_region","country not supported","region not supported","not available in your country","unsupported country","unsupported region")),
+                              ("model_permission",("model_permission","model_access","model is blocked","model is not allowed","not permitted to use","not authorized to use this model","model is not enabled")),
+                              ("account_or_project_restriction",("organization_restricted","organization is restricted","organization is disabled","account is restricted","account is suspended","project is disabled","project is restricted")),
+                              ("credential_rejected",("invalid_api_key","invalid api key","invalid authentication","authentication failed")),
+                              ("network_or_ip_policy",("ip_not_allowed","ip address is not allowed","ip address blocked","ip restriction")),
+                              ("quota",("rate_limit","rate limit","quota exceeded")),
+                              ("model_unavailable",("model_not_found","model_decommissioned","model not found")),
+                          ]
+                          for label,terms in rules:
+                              if any(term in joined for term in terms):
+                                  category=label
+                                  break
+                          else:
+                              category="structured_api_error_unclassified"
+                  except (ValueError,TypeError,AttributeError):
+                      lower=raw.lower()
+                      if b"<html" in lower or b"<!doctype html" in lower:
+                          category="html_gateway_or_edge_response"
+                  operation="models GET" if payload is None else "chat POST"
+                  print("Groq "+operation+": HTTP "+str(exc.code)+" category="+category,flush=True)
+                  raise GeminiError(exc.code,"diagnostic rejection") from None
+              except (URLError,TimeoutError,OSError,ValueError):
+                  raise GeminiError(0,"network or invalid response") from None
+
 
           account=os.environ.get("CLOUDFLARE_ACCOUNT_ID","").strip()
           providers=[
@@ -38,8 +86,17 @@ jobs:
                   failed=True
                   continue
               payload={"model":model,"messages":[{"role":"system","content":"Return only a JSON object."},{"role":"user","content":"Return the JSON object {\"ok\":true}."}],"temperature":0.2,"response_format":{"type":"json_object"},limit_field:512}
+              if name=="Groq":
+                  try:
+                      catalogue=groq_request(key)
+                      models=catalogue.get("data",[]) if isinstance(catalogue,dict) else []
+                      visible=any(isinstance(item,dict) and item.get("id")==model for item in models)
+                      print("Groq models GET: PASS; target listed="+str(visible),flush=True)
+                  except GeminiError as exc:
+                      print("Groq models GET: unavailable HTTP "+str(exc.status),flush=True)
+                  # One completion request only; never retry or switch models on access denial.
               try:
-                  result=post_json(url,key,payload)
+                  result=groq_request(key,payload) if name=="Groq" else post_json(url,key,payload)
                   choice=result["choices"][0]
                   if choice.get("finish_reason")!="stop":
                       print(name+": HTTP success, completion incomplete",flush=True)
