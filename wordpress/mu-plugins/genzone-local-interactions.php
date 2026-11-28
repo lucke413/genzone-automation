@@ -95,16 +95,9 @@ function genzone_poll_shortcode($atts) {
 }
 add_shortcode('genzone_poll','genzone_poll_shortcode');
 
-function genzone_social_shortcode() {
-    return genzone_local_style() .
-       '<section class="gz-box gz-social"><p class="gz-label">SEGUICI SUI SOCIAL</p>' .
-       '<h3>La community GENZONE sta arrivando</h3>' .
-       '<div class="gz-social-grid">' .
-       '<article class="gz-social-card"><h4>◎ Instagram</h4><p>Foto, Stories, gossip e backstage.</p><span class="gz-social-state">Account non collegato</span></article>' .
-       '<article class="gz-social-card"><h4>♪ TikTok</h4><p>Reel, trend, video brevi e sfide.</p><span class="gz-social-state">Account non collegato</span></article>' .
-       '</div><p style="font-size:.8rem;margin:8px 0 0">Nessun follower o profilo inventato. I post reali negli articoli aprono il loro permalink ufficiale.</p></section>';
-}
-add_shortcode('genzone_social','genzone_social_shortcode');
+// Retire the obsolete unconnected community placeholder, without overriding the secure media handler.
+function genzone_social_shortcode() { return ''; }
+if (!shortcode_exists('genzone_social')) add_shortcode('genzone_social','genzone_social_shortcode');
 
 function genzone_local_vote_ajax() {
     $id = isset($_POST['poll']) ? sanitize_key(wp_unslash($_POST['poll'])) : '';

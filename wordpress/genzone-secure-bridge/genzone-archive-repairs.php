@@ -88,18 +88,55 @@ function gzbr_archive_remove_social_placeholder($html,$expected) {
     $out='';foreach($root->childNodes as $child)$out.=$dom->saveHTML($child);
     return $out;
 }
+/** Exact retired panel observed in the public REST response. No actual media or links. */
+function gzbr_retired_social_panel() {
+    return '<section class="gz-box gz-social"><p class="gz-label">SEGUICI SUI SOCIAL</p><h3>La community GENZONE sta arrivando</h3><div class="gz-social-grid"><article class="gz-social-card"><h4>◎ Instagram</h4><p>Foto, Stories, gossip e backstage.</p><span class="gz-social-state">Account non collegato</span></article><article class="gz-social-card"><h4>♪ TikTok</h4><p>Reel, trend, video brevi e sfide.</p><span class="gz-social-state">Account non collegato</span></article></div><p style="font-size:.8rem;margin:8px 0 0">Nessun follower o profilo inventato. I post reali negli articoli aprono il loro permalink ufficiale.</p></section>';
+}
+function gzbr_strip_retired_social_panel($html) {
+    return str_replace(gzbr_retired_social_panel(),'',$html);
+}
+
+/** The legacy shortcode and secure media shortcode shared the same name. */
+function gzbr_route_verified_social_shortcode($return,$tag,$attr,$match) {
+    if($tag!=='genzone_social')return $return;
+    if(!is_array($attr)||empty($attr['provider'])||empty($attr['url']))return '';
+    if(!function_exists('gzbr_social_shortcode'))return $return;
+    return gzbr_social_shortcode($attr);
+}
+add_filter('pre_do_shortcode_tag','gzbr_route_verified_social_shortcode',PHP_INT_MAX,4);
+
+function gzbr_archive_rendered_hash($html) {
+    if(!class_exists('DOMDocument'))return '';
+    $dom=new DOMDocument('1.0','UTF-8');
+    $previous=libxml_use_internal_errors(true);
+    try {
+        $ok=$dom->loadHTML('<!doctype html><html><head><meta charset="UTF-8"></head><body><div id="gzbr-repair-root">'.$html.'</div></body></html>',LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);
+    } finally {libxml_clear_errors();libxml_use_internal_errors($previous);}
+    if(!$ok)return '';
+    $root=$dom->getElementById('gzbr-repair-root');
+    return $root?hash('sha256',implode("\n",gzbr_archive_reader_blocks($root))):'';
+}
 function gzbr_archive_render_social_repair($content) {
     $post=get_post();
-    if(!gzbr_archive_repair_target($post)||(int)$post->ID!==123)return $content;
+    if(!$post || $post->post_type!=='post' || $post->post_status!=='publish')return $content;
+    $fixed=gzbr_strip_retired_social_panel($content);
+    if(!gzbr_archive_repair_target($post)||(int)$post->ID!==123)return $fixed;
     $entry=gzbr_archive_source_entry($post->post_name);
-    if(!$entry)return $content;
-    $fixed=gzbr_archive_remove_social_placeholder($content,$entry['fingerprint']);
-    if($fixed===null)return $content;
-    if(strpos($fixed,'gzbr-editorial-sources')===false)
-        $fixed.=gzbr_editorial_reference_html(gzbr_editorial_source_rows($entry['sources']));
-    return $fixed;
+    if(!$entry)return $fixed;
+    if(strpos($fixed,'La community GENZONE sta arrivando')!==false){
+        $fallback=gzbr_archive_remove_social_placeholder($fixed,$entry['fingerprint']);
+        if($fallback!==null)$fixed=$fallback;
+    }
+    if(strpos($fixed,'gzbr-editorial-sources')!==false)return $fixed;
+    $raw=gzbr_strip_retired_social_panel($post->post_content);
+    $raw=preg_replace('~<p\b[^>]*>\s*\[genzone_social\s*\]\s*</p>~i','',$raw);
+    $raw=preg_replace('~\[genzone_social\s*\]~i','',$raw);
+    $rendered=gzbr_archive_rendered_hash($fixed);
+    $rawhash=gzbr_editorial_fingerprint($raw);
+    if(!hash_equals($entry['fingerprint'],$rendered)&&!hash_equals($entry['fingerprint'],$rawhash))return $fixed;
+    return $fixed.gzbr_editorial_reference_html(gzbr_editorial_source_rows($entry['sources']));
 }
-add_filter('the_content','gzbr_archive_render_social_repair',119);
+add_filter('the_content','gzbr_archive_render_social_repair',PHP_INT_MAX);
 
 /** Persistent, admin-only, individually checked repairs; no public write endpoint. */
 function gzbr_archive_apply_one($id) {

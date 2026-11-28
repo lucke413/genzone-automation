@@ -23,4 +23,14 @@ if(class_exists('DOMDocument')){
     check(gzbr_archive_remove_social_placeholder($fixed.$panel,gzbr_editorial_fingerprint($fixed))===null,'DOM unavailable fail closed');
     echo "DOM unavailable: widget removal not exercised\n";
 }
+$real='<section class="gzbr-social-player"><a href="https://www.instagram.com/reel/ABC/">Video ufficiale</a></section>';
+$legacy=gzbr_retired_social_panel();
+check(strpos($legacy,'Account non collegato')!==false,'exact live placeholder fixture');
+check(gzbr_strip_retired_social_panel($fixed.$legacy.$real)===$fixed.$real,'exact live placeholder removed without changing video');
+check(gzbr_strip_retired_social_panel(str_replace('Account non collegato','Account collegato',$legacy))===str_replace('Account non collegato','Account collegato',$legacy),'different live component preserved');
+function gzbr_social_shortcode($a){return 'verified:'.$a['provider'].':'.$a['url'];}
+check(gzbr_route_verified_social_shortcode(false,'genzone_social',array(),array())==='','empty legacy shortcode suppressed');
+check(gzbr_route_verified_social_shortcode(false,'genzone_social',array('provider'=>'instagram','url'=>'https://www.instagram.com/reel/ABC/'),array())==='verified:instagram:https://www.instagram.com/reel/ABC/','valid shortcode routed to secure bridge');
+check(gzbr_route_verified_social_shortcode(false,'other_shortcode',array(),array())===false,'unrelated shortcode untouched');
+if(class_exists('DOMDocument'))check(gzbr_archive_rendered_hash($fixed.$real)===gzbr_editorial_fingerprint($fixed),'visible text hash excludes actual embed');
 echo "Archive repair formatting and safety tests passed\n";
