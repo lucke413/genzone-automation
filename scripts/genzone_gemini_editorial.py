@@ -29,7 +29,8 @@ UA="GENZONEEditorial/1.0 (+https://genzone.altervista.org/)"
 OFFICIAL={"rai.it","rainews.it","mediasetinfinity.mediaset.it","mediaset.it","netflix.com",
           "newsroom.tiktok.com","nintendo.com","nintendo.it","playstation.com","xbox.com",
           "spotify.com","newsroom.spotify.com","about.netflix.com","press.disneyplus.com","livenation.it","blog.google","blog.playstation.com",
-          "about.instagram.com","about.fb.com","blog.it.playstation.com","news.xbox.com","support.spotify.com"}
+          "about.instagram.com","about.fb.com","blog.it.playstation.com","news.xbox.com","support.spotify.com",
+          "apple.com","blog.youtube","d23.com","thewaltdisneycompany.com","sonymusic.com"}
 SOCIAL={
     "instagram": ({"instagram.com","www.instagram.com"},r"/(?:p|reel|tv)/[A-Za-z0-9_-]+/?"),
     "tiktok": ({"tiktok.com","www.tiktok.com"},r"/@[A-Za-z0-9_.-]+/video/[0-9]+/?"),
@@ -143,7 +144,33 @@ def read_page(url,allowed):
     return {"url":final,"title":" ".join(p.title)[:220],"text":body,"links":links[:200]}
 
 def category(lead):
-    return "Reality & Talent" if REALITY.search(lead["source_title"]) else lead["category"]
+    if REALITY.search(lead["source_title"]):return "Reality & Talent"
+    current=lead["category"]
+    # Keyword classification is unreliable for English publisher headlines.
+    # The configured feed default is only a fallback on an allowed official path.
+    # It is not evidence or approval; personal topics remain ineligible.
+    default=lead.get("source_default_category")
+    if lead.get("primary_source_candidate") is True and current not in {"People & Gossip","Amore & Vita"}:
+        from genzone_auto_approval import allowed_primary
+        url=lead.get("source_url","")
+        if not allowed_primary(current,url) and allowed_primary(default,url):return default
+    return current
+
+def candidate_age_ok(lead, now, mode, primary_only):
+    dt=stamp(lead.get("published_at"))
+    if not dt or dt>now:return False
+    if mode=="breaking":return now-dt<=timedelta(hours=3)
+    if now-dt<=timedelta(hours=36):return True
+    # Weekend fallback only for independently verified first-party leads.
+    # Older articles must never be labelled breaking or newly announced today.
+    from genzone_auto_approval import allowed_primary
+    return primary_only and lead.get("primary_source_candidate") is True and now-dt<=timedelta(hours=96) and allowed_primary(category(lead),lead["source_url"])
+
+def primary_rank(lead,now):
+    from genzone_auto_approval import allowed_primary
+    dt=stamp(lead.get("published_at"))
+    return (not allowed_primary(category(lead),lead["source_url"]),
+            dt is None or now-dt>timedelta(hours=36),-lead.get("score",0),lead["id"])
 
 def archives():
     titles=[];urls=set();photos=set()
@@ -376,6 +403,7 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
     facts={"lead":{k:lead[k] for k in ("source_title","category","published_at") if k in lead},"sources":{"secondary":{"id":"S1",**compact(evidence["secondary"])},"primary_candidates":[{"id":k,**compact(p)} for k,p in primary.items()],"corroborating_candidates":[{"id":f"S{i+2}",**compact(p)} for i,p in enumerate(evidence.get("corroborating_candidates",[])[:1])]}}
     if release_only:
         if not primary:return None,"no_eligible_primary"
+        instruction+="\nIndica la data reale dell’annuncio se nota; non presentare una notizia precedente come annunciata oggi, non dare per confermata la disponibilità in Italia se la fonte riguarda altri Paesi."
         # The release gate accepts exactly one primary source. Do not present a
         # duplicate secondary copy of that source or unrelated corroboration as evidence.
         facts["sources"]={"primary_candidates":[{"id":k,**p} for k,p in primary.items()]}
@@ -430,23 +458,23 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
 def main():
     p=argparse.ArgumentParser();p.add_argument("--input",type=Path,required=True);p.add_argument("--output",type=Path,required=True)
     p.add_argument("--limit",type=int,default=3);p.add_argument("--mode",choices=("daily","breaking"),default="daily")
+    p.add_argument("--source-audit",action="store_true",help="Verify direct official pages without AI or publication")
     args=p.parse_args()
     if not 1<=args.limit<=15:raise SystemExit("limit 1..15")
     deadline=time.monotonic()+max(60,min(1800,int(os.environ.get("GENZONE_EDITORIAL_SECONDS","1500"))))
     from genzone_auto_approval import ALLOWED,APPROVAL_CAPS,CATS,allowed_primary
     private_research=os.environ.get("GENZONE_PRIVATE_RESEARCH")=="1"
-    primary_only=args.mode=="daily" and not private_research and os.environ.get("GENZONE_PRIMARY_ONLY")=="1"
+    primary_only=args.mode=="daily" and not private_research and (args.source_audit or os.environ.get("GENZONE_PRIMARY_ONLY")=="1")
     if primary_only:os.environ["GENZONE_API_TIMEOUT"]="35"
     pool=json.loads(args.input.read_text());titles,urls,used=archives()
-    now=datetime.now(timezone.utc);maxage=timedelta(hours=3 if args.mode=="breaking" else 36)
+    now=datetime.now(timezone.utc)
     candidates=[]
     for lead in pool:
-        dt=stamp(lead.get("published_at"))
-        if not dt or not timedelta(0)<=now-dt<=maxage:continue
+        if not candidate_age_ok(lead,now,args.mode,primary_only):continue
         if canonical_url(lead["source_url"]) in urls or duplicate(lead["source_title"],titles):continue
         if RISK.search(lead["source_title"]):continue
         candidates.append(lead)
-    candidates.sort(key=lambda x:(host(x["source_url"]) not in ALLOWED,-x.get("score",0),x["id"]))
+    candidates.sort(key=lambda x:primary_rank(x,now))
     # Round-robin by category, with a bounded pool and priority to pop coverage.
     groups={}
     for lead in candidates:groups.setdefault(category(lead),[]).append(lead)
@@ -454,8 +482,28 @@ def main():
     for round_ in range(12):
         for c in CAPS:
             if len(groups.get(c,[]))>round_:ordered.append(groups[c][round_])
-    ordered.sort(key=lambda x:host(x["source_url"]) not in ALLOWED)
-    ordered=ordered[:min(60,max(18,args.limit*5))]
+    # Keep round-robin within fresh/older and direct/secondary groups.
+    ordered.sort(key=lambda x:primary_rank(x,now)[:2])
+    ordered=ordered[:min(100,max(30,args.limit*6))]
+    direct=[x for x in candidates if allowed_primary(category(x),x["source_url"])]
+    print("OFFICIAL SOURCE POOL:",json.dumps({"all_candidates":len(candidates),"direct_primary":len(direct),"hosts":sorted({host(x["source_url"]) for x in direct})}),flush=True)
+    if args.source_audit:
+        # No model client, secrets, approval files, or publishing path in this mode.
+        checked=[]
+        for lead in direct[:35]:
+            if time.monotonic()>=deadline:break
+            try:
+                url=lead["source_url"];page=read_page(url,{host(url)})
+                ok=allowed_primary(category(lead),page["url"]) and canonical_url(page["url"]) not in urls and not duplicate(page["title"],titles)
+                checked.append({"id":lead["id"],"host":host(url),"category":category(lead),"public_primary_verified":ok,"date":lead["published_at"]})
+            except Exception as exc:
+                checked.append({"id":lead["id"],"host":host(lead["source_url"]),"category":category(lead),"public_primary_verified":False,"error":type(exc).__name__})
+        report={"mode":"source_audit","candidate_count":len(candidates),"direct_primary":len(direct),"checked":len(checked),"verified":sum(x["public_primary_verified"] for x in checked),"api_requests":0,"published":0,"rows":checked}
+        args.output.mkdir(parents=True,exist_ok=True)
+        (args.output/"source-audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+        print("GENZONE SOURCE AUDIT:",json.dumps(report,ensure_ascii=False),flush=True)
+        if not report["verified"]:raise SystemExit("No independently accessible direct official articles")
+        return
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     request_budget=min(40,max(1,int(os.environ.get("GENZONE_REQUEST_BUDGET","24"))))
     multi=primary_only and multi_ai_enabled()

@@ -111,4 +111,21 @@ class EditorialTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"public access not verified"):
                 evidence_with_primary_recovery({},[],primary_only=False)
             read.assert_not_called()
+    def test_primary_category_fallback_requires_official_path(self):
+        from genzone_gemini_editorial import category
+        lead={"source_title":"A new game arrives","category":"Lifestyle","source_default_category":"Game & Tech","primary_source_candidate":True,"source_url":"https://news.xbox.com/en-us/2026/11/27/new-game-release/"}
+        self.assertEqual(category(lead),"Game & Tech")
+        self.assertEqual(category({**lead,"source_url":"https://example.com/new-game-release/"}),"Lifestyle")
+        self.assertEqual(category({**lead,"category":"People & Gossip"}),"People & Gossip")
+    def test_weekend_fallback_is_official_only_and_never_breaking(self):
+        from genzone_gemini_editorial import candidate_age_ok,primary_rank
+        from datetime import datetime,timezone,timedelta
+        now=datetime.now(timezone.utc)
+        lead={"id":"official","source_title":"New game announcement","category":"Game & Tech","source_url":"https://news.xbox.com/en-us/2026/11/25/new-game/","primary_source_candidate":True,"published_at":(now-timedelta(hours=60)).isoformat()}
+        self.assertTrue(candidate_age_ok(lead,now,"daily",True))
+        self.assertFalse(candidate_age_ok(lead,now,"breaking",True))
+        self.assertFalse(candidate_age_ok({**lead,"source_url":"https://example.com/new-game"},now,"daily",True))
+        self.assertFalse(candidate_age_ok(lead,now,"daily",False))
+        fresh={**lead,"id":"fresh","published_at":(now-timedelta(hours=2)).isoformat()}
+        self.assertLess(primary_rank(fresh,now),primary_rank(lead,now))
 if __name__=="__main__":unittest.main()

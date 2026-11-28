@@ -14,6 +14,11 @@ SOURCE_CATEGORIES={
     "newsroom.tiktok.com":{"Trend & Viral","Game & Tech"},
     "about.netflix.com":{"Cinema & TV"},"netflix.com":{"Cinema & TV"},
     "press.disneyplus.com":{"Cinema & TV"},
+    "apple.com":{"Game & Tech","Musica"},
+    "blog.youtube":{"Trend & Viral","Game & Tech","Musica"},
+    "about.fb.com":{"Trend & Viral","Game & Tech"},
+    "d23.com":{"Cinema & TV"},"thewaltdisneycompany.com":{"Cinema & TV"},
+    "sonymusic.com":{"Musica"},
 }
 ALLOWED=set(SOURCE_CATEGORIES)
 CATS={"Game & Tech":"game-tech","Trend & Viral":"trend-viral","Musica":"musica","Cinema & TV":"cinema-tv","Lifestyle":"lifestyle"}
@@ -27,6 +32,11 @@ def allowed_primary(category, url):
     if h=="netflix.com":return path.startswith("/tudum/articles/")
     if h=="about.netflix.com":return "/news/" in path
     if h=="press.disneyplus.com":return path.startswith("/news/")
+    if h=="apple.com":return bool(re.match(r"^/(?:[a-z]{2}/)?newsroom/\d{4}/\d{2}/[^/]+",path))
+    if h=="about.fb.com":return bool(re.match(r"^/news/\d{4}/\d{2}/[^/]+",path))
+    if h=="blog.youtube":return path.startswith(("/news-and-events/","/inside-youtube/","/culture-and-trends/","/creator-and-artist-stories/")) and len(path.strip("/").split("/"))>=2
+    if h=="nintendo.com":return "/News/" in path or "/news/" in path or "/News-" in path
+    if h=="sonymusic.com":return path.startswith("/sonymusic/") and len(path.strip("/").split("/"))>=2
     return len(path.strip("/"))>=12
 FLAGS=("facts_checked","primary_sources_verified","original_text_approved","media_rights_approved","title_checked","editor_approved")
 def exact_review(review):

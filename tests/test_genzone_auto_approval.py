@@ -32,3 +32,11 @@ class AutoApprovalTests(unittest.TestCase):
         self.assertFalse(allowed_primary("Cinema & TV","https://netflix.com/login"))
         self.assertFalse(allowed_primary("Musica","https://example.com/news/new-feature"))
         self.assertGreaterEqual(sum(APPROVAL_CAPS.values()),15)
+
+    def test_new_official_sources_are_path_and_category_scoped(self):
+        from genzone_auto_approval import allowed_primary
+        self.assertTrue(allowed_primary("Game & Tech","https://www.apple.com/newsroom/2026/11/new-ipad/"))
+        self.assertFalse(allowed_primary("Game & Tech","https://www.apple.com/shop/buy-iphone"))
+        self.assertTrue(allowed_primary("Trend & Viral","https://blog.youtube/news-and-events/new-creator-feature/"))
+        self.assertFalse(allowed_primary("People & Gossip","https://blog.youtube/news-and-events/new-creator-feature/"))
+        self.assertFalse(allowed_primary("Trend & Viral","https://blog.youtube/about/"))

@@ -1,0 +1,32 @@
+name: GENZONE — audit fonti ufficiali (senza AI)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'config/feeds.json'
+      - 'scripts/newsroom.py'
+      - 'scripts/genzone_gemini_editorial.py'
+      - 'scripts/genzone_auto_approval.py'
+      - '.github/workflows/genzone-source-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify configured RSS metadata
+        run: python3 scripts/newsroom.py --research-mode --pool-limit 240 --per-category-limit 45 --output build/source-rss
+      - name: Read and verify independently accessible primary articles
+        env:
+          GENZONE_EDITORIAL_SECONDS: '180'
+        run: python3 -u scripts/genzone_gemini_editorial.py --input build/source-rss/queue.json --output build/source-audit --limit 15 --source-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genzone-source-audit
+          path: build/source-audit/
+          if-no-files-found: warn
+          retention-days: 7

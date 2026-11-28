@@ -250,6 +250,7 @@ def compile_queue(sources: list[tuple[dict, list[dict]]], previous: dict | None 
                 "source_url": link, "url_key": canon, "published_at": date.isoformat(),
                 "category": category, "score": score + max(0, int(72 - (at - date).total_seconds() / 3600) // 12),
                 "primary_source_candidate":src.get("primary_candidate") is True,
+                "source_default_category":src.get("default_category"),
                 "editorial_status": "requires_human_review",
                 "verification": ["Controllare la notizia sulla fonte originale",
                                  "Cercare conferma indipendente quando pertinente",

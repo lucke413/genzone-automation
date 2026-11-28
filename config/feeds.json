@@ -191,6 +191,105 @@
       "scope": "metadata_only",
       "verification": "runtime RSS and primary article validation required",
       "primary_candidate": true
+    },
+    {
+      "name": "PlayStation Blog — ufficiale internazionale",
+      "url": "https://blog.playstation.com/feed/",
+      "site_host": "blog.playstation.com",
+      "default_category": "Game & Tech",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
+    },
+    {
+      "name": "Xbox Wire — ufficiale",
+      "url": "https://news.xbox.com/en-us/feed/",
+      "site_host": "news.xbox.com",
+      "default_category": "Game & Tech",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
+    },
+    {
+      "name": "Nintendo UK — ufficiale",
+      "url": "https://www.nintendo.com/en-gb/news.xml",
+      "site_host": "nintendo.com",
+      "default_category": "Game & Tech",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
+    },
+    {
+      "name": "Apple Newsroom — ufficiale",
+      "url": "https://www.apple.com/newsroom/rss-feed.rss",
+      "site_host": "apple.com",
+      "default_category": "Game & Tech",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
+    },
+    {
+      "name": "YouTube Official Blog",
+      "url": "https://blog.youtube/rss/",
+      "site_host": "blog.youtube",
+      "default_category": "Trend & Viral",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
+    },
+    {
+      "name": "Meta Newsroom — ufficiale",
+      "url": "https://about.fb.com/news/feed/",
+      "site_host": "about.fb.com",
+      "default_category": "Trend & Viral",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
+    },
+    {
+      "name": "Disney — D23 ufficiale",
+      "url": "https://d23.com/feed/",
+      "site_host": "d23.com",
+      "default_category": "Cinema & TV",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
+    },
+    {
+      "name": "The Walt Disney Company — ufficiale",
+      "url": "https://thewaltdisneycompany.com/feed/",
+      "site_host": "thewaltdisneycompany.com",
+      "default_category": "Cinema & TV",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
+    },
+    {
+      "name": "Sony Music — ufficiale",
+      "url": "https://www.sonymusic.com/feed/",
+      "site_host": "sonymusic.com",
+      "default_category": "Musica",
+      "country": "INT",
+      "max_items": 30,
+      "scope": "metadata_only",
+      "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
+      "primary_candidate": true
     }
   ]
 }
