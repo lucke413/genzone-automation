@@ -52,6 +52,20 @@ jobs:
                   checks["reward_conditions_explained"]="condizioni delle singole ricompense" in text
               print("REPAIR VERIFY",i,"PASS" if all(checks.values()) else "CHECK",json.dumps(checks))
           PY
+      - name: Identify obsolete social panel markup (public read only)
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          import json
+          from genzone_site_audit import SITE,get
+          _,raw=get(SITE+"/wp-json/wp/v2/posts/123?_fields=id,content,slug")
+          body=json.loads(raw)["content"]["rendered"]
+          marker="La community GENZONE sta arrivando"
+          at=body.find(marker)
+          if at>=0:
+              print("PUBLIC PANEL MARKUP:",json.dumps(body[max(0,at-650):at+1600],ensure_ascii=False))
+          else:
+              print("PUBLIC PANEL MARKUP: absent")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
