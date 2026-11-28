@@ -1,0 +1,26 @@
+name: GENZONE — Revisione AdSense archivio completo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: genzone-adsense-archive
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inventario completo e piano revisioni (sola lettura)
+        run: python3 scripts/genzone_adsense_archive.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GENZONE-ADSENSE-ARCHIVE-REVIEW
+          path: build/genzone-adsense/
+          if-no-files-found: warn
+          retention-days: 30
