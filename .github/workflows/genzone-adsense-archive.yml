@@ -1,6 +1,11 @@
 name: GENZONE — Revisione AdSense archivio completo
 on:
   workflow_dispatch:
+  # Revalidate once when this audit definition changes; no schedule or editorial runs.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/genzone-adsense-archive.yml'
 permissions:
   contents: read
 concurrency:
