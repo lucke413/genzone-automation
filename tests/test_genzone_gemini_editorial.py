@@ -81,4 +81,34 @@ class EditorialTests(unittest.TestCase):
         client=Mock()
         self.assertEqual(make_draft(client,lead,evidence,set(),release_only=True),(None,"no_eligible_primary"))
         client.generate.assert_not_called()
+    def test_blocked_secondary_recovers_only_public_matching_official_rss(self):
+        from genzone_gemini_editorial import evidence_with_primary_recovery
+        from datetime import datetime,timezone
+        now=datetime.now(timezone.utc).isoformat()
+        lead={"id":"secondary","source_url":"https://example.com/blocked","source_title":"Infinity Nikki versione 3 nuove città","category":"Game & Tech","published_at":now}
+        official={"id":"official","source_url":"https://blog.it.playstation.com/2026/11/28/infinity-nikki-versione-3/","source_title":"Infinity Nikki versione 3 esplora nuove città","category":"Game & Tech","published_at":now}
+        page={"url":official["source_url"],"title":official["source_title"],"text":"testo ufficiale verificato","links":[]}
+        with patch("genzone_gemini_editorial.evidence_for",side_effect=ValueError("public access not verified")),patch("genzone_gemini_editorial.read_page",return_value=page) as read:
+            e=evidence_with_primary_recovery(lead,[official],primary_only=True)
+            self.assertEqual(e["primary_candidates"][0]["url"],official["source_url"])
+            self.assertEqual(e["secondary"]["url"],official["source_url"])
+            read.assert_called_once_with(official["source_url"],{"blog.it.playstation.com"})
+    def test_recovery_does_not_reuse_archived_or_unrelated_sources(self):
+        from genzone_gemini_editorial import evidence_with_primary_recovery
+        from datetime import datetime,timezone
+        now=datetime.now(timezone.utc).isoformat()
+        lead={"source_url":"https://example.com/blocked","source_title":"Infinity Nikki versione 3 nuove città","category":"Game & Tech","published_at":now}
+        url="https://blog.it.playstation.com/2026/11/28/infinity-nikki-versione-3/"
+        official={**lead,"source_url":url}
+        unrelated={**official,"source_url":"https://blog.it.playstation.com/2026/11/28/altro-gioco/","source_title":"Annuncio nuovo gioco sportivo"}
+        with patch("genzone_gemini_editorial.evidence_for",side_effect=ValueError("public access not verified")),patch("genzone_gemini_editorial.read_page") as read:
+            with self.assertRaisesRegex(ValueError,"public access not verified"):
+                evidence_with_primary_recovery(lead,[official,unrelated],primary_only=True,excluded_urls={url})
+            read.assert_not_called()
+    def test_private_research_keeps_existing_access_gate(self):
+        from genzone_gemini_editorial import evidence_with_primary_recovery
+        with patch("genzone_gemini_editorial.evidence_for",side_effect=ValueError("public access not verified")),patch("genzone_gemini_editorial.read_page") as read:
+            with self.assertRaisesRegex(ValueError,"public access not verified"):
+                evidence_with_primary_recovery({},[],primary_only=False)
+            read.assert_not_called()
 if __name__=="__main__":unittest.main()
