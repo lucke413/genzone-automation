@@ -290,50 +290,6 @@
       "scope": "metadata_only",
       "verification": "Publisher endpoint returned RSS/XML content type; XML, date, article and rights validation required on runner",
       "primary_candidate": true
-    },
-    {
-      "name": "Witty TV — ufficiale",
-      "url": "https://www.wittytv.it/feed/",
-      "site_host": "wittytv.it",
-      "default_category": "Reality & Talent",
-      "country": "IT",
-      "max_items": 25,
-      "scope": "metadata_only",
-      "verification": "Candidate endpoint; verify XML and page access at runtime, never assume accessible",
-      "primary_candidate": true
-    },
-    {
-      "name": "Pinterest Newsroom — ufficiale",
-      "url": "https://newsroom.pinterest.com/en/feed/",
-      "site_host": "newsroom.pinterest.com",
-      "default_category": "Trend & Viral",
-      "country": "IT",
-      "max_items": 25,
-      "scope": "metadata_only",
-      "verification": "Candidate endpoint; verify XML and page access at runtime, never assume accessible",
-      "primary_candidate": true
-    },
-    {
-      "name": "Rai Ufficio Stampa — ufficiale",
-      "url": "https://www.rai.it/ufficiostampa/rss.xml",
-      "site_host": "rai.it",
-      "default_category": "Cinema & TV",
-      "country": "IT",
-      "max_items": 25,
-      "scope": "metadata_only",
-      "verification": "Candidate endpoint; verify XML and page access at runtime, never assume accessible",
-      "primary_candidate": true
-    },
-    {
-      "name": "Camera Nazionale della Moda — ufficiale",
-      "url": "https://www.cameramoda.it/it/rss/",
-      "site_host": "cameramoda.it",
-      "default_category": "Moda",
-      "country": "IT",
-      "max_items": 25,
-      "scope": "metadata_only",
-      "verification": "Candidate endpoint; verify XML and page access at runtime, never assume accessible",
-      "primary_candidate": true
     }
   ]
 }

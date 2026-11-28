@@ -22,3 +22,6 @@ class ReserveTests(unittest.TestCase):
         self.assertTrue(allowed_primary("Moda","https://newsroom.pinterest.com/en/news/fashion-trends/"))
         self.assertFalse(allowed_primary("People & Gossip","https://www.wittytv.it/login"))
         self.assertFalse(allowed_primary("Beauty","https://example.com/news/cosmetic/"))
+
+    def test_seed_catalog_can_exceed_reserve_target(self):
+        self.assertGreaterEqual(len({t['url'] for t in topics()}),40)

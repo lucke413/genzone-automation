@@ -88,7 +88,7 @@ class TavilyDiscovery:
         try:
             result=post_json("https://api.tavily.com/search",self.key,{"query":title[:240],"search_depth":"basic","auto_parameters":False,"max_results":3,"topic":"news","time_range":"week","include_published_date":True,"filter_by_published_date":True,"max_age_hours":36,"include_domains":sorted(domains),"include_answer":False,"include_raw_content":False,"include_images":False})
             rows=result.get("results",[])
-            return [{"url":x.get("url",""),"published_date":x.get("published_date","")} for x in rows[:3] if isinstance(x,dict)] if isinstance(rows,list) else []
+            return [{"url":x.get("url",""),"title":x.get("title",""),"published_date":x.get("published_date","")} for x in rows[:3] if isinstance(x,dict)] if isinstance(rows,list) else []
         except GeminiError as exc:
             self.blocked=True
             print("TAVILY STOP:",exc.status,flush=True)

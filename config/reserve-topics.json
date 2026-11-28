@@ -121,6 +121,150 @@
       "title": "Proteggere la privacy nelle chat WhatsApp",
       "url": "https://faq.whatsapp.com/330710270955996",
       "photo_query": "smartphone messaging privacy"
+    },
+    {
+      "category": "Moda",
+      "title": "Scegliere la taglia delle scarpe e misurare il piede",
+      "url": "https://www.nike.com/it/size-fit/mens-footwear",
+      "photo_query": "shoe measuring foot ruler"
+    },
+    {
+      "category": "Moda",
+      "title": "Distinguere il cotone e le altre fibre nei tessuti",
+      "url": "https://www.cottonworks.com/topics/sourcing-manufacturing/fiber/",
+      "photo_query": "cotton fabric cotton plant"
+    },
+    {
+      "category": "Moda",
+      "title": "Riciclo tessile e riuso degli abiti",
+      "url": "https://environment.ec.europa.eu/topics/circular-economy/textiles_en",
+      "photo_query": "second hand clothing textile recycling"
+    },
+    {
+      "category": "Beauty",
+      "title": "Come conservare correttamente i prodotti cosmetici",
+      "url": "https://www.fda.gov/cosmetics/cosmetic-products/shelf-life-and-expiration-dates-cosmetics",
+      "photo_query": "cosmetic packaging makeup"
+    },
+    {
+      "category": "Beauty",
+      "title": "Capire i simboli delle confezioni cosmetiche",
+      "url": "https://www.cosmeticseurope.eu/cosmetics-products/",
+      "photo_query": "cosmetics product packaging"
+    },
+    {
+      "category": "Beauty",
+      "title": "Differenza tra cosmetico e altri prodotti",
+      "url": "https://www.fda.gov/cosmetics/cosmetics-laws-regulations/it-cosmetic-drug-or-both-or-it-soap",
+      "photo_query": "cosmetics packaging soap"
+    },
+    {
+      "category": "Musica",
+      "title": "Usare Spotify con la modalità offline",
+      "url": "https://support.spotify.com/it/article/listen-offline/",
+      "photo_query": "smartphone listening music"
+    },
+    {
+      "category": "Musica",
+      "title": "Come organizzare la coda di riproduzione musicale",
+      "url": "https://support.spotify.com/it/article/play-queue/",
+      "photo_query": "music player playlist"
+    },
+    {
+      "category": "Musica",
+      "title": "Come funzionano le playlist collaborative",
+      "url": "https://support.spotify.com/it/article/collaborative-playlists/",
+      "photo_query": "music playlist smartphone"
+    },
+    {
+      "category": "Cinema & TV",
+      "title": "Come gestire i profili Netflix",
+      "url": "https://help.netflix.com/it/node/10421",
+      "photo_query": "television streaming remote control"
+    },
+    {
+      "category": "Cinema & TV",
+      "title": "Come scaricare film e serie compatibili per guardarli offline",
+      "url": "https://help.netflix.com/it/node/54816",
+      "photo_query": "tablet streaming television"
+    },
+    {
+      "category": "Cinema & TV",
+      "title": "Come modificare l'aspetto dei sottotitoli",
+      "url": "https://help.netflix.com/it/node/100267",
+      "photo_query": "subtitles television screen"
+    },
+    {
+      "category": "Trend & Viral",
+      "title": "Come aggiungere sottotitoli a un proprio video",
+      "url": "https://support.google.com/youtube/answer/2734796",
+      "photo_query": "video camera editing computer"
+    },
+    {
+      "category": "Trend & Viral",
+      "title": "Come gestire i commenti del proprio canale",
+      "url": "https://support.google.com/youtube/answer/9483359",
+      "photo_query": "smartphone video comments"
+    },
+    {
+      "category": "Manga & Libri",
+      "title": "Esplorare le collezioni digitali di Europeana",
+      "url": "https://www.europeana.eu/it/about-us",
+      "photo_query": "library archive books"
+    },
+    {
+      "category": "Manga & Libri",
+      "title": "Usare la biblioteca digitale mondiale",
+      "url": "https://www.loc.gov/collections/world-digital-library/about-this-collection/",
+      "photo_query": "historic book library"
+    },
+    {
+      "category": "Lifestyle",
+      "title": "Come usare le etichette energetiche per scegliere i dispositivi",
+      "url": "https://energy-efficient-products.ec.europa.eu/ecodesign-and-energy-label_en",
+      "photo_query": "energy label appliance"
+    },
+    {
+      "category": "Lifestyle",
+      "title": "Raccogliere correttamente i rifiuti elettronici",
+      "url": "https://environment.ec.europa.eu/topics/waste-and-recycling/waste-electrical-and-electronic-equipment-weee_en",
+      "photo_query": "electronic waste recycling"
+    },
+    {
+      "category": "Quiz & Curiosità",
+      "title": "Perché il cielo cambia colore",
+      "url": "https://spaceplace.nasa.gov/blue-sky/en/",
+      "photo_query": "blue sky sunset atmosphere"
+    },
+    {
+      "category": "Quiz & Curiosità",
+      "title": "Come si formano le eclissi",
+      "url": "https://science.nasa.gov/eclipses/",
+      "photo_query": "solar eclipse lunar eclipse"
+    },
+    {
+      "category": "Quiz & Curiosità",
+      "title": "Perché esistono le stagioni",
+      "url": "https://spaceplace.nasa.gov/seasons/en/",
+      "photo_query": "earth seasons landscape"
+    },
+    {
+      "category": "Game & Tech",
+      "title": "Gestire gli screenshot di una console PS5",
+      "url": "https://www.playstation.com/it-it/support/games/ps5-capture-gameplay-screenshots/",
+      "photo_query": "PlayStation 5 DualSense"
+    },
+    {
+      "category": "Amore & Vita",
+      "title": "Controllare chi vede le proprie informazioni su WhatsApp",
+      "url": "https://faq.whatsapp.com/502161774931737",
+      "photo_query": "smartphone messenger privacy"
+    },
+    {
+      "category": "Lifestyle",
+      "title": "Riconoscere i prodotti con marchio ecologico UE",
+      "url": "https://environment.ec.europa.eu/topics/circular-economy/eu-ecolabel_en",
+      "photo_query": "eco label environmental product"
     }
   ]
 }

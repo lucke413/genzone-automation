@@ -461,6 +461,47 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
             "status":"draft_needs_evidence_and_media_approval"}
     return result,"ok"
 
+# Official search API discovery, not guessed RSS endpoints. Keep within the existing
+# Tavily session allowance and independently retrieve every returned primary page.
+POP_API_QUERIES={
+    "People & Gossip":"annunci ufficiali artisti cantanti creator cast eventi professionali Italia",
+    "Reality & Talent":"novità ufficiali Amici X Factor reality talent puntate Italia",
+    "Moda":"moda sneakers streetwear collezioni novità annuncio ufficiale",
+    "Beauty":"beauty makeup skincare capelli nuove tendenze annuncio ufficiale",
+    "Manga & Libri":"manga fumetti libri novità editore uscite Italia",
+    "Musica":"musica nuovi album eventi artisti annunci ufficiali",
+    "Cinema & TV":"film serie tv cast programmazione annunci ufficiali Italia",
+    "Trend & Viral":"creator social cultura pop novità ufficiali",
+    "Lifestyle":"design lifestyle cultura giovani annuncio ufficiale",
+}
+def api_pop_leads(discovery,pool,now,urls,titles):
+    from genzone_auto_approval import SOURCE_CATEGORIES,allowed_primary
+    from newsroom import make_id
+    counts={c:sum(allowed_primary(c,x["source_url"]) and category(x)==c and candidate_age_ok(x,now,"daily",True) for x in pool) for c in POP_API_QUERIES}
+    cats=list(POP_API_QUERIES)
+    # Rotate categories by session, prioritise those with no official RSS leads.
+    shift=(now.astimezone(ROME).hour//6*3)%len(cats)
+    cats=cats[shift:]+cats[:shift]
+    cats.sort(key=lambda c:counts[c])
+    seen={canonical_url(x["source_url"]) for x in pool}|set(urls)
+    added=[]
+    for c in cats[:3]:
+        domains={h for h,allowed in SOURCE_CATEGORIES.items() if c in allowed}
+        if not domains:continue
+        for row in discovery.search(POP_API_QUERIES[c],domains):
+            u=row.get("url","");dt=stamp(row.get("published_date"));hint=row.get("title","")
+            if not isinstance(hint,str) or not hint or not dt or not timedelta(0)<=now-dt<=timedelta(hours=36):continue
+            if not allowed_primary(c,u) or canonical_url(u) in seen or RISK.search(hint):continue
+            try:page=read_page(u,{host(u)})
+            except Exception:continue
+            final=page["url"];key=canonical_url(final);title=page["title"]
+            if not allowed_primary(c,final) or key in seen or RISK.search(title) or duplicate(title,titles):continue
+            if not primary_title_match(hint,title):continue
+            seen.add(key)
+            added.append({"id":make_id(key),"source_url":final,"source_title":title[:240],"source_name":host(final),"category":c,"source_default_category":c,"primary_source_candidate":True,"published_at":dt.isoformat(),"score":8})
+    print("POP API VERIFIED LEADS:",len(added),json.dumps({c:sum(x["category"]==c for x in added) for c in cats[:3]}),flush=True)
+    return added
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--input",type=Path,required=True);p.add_argument("--output",type=Path,required=True)
     p.add_argument("--limit",type=int,default=3);p.add_argument("--mode",choices=("daily","breaking"),default="daily")
@@ -474,6 +515,11 @@ def main():
     if primary_only:os.environ["GENZONE_API_TIMEOUT"]="35"
     pool=json.loads(args.input.read_text());titles,urls,used=archives()
     now=datetime.now(timezone.utc)
+    multi=primary_only and multi_ai_enabled()
+    recovery_only=os.environ.get("GENZONE_RECOVERY_ONLY")=="1"
+    discovery=TavilyDiscovery() if multi and not recovery_only and not args.source_audit else None
+    if discovery:
+        pool.extend(api_pop_leads(discovery,pool,now,urls,titles))
     candidates=[]
     for lead in pool:
         if not candidate_age_ok(lead,now,args.mode,primary_only):continue
@@ -512,11 +558,8 @@ def main():
         return
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     request_budget=min(40,max(1,int(os.environ.get("GENZONE_REQUEST_BUDGET","24"))))
-    multi=primary_only and multi_ai_enabled()
     client_class=MultiClient if multi else Client
     client=client_class(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=request_budget,rounds=1 if primary_only else 2,flash_cap=2,retry_transient=not primary_only)
-    recovery_only=os.environ.get("GENZONE_RECOVERY_ONLY")=="1"
-    discovery=TavilyDiscovery() if multi and not recovery_only else None
     drafts=[];skips=[];counts={};approved=[]
     approved_path=out/"approved.json"
     if approved_path.is_file() and not private_research:
