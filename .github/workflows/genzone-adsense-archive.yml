@@ -52,19 +52,39 @@ jobs:
                   checks["reward_conditions_explained"]="condizioni delle singole ricompense" in text
               print("REPAIR VERIFY",i,"PASS" if all(checks.values()) else "CHECK",json.dumps(checks))
           PY
-      - name: Identify obsolete social panel markup (public read only)
+      - name: Verify retired social panel and official Reel on the live page
         run: |
           PYTHONPATH=scripts python3 - <<'PY'
-          import json
+          import json,re,html
           from genzone_site_audit import SITE,get
-          _,raw=get(SITE+"/wp-json/wp/v2/posts/123?_fields=id,content,slug")
-          body=json.loads(raw)["content"]["rendered"]
-          marker="La community GENZONE sta arrivando"
-          at=body.find(marker)
-          if at>=0:
-              print("PUBLIC PANEL MARKUP:",json.dumps(body[max(0,at-650):at+1600],ensure_ascii=False))
-          else:
-              print("PUBLIC PANEL MARKUP: absent")
+          from html.parser import HTMLParser
+          class Markers(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.placeholder=0
+                  self.players=[]
+                  self.refs=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  classes=set((a.get("class") or "").split())
+                  if tag=="section" and {"gz-box","gz-social"}<=classes:self.placeholder+=1
+                  if "gzbr-social-player" in classes:self.players.append(a.get("data-gz-url",""))
+                  if tag=="a" and a.get("href"):self.refs.append(a["href"])
+          dossier=json.load(open("editorial/pilot/cesare-cremonini-amatour-palco-ancona-24-novembre-2026.json"))
+          expected=dossier["social_embeds"][0]["url"]
+          source_urls={s["url"] for s in dossier["sources"]}
+          _,raw=get(SITE+"/wp-json/wp/v2/posts/123?_fields=id,content,slug,link")
+          p=json.loads(raw)
+          link=p["link"]
+          if not link.startswith(SITE+"/"):raise RuntimeError("Unexpected permalink")
+          _,page=get(link,2000000)
+          for label,body in (("REST",p["content"]["rendered"]),("PAGE",page)):
+              m=Markers();m.feed(body)
+              checks={"obsolete_panel_absent":m.placeholder==0 and "La community GENZONE sta arrivando" not in body,
+                      "official_reel_player":expected in m.players,
+                      "official_reel_link":expected in m.refs,
+                      "dossier_references_present":source_urls.issubset(set(m.refs))}
+              print("LIVE CREMONINI",label,"PASS" if all(checks.values()) else "CHECK",json.dumps(checks))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
