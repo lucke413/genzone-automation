@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "linotype-riga-di-piombo-correggere-refuso",
+  "category_slug": "manga-libri",
+  "title": "Prima del tasto Canc: quanto costava un refuso su una Linotype?",
+  "excerpt": "Una lettera sbagliata aiuta a capire una macchina da tipografia. Il percorso dalla tastiera alla riga di metallo spiega perché il momento della correzione contasse tanto.",
+  "sources": [
+    {
+      "name": "National Museum of American History — Printing history and the Intertype linotype machine",
+      "url": "https://americanhistory.si.edu/explore/stories/printing-history-and-intertype-linotype-machine"
+    },
+    {
+      "name": "Museum of Printing — Linotype e sistemi di matrici",
+      "url": "https://museumofprinting.org/pdfs/MOPFall07.pdf"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Sul telefono puoi correggere l’ultima lettera di una frase e lasciare tutte le altre al loro posto. Davanti a una macchina compositrice a caldo la domanda decisiva era un’altra. La riga è già stata fusa? La dimostrazione del National Museum of American History su una macchina Intertype aiuta a capire il motivo. Fra la pressione di un tasto e la comparsa delle parole sulla carta c’erano diversi passaggi fisici."
+    },
+    {
+      "type": "h2",
+      "text": "Le lettere prima di diventare una riga"
+    },
+    {
+      "type": "paragraph",
+      "text": "La tastiera della compositrice serviva a selezionare matrici. Una matrice porta la forma necessaria per ottenere un carattere. Le matrici scelte venivano allineate nell’ordine richiesto. In quel momento era ancora possibile controllare la composizione prima di avviare la fusione. Il metallo prendeva poi la forma delle lettere della riga in un unico pezzo, destinato a stampare insieme tutte quelle parole."
+    },
+    {
+      "type": "paragraph",
+      "text": "La differenza rispetto a una macchina da scrivere è notevole. Premere il tasto sulla compositrice non lasciava subito il segno finale sul foglio. Fra il gesto e il risultato si preparava un oggetto che poteva imprimere la stessa riga più volte. La matrice e la riga fusa svolgevano quindi due lavori distinti."
+    },
+    {
+      "type": "h2",
+      "text": "Un piccolo esperimento da redazione"
+    },
+    {
+      "type": "paragraph",
+      "text": "Scrivi una frase breve su una striscia di carta, poi riscrivila su una seconda striscia cambiando soltanto una lettera. Affianca le due versioni e immagina che ogni striscia sia un unico pezzo di metallo. Per sostituire il carattere sbagliato nella pagina devi preparare e scambiare l’intera riga. È questo passaggio, più del numero di tasti, a far capire il valore di un controllo prima della fusione. Quando vedi una vecchia pagina di giornale, prova a individuare il punto in cui finisce una riga. Quello spazio bianco segnava anche il confine dell’oggetto che l’aveva stampata."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Linotype-Setzmaschine.jpg",
+      "credit": "Lorin Fuchs",
+      "alt": "Una macchina compositrice Linotype conservata in museo",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "linotype-riga-di-piombo-correggere-refuso-1.jpg"
+    },
+    {
+      "commons_title": "File:Technik-Museum Kassel Linotype Setzmaschine, vermutlich bei der HNA in Kassel eingesetzt.jpg",
+      "credit": "Paul Broeker",
+      "alt": "La compositrice Linotype esposta al museo della tecnica di Kassel",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "linotype-riga-di-piombo-correggere-refuso-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

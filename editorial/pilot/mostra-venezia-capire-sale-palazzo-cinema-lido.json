@@ -1,0 +1,67 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "mostra-venezia-capire-sale-palazzo-cinema-lido",
+  "category_slug": "cinema-tv",
+  "title": "Venezia, come leggere i nomi delle sale della Mostra del Cinema",
+  "excerpt": "Palazzo del Cinema, Sala Grande e Sala Darsena indicano spazi diversi. La guida della Biennale aiuta a decifrare programmi e fotografie del Lido.",
+  "sources": [
+    {
+      "name": "La Biennale di Venezia — Palazzo del Cinema",
+      "url": "https://www.labiennale.org/it/luoghi/palazzo-del-cinema"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "In un programma della Mostra puoi incontrare nella stessa riga il titolo del film, la sua sezione e il nome di una sala. Sono informazioni che rispondono a domande diverse. Una sezione spiega in quale parte della selezione compare un’opera. Il nome della sala indica dove avviene quella proiezione. Il Palazzo del Cinema, invece, è un edificio del Lido di Venezia. Sciogliere questa piccola ambiguità serve anche a leggere le cronache del festival, quando gli stessi luoghi ricorrono a poche parole di distanza."
+    },
+    {
+      "type": "h2",
+      "text": "La Sala Grande dentro la storia della Mostra"
+    },
+    {
+      "type": "paragraph",
+      "text": "La Biennale data l’inaugurazione del Palazzo al 10 agosto 1937, in occasione della quinta edizione della manifestazione. Il numero dell’edizione chiarisce un dettaglio spesso invisibile nelle foto di oggi. La storia della Mostra era già iniziata quando aprì la sede che ora le associamo. La descrizione della Biennale presenta la hall e la Sala Grande come elementi del progetto e mette l’edificio in relazione con il vicino Casinò."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se vuoi confrontare due scatti d’archivio, prima individua il punto di vista. Un’immagine dell’ingresso racconta l’arrivo del pubblico o degli ospiti. Una vista della sala documenta invece la disposizione dello spazio per la proiezione. Anche se appartengono allo stesso anno, le due immagini non sono intercambiabili come testimonianza di una specifica serata."
+    },
+    {
+      "type": "h2",
+      "text": "Come segnarsi una proiezione"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando salvi un appuntamento, annota insieme titolo, giorno, orario e sala esattamente come compaiono nel programma dell’edizione. Scrivere semplicemente «Palazzo del Cinema» lascia aperta la parte più concreta dell’informazione. Nell’album ufficiale dedicato al complesso trovi, fra gli altri, i nomi Sala Grande, Sala Darsena e Sala Pasinetti. Usalo per familiarizzare con gli spazi, poi torna al programma per associare il film al posto giusto."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Palazzo del Cinema (Venezia) 2021 1.jpg",
+      "credit": "Baseluna014",
+      "alt": "Il Palazzo del Cinema al Lido di Venezia nel 2021",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "mostra-venezia-capire-sale-palazzo-cinema-lido-1.jpg"
+    },
+    {
+      "commons_title": "File:Venice Film Festival 2020 1.jpg",
+      "credit": "Bart ryker",
+      "alt": "Veduta d’archivio della Mostra del Cinema nel 2020",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "mostra-venezia-capire-sale-palazzo-cinema-lido-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

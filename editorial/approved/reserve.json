@@ -148,6 +148,27 @@
       "valid_from": "2026-11-29",
       "valid_until": "2026-12-29",
       "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/mostra-venezia-capire-sale-palazzo-cinema-lido.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/opera-arena-verona-leggere-libretto-prima-volta.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/linotype-riga-di-piombo-correggere-refuso.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
     }
   ]
 }
