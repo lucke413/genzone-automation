@@ -129,3 +129,7 @@ jobs:
         run: |
           echo '::error::Nessun articolo ordinario pubblicato o programmato per oggi'
           exit 1
+
+      - name: Verify latest public permalink and rendered article
+        if: always() && !cancelled() && steps.publication.outcome == 'success'
+        run: python3 scripts/genzone_verify_public_edition.py
