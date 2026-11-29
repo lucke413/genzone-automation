@@ -92,6 +92,41 @@
       "valid_from": "2026-11-26",
       "valid_until": "2027-01-25",
       "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/batik-tulis-cap-cera-leggere-tessuto.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/telaio-jacquard-schede-perforate-motivo-tessuto.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/pong-atari-sala-giochi-versione-casa.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/kyoto-museo-manga-scegliere-cosa-leggere.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/sanremo-ariston-sala-roof-cinema-festival.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
     }
   ]
 }

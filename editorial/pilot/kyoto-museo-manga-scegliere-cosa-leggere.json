@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "kyoto-museo-manga-scegliere-cosa-leggere",
+  "category_slug": "manga-libri",
+  "title": "Il muro dei manga di Kyoto si esplora meglio con due titoli in mente",
+  "excerpt": "La mappa del Kyoto International Manga Museum distingue lettura, collezione e ricerca. Tre indizi per trovare un albo senza perdersi tra gli scaffali.",
+  "sources": [
+    {
+      "name": "Kyoto International Manga Museum — Floor Map",
+      "url": "https://kyotomm.jp/en/info/"
+    },
+    {
+      "name": "Kyoto Museums Association — Kyoto International Manga Museum",
+      "url": "https://kyoto-museums.city.kyoto.lg.jp/en/museum/600/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Una parete di volumi invoglia a scegliere il primo dorso familiare. A Kyoto il gioco può diventare più interessante se arrivi con due domande diverse. Vuoi ritrovare un manga che hai letto in traduzione? Oppure capire come cambia il modo di raccontare una scena da un’opera all’altra? Le risposte portano davanti a scaffali diversi, anche quando parti dallo stesso autore."
+    },
+    {
+      "type": "h2",
+      "text": "Leggere e cercare non sono lo stesso percorso"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il Kyoto International Manga Museum occupa un’ex scuola elementare. La Kyoto Museums Association indica circa trecentomila materiali nella collezione e circa cinquantamila volumi disposti lungo la parete destinata alla lettura. Il secondo numero descrive una parte del primo. Se il titolo che cerchi manca dallo scaffale davanti a te, da questo solo indizio non puoi concludere che manchi anche dalla collezione."
+    },
+    {
+      "type": "paragraph",
+      "text": "La mappa ufficiale distingue il Wall of Manga, la sala di consultazione per la ricerca e il catalogo interrogabile. Prima di partire annota il titolo originale, il nome dell’autore e, se lo conosci, il numero del volume. Sono tre riferimenti più utili di una fotografia della copertina italiana quando cerchi di distinguere un albo da un altro. Controlla sulla pagina del museo anche le modalità di accesso alla sezione che ti interessa."
+    },
+    {
+      "type": "h2",
+      "text": "Un esperimento con due pagine"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se vuoi esplorare una serie sconosciuta, prova a confrontare due pagine in cui un personaggio entra in una stanza. Conta quante vignette precedono il primo piano. Guarda se il luogo viene mostrato prima del volto e dove cade la pausa prima di voltare pagina. Puoi farlo anche quando non conosci abbastanza bene il giapponese per seguire ogni battuta. Alla fine avrai una domanda precisa da portare nella lettura della traduzione, invece di un elenco di titoli da recuperare senza ricordare il motivo."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Manga museum visite.jpg",
+      "credit": "Hyppolyte de Saint-Rambert",
+      "alt": "Uno spazio interno del Kyoto International Manga Museum",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "kyoto-museo-manga-scegliere-cosa-leggere-1.jpg"
+    },
+    {
+      "commons_title": "File:Entrée Musée manga Kyoto.jpg",
+      "credit": "Vamich",
+      "alt": "L’ingresso del museo del manga di Kyoto",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "kyoto-museo-manga-scegliere-cosa-leggere-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

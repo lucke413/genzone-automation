@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "telaio-jacquard-schede-perforate-motivo-tessuto",
+  "category_slug": "moda",
+  "title": "Come fa un telaio Jacquard a ricordarsi un disegno?",
+  "excerpt": "Un motivo tessuto si può leggere una riga alla volta. Le schede forate del telaio spiegano che cosa c’entra un nastro decorato con la storia dei computer.",
+  "sources": [
+    {
+      "name": "National Museums Scotland — The Jacquard loom",
+      "url": "https://www.nms.ac.uk/discover-catalogue/the-jacquard-loom-innovation-in-textiles-and-computing"
+    },
+    {
+      "name": "Science Museum Group — Jacquard Hand Loom",
+      "url": "https://collection.sciencemuseumgroup.org.uk/objects/co8405056/jacquard-hand-loom"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Guarda le schede nella foto. Se su una sola cerchi un fiore o il contorno di una foglia, probabilmente resterai deluso. I fori rappresentano decisioni da prendere durante la tessitura. Il motivo completo diventa visibile seguendo quelle decisioni per molte righe di seguito. È un buon punto da cui partire per capire come si possa affidare a un meccanismo un disegno anche molto elaborato."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa legge il telaio"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nel telaio conservato dallo Science Museum Group le schede sono unite in una sequenza continua. Ogni volta che passa la trama, il filo trasversale, la scheda presenta una nuova combinazione al meccanismo. Dove c’è un foro, il perno può passare. Dove trova il cartone, si ferma. Questa differenza controlla quali fili dell’ordito vengono sollevati. Il disegno si forma mentre i fili si intrecciano. Per questo una fotografia della sola scheda e una fotografia della stoffa raccontano due momenti diversi dello stesso lavoro."
+    },
+    {
+      "type": "h2",
+      "text": "Prova a scomporre un motivo sulla carta"
+    },
+    {
+      "type": "paragraph",
+      "text": "Disegna una griglia di otto caselle per otto e colora le caselle che formano la tua iniziale. Ora copri tutte le righe tranne la prima. Scrivi per ogni casella «piena» oppure «vuota», procedendo da sinistra a destra. Passa il foglio delle istruzioni a qualcuno e lascia che ricostruisca il motivo su una seconda griglia. Avete separato il disegno dal modo di conservarlo. Se scambiate due righe, potete vedere dove la lettera si deforma pur avendo mantenuto lo stesso numero di caselle colorate."
+    },
+    {
+      "type": "paragraph",
+      "text": "La griglia semplifica il lavoro del telaio, ma chiarisce perché i National Museums Scotland collegano le schede Jacquard alla storia della programmazione. La parte decisiva è poter conservare una sequenza di scelte e farla eseguire di nuovo. Davanti a un tessuto esposto in museo, cerca dunque anche il dispositivo che custodiva l’ordine delle righe."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Tarjetas perforadas en un telar de Jacquard. Colegio del Arte Mayor de la Seda de Valencia.jpg",
+      "credit": "Dorieo",
+      "alt": "La sequenza di schede perforate di un telaio Jacquard a Valencia",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "telaio-jacquard-schede-perforate-motivo-tessuto-1.jpg"
+    },
+    {
+      "commons_title": "File:A Jacquard loom showing information punchcards, National Museum of Scotland.jpg",
+      "credit": "Stephencdickson",
+      "alt": "Schede del meccanismo Jacquard esposto al National Museum of Scotland",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "telaio-jacquard-schede-perforate-motivo-tessuto-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

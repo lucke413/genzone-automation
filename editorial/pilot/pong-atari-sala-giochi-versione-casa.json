@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "pong-atari-sala-giochi-versione-casa",
+  "category_slug": "game-tech",
+  "title": "Pong ha due storie: quella del cabinato e quella del salotto",
+  "excerpt": "Il Computer History Museum ricorda l’annuncio del 29 novembre 1972. Per capire che cosa cambiò con la versione domestica basta guardare dove finiva lo schermo.",
+  "sources": [
+    {
+      "name": "Computer History Museum — Atari Announces Pong Game",
+      "url": "https://www.computerhistory.org/tdih/november/29/"
+    },
+    {
+      "name": "Smithsonian — Telegames Super-Pong",
+      "url": "https://www.americanhistory.si.edu/collections/object/nmah_1303665"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Su un mobile da sala giochi la partita comincia nello spazio che la macchina ha già predisposto. Sul televisore di casa, invece, il campo da gioco compare dentro uno schermo che fino a un attimo prima poteva trasmettere tutt’altro. Guardare Pong attraverso questi due oggetti aiuta a capire perché una data sola racconti appena metà della sua storia."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa ricorda il 29 novembre"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il Computer History Museum colloca al 29 novembre 1972 l’annuncio di Pong da parte di Atari. Il gioco traduce il tennis da tavolo in una sfida bidimensionale. Chi guarda riesce a seguire uno scambio senza dover riconoscere un personaggio, leggere un inventario o imparare la geografia di un mondo. La posizione della palla rispetto ai due lati dello schermo rende visibile il problema che i giocatori cercano di risolvere."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per raccontare quel debutto, la fotografia adatta è quella del cabinato. La grande scatola illustrata della seconda immagine documenta invece il passaggio al mercato domestico. Lo Smithsonian spiega che una versione per casa fu distribuita da Sears a partire dalla fine del 1975. Usare la confezione per illustrare l’annuncio del 1972 senza una didascalia confonderebbe quindi due momenti distinti."
+    },
+    {
+      "type": "h2",
+      "text": "Un confronto da fare con i giochi di oggi"
+    },
+    {
+      "type": "paragraph",
+      "text": "Prendi un titolo che conosci sia su uno schermo piccolo sia su un televisore. Scrivi quali elementi servono per giocare e quali sono già presenti nella stanza. Ripeti l’esercizio osservando un cabinato e una console da collegare alla TV. Il confronto sposta l’attenzione dalla grafica al rapporto fra chi gioca, chi guarda e lo spazio disponibile. È anche il motivo per cui in un museo del videogioco una scatola apparentemente banale può essere preziosa quanto una macchina accesa. Dice a chi era destinato l’oggetto e in quale ambiente avrebbe dovuto funzionare."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:PONG arcade.jpg",
+      "credit": "Luis Alfredo Romero",
+      "alt": "Il cabinato di Pong in una sala giochi",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "pong-atari-sala-giochi-versione-casa-1.jpg"
+    },
+    {
+      "commons_title": "File:Atari Pong Console Box.jpg",
+      "credit": "Ctrl-Alt-Rees YouTube Channel (used with permission)",
+      "alt": "La confezione della console domestica Atari Pong",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "pong-atari-sala-giochi-versione-casa-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

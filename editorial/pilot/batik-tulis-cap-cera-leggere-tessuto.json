@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "batik-tulis-cap-cera-leggere-tessuto",
+  "category_slug": "moda",
+  "title": "Batik, come leggere il disegno partendo dalla cera",
+  "excerpt": "Un dettaglio del laboratorio spiega più della fantasia del tessuto. Ecco che cosa raccontano il canting, lo stampo di rame e il bagno di colore.",
+  "sources": [
+    {
+      "name": "Australian Museum — The Batik Process",
+      "url": "https://australian.museum/learn/cultures/international-collection/balinese/the-batik-process/"
+    },
+    {
+      "name": "National Gallery Singapore — To Batik the Universe",
+      "url": "https://www.nationalgallery.sg/content/dam/microsites/tobatiktheuniverse/index.html"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Una linea chiara in mezzo a un campo di colore può sembrare il tratto di un pennello. Nel batik la domanda interessante è un’altra. E se quella linea mostrasse proprio il punto dove il bagno di tintura non è riuscito a entrare? La cera permette di progettare il disegno pensando in negativo. Coprendo una parte del tessuto si decide quale zona conserverà il colore che aveva prima del bagno."
+    },
+    {
+      "type": "h2",
+      "text": "Due strumenti che cambiano il gesto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nelle fotografie di lavorazione cerca un piccolo serbatoio con un beccuccio fissato a un manico. È il canting. Chi lo usa fa scorrere la cera sulla stoffa seguendo una linea. L’Australian Museum distingue il batik tulis, disegnato a mano, dal batik cap, per il quale si impiega uno stampo di rame. In quest’ultimo caso il gesto permette di riportare un motivo sulla superficie più volte. Anche lo stampo applica la cera. Immaginarlo come un timbro intinto nell’inchiostro farebbe perdere il passaggio essenziale della tecnica."
+    },
+    {
+      "type": "h2",
+      "text": "Un modo per guardare una foto di moda"
+    },
+    {
+      "type": "paragraph",
+      "text": "Scegli un particolare piccolo, per esempio il bordo di una foglia. Segui prima il colore che la circonda, poi la linea che ne disegna il contorno. Prova a descrivere separatamente ciò che vedi e la tecnica che immagini. «Il margine resta chiaro» è un’osservazione che puoi verificare nella foto. «È stato tracciato con un canting» è un’ipotesi che una sola immagine del capo finito può lasciare aperta."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se stai preparando una scheda per una mostra scolastica o la didascalia di un post, affianca al tessuto un’immagine dello strumento con il relativo credito. Accostare il beccuccio al tratto oppure lo stampo al motivo ripetuto dà al lettore un indizio concreto. Se manca una documentazione della lavorazione di quel pezzo, conserva l’incertezza nella didascalia."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Canting dan Malam Untuk Membatik.jpg",
+      "credit": "Ardyansa Nugraha",
+      "alt": "Un canting accanto alla cera e a un tessuto decorato",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "batik-tulis-cap-cera-leggere-tessuto-1.jpg"
+    },
+    {
+      "commons_title": "File:The Art of Batik.jpg",
+      "credit": "Bhrigu bayan",
+      "alt": "Una mano lavora sul disegno tracciato sulla stoffa",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "batik-tulis-cap-cera-leggere-tessuto-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

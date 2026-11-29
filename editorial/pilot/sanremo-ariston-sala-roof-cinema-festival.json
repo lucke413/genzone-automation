@@ -1,0 +1,75 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "sanremo-ariston-sala-roof-cinema-festival",
+  "category_slug": "musica",
+  "title": "L’Ariston oltre Sanremo: come orientarsi tra teatro e sale Roof",
+  "excerpt": "La stessa insegna compare nelle riprese del Festival e nel cartellone dei film. Il nome della sala aiuta a capire quale esperienza si sta scegliendo.",
+  "sources": [
+    {
+      "name": "Teatro Ariston — Sito ufficiale",
+      "url": "https://aristonsanremo.com/"
+    },
+    {
+      "name": "Teatro Ariston — Sale Roof",
+      "url": "https://aristonsanremo.com/centro-congressi-sanremo-ariston/sale-roof"
+    },
+    {
+      "name": "Teatro Ariston — Programmazione cinema",
+      "url": "https://aristonsanremo.com/cinema-ariston-sanremo"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Se un amico ti scrive «ci vediamo all’Ariston», a Sanremo hai un riferimento per raggiungere l’edificio, ma ti manca ancora un’informazione per scegliere lo spettacolo. Il complesso che ospita il Festival della canzone italiana ha anche una programmazione cinematografica. La fotografia dell’insegna basta per riconoscere il luogo. Per capire dove andrai a sederti conviene leggere la riga completa del programma."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa significa Roof sul cartellone"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella programmazione ufficiale del cinema, accanto al film e all’orario compare la sala. Puoi incontrare il nome Roof accompagnato da un numero. L’Ariston descrive le prime tre Roof come spazi che possono funzionare autonomamente oppure essere uniti per un evento. La quarta ha anche una funzione polivalente. Questa organizzazione spiega come sotto lo stesso nome possano convivere appuntamenti molto diversi, senza che ogni proiezione si svolga nella sala che conosci dalle riprese televisive."
+    },
+    {
+      "type": "paragraph",
+      "text": "Immagina di voler invitare qualcuno a vedere un film. Mandare soltanto la foto del teatro lascia aperte sia la scelta della proiezione sia quella dello spazio. Copiare titolo, giorno, orario e sala dalla stessa voce di cartellone riduce il rischio di mettere insieme dettagli che appartengono a due appuntamenti differenti."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa raccontano le immagini del Festival"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nelle foto d’archivio l’ingresso cambia volto con gli allestimenti della manifestazione. L’immagine notturna qui riprodotta si riferisce al Festival del 2026. Serve a vedere come appare l’accesso durante quell’evento preciso. Non indica che sia in corso una serata di gara nel momento in cui leggi. Se prepari un post su Sanremo, scrivere anno e contesto sotto la foto evita proprio questo equivoco. Per un programma da consultare oggi, invece, il riferimento resta il cartellone aggiornato del teatro."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Teatro Ariston Sanremo.jpg",
+      "credit": "kallerna",
+      "alt": "L’esterno del Teatro Ariston a Sanremo",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "sanremo-ariston-sala-roof-cinema-festival-1.jpg"
+    },
+    {
+      "commons_title": "File:Ingresso Teatro Ariston - Festival di Sanremo 2026.jpg",
+      "credit": "Ferdinando Traversa",
+      "alt": "L’ingresso illuminato dell’Ariston durante il Festival di Sanremo 2026",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "sanremo-ariston-sala-roof-cinema-festival-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}
