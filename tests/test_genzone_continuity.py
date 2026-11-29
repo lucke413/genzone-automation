@@ -20,6 +20,13 @@ class ContinuityTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 facebook.prepare_photo(row)
 
+    def test_redirect_uses_same_site_read_without_credentials(self):
+        success=([{"id":23}],{})
+        with patch.object(facebook,"request_json",side_effect=[facebook.RemoteError("WordPress",302),success]) as read:
+            self.assertEqual(facebook.wordpress_json("posts","page=1"),success)
+            self.assertEqual(read.call_args.args,(facebook.SITE+"/index.php?rest_route=%2Fwp%2Fv2%2Fposts&page=1",))
+            self.assertEqual(read.call_args.kwargs,{})
+
     def test_search_index_never_supplies_final_license(self):
         rows = {"results":[
             {"license_version":"4.0", "foreign_landing_url":"https://other.example/wiki/File:Wrong.jpg"},

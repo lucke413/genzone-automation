@@ -54,6 +54,16 @@ def request_json(url, *, token=None, data=None, service="WordPress"):
     except (URLError, TimeoutError, ValueError):
         raise RemoteError(service) from None
 
+def wordpress_json(path,query):
+    # Some AlterVista frontends redirect /wp-json/ temporarily; try WordPress's
+    # plain REST permalink on the same site. This helper only supports reads.
+    try:
+        return request_json(SITE+"/wp-json/wp/v2/"+path+"?"+query)
+    except RemoteError as exc:
+        if exc.status not in (301,302,307,308,502,503,504):raise
+        route=urlencode({"rest_route":"/wp/v2/"+path})
+        return request_json(SITE+"/index.php?"+route+"&"+query)
+
 def graph(token, path, query=None, data=None):
     value, _ = request_json(GRAPH + path + ("?" + urlencode(query) if query else ""),
                             token=token, data=data, service="Meta")
@@ -119,7 +129,7 @@ def public_articles(since, now):
         query = urlencode({"status":"publish","per_page":100,"page":page,"orderby":"date","order":"desc",
                            "after":(since-timedelta(days=1)).replace(tzinfo=None).isoformat(),
                            "_fields":"id,status,link,date_gmt,title,excerpt,featured_media"})
-        data, headers = request_json(SITE+"/wp-json/wp/v2/posts?"+query)
+        data, headers = wordpress_json("posts",query)
         if not isinstance(data,list):
             raise RuntimeError("Inventario WordPress inatteso")
         all_posts.extend(data)
@@ -212,14 +222,14 @@ class MissingCover(ValueError):
     """Public article has no suitable credited cover to upload."""
 
 def prepare_photo(row):
-    post,_ = request_json(SITE+"/wp-json/wp/v2/posts/"+row["id"]+"?_fields=id,status,link,featured_media,content")
+    post,_ = wordpress_json("posts/"+row["id"],"_fields=id,status,link,featured_media,content")
     media_id=post.get("featured_media")
     if post.get("status")!="publish" or post.get("link")!=row["url"] or str(post.get("id"))!=row["id"]:
         raise RuntimeError("Articolo pubblico non confermato")
     if not isinstance(media_id,int) or media_id<=0:
         raise MissingCover("Copertina assente")
     try:
-        media,_ = request_json(SITE+"/wp-json/wp/v2/media/"+str(media_id)+"?_fields=id,source_url,mime_type,alt_text")
+        media,_ = wordpress_json("media/"+str(media_id),"_fields=id,source_url,mime_type,alt_text")
     except RemoteError as exc:
         raise MissingCover("Copertina non disponibile") from exc
     url=media.get("source_url")
