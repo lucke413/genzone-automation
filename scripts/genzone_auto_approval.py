@@ -30,7 +30,7 @@ SOURCE_CATEGORIES={
 }
 ALLOWED=set(SOURCE_CATEGORIES)
 CATS={"Game & Tech":"game-tech","Trend & Viral":"trend-viral","Musica":"musica","Cinema & TV":"cinema-tv","Lifestyle":"lifestyle","People & Gossip":"people-gossip","Reality & Talent":"reality-talent","Moda":"moda","Beauty":"beauty","Manga & Libri":"manga-libri","Quiz & Curiosità":"quiz-curiosita","Amore & Vita":"amore-vita"}
-APPROVAL_CAPS={"Game & Tech":5,"Trend & Viral":3,"Musica":3,"Cinema & TV":3,"Lifestyle":2,"People & Gossip":3,"Reality & Talent":3,"Moda":2,"Beauty":2,"Manga & Libri":2,"Quiz & Curiosità":1,"Amore & Vita":1}
+APPROVAL_CAPS={"Game & Tech":1,"Trend & Viral":3,"Musica":3,"Cinema & TV":3,"Lifestyle":2,"People & Gossip":3,"Reality & Talent":3,"Moda":2,"Beauty":2,"Manga & Libri":2,"Quiz & Curiosità":1,"Amore & Vita":1}
 def allowed_primary(category, url):
     from urllib.parse import urlsplit
     from genzone_gemini_editorial import host

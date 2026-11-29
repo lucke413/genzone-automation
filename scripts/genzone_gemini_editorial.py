@@ -39,8 +39,8 @@ SOCIAL={
     "spotify": ({"open.spotify.com"},r"/(?:episode|track)/[A-Za-z0-9]+/?"),
 }
 ROME=ZoneInfo("Europe/Rome")
-CAPS={"People & Gossip":4,"Reality & Talent":3,"Trend & Viral":2,"Musica":1,"Cinema & TV":1,
-      "Moda":1,"Beauty":1,"Amore & Vita":1,"Game & Tech":1,"Manga & Libri":1,
+CAPS={"People & Gossip":4,"Moda":3,"Reality & Talent":3,"Trend & Viral":2,"Musica":1,"Cinema & TV":1,
+      "Beauty":1,"Amore & Vita":1,"Game & Tech":1,"Manga & Libri":1,
       "Lifestyle":1,"Quiz & Curiosità":1}
 CATEGORIES={"People & Gossip":"people-gossip","Reality & Talent":"reality-talent",
  "Trend & Viral":"trend-viral","Musica":"musica","Cinema & TV":"cinema-tv","Moda":"moda",
@@ -695,7 +695,7 @@ def main():
                 replenish(bank,client,titles,urls,used,min(deadline,time.monotonic()+150),min(9,max(3,request_budget//4)),max_new=2)
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
-    # Prefer the usual category mix. Defer eligible technology leads for a second pass.
+    # Prefer the usual category mix. Defer eligible overflow leads for a second pass.
     news_deadline=deadline
     if bank is not None and len(bank)<15 and not recovery_only:
         news_deadline=deadline-max(0,deadline-time.monotonic())*0.35
@@ -710,10 +710,10 @@ def main():
         c=category(lead)
         # Private research quotas never consume the independent release quotas.
         cap=APPROVAL_CAPS.get(c,0)
-        if lead["id"] in overflow_ids and c=="Game & Tech":cap=7
+        if lead["id"] in overflow_ids:cap=7
         eligible_category=args.mode=="daily" and not private_research and c in APPROVAL_CAPS and approved_counts.get(c,0)<cap
         if primary_only and not eligible_category:
-            if (c=="Game & Tech" and approved_counts.get(c,0)<7 and lead["id"] not in overflow_ids
+            if (c in APPROVAL_CAPS and approved_counts.get(c,0)<7 and lead["id"] not in overflow_ids
                 and allowed_primary(c,lead["source_url"])):
                 overflow_ids.add(lead["id"]);ordered.append(lead)
             continue

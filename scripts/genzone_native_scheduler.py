@@ -8,6 +8,36 @@ from genzone_daily_scheduler import ROME,SLOTS,ROOT,QUEUE,load_queue,load_reserv
 from genzone_bridge import request
 from genzone_publish_pilot import commons_file,download_photo
 from genzone_image_audit import ensure_unused,source_key,archive_inventory
+TARGET_MIX = (
+    "people-gossip", "moda", "reality-talent", "people-gossip", "musica",
+    "moda", "cinema-tv", "trend-viral", "people-gossip", "beauty",
+    "amore-vita", "manga-libri", "lifestyle", "quiz-curiosita", "game-tech",
+)
+
+
+def editorial_order(queue, today):
+    """Fill the outstanding topic slots using approved material, then allow overflow."""
+    from collections import Counter
+    categories = {}
+    for item in queue:
+        if "manifest" in item:
+            doc = json.loads((ROOT / item["manifest"]).read_text())
+            categories[item["slug"]] = doc.get("category_slug")
+    counts = Counter(categories.get(row["slug"]) for row in today)
+    known = {row["slug"] for row in today}
+    remaining = [item for item in queue if item["slug"] not in known]
+    selected = []
+    for topic in TARGET_MIX:
+        if counts[topic]:
+            counts[topic] -= 1
+            continue
+        candidate = next((item for item in remaining if categories.get(item["slug"]) == topic), None)
+        if candidate is not None:
+            selected.append(candidate)
+            remaining.remove(candidate)
+    return selected + remaining
+
+
 def run():
     secret=os.environ.get("GENZONE_BRIDGE_SECRET","").strip()
     ping=request("ping",{},secret)
@@ -30,9 +60,12 @@ def run():
         if slot not in taken and at>=now+timedelta(minutes=3) and all(abs((at-t).total_seconds())>=20*60 for t in times):slots.append(at)
     published=sum(row["status"]=="publish" for row in today)
     elapsed=sum(slot<=now.strftime("%H:%M") for slot in SLOTS)
-    if elapsed>published and all(abs((now-t).total_seconds())>=1200 for t in times):
+    # When the remaining regular slots cannot cover the shortfall, allow
+    # a catch-up between them after ten minutes of separation.
+    spacing = 600 if len(today) + len(slots) < 15 else 1200
+    if elapsed>published and all(abs((now-t).total_seconds())>=spacing for t in times):
         # Catch up one missed slot immediately; keep subsequent publications spaced.
-        slots=[None]+[at for at in slots if (at-now).total_seconds()>=1200]
+        slots=[None]+[at for at in slots if (at-now).total_seconds()>=spacing]
     slots=slots[:max(0,15-len(today))]
     print("WORDPRESS TODAY INVENTORY:",len(today),"future slots available",len(slots),flush=True)
     try:daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
@@ -41,7 +74,7 @@ def run():
     try:reserve=load_reserve(now,tolerant=True)
     except (ValueError,OSError,TypeError,KeyError):
         print("RESERVE QUEUE UNAVAILABLE; daily articles remain eligible",flush=True);reserve=[]
-    queue=combined_queue(daily,reserve)
+    queue=editorial_order(combined_queue(daily,reserve), today)
     used={source_key(x) for row in pending for x in row["sources"]}
     # Avoid a full media inventory on empty queues, exhausted slots or already-online reserves.
     archive=None

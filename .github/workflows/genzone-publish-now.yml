@@ -27,6 +27,7 @@ on:
       - editorial/approved/reserve.json
       - '.github/workflows/genzone-publish-now.yml'
       - editorial/approved/breaking.json
+      - scripts/genzone_native_scheduler.py
   workflow_run:
     workflows: ['GENZONE — Redazione Gemini (collaudo privato)']
     types: [completed]
