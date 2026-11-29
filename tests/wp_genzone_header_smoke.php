@@ -14,12 +14,11 @@ function esc_attr($str){return htmlspecialchars($str,ENT_QUOTES,'UTF-8');}
 require __DIR__.'/../wordpress/mu-plugins/genzone-v18-polish.php';
 function yes($ok,$why){if(!$ok){fwrite(STDERR,$why."\n");exit(1);}}
 $all=gz18_social_links(true);
-yes(substr_count($all,'<svg ')===5,'Must have exactly five icons');
-yes(substr_count($all,'gz18-social-pending')===5 && strpos($all,'<a ')===false,'Unconfigured profiles must not be fake links');
+yes($all==='' && gz18_social_widget()==='', 'Empty profile widgets must be omitted');
 $GLOBALS['opts']['genzone_instagram_official_url']='https://www.instagram.com/genzone/';
 $GLOBALS['opts']['genzone_whatsapp_official_url']='https://whatsapp.com/channel/Example123';
 $all=gz18_social_links(true);
-yes(substr_count($all,'<svg ')===5 && substr_count($all,'<a ')===2,'Configured URLs must replace placeholders');
+yes(substr_count($all,'<svg ')===2 && substr_count($all,'<a ')===2,'Configured URLs must replace placeholders');
 yes(strpos($all,'https://www.instagram.com/genzone/')!==false,'Configured Instagram missing');
 yes(gz18_validate_social_url('facebook','https://evil.example/facebook')==='','Unsafe domain accepted');
 yes(gz18_validate_social_url('whatsapp','https://whatsapp.com/send?phone=123')==='','Personal WhatsApp link accepted');

@@ -95,11 +95,13 @@ yes(strpos($placed,'Questa è la conclusione')<strpos($placed,'class="gz183-auto
 yes(strpos($placed,'class="gz183-auto-affiliate"')<strpos($placed,'<details class="gzbr-photo-credits"'),'box before Bridge poll insertion point');
 yes(substr_count($placed,'In qualità di Affiliato Amazon')===1,'one disclosure');
 yes(gz183_auto_box($placed)===$placed,'repeated rendering never duplicates boxes');
+$formatted=gz183_auto_box('<p>Il nostro <strong>abito in maglia</strong>.</p>');
+yes(strpos($formatted,'<strong><a class="gz183-context-link"')!==false,'product mention in bold remains clickable');
 $quoted='<blockquote><p>Abito in maglia</p></blockquote>'.
         '<ul><li><p>Cappotto e stivali</p></li></ul>'.
         '<p><a href="https://example.org">Abito in maglia</a></p>';
 $protected=gz183_auto_box($quoted);
-yes(strpos($protected,'class="gz183-context-link"')===false,'no nested, quoted or list text links');
+yes(substr_count($protected,'class="gz183-context-link"')===1 && strpos($protected,'gz183-product-reference')!==false,'no nested, quoted or list text links');
 yes(strpos($protected,$quoted)===0,'original protected HTML preserved');
 // The public sidebar uses ONLY the real owner's Affiliate ID.
 $GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='lavocdelweb-21';

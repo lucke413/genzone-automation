@@ -69,6 +69,8 @@ function gz183_suggestions($slug,$title='',$category_slugs=array()) {
         return array($item('Maglieria cozy','maglione donna oversize inverno','Per sperimentare con i capi citati'),
                      $item('Cardigan e accessori','cardigan donna inverno','Per completare il look senza seguire un outfit identico'));
     }
+    if ($beauty && preg_match('/(?:pao|barattolino|periodo.dopo|scadenza)/u',$slug.' '.$text))
+        return array($item('Trousse per cosmetici','trousse per cosmetici','Per organizzare i prodotti citati'));
     if (($beauty || strpos($slug,'pinterest-beauty')!==false) &&
         preg_match('/(beauty|trucco|makeup|ombretto|gloss|manicure|smalt|pinterest)/u',$slug.' '.$text)) {
         return array($item('Ombretti color ghiaccio','palette ombretti azzurro chiaro','Per ispirarti alla tendenza descritta'),
@@ -127,6 +129,7 @@ function gz183_link($spec,$css_class='gz183-buy-link') {
 function gz183_product_paragraph_pattern($spec) {
     $patterns=array(
       'sacchetti rete lavaggio delicato'=>'~\\b(?:sacchett\\w*|lavaggio delicato)\\b~iu',
+      'trousse per cosmetici'=>'~\btrousse\b~iu',
       'cuffie audio musica'=>'~\\bcuffi\\w*\\b~iu',
       'PlayStation Access controller PS5'=>'~\\b(?:controller|access)\\b~iu',
       'abito in maglia donna inverno'=>'~\b(?:abit[oi]|vestit[oi])\b.{0,32}\bmaglia\b~iu',
@@ -157,7 +160,7 @@ function gz183_safe_paragraph_parent($html,$offset) {
         $depth[$name]=max(0,($depth[$name]??0)+($is_close?-1:1));
     }
     foreach (array('blockquote','figure','figcaption','li','a','pre','code','table',
-                   'script','style','form','button','details','summary','footer','nav') as $blocked) {
+                   'script','style','form','button','details','summary','footer','nav','aside') as $blocked) {
         if (($depth[$blocked]??0)>0) return false;
     }
     return true;
@@ -190,17 +193,24 @@ function gz183_auto_box($content) {
     // Find all replacements against the original HTML. Apply in descending
     // order so inserting an anchor never changes later offsets or parent checks.
     $edits=array();
-    preg_match_all('~<p\b[^>]*>([^<>]*)</p\s*>~is',$content,$paragraphs,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
+    $paragraphs=array();
+    preg_match_all('~<p\b[^>]*>(.*?)</p\s*>~is',$content,$blocks,PREG_SET_ORDER|PREG_OFFSET_CAPTURE);
+    foreach ($blocks as $block) {
+        foreach (preg_split('~(<[^>]+>)~',$block[1][0],-1,PREG_SPLIT_OFFSET_CAPTURE|PREG_SPLIT_NO_EMPTY) as $part) {
+            $offset=$block[1][1]+$part[1];
+            if (!gz183_safe_paragraph_parent($content,$offset)) continue;
+            $paragraphs[]=array($part[0],$offset);
+        }
+    }
     foreach ($specs as $spec) {
         $pattern=gz183_product_paragraph_pattern($spec);
         $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
         if ($pattern==='' || $url==='') continue;
         foreach ($paragraphs as $paragraph) {
-            if (!gz183_safe_paragraph_parent($content,$paragraph[0][1])) continue;
-            $body=$paragraph[1][0];
+            $body=$paragraph[0];
             if (!preg_match_all($pattern,$body,$matches,PREG_OFFSET_CAPTURE)) continue;
             foreach ($matches[0] as $match) {
-                $word=$match[0];$offset=$paragraph[1][1]+$match[1];$length=strlen($word);
+                $word=$match[0];$offset=$paragraph[1]+$match[1];$length=strlen($word);
                 if (strpos($word,'&')!==false || strpos($word,';')!==false) continue;
                 $overlap=false;
                 foreach ($edits as $edit) {
@@ -216,8 +226,15 @@ function gz183_auto_box($content) {
     }
     usort($edits,static function($a,$b){return $b['offset']<=>$a['offset'];});
     foreach ($edits as $edit) $content=substr_replace($content,$edit['link'],$edit['offset'],$edit['length']);
+    // Some reviews name the product only in its card. Introduce it explicitly in prose.
+    $reference='';
+    if (!$edits) {
+        $spec=$specs[0];
+        $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
+        if ($url!=='') $reference='<p class="gz183-product-reference">Per approfondire su Amazon puoi consultare la selezione dedicata a <a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank">'.esc_html($spec['label']).'</a> (link affiliato).</p>';
+    }
     // A single box before the Bridge poll insertion point (collapsed credits).
-    $box=gz183_article_affiliate_box($specs,false);
+    $box=$reference.gz183_article_affiliate_box($specs,false);
     $at=strpos($content,'<details class="gzbr-photo-credits"');
     if ($at===false) $at=strpos($content,'<section class="gzbr-photo-credits"');
     if ($at!==false) $content=substr_replace($content,$box,$at,0);

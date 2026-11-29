@@ -6,6 +6,18 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import genzone_native_scheduler as native
 
 class TestNativeNoop(unittest.TestCase):
+    def test_topic_rotation_uses_inventory_and_keeps_overflow(self):
+        topics = ["game-tech", "game-tech", "moda", "people-gossip", "people-gossip", "trend-viral"]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(native, "ROOT", Path(tmp)):
+            queue = []
+            for i, topic in enumerate(topics):
+                name = f"{i}.json"
+                (Path(tmp) / name).write_text(json.dumps({"category_slug": topic}))
+                queue.append({"slug": str(i), "manifest": name})
+            today = [{"slug": "3"}]
+            ordered = native.editorial_order(queue, today)
+            self.assertEqual([row["slug"] for row in ordered], ["2", "4", "5", "0", "1"])
+
     def test_already_online_does_not_scan_media_archive(self):
         inv={"ok":True,"rows":[],"pending":[]}
         def fake_request(action,*args):

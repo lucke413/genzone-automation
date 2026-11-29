@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.11
+ * Version: 18.10.12
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -45,27 +45,31 @@ function gz18_social_icon($network) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="23" height="23">'.$icons[$network].'</svg>';
 }
 function gz18_social_links($compact=false) {
-    $html='<div class="gz18-social-links'.($compact?' gz18-social-links-compact':'').'" aria-label="Profili ufficiali GENZONE">';
+    $links='';
+    $wrapper='<div class="gz18-social-links'.($compact?' gz18-social-links-compact':'').'" aria-label="Profili ufficiali GENZONE">';
     foreach (gz18_social_platforms() as $network=>$meta) {
         $url=gz18_social_url($network);
+        if ($url==='') continue;
         $inside=gz18_social_icon($network).'<span>'.esc_html($meta['label']).'</span>';
-        $html.=$url
-          ? '<a class="gz18-social-link gz18-'.$network.'" href="'.esc_url($url).'" rel="noopener noreferrer" target="_blank" aria-label="Segui GENZONE su '.esc_attr($meta['label']).'">'.$inside.'</a>'
-          : '<span class="gz18-social-link gz18-social-pending gz18-'.$network.'" title="Profilo da collegare" aria-label="'.esc_attr($meta['label']).': profilo da collegare">'.$inside.'</span>';
+        $links.='<a class="gz18-social-link gz18-'.$network.'" href="'.esc_url($url).'" rel="noopener noreferrer" target="_blank" aria-label="Segui GENZONE su '.esc_attr($meta['label']).'">'.$inside.'</a>';
     }
-    return $html.'</div>';
+    return $links===''?'':$wrapper.$links.'</div>';
 }
 function gz18_follow_bar() {
     if (is_admin() || is_feed()) return;
+    $links=gz18_social_links(true);
+    if ($links==='') return;
     echo '<div class="gz18-follow-bar" role="region" aria-label="Seguici"><span class="gz18-follow-label">SEGUICI</span>'.
-         gz18_social_links(true).'</div>';
+         $links.'</div>';
 }
 add_action('wp_body_open','gz18_follow_bar',16);
 
 function gz18_social_widget() {
+    $links=gz18_social_links(false);
+    if ($links==='') return '';
     return '<section class="gz18-follow-widget" aria-label="Seguici sui social"><span class="gz18-eyebrow">GENZONE / SOCIAL</span>'.
       '<h2>Entra nel mondo GenZone!</h2><p>Le notizie continuano sui nostri canali: seguici per non perderle.</p>'.
-      gz18_social_links(false).'</section>';
+      $links.'</section>';
 }
 add_shortcode('gz18_follow_widget','gz18_social_widget');
 /** One central profile configuration, usable in any theme or widget area. */
@@ -330,9 +334,9 @@ add_action('wp_footer','gz1816_back_to_categories',90);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.11');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.12');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
-/* V18.10.11: brand wordmark only; restore all editorial headline typography. */
+/* V18.10.12: brand wordmark only; restore all editorial headline typography. */
 .gz1819-brand-wordmark{
   font-family:"Arial Black",Arial,system-ui,sans-serif!important;
   font-weight:900!important;font-style:italic!important;letter-spacing:-.055em!important;
@@ -533,7 +537,7 @@ body.home :is(.pz-sidebar-panel,.pz-sidebar,.pz-main),body.single-post :is(.pz-a
 .gz1815-share-hint{flex-basis:100%;font-size:.72rem;color:#594763;line-height:1.4}
 .gz18-article-aside-panel>.gz18-lookbook{margin:0;min-width:0;width:100%;box-sizing:border-box}
 .gz18-article-aside-panel>.gz18-lookbook .gz183-lookbook-shopping{max-width:100%;box-sizing:border-box}
- /* V18.10.11: compact image frames and muted plum, scoped to article modules. */
+ /* V18.10.12: compact image frames and muted plum, scoped to article modules. */
 body.single-post .gz18-newsbox,body.single-post .gz18-follow-widget,body.single-post .gz18-sidebar-poll,body.single-post .gz18-sidebar-explore{background:linear-gradient(135deg,#50385f,#644b75)!important;border-color:#9e87ad!important;color:#fff}
 body.single-post .gz18-sidebar-poll .gz-box{background:transparent!important}
 body.single-post .gz18-eyebrow{color:#644b75!important}
@@ -562,7 +566,7 @@ body.single-post .gz1814-continuation :is(article,.pz-card,.pz-story-card) a{box
 @media(prefers-reduced-motion:reduce){.gz1816-back-top{transition:none!important;transform:none!important}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.11',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.12',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -890,7 +894,7 @@ add_action('wp_enqueue_scripts','gz18_assets',95);
 /** Admin configuration of real profiles; don't make up URLs or counts. */
 function gz18_social_admin() {
     if (!current_user_can('manage_options')) return;
-    echo '<div class="wrap"><h1>GENZONE — Profili social</h1><p>Inserisci qui una sola volta i cinque link ufficiali: verranno usati nella fascia Seguici e in tutti i widget GENZONE. Per sostituire un widget social del tema o di AlterVista usa il blocco Shortcode [gz18_social_links] oppure [gz18_follow_widget]. Le icone senza URL restano visibili come anteprime non cliccabili. Non serve modificare il tema.</p>';
+    echo '<div class="wrap"><h1>GENZONE — Profili social</h1><p>Inserisci qui una sola volta i cinque link ufficiali: verranno usati nella fascia Seguici e in tutti i widget GENZONE. Per sostituire un widget social del tema o di AlterVista usa il blocco Shortcode [gz18_social_links] oppure [gz18_follow_widget]. I widget mostrano solo i profili con un collegamento configurato. Non serve modificare il tema.</p>';
     echo '<form method="post" action="options.php">';settings_fields('gz18_social');
     foreach (gz18_social_platforms() as $slug=>$meta) {
         $value=get_option($meta['option'],'');
