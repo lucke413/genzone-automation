@@ -1,6 +1,9 @@
 name: GENZONE — verifica token Facebook
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/genzone-facebook-health.yml']
   schedule:
     - cron: '19 7 * * 1'
       timezone: Europe/Rome
@@ -24,8 +27,8 @@ jobs:
           from urllib.parse import urlsplit
           page = "1502157899640565"
           token = os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN", "").strip()
-          if not token:
-              sys.exit("Secret FACEBOOK_PAGE_ACCESS_TOKEN assente")
+          if not token and not os.environ.get("FACEBOOK_SYSTEM_USER_TOKEN", "").strip():
+              sys.exit("Credenziali Meta mancanti")
           def get(path):
               req = Request("https://graph.facebook.com/v27.0/" + path,
                             headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
@@ -64,5 +67,12 @@ jobs:
           if not isinstance(posts.get("data"), list):
               sys.exit("Risposta feed inattesa")
           print("OK: lettura dei post pubblicati autorizzata")
-          print("Nessuna scrittura Facebook. Scadenza e permesso di pubblicazione non verificati da questo test.")
+          ig = get(page + "?fields=instagram_business_account")
+          linked = ig.get("instagram_business_account") or {}
+          if linked.get("id"):
+              print("INSTAGRAM: account professionale collegato alla pagina")
+              quota = get(str(linked["id"]) + "/content_publishing_limit?fields=quota_usage")
+              print("INSTAGRAM: lettura quota pubblicazione", isinstance(quota.get("data"), list))
+          else:
+              print("INSTAGRAM: nessun account professionale visibile al token della pagina")
           PY
