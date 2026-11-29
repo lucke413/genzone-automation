@@ -6,3 +6,13 @@ Riserva manuale persistente in editorial/approved/reserve.json; riserva automati
 Non modificare segreti, plugin, tema o limiti per aggirare un blocco.
 
 Le fonti ufficiali pop senza RSS valido sono cercate tramite Tavily (entro il limite già configurato; fino a 3 ricerche per sessione per coprire le rubriche meno servite). I risultati non sono prove: ogni pagina e data devono essere effettivamente controllate. I feed falliti 404 del 28/11/2026 sono stati rimossi. Il catalogo guide contiene oltre 30 spunti, non dossier approvati.
+
+## Recupero delle uscite e delle condivisioni
+
+Il publisher interroga WordPress per conoscere articoli visibili, posti occupati e uscite future. Dal primo orario saltato può pubblicare subito un dossier, se rimane spazio nel limite giornaliero e ci sono almeno venti minuti dalle altre uscite. Assegna i dossier successivi agli orari accettati dal Bridge. I controlli alle 11:23, 19:23 e 22:23 (Roma) permettono di recuperare anche dopo che gli orari futuri sono stati occupati. Un inventario ancora vuoto dopo mezzogiorno è segnalato come errore a fine workflow. La distribuzione parte al termine del publisher e continua a controllare le uscite di WordPress durante la giornata.
+
+Per Facebook e Telegram ogni articolo ha una prenotazione persistente per canale. Un invio incerto resta sospeso mentre gli altri articoli possono proseguire. Una copertina mancante, illeggibile o priva di credito consente un messaggio con link soltanto dopo la verifica del post pubblico. La verifica Meta separata interroga anche l'account Instagram professionale visibile al token della pagina.
+
+La redazione cerca candidati anche sulle pagine ufficiali, con data verificabile. Se la ricerca interna di Commons trova meno di due foto, prova il catalogo Openverse e rilegge su Commons i dati dei candidati. Le guide di riserva ruotano tra sessioni. Parte del tempo è dedicata al loro rifornimento anche quando gli RSS offrono molti titoli scarsamente documentati.
+
+Un secondo rifornimento editoriale è configurato in ChatGPT con il nome «Rifornisci la redazione GENZONE», intorno alle 05 e alle 15, ora italiana. Controlla l'inventario e deposita in questo repository dossier verificati per le rubriche carenti. L'obiettivo di scorta è 30 articoli inediti. I log del publisher documentano quanti dossier sono effettivamente pubblicabili. La configurazione esterna del rifornimento va ripristinata separatamente in caso di migrazione dell'account.

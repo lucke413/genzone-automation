@@ -86,5 +86,9 @@ def run():
             f.write(f"### Edizione GENZONE {day}\n- Pubblicati ordinari: {sum(x['status']=='publish' for x in ordinary)}\n- Programmati ordinari: {sum(x['status']=='future' for x in ordinary)}\n- Mancanti: {shortfall}\n")
     print("GENZONE NATIVE SCHEDULE:",json.dumps({"new":scheduled,"published":sum(x["status"]=="publish" for x in confirmed["rows"]),"future":sum(x["status"]=="future" for x in confirmed["rows"]),"rows":confirmed["rows"]},ensure_ascii=False),flush=True)
     if any(x["status"]=="future" and not x["cron_registered"] for x in confirmed["rows"]):raise RuntimeError("WordPress future post missing cron event")
+    outputs=os.environ.get("GITHUB_OUTPUT")
+    if outputs and not ordinary and now.hour>=12:
+        with open(outputs,"a",encoding="utf-8") as fh:
+            fh.write("empty_edition=true\n")
     return 0
 if __name__=="__main__":sys.exit(run())

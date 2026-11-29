@@ -32,6 +32,8 @@ on:
     types: [completed]
     branches: [main]
   schedule:
+    - cron: '23 11,19,22 * * *'
+      timezone: Europe/Rome
     - cron: '42 8,12,16,20,21 * * *'
       timezone: Europe/Rome
 permissions:
@@ -82,6 +84,7 @@ jobs:
           print("LIVE BRIDGE CAPABILITIES:",json.dumps({k:p.get(k) for k in ("native_scheduling","schedule_revision","video_revision","breaking_revision")}),flush=True)
           PY
       - name: Publish eligible approved articles only, or check
+        id: publication
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
           MODE: ${{ github.event_name != 'workflow_dispatch' && 'due' || inputs.mode }}
@@ -120,3 +123,9 @@ jobs:
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
         run: python3 scripts/genzone_breaking.py
+
+      - name: Report an empty edition after enrichment and breaking have run
+        if: always() && steps.publication.outputs.empty_edition == 'true'
+        run: |
+          echo '::error::Nessun articolo ordinario pubblicato o programmato per oggi'
+          exit 1

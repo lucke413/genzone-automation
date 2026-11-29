@@ -19,6 +19,7 @@ SOURCE_CATEGORIES={
     "about.fb.com":{"Trend & Viral","Game & Tech"},
     "d23.com":{"Cinema & TV"},"thewaltdisneycompany.com":{"Cinema & TV"},
     "sonymusic.com":{"Musica","People & Gossip"},
+    "mediasetinfinity.mediaset.it":{"People & Gossip","Reality & Talent","Cinema & TV"},
     "wittytv.it":{"Reality & Talent","Cinema & TV","People & Gossip"},
     "xfactor.sky.it":{"Reality & Talent","Musica","People & Gossip"},
     "rai.it":{"Cinema & TV","Reality & Talent","People & Gossip","Musica"},
@@ -45,6 +46,7 @@ def allowed_primary(category, url):
     if h=="nintendo.com":return "/News/" in path or "/news/" in path or "/News-" in path
     if h=="sonymusic.com":return path.startswith("/sonymusic/") and len(path.strip("/").split("/"))>=2
     if h=="rai.it":return path.startswith("/ufficiostampa/") and path.endswith(".html")
+    if h=="mediasetinfinity.mediaset.it":return path.startswith("/news/") and "/verissimo/" in path and "_SE" in path
     if h=="wittytv.it":return len(path.strip("/").split("/"))>=2 and not path.startswith(("/privacy","/cookie","/login"))
     if h=="xfactor.sky.it":return "/news/" in path or "/articoli/" in path
     if h=="newsroom.pinterest.com":return "/news/" in path

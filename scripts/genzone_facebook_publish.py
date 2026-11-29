@@ -218,14 +218,20 @@ def prepare_photo(row):
         raise RuntimeError("Articolo pubblico non confermato")
     if not isinstance(media_id,int) or media_id<=0:
         raise MissingCover("Copertina assente")
-    media,_ = request_json(SITE+"/wp-json/wp/v2/media/"+str(media_id)+"?_fields=id,source_url,mime_type,alt_text")
+    try:
+        media,_ = request_json(SITE+"/wp-json/wp/v2/media/"+str(media_id)+"?_fields=id,source_url,mime_type,alt_text")
+    except RemoteError as exc:
+        raise MissingCover("Copertina non disponibile") from exc
     url=media.get("source_url")
     if media.get("id")!=media_id or media.get("mime_type") not in ("image/jpeg","image/png") or not valid_media_url(url):
         raise MissingCover("Copertina WordPress non valida")
     credit=cover_credit(post.get("content",{}).get("rendered",""))
     if not credit:
         raise MissingCover("Attribuzione della copertina non verificabile: non riutilizzo la foto")
-    check_image(url)
+    try:
+        check_image(url)
+    except RuntimeError as exc:
+        raise MissingCover("Copertina non utilizzabile") from exc
     return {"url":url,"caption":photo_caption(row["message"],credit),"published":"true"}
 
 def photo_caption(message, credit):
