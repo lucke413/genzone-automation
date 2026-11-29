@@ -301,6 +301,56 @@
       "title": "Come distinguere le tecniche delle perle di vetro",
       "url": "https://ich.unesco.org/en/RL/the-art-of-glass-beads-01591",
       "photo_query": "lampwork glass beads"
+    },
+    {
+      "category": "Cinema & TV",
+      "title": "Perché lo zootropio ha le fessure sul bordo",
+      "photo_query": "zoetrope",
+      "url": "https://www.cinematheque.fr/fr/catalogues/appareils/collection/zootrope-zoetrope-ou-daedaleumap-95-1197.html",
+      "commons_titles": [
+        "File:Zootropio - Museo scienza tecnologia Milano 05899.jpg",
+        "File:Zoetrope by George Horner - CnAM 20893.jpg"
+      ]
+    },
+    {
+      "category": "Musica",
+      "title": "Leggere un rullo da pianola prima di ascoltarlo",
+      "photo_query": "pianola roll",
+      "url": "https://visitmuseum.gencat.cat/en/museum/museu-de-la-musica-de-barcelona/object/pianola",
+      "commons_titles": [
+        "File:Perforated sheet.jpg",
+        "File:Pianola paper tape.JPG"
+      ]
+    },
+    {
+      "category": "Moda",
+      "title": "Riconoscere gli strumenti per il merletto a fuselli",
+      "photo_query": "bobbin lace pillow",
+      "url": "https://www.bergbaumuseum.it/en/museum/digital-museum/digital-exhibitions/mining-bobbin-lace-2023-24/the-technique-1527.html",
+      "commons_titles": [
+        "File:Roller pillow.jpg",
+        "File:Lace Bobbins.jpg"
+      ]
+    },
+    {
+      "category": "Game & Tech",
+      "title": "Che cosa racconta il piano di gioco di un flipper",
+      "photo_query": "pinball playfield",
+      "url": "https://www.museumofplay.org/exhibit/pinball-playfields/",
+      "commons_titles": [
+        "File:Pinball machine Lower Playfield.jpg",
+        "File:Four Million B.C. pinball machine from May 1971, manufactured by Bally Manufacturing Co. 02.jpg"
+      ]
+    },
+    {
+      "category": "Manga & Libri",
+      "title": "Come distinguere un manoscritto miniato da una pagina a stampa",
+      "photo_query": "illuminated manuscript",
+      "url": "https://www.getty.edu/news/making-a-medieval-manuscript-from-raw-materials-to-illuminated-masterpiece/",
+      "commons_titles": [
+        "File:Illuminated Manuscript, Florence, Italy.jpg",
+        "File:Illuminated manuscript, BXM 1039.jpg"
+      ]
     }
   ]
 }

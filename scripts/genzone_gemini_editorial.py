@@ -238,11 +238,14 @@ def openverse_commons_pages(query):
     pages={}
     for field,values in (("pageids",ids),("titles",titles)):
         if values:
-            meta={"action":"query","format":"json",field:"|".join(dict.fromkeys(values)),"prop":"imageinfo",
-                  "iiprop":"mime|url|extmetadata|size","iiextmetadatafilter":"LicenseShortName|Artist|ImageDescription","iiurlwidth":960}
-            data=fetch_json("https://commons.wikimedia.org/w/api.php?"+urlencode(meta))
-            pages.update(data.get("query",{}).get("pages",{}))
+            pages.update(commons_pages(field,values))
     return pages
+
+def commons_pages(field,values):
+    meta={"action":"query","format":"json",field:"|".join(dict.fromkeys(values)),"prop":"imageinfo",
+          "iiprop":"mime|url|extmetadata|size","iiextmetadatafilter":"LicenseShortName|Artist|ImageDescription","iiurlwidth":960}
+    data=fetch_json("https://commons.wikimedia.org/w/api.php?"+urlencode(meta))
+    return data.get("query",{}).get("pages",{})
 
 def licensed_candidates(pages,used):
     found=[]

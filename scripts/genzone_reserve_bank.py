@@ -76,7 +76,7 @@ def save_bank(bank):
     tmp.write_text(json.dumps(bank,ensure_ascii=False,indent=2))
     tmp.replace(BANK_FILE)
 def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
-    from genzone_gemini_editorial import host,read_page,duplicate,search_photos,make_draft
+    from genzone_gemini_editorial import host,read_page,duplicate,search_photos,make_draft,licensed_candidates,commons_pages
     from genzone_auto_approval import promote,CATS
     from collections import Counter
     counts=Counter(x["category_slug"] for x in bank)
@@ -98,7 +98,14 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                 page=read_page(url,{host(url)})
                 if not allowed_seed(t["category"],page["url"]):continue
                 # Check that two actual licensed JPEG candidates exist before paying for text.
-                photos=search_photos(t["photo_query"],used)
+                photos=[]
+                if t.get("commons_titles"):
+                    try:
+                        photos=licensed_candidates(commons_pages("titles",t["commons_titles"]),used)
+                    except (OSError,ValueError,RuntimeError):
+                        pass
+                if len(photos)<2:
+                    photos.extend(search_photos(t["photo_query"],used|{p["commons_title"] for p in photos}))
                 if len(photos)<2:
                     # Let the draft propose additional subject-specific queries after a real source is available.
                     print("RESERVE MEDIA DISCOVERY:",t["category"],t["photo_query"],flush=True)
