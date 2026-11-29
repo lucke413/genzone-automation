@@ -187,13 +187,21 @@ def archives():
             photos.update(x["commons_title"] for x in doc.get("photo_specs",[]) if x.get("commons_title"))
         except (ValueError,KeyError,TypeError):continue
     # Fail closed on unavailable WordPress archive (read-only).
-    for page in range(1,4):
-        try:posts=public_posts({"per_page":100,"page":page,"orderby":"date","order":"desc","_fields":"slug,title"})
+    from genzone_adsense_archive import Body
+    page = 1
+    while True:
+        try:posts=public_posts({"per_page":20,"page":page,"orderby":"id","order":"asc","_fields":"id,title,content"})
         except Exception as exc:
             if page>1 and getattr(exc,"code",0)==400:break
             raise
         titles.extend(html.unescape(p.get("title",{}).get("rendered","")) for p in posts)
-        if len(posts)<100:break
+        for post in posts:
+            body = Body()
+            body.feed(post.get("content", {}).get("rendered", ""))
+            if body.refs:
+                urls.add(canonical_url(body.refs[0]))
+        if len(posts)<20:break
+        page += 1
     from genzone_image_audit import archive_inventory
     photos.update(archive_inventory()["used"])
     return titles,urls,photos

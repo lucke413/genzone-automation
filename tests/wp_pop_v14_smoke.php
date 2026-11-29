@@ -56,11 +56,9 @@ $GLOBALS['gzpop_mock_logged_in'] = true;
 if (gzpop_ad_shortcode(array('position'=>'top')) !== '') {
   fwrite(STDERR, "Non-admin must not see advertising placeholders\n"); exit(1);
 }
-// Admins see the explicit preview, not an invented advertisement.
+// Empty slots are also omitted from the administrator's article view.
 $GLOBALS['gzpop_mock_admin'] = true;
-$preview = gzpop_ad_shortcode(array('position'=>'top'));
-if (strpos($preview,'ANTEPRIMA REDAZIONE') === false ||
-    strpos($preview,'Leaderboard / testata') === false) {
-  fwrite(STDERR,"Admin ad preview not rendered\n"); exit(1);
+if (gzpop_ad_shortcode(array('position'=>'inline')) !== '') {
+  fwrite(STDERR,"Empty inline ad shown to admin\n"); exit(1);
 }
 echo "POP COMPONENTS RENDERED, AD ACCESS CHECKS PASS, VIDEOS ALLOWLISTED\n";

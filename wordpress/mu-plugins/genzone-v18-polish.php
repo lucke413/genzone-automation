@@ -107,7 +107,7 @@ add_action('dynamic_sidebar_after','gz18_sidebar_social',20,1);
  * widgets. No artificial advertising blocks or raw third-party scripts.
  */
 function gz18_article_aside_html($post_id) {
-    $out='<div class="gz18-article-aside-panel"><span class="gz18-eyebrow">NON PERDERTI IL MEGLIO</span>'.
+    $out='<div class="gz18-article-aside-panel">'.
       gz18_latest_html(4,(int)$post_id,false);
     $out.=gz18_social_widget();
     $out.=gz18_lookbook();

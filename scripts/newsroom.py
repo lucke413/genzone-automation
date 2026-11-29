@@ -75,7 +75,10 @@ def canonical_url(url: str) -> str:
     host = parsed.hostname.casefold()
     if host.startswith("www."):
         host = host[4:]
-    return urlunparse(("https", host, parsed.path.rstrip("/") or "/",
+    path = parsed.path.rstrip("/") or "/"
+    if host == "newsroom.pinterest.com":
+        path = re.sub(r"^/[a-z]{2}(?:-[a-z]{2})?/(?=news/)", "/", path)
+    return urlunparse(("https", host, path,
                        "", urlencode(query), ""))
 
 

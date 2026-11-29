@@ -10,6 +10,7 @@ from genzone_site_audit import SITE, get, check_pages, inspect_homepage, check_a
 from genzone_editorial_source_index import collect, fingerprint, plain
 from genzone_publish_pilot import validate_pilot
 from difflib import unified_diff
+from newsroom import canonical_url
 
 OUT=Path("build/genzone-adsense")
 VOID={"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
@@ -104,7 +105,7 @@ def analyse(posts,archive):
             w=tokens(paragraph)
             if len(w)>=35:paragraph_index[" ".join(w)].add(slug)
         grams[slug]={tuple(words[i:i+5]) for i in range(len(words)-4)}
-        rows.append({"id":p["id"],"slug":slug,"url":p["link"],"title":clean(re.sub(r"<[^>]*>","",p.get("title",{}).get("rendered",""))),"words":count,"blocks":len(textblocks),"editorial_reference_urls":sorted(set(body.refs)),"known_dossier":bool(entry),"exact_rendered_match":match,"dossier_sources":entry["sources"] if match else [],"flags":flags,"actions":actions,"editorial_value":"requires_human_review"})
+        rows.append({"id":p["id"],"slug":slug,"url":p["link"],"title":clean(re.sub(r"<[^>]*>","",p.get("title",{}).get("rendered",""))),"words":count,"blocks":len(textblocks),"lead_reference":canonical_url(body.refs[0]) if body.refs else None,"editorial_reference_urls":sorted(set(body.refs)),"known_dossier":bool(entry),"exact_rendered_match":match,"dossier_sources":entry["sources"] if match else [],"flags":flags,"actions":actions,"editorial_value":"requires_human_review"})
     byslug={r["slug"]:r for r in rows}
     duplicates=set()
     for slugs in paragraph_index.values():
@@ -123,6 +124,17 @@ def analyse(posts,archive):
                 for s,t in ((slug,other),(other,slug)):
                     byslug[s]["flags"].append("near_duplicate:"+t)
                     byslug[s]["actions"].append("Valutare consolidamento o riscrittura specifica, mantenendo URL e redirect appropriati; nessuna cancellazione automatica.")
+    # Flag a shared lead announcement even when the two texts have different wording.
+    announcements=defaultdict(list)
+    for row in rows:
+        if row["lead_reference"]:
+            announcements[row["lead_reference"]].append(row)
+    for group in announcements.values():
+        if len(group)<2:continue
+        for row in group:
+            peers=", ".join(str(other["id"]) for other in group if other is not row)
+            row["flags"].append("same_lead_reference:"+peers)
+            row["actions"].append("Confrontare il bisogno del lettore con gli articoli "+peers+" e distinguere guida e notizia.")
     return rows
 
 def review_snapshots(posts, archive):

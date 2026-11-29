@@ -23,3 +23,10 @@ class ArchiveTests(unittest.TestCase):
         body="<p>"+" ".join("parola"+str(i) for i in range(100))+"</p>"
         rows=analyse([post(1,body),post(2,body)],{})
         self.assertTrue(all("repeated_substantial_paragraph" in r["flags"] for r in rows))
+    def test_translated_primary_report_detected_despite_different_copy(self):
+        def report(locale):
+            return '<section class="gzbr-editorial-sources"><a href="https://newsroom.pinterest.com/'+locale+'news/beauty-trend-report-2026/">Report</a></section>'
+        rows=analyse([post(1,"<p>Come leggere i dati.</p>"+report("en-gb/")),
+                      post(2,"<p>Come applicare il colore.</p>"+report(""))],{})
+        self.assertIn("same_lead_reference:2",rows[0]["flags"])
+        self.assertIn("same_lead_reference:1",rows[1]["flags"])

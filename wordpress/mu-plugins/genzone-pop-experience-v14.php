@@ -101,15 +101,7 @@ function gzpop_ad_shortcode($atts) {
     }
     if ($code === '') { $code = apply_filters('gzpop_ad_markup', '', $position); }
     if (!is_string($code) || trim($code) === '') {
-        // Editorial preview, visible to authorized admins only.
-        if (!is_user_logged_in() || !current_user_can('manage_options')) { return ''; }
-        $labels = array('top'=>'Leaderboard / testata','inline'=>'Dentro articolo',
-            'sidebar'=>'Sidebar','mobile'=>'Mobile');
-        return '<aside class="gzpop-ad gzpop-ad-' . esc_attr($position) .
-            ' gzpop-ad-preview" aria-label="Anteprima posizione pubblicitaria"><span class="gzpop-ad-label">' .
-            'PUBBLICITÀ — ANTEPRIMA REDAZIONE</span><strong>Spazio ' .
-            esc_html($labels[$position]) .
-            '</strong><span>Configura un widget pubblicitario; non è un annuncio attivo.</span></aside>';
+        return '';
     }
     return '<aside class="gzpop-ad gzpop-ad-' . esc_attr($position) . '" aria-label="Pubblicità"><span class="gzpop-ad-label">Pubblicità</span>' .
         wp_kses_post($code) . '</aside>';
