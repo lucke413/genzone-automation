@@ -177,7 +177,6 @@ function gz18_share_html($id) {
       '<a href="https://api.whatsapp.com/send?text='.$title.'%20'.$enc.'" target="_blank" rel="noopener noreferrer">WhatsApp</a>'.
       '<a class="gz1815-share-platform gz1815-share-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" data-url="'.esc_attr($url).'" data-platform="Instagram" title="Copia il link e apri Instagram">Instagram</a>'.
       '<a class="gz1815-share-platform gz1815-share-tiktok" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" data-url="'.esc_attr($url).'" data-platform="TikTok" title="Copia il link e apri TikTok">TikTok</a>'.
-      '<small class="gz1815-share-hint">Instagram e TikTok: copia il link e apri il social per condividerlo manualmente.</small>'.
       '<span class="gz18-copy-status" aria-live="polite"></span></nav>';
 }
 function gz18_post_extras($content) {
@@ -460,6 +459,7 @@ function gz18_assets() {
 .gz18-news-copy small{display:block;color:#dcff6d;margin-top:5px;font-size:.72rem}
 .gz18-side-news{position:sticky;top:90px}
 .gz18-post-extras{clear:both;margin:34px 0}
+.single-post .pz-article-body .av-social-share{display:none!important}
 .gz18-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 0;border-block:1px solid #dbc2e8}
 .gz18-share strong{flex-basis:100%}
 .gz18-share a,.gz18-share button{display:inline-flex;padding:8px 12px;border:1px solid #a055d0;border-radius:99px;background:#271039;color:#fff!important;font-size:.79rem;font-weight:750;text-decoration:none!important;cursor:pointer}
@@ -534,7 +534,6 @@ body.home :is(.pz-sidebar-panel,.pz-sidebar,.pz-main),body.single-post :is(.pz-a
  .gz18-side-news{position:static}
 }
 @media(prefers-reduced-motion:reduce){.gz18-social-link{transition:none}}
-.gz1815-share-hint{flex-basis:100%;font-size:.72rem;color:#594763;line-height:1.4}
 .gz18-article-aside-panel>.gz18-lookbook{margin:0;min-width:0;width:100%;box-sizing:border-box}
 .gz18-article-aside-panel>.gz18-lookbook .gz183-lookbook-shopping{max-width:100%;box-sizing:border-box}
  /* V18.10.12: compact image frames and muted plum, scoped to article modules. */
@@ -693,6 +692,7 @@ function init(){
      if(frame.querySelector('img')&&!frame.closest('#wpadminbar,.gz18-lookbook,.gz18-newsbox'))frame.classList.add('gz1813-cover-frame');
    });
  }
+ document.querySelectorAll('.single-post .pz-article-body .av-social-share').forEach(function(bar){bar.remove();});
  // Replace the theme's incomplete share strip near the article hero, not the photo.
  if(document.body.classList.contains('single-post')){
    var template=document.getElementById('gz1811-photo-social-template');

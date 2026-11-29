@@ -78,7 +78,6 @@ jobs:
       - name: Verifica JavaScript rubriche, foto e player
         run: |
           node --check wordpress/mu-plugins/genzone-v13-assets/rubriche.js
-          node --check wordpress/altervista-suite/genzone-readings.js
           node --check wordpress/mu-plugins/genzone-v13-assets/article-media.js
           python -c "from pathlib import Path; s=Path('wordpress/mu-plugins/genzone-v18-polish.php').read_text(); Path('/tmp/genzone-header.js').write_text(s.split(\"<<<'JS'\\n\",1)[1].split('\\nJS;',1)[0])"
           test -s /tmp/genzone-header.js
@@ -95,7 +94,7 @@ jobs:
           set -euo pipefail
           dest=build/altervista-plugin/genzone-altervista-suite
           mkdir -p "$dest/modules/genzone-v13-assets"
-          cp wordpress/altervista-suite/genzone-altervista-suite.php wordpress/altervista-suite/genzone-site-setup.php wordpress/altervista-suite/genzone-consent-editorial.php wordpress/altervista-suite/genzone-article-readings.php wordpress/altervista-suite/genzone-readings.js "$dest/"
+          cp wordpress/altervista-suite/genzone-altervista-suite.php wordpress/altervista-suite/genzone-site-setup.php wordpress/altervista-suite/genzone-consent-editorial.php wordpress/altervista-suite/genzone-article-readings.php "$dest/"
           cp wordpress/mu-plugins/genzone-local-interactions.php wordpress/mu-plugins/genzone-rubriche-v13.php wordpress/mu-plugins/genzone-pop-experience-v14.php wordpress/mu-plugins/genzone-media-editor-v15.php wordpress/mu-plugins/genzone-v16-amazon.php wordpress/mu-plugins/genzone-v17-magazine-style.php wordpress/mu-plugins/genzone-v18-polish.php wordpress/mu-plugins/genzone-v18-legal-setup.php wordpress/mu-plugins/genzone-v18-8-legal-finalize.php wordpress/mu-plugins/genzone-v18-3-amazon-engine.php "$dest/modules/"
           cp wordpress/mu-plugins/genzone-v13-assets/*.js wordpress/mu-plugins/genzone-v13-assets/*.css wordpress/mu-plugins/genzone-v13-assets/category-rubric.php "$dest/modules/genzone-v13-assets/"
           cp build/genzone-v13-assets/gz13-*.png "$dest/modules/genzone-v13-assets/"
@@ -116,15 +115,15 @@ jobs:
       - name: Prepara ZIP nativo WordPress e verifica archivio
         run: |
           cd build/altervista-plugin
-          zip -qr ../genzone-altervista-suite-v18-10-13.zip genzone-altervista-suite
-          unzip -t ../genzone-altervista-suite-v18-10-13.zip | tail -n 2
-          unzip -Z1 ../genzone-altervista-suite-v18-10-13.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-3-amazon-engine.php'
-          unzip -Z1 ../genzone-altervista-suite-v18-10-13.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php'
-          unzip -Z1 ../genzone-altervista-suite-v18-10-13.zip | grep -q 'genzone-altervista-suite/assets/genzone-amici-senza-cri-cover.jpg'
-          unzip -p ../genzone-altervista-suite-v18-10-13.zip genzone-altervista-suite/genzone-altervista-suite.php | grep -q 'Version: 18.10.13'
+          zip -qr ../genzone-altervista-suite-v18-10-14.zip genzone-altervista-suite
+          unzip -t ../genzone-altervista-suite-v18-10-14.zip | tail -n 2
+          unzip -Z1 ../genzone-altervista-suite-v18-10-14.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-3-amazon-engine.php'
+          unzip -Z1 ../genzone-altervista-suite-v18-10-14.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php'
+          unzip -Z1 ../genzone-altervista-suite-v18-10-14.zip | grep -q 'genzone-altervista-suite/assets/genzone-amici-senza-cri-cover.jpg'
+          unzip -p ../genzone-altervista-suite-v18-10-14.zip genzone-altervista-suite/genzone-altervista-suite.php | grep -q 'Version: 18.10.14'
       - name: Scarica archivio WordPress aggiornabile (aprire lo ZIP esterno)
         uses: actions/upload-artifact@v4
         with:
-          name: GENZONE-ALTERVISTA-SUITE-V18-10-13
-          path: build/genzone-altervista-suite-v18-10-13.zip
+          name: GENZONE-ALTERVISTA-SUITE-V18-10-14
+          path: build/genzone-altervista-suite-v18-10-14.zip
           retention-days: 30
