@@ -208,18 +208,23 @@ def check_image(url):
     except (HTTPError,URLError,TimeoutError,ValueError):
         raise RuntimeError("Copertina non scaricabile") from None
 
+class MissingCover(ValueError):
+    """Public article has no suitable credited cover to upload."""
+
 def prepare_photo(row):
     post,_ = request_json(SITE+"/wp-json/wp/v2/posts/"+row["id"]+"?_fields=id,status,link,featured_media,content")
     media_id=post.get("featured_media")
-    if post.get("status")!="publish" or post.get("link")!=row["url"] or not isinstance(media_id,int) or media_id<=0:
-        raise RuntimeError("Articolo non pubblico o copertina assente")
+    if post.get("status")!="publish" or post.get("link")!=row["url"] or str(post.get("id"))!=row["id"]:
+        raise RuntimeError("Articolo pubblico non confermato")
+    if not isinstance(media_id,int) or media_id<=0:
+        raise MissingCover("Copertina assente")
     media,_ = request_json(SITE+"/wp-json/wp/v2/media/"+str(media_id)+"?_fields=id,source_url,mime_type,alt_text")
     url=media.get("source_url")
     if media.get("id")!=media_id or media.get("mime_type") not in ("image/jpeg","image/png") or not valid_media_url(url):
-        raise RuntimeError("Copertina WordPress non valida")
+        raise MissingCover("Copertina WordPress non valida")
     credit=cover_credit(post.get("content",{}).get("rendered",""))
     if not credit:
-        raise RuntimeError("Attribuzione della copertina non verificabile: non riutilizzo la foto")
+        raise MissingCover("Attribuzione della copertina non verificabile: non riutilizzo la foto")
     check_image(url)
     return {"url":url,"caption":photo_caption(row["message"],credit),"published":"true"}
 
@@ -314,6 +319,8 @@ def run(directory):
     for row in candidates:
         try:
             photo_data=prepare_photo(row)
+        except MissingCover:
+            photo_data=None
         except (RuntimeError, ValueError, TypeError) as exc:
             media_blocked.append(row["id"])
             print("::warning::Articolo "+row["id"]+": copertina o licenza non verificabile; rinviato",flush=True)
@@ -327,10 +334,17 @@ def run(directory):
         # Commit + push the reservation before any remote write. Failed push means no POST.
         ledger.set(row,"pending",attempts=attempts)
         try:
-            result=graph(token,PAGE+"/photos",data=photo_data)
-            post_id=result.get("post_id")
-            photo_id=result.get("id")
-            if not isinstance(post_id,str) or not post_id.startswith(PAGE+"_") or not isinstance(photo_id,str) or not photo_id.isdigit():
+            if photo_data is None:
+                result=graph(token,PAGE+"/feed",data={"message":row["message"],"link":row["url"]})
+                post_id=result.get("id")
+                photo_id=None
+            else:
+                result=graph(token,PAGE+"/photos",data=photo_data)
+                post_id=result.get("post_id")
+                photo_id=result.get("id")
+                if not isinstance(photo_id,str) or not photo_id.isdigit():
+                    raise RemoteError("Meta")
+            if not isinstance(post_id,str) or not post_id.startswith(PAGE+"_"):
                 raise RemoteError("Meta")
         except RemoteError as exc:
             # Explicit validation/auth rejection is distinguishable from network/5xx uncertainty.
@@ -338,6 +352,10 @@ def run(directory):
             ledger.set(row,status,attempts=attempts)
             raise
         ledger.data["verified"]=True
+        if photo_id is None:
+            ledger.set(row,"sent",attempts=attempts,facebook_id=post_id,format="link")
+            print("FACEBOOK LINK OK:",row["id"],post_id,flush=True)
+            continue
         ledger.set(row,"sent",attempts=attempts,facebook_id=post_id,photo_id=photo_id,format="photo_with_link")
         confirmed=verify_photo(token,post_id,photo_id)
         print("FACEBOOK FOTO OK: articolo "+row["id"]+"; post "+post_id+"; foto "+photo_id+"; immagine verificata="+str(confirmed),flush=True)

@@ -84,7 +84,13 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
     original_limit=client.max_requests
     client.max_requests=min(original_limit,start+budget)
     try:
-        for t in sorted(topics(),key=lambda x:(counts[CATS[x["category"]]],x["category"]=="Game & Tech")):
+        seeds=topics()
+        # Change the starting point across sessions so unavailable pages do not starve later topics.
+        start_index=(datetime.now(ROME).date().toordinal()*7+datetime.now(ROME).hour)%len(seeds)
+        seeds=seeds[start_index:]+seeds[:start_index]
+        while seeds:
+            index=min(range(len(seeds)),key=lambda i:(counts[CATS[seeds[i]["category"]]],seeds[i]["category"]=="Game & Tech"))
+            t=seeds.pop(index)
             if len(bank)>=TARGET or added>=max_new or time.monotonic()>=deadline or client.max_requests-client.count<3:break
             url=t["url"];key=canonical_url(url)
             if key in urls or duplicate(t["title"],titles):continue
@@ -93,7 +99,9 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                 if not allowed_seed(t["category"],page["url"]):continue
                 # Check that two actual licensed JPEG candidates exist before paying for text.
                 photos=search_photos(t["photo_query"],used)
-                if len(photos)<2:continue
+                if len(photos)<2:
+                    # Let the draft propose additional subject-specific queries after a real source is available.
+                    print("RESERVE MEDIA DISCOVERY:",t["category"],t["photo_query"],flush=True)
                 lead={"id":make_id(key),"source_title":t["title"],"source_name":"Official guide","category":t["category"],"source_url":page["url"],"reserve_guide":True,"reserve_photo_query":t["photo_query"],"reserve_photo_candidates":photos}
                 primary={k:page[k] for k in ("url","title","text")}
                 evidence={"secondary":primary,"primary_candidates":[primary],"corroborating_candidates":[],"social_candidates":[]}

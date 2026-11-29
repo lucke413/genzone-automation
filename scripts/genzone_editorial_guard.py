@@ -87,6 +87,11 @@ def main():
                 verified_zero_runs.add(d["run"])
                 print("ZERO AI USAGE RECONCILED:",d["run"],"credit",d["budget"],flush=True)
     session,budget=budget_for(now,reservations,verified_zero_runs)
+    if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push" and now.hour<12:
+        recovery=json.loads(Path("config/editorial-recovery.json").read_text())
+        if recovery.get("edition_date")==day and recovery.get("advance_midday") is True:
+            # Consume the normal noon reservation early; the scheduled job sees the same ledger.
+            session,budget=budget_for(now.replace(hour=12),reservations,verified_zero_runs)
     if not budget:
         print("NO NEW SESSION DUE:",day,"reserved",sum(x["budget"] for x in reservations),flush=True)
         setout(run="false",budget=0);return

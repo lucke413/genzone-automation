@@ -1,7 +1,7 @@
 name: GENZONE — Redazione Gemini (collaudo privato)
 on:
   schedule:
-    - cron: '17 6,12,18,20 * * *'
+    - cron: '17 6,9,12,15,18,20 * * *'
       timezone: Europe/Rome
   push:
     branches: [main]
@@ -32,7 +32,7 @@ jobs:
   editorial-pilot:
     if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 38
     steps:
       - uses: actions/checkout@v4
       - name: Recover due Rome session and reserve shared daily budget
@@ -71,10 +71,10 @@ jobs:
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
           GENZONE_RECOVERY_ONLY: ${{ steps.rome.outputs.recovery == 'true' && '1' || '0' }}
-          GENZONE_EDITORIAL_SECONDS: '600'
+          GENZONE_EDITORIAL_SECONDS: '1500'
           GENZONE_PRIMARY_ONLY: ${{ inputs.private_research && '0' || '1' }}
           GENZONE_PRIVATE_RESEARCH: ${{ inputs.private_research && '1' || '0' }}
-        timeout-minutes: 14
+        timeout-minutes: 29
         run: python3 -u scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
       - uses: actions/upload-artifact@v4
         if: always() && steps.rome.outputs.run == 'true'

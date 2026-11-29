@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request
-from genzone_facebook_publish import OPENER, public_articles, prepare_photo, normalize_url
+from genzone_facebook_publish import MissingCover, OPENER, public_articles, prepare_photo, normalize_url
 from genzone_social_preview import ROME
 
 BRANCH="social-telegram-state"
@@ -19,7 +19,7 @@ class TelegramError(RuntimeError):
 def api(token, method, data=None):
     if not re.fullmatch(r"\d+:[A-Za-z0-9_-]{20,}",token):
         raise TelegramError("Invalid bot token format")
-    if method not in {"getMe","getChat","getChatMember","sendPhoto"}:
+    if method not in {"getMe","getChat","getChatMember","sendPhoto","sendMessage"}:
         raise TelegramError("Unsupported API method")
     try:
         req=Request("https://api.telegram.org/bot"+token+"/"+method,
@@ -52,8 +52,6 @@ def verify_channel(token, chat):
 def candidates(rows,state,now):
     if any(e.get("status") not in ("sent","pending","uncertain") for e in state["entries"].values()):
         raise TelegramError("Unknown delivery state")
-    if any(e["status"] in ("pending","uncertain") for e in state["entries"].values()):
-        raise TelegramError("Unconfirmed delivery: reconcile manually; no blind retries")
     since=max(datetime.fromisoformat(state["activated_at"]),now-timedelta(hours=24))
     seen={e["url"] for e in state["entries"].values()}
     out=[]
@@ -107,24 +105,30 @@ def run(token,chat,mode,directory):
     for row in todo:
         try:
             photo=prepare_photo(row)
+        except MissingCover:
+            photo=None
         except (RuntimeError,ValueError,TypeError):
             blocked.append(row["id"])
             continue
         tracked=row["url"]+"?utm_source=telegram&utm_medium=social&utm_campaign=genzone"
-        caption=photo["caption"].replace(row["url"],tracked)
-        if len(caption.encode("utf-16-le"))//2>1024:
-            blocked.append(row["id"])
-            continue
+        caption=photo["caption"].replace(row["url"],tracked) if photo else ""
+        use_photo=bool(photo and len(caption.encode("utf-16-le"))//2<=1024)
+        if use_photo:
+            method="sendPhoto"
+            payload={"chat_id":channel,"photo":photo["url"],"caption":caption}
+        else:
+            method="sendMessage"
+            payload={"chat_id":channel,"text":row["message"].replace(row["url"],tracked)}
         ledger.set(row,"pending")
         try:
-            result=api(token,"sendPhoto",{"chat_id":channel,"photo":photo["url"],"caption":caption})
-            if result.get("chat",{}).get("id")!=channel or not isinstance(result.get("message_id"),int) or not result.get("photo"):
+            result=api(token,method,payload)
+            if result.get("chat",{}).get("id")!=channel or not isinstance(result.get("message_id"),int) or (use_photo and not result.get("photo")):
                 raise TelegramError("Message confirmation incomplete")
         except Exception:
             ledger.set(row,"uncertain")
             raise TelegramError("Delivery uncertain; manual reconciliation required") from None
         ledger.set(row,"sent",message_id=result["message_id"])
-        print("TELEGRAM PHOTO CONFIRMED: article",row["id"],"message",result["message_id"],flush=True)
+        print("TELEGRAM CONFIRMED:",method,"article",row["id"],"message",result["message_id"],flush=True)
     if blocked:
         raise TelegramError("Media not verified for articles: "+",".join(blocked))
 

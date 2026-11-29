@@ -104,14 +104,16 @@ def robots_allowed(url):
 
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__(convert_charrefs=True);self.skip=0;self.depth=0;self.p=0;self.paras=[];self.cur=[];self.links=[];self.title=[];self.intitle=False
+        super().__init__(convert_charrefs=True);self.skip=0;self.depth=0;self.p=0;self.paras=[];self.cur=[];self.links=[];self.title=[];self.intitle=False;self.published_at=None
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag in ("script","style","nav","footer","aside","noscript"):self.skip+=1
         if self.skip:return
         if tag in ("article","main"):self.depth+=1
+        if tag=="meta" and (a.get("property") or a.get("itemprop")) in {"article:published_time","datePublished"}:
+            self.published_at=self.published_at or a.get("content")
         if tag=="title":self.intitle=True
-        if tag=="p":self.p+=1;self.cur=[]
+        if tag=="p" or (tag=="li" and self.depth and not self.p):self.p=1;self.cur=[]
         if tag in ("a","iframe","blockquote"):
             for field in ("href","src","cite","data-instgrm-permalink","data-video-id"):
                 if field in a and isinstance(a[field],str):self.links.append(a[field])
@@ -120,9 +122,9 @@ class Page(HTMLParser):
             self.skip=max(0,self.skip-1);return
         if self.skip:return
         if tag=="title":self.intitle=False
-        if tag=="p" and self.p:
+        if tag in ("p","li") and self.p:
             t=" ".join(" ".join(self.cur).split())
-            if 60<=len(t)<=2500:self.paras.append((self.depth>0,t))
+            if 35<=len(t)<=8000:self.paras.append((self.depth>0,t))
             self.p=max(0,self.p-1);self.cur=[]
         if tag in ("article","main"):self.depth=max(0,self.depth-1)
     def handle_data(self,data):
@@ -142,7 +144,7 @@ def read_page(url,allowed):
     # Internal bounded excerpt for factual analysis, never publish extracted text.
     body="\n".join(paragraphs)[:6500]
     links=list(dict.fromkeys(urljoin(final,x) for x in p.links if len(x)<500))
-    return {"url":final,"title":" ".join(p.title)[:220],"text":body,"links":links[:200]}
+    return {"url":final,"title":" ".join(p.title)[:220],"text":body,"links":links[:200],"published_at":p.published_at}
 
 def category(lead):
     if REALITY.search(lead["source_title"]):return "Reality & Talent"
@@ -202,7 +204,7 @@ def duplicate(title,titles):
 def search_photos(query,used):
     if not isinstance(query,str) or not 3<=len(query)<=100:return []
     params={"action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+query,
-            "gsrnamespace":6,"gsrlimit":16,"prop":"imageinfo","iiprop":"mime|url|extmetadata|size",
+            "gsrnamespace":6,"gsrlimit":40,"prop":"imageinfo","iiprop":"mime|url|extmetadata|size",
             "iiextmetadatafilter":"LicenseShortName|Artist|ImageDescription","iiurlwidth":600}
     j=fetch_json("https://commons.wikimedia.org/w/api.php?"+urlencode(params))
     found=[]
@@ -490,10 +492,12 @@ def api_pop_leads(discovery,pool,now,urls,titles):
         if not domains:continue
         for row in discovery.search(POP_API_QUERIES[c],domains):
             u=row.get("url","");dt=stamp(row.get("published_date"));hint=row.get("title","")
-            if not isinstance(hint,str) or not hint or not dt or not timedelta(0)<=now-dt<=timedelta(hours=36):continue
+            if not isinstance(hint,str) or not hint or (dt and not timedelta(0)<=now-dt<=timedelta(hours=96)):continue
             if not allowed_primary(c,u) or canonical_url(u) in seen or RISK.search(hint):continue
             try:page=read_page(u,{host(u)})
             except Exception:continue
+            dt=stamp(page.get("published_at")) or dt
+            if not dt or not timedelta(0)<=now-dt<=timedelta(hours=96):continue
             final=page["url"];key=canonical_url(final);title=page["title"]
             if not allowed_primary(c,final) or key in seen or RISK.search(title) or duplicate(title,titles):continue
             if not primary_title_match(hint,title):continue
@@ -597,13 +601,16 @@ def main():
             save_bank(bank)
             print("EVERGREEN UNUSED AUTO STOCK:",len(bank),"target 30; alert below 15",flush=True)
             if len(bank)<15 and not recovery_only and client.max_requests-client.count>=3:
-                replenish(bank,client,titles,urls,used,deadline,min(9,max(3,request_budget//4)),max_new=1)
+                replenish(bank,client,titles,urls,used,min(deadline,time.monotonic()+150),min(9,max(3,request_budget//4)),max_new=2)
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     # Prefer the usual category mix. Defer eligible technology leads for a second pass.
+    news_deadline=deadline
+    if bank is not None and len(bank)<15 and not recovery_only:
+        news_deadline=deadline-max(0,deadline-time.monotonic())*0.35
     overflow_ids=set()
     for lead in ordered:
-        if time.monotonic()>=deadline:
+        if time.monotonic()>=news_deadline:
             print("SOFT DEADLINE: preserving approved checkpoint and private drafts",flush=True);break
         if lead["id"] in existing_ids or canonical_url(lead["source_url"]) in approved_urls:continue
         if len(approved)>=args.limit or client.count>=client.max_requests:break
@@ -669,7 +676,7 @@ def main():
             skips.append({"id":lead["id"],"reason":reason})
     if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=3 and not recovery_only:
         try:
-            replenish(bank,client,titles,urls|approved_urls,used,deadline,min(9,client.max_requests-client.count),max_new=2)
+            replenish(bank,client,titles,urls|approved_urls,used,deadline,client.max_requests-client.count,max_new=15)
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))

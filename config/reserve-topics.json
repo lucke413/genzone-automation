@@ -265,6 +265,42 @@
       "title": "Riconoscere i prodotti con marchio ecologico UE",
       "url": "https://environment.ec.europa.eu/topics/circular-economy/eu-ecolabel_en",
       "photo_query": "eco label environmental product"
+    },
+    {
+      "category": "Musica",
+      "title": "Come riconoscere il lavoro del liutaio cremonese",
+      "url": "https://ich.unesco.org/en/RL/traditional-violin-craftsmanship-in-cremona-00719",
+      "photo_query": "Cremona violin workshop"
+    },
+    {
+      "category": "Moda",
+      "title": "Il batik indonesiano oltre la stampa su tessuto",
+      "url": "https://ich.unesco.org/en/RL/batik-indonesian-00170",
+      "photo_query": "batik canting"
+    },
+    {
+      "category": "Moda",
+      "title": "Come nasce il merletto ad ago di Alençon",
+      "url": "https://ich.unesco.org/en/RL/craftsmanship-of-alencon-needle-lace-making-00438",
+      "photo_query": "Alençon lace"
+    },
+    {
+      "category": "Lifestyle",
+      "title": "Leggere il quartiere industriale di Ivrea attraverso i suoi edifici",
+      "url": "https://whc.unesco.org/en/list/1538/",
+      "photo_query": "Ivrea Olivetti"
+    },
+    {
+      "category": "Lifestyle",
+      "title": "Crespi d'Adda e gli indizi di un villaggio operaio",
+      "url": "https://whc.unesco.org/en/list/730/",
+      "photo_query": "Crespi d'Adda"
+    },
+    {
+      "category": "Moda",
+      "title": "Come distinguere le tecniche delle perle di vetro",
+      "url": "https://ich.unesco.org/en/RL/the-art-of-glass-beads-01591",
+      "photo_query": "lampwork glass beads"
     }
   ]
 }

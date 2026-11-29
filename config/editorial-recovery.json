@@ -1,4 +1,5 @@
 {
   "edition_date": "2026-11-29",
-  "purpose": "Recupera la prima sessione disponibile e pubblica i dossier verificati entro il budget giornaliero."
+  "advance_midday": true,
+  "purpose": "Recuperare i dossier mancanti usando in anticipo la sessione delle 12 e il suo budget già previsto."
 }
