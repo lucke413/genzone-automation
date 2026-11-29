@@ -63,9 +63,13 @@ def candidates(rows,state,now):
     return out[:5]
 
 class Ledger:
+    filename = "telegram-distribution-state.json"
+    branch = BRANCH
+    service = "Telegram"
+
     def __init__(self,directory,channel,now):
         self.dir=Path(directory)
-        self.file=self.dir/"telegram-distribution-state.json"
+        self.file=self.dir/self.filename
         if self.file.exists():
             self.data=json.loads(self.file.read_text(encoding="utf-8"))
             if self.data.get("version")!=1 or self.data.get("channel_id")!=channel or not isinstance(self.data.get("entries"),dict):
@@ -79,8 +83,8 @@ class Ledger:
     def save(self):
         self.file.write_text(json.dumps(self.data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         self.git("add",self.file.name)
-        self.git("-c","user.name=GenZone Automation","-c","user.email=41898282+github-actions[bot]@users.noreply.github.com","commit","-m","Record Telegram delivery [skip ci]")
-        self.git("push","origin","HEAD:refs/heads/"+BRANCH)
+        self.git("-c","user.name=GenZone Automation","-c","user.email=41898282+github-actions[bot]@users.noreply.github.com","commit","-m",f"Record {self.service} delivery [skip ci]")
+        self.git("push","origin","HEAD:refs/heads/"+self.branch)
     def set(self,row,status,**extra):
         self.data["entries"][row["id"]]={"url":normalize_url(row["url"]),"status":status,"updated":datetime.now(timezone.utc).isoformat(),**extra}
         self.save()

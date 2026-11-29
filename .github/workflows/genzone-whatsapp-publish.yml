@@ -1,0 +1,48 @@
+name: GENZONE — Canale WhatsApp
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Prova con un articolo o distribuzione attiva
+        type: choice
+        options: [pilot, publish]
+        default: pilot
+  schedule:
+    - cron: '23 */3 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: genzone-whatsapp-delivery
+  cancel-in-progress: false
+jobs:
+  distribute:
+    if: github.ref == 'refs/heads/main' && vars.GENZONE_AUTOMATION_PAUSED != 'true' && (inputs.mode == 'pilot' || vars.WHATSAPP_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare persistent WhatsApp delivery ledger
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/genzone-wa-state"
+          set +e
+          git ls-remote --exit-code origin refs/heads/social-whatsapp-state >/dev/null
+          status=$?
+          set -e
+          if [ "$status" = 0 ]; then
+            git fetch --depth=1 origin social-whatsapp-state
+            git worktree add --detach "$dest" FETCH_HEAD
+            test -s "$dest/whatsapp-distribution-state.json"
+          elif [ "$status" = 2 ]; then
+            git worktree add --detach "$dest" HEAD
+            git -C "$dest" switch --orphan social-whatsapp-state
+          else
+            exit "$status"
+          fi
+      - name: Distribuisci gli articoli pubblici
+        env:
+          WHAPI_TOKEN: ${{ secrets.WHAPI_TOKEN }}
+          WHATSAPP_CHANNEL_ID: ${{ secrets.WHATSAPP_CHANNEL_ID }}
+          WHAPI_REQUEST_LIMIT: ${{ vars.WHAPI_REQUEST_LIMIT }}
+          MODE: ${{ inputs.mode || 'publish' }}
+        run: python3 scripts/genzone_whatsapp_publish.py --mode "$MODE" --state-dir "$RUNNER_TEMP/genzone-wa-state"
