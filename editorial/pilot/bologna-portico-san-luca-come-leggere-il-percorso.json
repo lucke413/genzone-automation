@@ -1,0 +1,79 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "bologna-portico-san-luca-come-leggere-il-percorso",
+  "category_slug": "lifestyle",
+  "title": "San Luca a Bologna, la passeggiata che cambia al Meloncello",
+  "excerpt": "Dove comincia la salita, come leggere le arcate e perché contarle dà risultati diversi. Una guida per scegliere quale tratto esplorare a piedi.",
+  "sources": [
+    {
+      "name": "Comune di Bologna — Portico di San Luca",
+      "url": "https://portici.comune.bologna.it/la-serie/san-luca/portico-di-san-luca"
+    },
+    {
+      "name": "Bologna Welcome — Il portico di San Luca",
+      "url": "https://www.bolognawelcome.com/it/blog/allombra-dei-portici-san-luca"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Chi cerca San Luca sulla mappa di Bologna trova subito il santuario. Per scegliere la passeggiata, però, conviene segnare anche un secondo punto, l’Arco del Meloncello. È qui che si capisce come funziona il portico. Arrivando dalla città, il cammino coperto supera la strada e cambia andamento per accompagnare la salita verso il Colle della Guardia. La destinazione può essere la stessa, ma partire da questo arco o da Porta Saragozza significa fare due esperienze diverse."
+    },
+    {
+      "type": "h2",
+      "text": "Una passeggiata da dividere in due"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se vuoi osservare come un percorso pedonale convive con la città, prendi come estremi Porta Saragozza e il Meloncello. Tieni d’occhio gli incroci e guarda dove continua il porticato rispetto alla strada. Fermati poi a osservare l’arco di lato. Da sotto si percepisce la continuità del cammino, mentre lateralmente si distingue meglio il suo ruolo di sovrappasso. Sono due modi di raccontare lo stesso luogo anche con il telefono, senza dover trovare un punto panoramico."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se invece ti interessa il rapporto con la collina, usa il Meloncello come punto di partenza e il santuario come direzione. Il dato da tenere presente quando organizzi il ritorno è la lunghezza del percorso complessivo. Il Comune indica circa 3.600 metri per l’intero portico. Attribuire questa distanza al solo tratto in salita porterebbe a calcolare male la camminata."
+    },
+    {
+      "type": "h2",
+      "text": "La curiosità delle 666 arcate"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il numero che torna nelle descrizioni turistiche è 666. La scheda del Comune introduce una precisazione interessante per chi vuole mettersi a contarle davvero. Il totale dipende dal criterio adottato e può risultare leggermente inferiore. Se fai la passeggiata con amici, provate a contare separatamente un tratto breve e a confrontare dove ciascuno ha iniziato e finito. Una differenza nei vostri appunti può raccontare più del numero ricordato a memoria."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Portico di San Luca - Bologna.jpg",
+      "credit": "Vanni Lazzari",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Il portico di San Luca visto di lato, con le arcate in primo piano",
+      "filename": "bologna-portico-san-luca-come-leggere-il-percorso-1.jpg"
+    },
+    {
+      "commons_title": "File:Portico di San Luca (Bologna) dettaglio.jpg",
+      "credit": "Patafisik",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "La pavimentazione interna del portico tra la parete e le colonne",
+      "filename": "bologna-portico-san-luca-come-leggere-il-percorso-2.jpg"
+    }
+  ],
+  "poll": {
+    "question": "Quale tratto vorresti esplorare per primo?",
+    "options": [
+      "Da Porta Saragozza al Meloncello",
+      "La salita verso il santuario",
+      "Vorrei percorrerli entrambi"
+    ]
+  }
+}

@@ -28,6 +28,11 @@ def run():
     for slot in SLOTS:
         at=datetime.fromisoformat(day+"T"+slot+":00").replace(tzinfo=ROME)
         if slot not in taken and at>=now+timedelta(minutes=3) and all(abs((at-t).total_seconds())>=20*60 for t in times):slots.append(at)
+    published=sum(row["status"]=="publish" for row in today)
+    elapsed=sum(slot<=now.strftime("%H:%M") for slot in SLOTS)
+    if elapsed>published and all(abs((now-t).total_seconds())>=1200 for t in times):
+        # Catch up one missed slot immediately; keep subsequent publications spaced.
+        slots=[None]+[at for at in slots if (at-now).total_seconds()>=1200]
     slots=slots[:max(0,15-len(today))]
     print("WORDPRESS TODAY INVENTORY:",len(today),"future slots available",len(slots),flush=True)
     try:daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
@@ -60,9 +65,12 @@ def run():
             for photo in photos:download_photo(photo["image_url"])
         except (ValueError,RuntimeError,OSError,KeyError) as exc:
             print("SKIP media:",item["slug"],str(exc)[:180],flush=True);continue
+        while slots and slots[0] is not None and slots[0]<datetime.now(ROME)+timedelta(minutes=3):
+            slots.pop(0)
+        if not slots:break
         at=slots[0]
-        if at<datetime.now(ROME)+timedelta(minutes=3):slots.pop(0);continue
-        subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO","--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")],cwd=ROOT,check=True,timeout=320)
+        schedule_args=["--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")] if at else []
+        subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320)
         slots.pop(0);used.update(keys);scheduled+=1
     confirmed=request("schedule-inventory",{},secret)
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")

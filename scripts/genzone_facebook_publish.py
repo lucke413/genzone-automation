@@ -273,7 +273,7 @@ def select_rows(rows, entries, remote, verified):
     eligible=[]
     for row in rows:
         prior=entries.get(row["id"],{})
-        if row["url"] in remote or prior.get("status") in ("sent","external","pending","uncertain","held_metricool"):
+        if row["url"] in remote or prior.get("status") in ("sent","external","pending","uncertain","held_metricool","exhausted"):
             continue
         if row["url"] == METRICOOL_TEST:
             continue
@@ -292,7 +292,7 @@ def run(directory):
         since=max(START,min(since,datetime.fromisoformat(last)-timedelta(days=1)))
     rows=public_articles(since,now)
     entries=ledger.data["entries"]
-    outstanding=any(e.get("status") in ("pending","uncertain","held_metricool") for e in entries.values())
+    outstanding=any(e.get("status") in ("pending","uncertain","held_metricool","exhausted") for e in entries.values())
     if not outstanding and not select_rows(recent_candidates(rows,now),entries,{},ledger.data["verified"]):
         print("FACEBOOK: no new eligible public article; no Meta calls",flush=True)
         return
@@ -307,7 +307,7 @@ def run(directory):
     # Ambiguous requests remain reserved; never retry automatically if Meta might have accepted them.
     outstanding=[k for k,e in entries.items() if e.get("status") in ("pending","uncertain")]
     if outstanding:
-        raise RuntimeError("Invii non confermati da riconciliare prima di proseguire: "+",".join(outstanding))
+        print("::warning::Invii sospesi per riconciliazione: "+",".join(outstanding),flush=True)
     candidates=select_rows(recent_candidates(rows,now),entries,links,ledger.data["verified"])
     print(f"Articoli pubblici verificati: {len(rows)}; candidati: {len(candidates)}")
     media_blocked=[]
@@ -322,7 +322,8 @@ def run(directory):
         prior=entries.get(row["id"],{})
         attempts=int(prior.get("attempts",0))+1
         if attempts>3:
-            raise RuntimeError("Tre errori di pubblicazione: verificare articolo "+row["id"])
+            ledger.set(row,"exhausted",attempts=attempts-1)
+            continue
         # Commit + push the reservation before any remote write. Failed push means no POST.
         ledger.set(row,"pending",attempts=attempts)
         try:

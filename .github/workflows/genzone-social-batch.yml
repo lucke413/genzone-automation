@@ -1,6 +1,10 @@
 name: GENZONE — distribuzione social congiunta
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['GENZONE — PUBBLICA ADESSO']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '40 10 * * *'
       timezone: Europe/Rome
@@ -15,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   distribute:
-    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

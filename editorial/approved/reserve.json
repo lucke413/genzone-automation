@@ -3,6 +3,13 @@
   "policy": "Only complete explicitly approved evergreen dossiers. No publication without current validity, review, license and duplicate checks.",
   "articles": [
     {
+      "manifest": "editorial/pilot/bologna-portico-san-luca-come-leggere-il-percorso.json",
+      "priority": 1,
+      "valid_from": "2026-11-29",
+      "valid_until": "2027-01-29",
+      "type": "evergreen"
+    },
+    {
       "manifest": "editorial/pilot/playlist-con-amici-spotify-creare-soundtrack-gruppo.json",
       "priority": 20,
       "valid_from": "2026-11-26",
