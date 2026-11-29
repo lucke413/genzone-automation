@@ -8,14 +8,10 @@ from genzone_daily_scheduler import ROME,SLOTS,ROOT,QUEUE,load_queue,load_reserv
 from genzone_bridge import request
 from genzone_publish_pilot import commons_file,download_photo
 from genzone_image_audit import ensure_unused,source_key,archive_inventory
-TARGET_MIX = (
-    "people-gossip", "moda", "reality-talent", "people-gossip", "musica",
-    "moda", "cinema-tv", "trend-viral", "people-gossip", "beauty",
-    "amore-vita", "manga-libri", "lifestyle", "quiz-curiosita", "game-tech",
-)
+from genzone_topic_mix import edition_topics
 
 
-def editorial_order(queue, today):
+def editorial_order(queue, today, day):
     """Fill the outstanding topic slots using approved material, then allow overflow."""
     from collections import Counter
     categories = {}
@@ -27,7 +23,7 @@ def editorial_order(queue, today):
     known = {row["slug"] for row in today}
     remaining = [item for item in queue if item["slug"] not in known]
     selected = []
-    for topic in TARGET_MIX:
+    for topic in edition_topics(day):
         if counts[topic]:
             counts[topic] -= 1
             continue
@@ -74,7 +70,7 @@ def run():
     try:reserve=load_reserve(now,tolerant=True)
     except (ValueError,OSError,TypeError,KeyError):
         print("RESERVE QUEUE UNAVAILABLE; daily articles remain eligible",flush=True);reserve=[]
-    queue=editorial_order(combined_queue(daily,reserve), today)
+    queue=editorial_order(combined_queue(daily,reserve), today, now.date())
     used={source_key(x) for row in pending for x in row["sources"]}
     # Avoid a full media inventory on empty queues, exhausted slots or already-online reserves.
     archive=None

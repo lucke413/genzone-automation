@@ -15,8 +15,24 @@ class TestNativeNoop(unittest.TestCase):
                 (Path(tmp) / name).write_text(json.dumps({"category_slug": topic}))
                 queue.append({"slug": str(i), "manifest": name})
             today = [{"slug": "3"}]
-            ordered = native.editorial_order(queue, today)
-            self.assertEqual([row["slug"] for row in ordered], ["2", "4", "5", "0", "1"])
+            ordered = native.editorial_order(queue, today, datetime(2026, 11, 29).date())
+            slugs = [row["slug"] for row in ordered]
+            self.assertCountEqual(slugs, ["2", "4", "5", "0", "1"])
+            self.assertLess(slugs.index("0"), slugs.index("1"))
+            self.assertLess(slugs.index("2"), slugs.index("1"))
+
+    def test_rotation_and_daily_priority(self):
+        from collections import Counter
+        from datetime import date, timedelta
+        rotation = Counter()
+        for offset in range(3):
+            counts = Counter(native.edition_topics(date(2026, 11, 30) + timedelta(days=offset)))
+            self.assertEqual(sum(counts.values()), 15)
+            for slug, target in [("people-gossip", 6), ("reality-talent", 4), ("moda", 2)]:
+                self.assertEqual(counts.pop(slug), target)
+            rotation.update(counts)
+        self.assertEqual(len(rotation), 9)
+        self.assertEqual(set(rotation.values()), {1})
 
     def test_already_online_does_not_scan_media_archive(self):
         inv={"ok":True,"rows":[],"pending":[]}

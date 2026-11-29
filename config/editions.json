@@ -9,7 +9,8 @@
       "key": "gossip",
       "label": "Gossip, VIP, coppie, reality e TV",
       "categories": [
-        "People & Gossip"
+        "People & Gossip",
+        "Reality & Talent"
       ],
       "priority": 1,
       "required_for_issue": true
@@ -122,7 +123,7 @@
         "gemini-3.6-flash",
         "gemini-3.8-flash"
       ],
-      "scheduled_scope": "Three budgeted Rome-local sessions; automatically attempt verified official dossiers only. Personal/gossip research remains manual review.",
+      "scheduled_scope": "Three budgeted Rome-local sessions; automatically attempt verified official dossiers only. Include documented first-person public statements by adults in interviews.",
       "recovery": {
         "rome_hours": [
           "06:00",
@@ -150,7 +151,7 @@
         ]
       },
       "auto_approval": {
-        "scope": "Non-sensitive verified first-party product, app, gaming, music, cinema/TV and lifestyle service announcements only; no gossip or personal stories; per-source category allowlist.",
+        "scope": "Verified first-party entertainment, fashion and service news, talent results and attributable public statements by adults about couples or collaborations. Exclude speculation and private details.",
         "source": "Exact official first-party URL with substantial retrieved evidence and independent text review",
         "media": "Two distinct licensed Commons photos downloaded and verified by independent multimodal review; no person identification; duplicate guard again at release",
         "approval_method": "automated_first_party_text_and_visual_review",
