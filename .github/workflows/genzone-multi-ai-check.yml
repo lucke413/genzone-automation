@@ -1,5 +1,8 @@
 name: GENZONE — Test accesso Groq e Cloudflare
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/genzone-multi-ai-check.yml']
   workflow_dispatch:
     inputs:
       local_key_fingerprint:
