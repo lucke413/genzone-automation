@@ -2,18 +2,6 @@
   "version": 1,
   "verified": true,
   "entries": {
-    "260": {
-      "url": "https://genzone.altervista.org/amici-26-senza-cri-incontro-allievi-25-novembre/",
-      "status": "held_metricool",
-      "updated": "2026-11-26T14:14:34.623599+00:00"
-    },
-    "276": {
-      "url": "https://genzone.altervista.org/drive-link-condivisi-progetto-gruppo-permessi/",
-      "status": "sent",
-      "updated": "2026-11-26T14:14:44.096339+00:00",
-      "attempts": 1,
-      "facebook_id": "1502157899640565_122101299123560058"
-    },
     "242": {
       "url": "https://genzone.altervista.org/playlist-con-amici-spotify-creare-soundtrack-gruppo/",
       "status": "sent",
@@ -41,6 +29,11 @@
       "photo_id": "122101303041560058",
       "format": "photo_with_link"
     },
+    "260": {
+      "url": "https://genzone.altervista.org/amici-26-senza-cri-incontro-allievi-25-novembre/",
+      "status": "held_metricool",
+      "updated": "2026-11-26T14:14:34.623599+00:00"
+    },
     "264": {
       "url": "https://genzone.altervista.org/spotify-qualita-audio-ascolto-cuffie/",
       "status": "sent",
@@ -67,6 +60,13 @@
       "facebook_id": "1502157899640565_122101607661560058",
       "photo_id": "122101607637560058",
       "format": "photo_with_link"
+    },
+    "276": {
+      "url": "https://genzone.altervista.org/drive-link-condivisi-progetto-gruppo-permessi/",
+      "status": "sent",
+      "updated": "2026-11-26T14:14:44.096339+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122101299123560058"
     },
     "280": {
       "url": "https://genzone.altervista.org/passkey-google-accesso-senza-password-dispositivo/",
@@ -147,15 +147,6 @@
       "attempts": 1,
       "facebook_id": "1502157899640565_122103688893560058",
       "photo_id": "122103688869560058",
-      "format": "photo_with_link"
-    },
-    "390": {
-      "url": "https://genzone.altervista.org/opera-arena-verona-leggere-libretto-prima-volta/",
-      "status": "sent",
-      "updated": "2026-11-29T10:12:23.303473+00:00",
-      "attempts": 1,
-      "facebook_id": "1502157899640565_122103695163560058",
-      "photo_id": "122103695139560058",
       "format": "photo_with_link"
     },
     "342": {
@@ -246,6 +237,25 @@
       "attempts": 1,
       "facebook_id": "1502157899640565_122104085457560058",
       "photo_id": "122104085433560058",
+      "format": "photo_with_link"
+    },
+    "382": {
+      "url": "https://genzone.altervista.org/linotype-riga-di-piombo-correggere-refuso/",
+      "status": "held_metricool",
+      "updated": "2026-11-29T20:54:17.552Z"
+    },
+    "386": {
+      "url": "https://genzone.altervista.org/mostra-venezia-capire-sale-palazzo-cinema-lido/",
+      "status": "held_metricool",
+      "updated": "2026-11-29T20:54:17.552Z"
+    },
+    "390": {
+      "url": "https://genzone.altervista.org/opera-arena-verona-leggere-libretto-prima-volta/",
+      "status": "sent",
+      "updated": "2026-11-29T10:12:23.303473+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122103695163560058",
+      "photo_id": "122103695139560058",
       "format": "photo_with_link"
     }
   },
