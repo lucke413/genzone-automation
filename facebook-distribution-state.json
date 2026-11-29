@@ -196,9 +196,12 @@
     },
     "358": {
       "url": "https://genzone.altervista.org/telaio-jacquard-schede-perforate-motivo-tessuto/",
-      "status": "pending",
-      "updated": "2026-11-29T16:22:59.096438+00:00",
-      "attempts": 1
+      "status": "sent",
+      "updated": "2026-11-29T16:23:05.514649+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122104000143560058",
+      "photo_id": "122104000113560058",
+      "format": "photo_with_link"
     }
   },
   "last_scan": "2026-11-29T02:48:57.341111+01:00"
