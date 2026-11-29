@@ -127,6 +127,27 @@
       "valid_from": "2026-11-29",
       "valid_until": "2026-12-29",
       "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/eurovision-dodici-punti-classifica-giurie-pubblico.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/cremona-violino-bottega-consultazione-ascolto.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
+    },
+    {
+      "manifest": "editorial/pilot/grasse-profumo-alambicco-organo-profumiere.json",
+      "priority": 10,
+      "valid_from": "2026-11-29",
+      "valid_until": "2026-12-29",
+      "type": "evergreen"
     }
   ]
 }

@@ -1,63 +1,15 @@
 {
   "version": 1,
-  "description": "26 novembre: edizione ampliata con notizie ufficiali e guide originali, foto e licenze da verificare prima di ogni rilascio; X Factor in recupero separato.",
+  "description": "Edizione del 29 novembre 2026 con fonti primarie e immagini di archivio verificate.",
+  "edition_date": "2026-11-29",
   "articles": [
     {
-      "manifest": "editorial/pilot/edition-2026-11-26/nido-di-vipere-seconda-stagione-netflix-26-novembre.json",
-      "priority": 5
+      "manifest": "editorial/pilot/luca-parmitano-verissimo-beyond-cosa-fece-sulla-iss.json",
+      "priority": 1
     },
     {
-      "manifest": "editorial/pilot/edition-2026-11-26/amici-26-senza-cri-incontro-allievi-25-novembre.json",
-      "priority": 6
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/spotify-qualita-audio-ascolto-cuffie.json",
-      "priority": 40
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/beauty-simbolo-pao-trousse-leggere-confezioni.json",
-      "priority": 41
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/moda-leggere-etichette-lavaggio-capi-preferiti.json",
-      "priority": 45
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/calendario-condiviso-amici-organizzare-impegni.json",
-      "priority": 50
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/drive-link-condivisi-progetto-gruppo-permessi.json",
-      "priority": 51
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/passkey-google-accesso-senza-password-dispositivo.json",
-      "priority": 52
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/liber-liber-classici-ebook-gratis-leggere.json",
-      "priority": 53
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/google-maps-offline-weekend-scaricare-mappa-prima-di-partire.json",
-      "priority": 55
-    },
-    {
-      "manifest": "editorial/pilot/edition-2026-11-26/google-foto-album-ricordi-organizzare-fotografie.json",
-      "priority": 60
-    },
-    {
-      "manifest": "editorial/pilot/playlist-con-amici-spotify-creare-soundtrack-gruppo.json",
-      "priority": 90
-    },
-    {
-      "manifest": "editorial/pilot/ps5-accessibilita-giocare-meglio-impostazioni.json",
-      "priority": 91
-    },
-    {
-      "manifest": "editorial/pilot/booktok-trovare-libri-biblioteca-catalogo-sbn.json",
-      "priority": 92
+      "manifest": "editorial/pilot/torino-t-rex-mole-fossili-effetti-speciali.json",
+      "priority": 2
     }
-  ],
-  "edition_date": "2026-11-26"
+  ]
 }

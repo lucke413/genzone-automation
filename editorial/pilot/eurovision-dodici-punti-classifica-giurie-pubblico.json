@@ -1,0 +1,67 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "eurovision-dodici-punti-classifica-giurie-pubblico",
+  "category_slug": "reality-talent",
+  "title": "Eurovision, perché dodici punti non significano dodici voti",
+  "excerpt": "Un esempio con tre canzoni per leggere la classifica della finale e capire come due Paesi possano assegnare lo stesso punteggio con preferenze molto diverse.",
+  "sources": [
+    {
+      "name": "European Broadcasting Union — Rules of the Contest",
+      "url": "https://www.eurovision.com/newsroom/rules-of-the-contest/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Due canzoni possono ottenere lo stesso punteggio da due pubblici diversi anche se una ha vinto per un soffio e l’altra con un distacco enorme. La spiegazione è nel passaggio che sulla schermata televisiva si vede meno. Prima si ordinano le preferenze, poi si assegnano i punti ai posti in classifica. Una volta effettuata questa conversione la dimensione del distacco scompare."
+    },
+    {
+      "type": "h2",
+      "text": "Prova a rifare il conto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Immagina un voto con tre brani in testa. Il primo prende 510 preferenze, il secondo 500 e il terzo 300. Nel sistema descritto dal regolamento Eurovision, le prime tre posizioni di una classifica nazionale del pubblico valgono rispettivamente dodici, dieci e otto punti. Ora cambia il primo risultato da 510 a mille. L’ordine resta identico e anche il punteggio assegnato ai tre brani rimane uguale. Questi numeri sono un esempio inventato per mostrare il calcolo, non risultati di una finale."
+    },
+    {
+      "type": "paragraph",
+      "text": "Prova invece a spostare undici preferenze dal primo al secondo brano nell’esempio iniziale. Stavolta cambia il nome che occupa la prima posizione. Basta una variazione molto più piccola per modificare i punti, perché i due concorrenti erano vicini."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa puoi dedurre dalla grafica"
+    },
+    {
+      "type": "paragraph",
+      "text": "La European Broadcasting Union distingue le classifiche delle giurie da quelle del pubblico. Anche i voti raccolti dagli spettatori del resto del mondo vengono riuniti in una graduatoria secondo le regole pubblicate. Prima di condividere uno screenshot, cerca quindi l’intestazione della colonna e chiediti quale gruppo stia rappresentando. Se manca, dodici punti raccontano una posizione alta ma lasciano aperta la domanda più importante, cioè chi l’abbia attribuita. Per applicare il ragionamento a una specifica edizione, conviene usare il regolamento di quella gara e annotarne l’anno accanto alla classifica."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Malmö Arena ESC2024.jpg",
+      "credit": "Console8430",
+      "alt": "L’esterno della Malmö Arena allestito per Eurovision 2024",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "eurovision-dodici-punti-classifica-giurie-pubblico-1.jpg"
+    },
+    {
+      "commons_title": "File:Eurovision 2023 - Stage (01).jpg",
+      "credit": "Michael Doherty",
+      "alt": "Il palco di Eurovision 2023 fotografato durante una prova",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "eurovision-dodici-punti-classifica-giurie-pubblico-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

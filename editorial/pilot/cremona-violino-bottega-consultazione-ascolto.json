@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "cremona-violino-bottega-consultazione-ascolto",
+  "category_slug": "musica",
+  "title": "A Cremona il violino si può esplorare anche dall’interno",
+  "excerpt": "Tra la bottega del liutaio e i modelli digitali del Museo del Violino cambia il modo di guardare uno strumento. Un percorso per chi lo conosce soprattutto dalle cuffie.",
+  "sources": [
+    {
+      "name": "Museo del Violino — Percorso museale e sale",
+      "url": "https://museodelviolino.org/percorso-museale/"
+    },
+    {
+      "name": "UNESCO — Traditional violin craftsmanship in Cremona",
+      "url": "https://ich.unesco.org/en/RL/traditional-violin-craftsmanship-in-cremona-00719"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Se ti chiedono di disegnare un violino, probabilmente parti dalla sagoma. Ma una vista frontale lascia aperta una domanda semplice. Che cosa c’è nelle parti che non riesci a vedere? Il Museo del Violino di Cremona permette di affrontarla in due modi complementari. Nella sala dedicata alla bottega il punto di partenza sono i materiali e i gesti del liutaio. Nello spazio di consultazione puoi invece ricorrere a modelli digitali per cambiare prospettiva."
+    },
+    {
+      "type": "h2",
+      "text": "Dal profilo alle parti nascoste"
+    },
+    {
+      "type": "paragraph",
+      "text": "Prima di guardare il modello, abbozza la forma esterna dello strumento su un foglio. Segna con un punto interrogativo la parte che vorresti osservare da vicino. Poi entra nella sala di consultazione, indicata dal museo come 2A, e confronta il tuo schizzo con le viste disponibili. Cercare una risposta precisa aiuta a usare il modello tridimensionale anche se non conosci il nome tecnico di ogni componente."
+    },
+    {
+      "type": "paragraph",
+      "text": "La tradizione descritta dall’UNESCO comprende sia la costruzione sia il restauro degli strumenti ad arco. La formazione cremonese passa dalla scuola al lavoro accanto a un maestro in bottega. Questa informazione dà un significato diverso agli utensili esposti. Permette di chiedersi quale operazione rendano possibile e come si impari a controllarla, invece di considerarli semplicemente oggetti antichi."
+    },
+    {
+      "type": "h2",
+      "text": "Cambiare domanda quando si passa all’ascolto"
+    },
+    {
+      "type": "paragraph",
+      "text": "La terza sala del percorso racconta la diffusione del violino e comprende un’esperienza di ascolto immersivo. Qui puoi riprendere il foglio e aggiungere una seconda annotazione, questa volta su ciò che senti. Tieni distinte la descrizione del suono e l’idea che ti sei fatto della costruzione. Attribuire una particolare qualità sonora a un materiale preciso richiederebbe un confronto controllato. Accorgersi di questa differenza è già un modo più attento di ascoltare il prossimo assolo."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Cremona - Museo del violino - sala espositiva.JPG",
+      "credit": "Monica Rondoni",
+      "alt": "Sala espositiva del Museo del Violino di Cremona",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "cremona-violino-bottega-consultazione-ascolto-1.jpg"
+    },
+    {
+      "commons_title": "File:Ingresso del Museo del Violino, Cremona, Italia.jpg",
+      "credit": "Meriadoc Brandibuck",
+      "alt": "L’ingresso del Museo del Violino in piazza Guglielmo Marconi a Cremona",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "cremona-violino-bottega-consultazione-ascolto-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "grasse-profumo-alambicco-organo-profumiere",
+  "category_slug": "beauty",
+  "title": "Un alambicco e un organo: come leggere un profumo al museo di Grasse",
+  "excerpt": "Due strumenti esposti a Grasse raccontano lavori diversi. Uno aiuta a capire come si ottiene una materia odorosa, l’altro come si costruisce un accordo.",
+  "sources": [
+    {
+      "name": "Musées de Grasse — Dossier di fabbricazione e diffusione",
+      "url": "https://www.museesdegrasse.com/sites/default/files/fs_mip_french.pdf"
+    },
+    {
+      "name": "Musées de Grasse — Histoire de la parfumerie",
+      "url": "https://www.museesdegrasse.com/node/179"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Nella prima fotografia c’è un tavolo che sembra avere una tastiera. Al suo posto trovi file di piccoli flaconi, disposti in modo che chi lavora possa raggiungerli. È un organo del profumiere, conservato al museo internazionale della profumeria di Grasse. Nell’altra immagine compare un alambicco. Mettere le due fotografie una accanto all’altra fa emergere una domanda che il flacone finito tende a nascondere. Da dove arriva una materia odorosa, e che cosa succede quando viene combinata con altre?"
+    },
+    {
+      "type": "h2",
+      "text": "Prima della composizione"
+    },
+    {
+      "type": "paragraph",
+      "text": "La storia documentata dai musei di Grasse comprende diversi modi di catturare gli odori. Nell’enfleurage si sfrutta la capacità dei grassi di assorbire sostanze odorose. La distillazione, alla quale rimanda l’alambicco, è un procedimento differente. Per leggere una scheda museale conviene quindi separare il nome della pianta dal nome della tecnica. Il primo può dirti quale materiale si sta trattando, il secondo quale operazione viene compiuta. Una parola non sostituisce l’altra."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa osservare tra i flaconi"
+    },
+    {
+      "type": "paragraph",
+      "text": "Davanti all’organo, cambia la domanda. Le file di bottigliette permettono di pensare alla composizione come a una serie di scelte fra materie già disponibili. La disposizione racconta un modo di lavorare. Una foto del banco, però, non basta per ricostruire la formula di un profumo preciso o stabilire in quali proporzioni siano state usate le sostanze."
+    },
+    {
+      "type": "paragraph",
+      "text": "Prova a mettere in ordine tre cartellini immaginari con le parole «fiore», «estrazione» e «composizione». Ora sistema le due fotografie vicino al cartellino che aiutano a spiegare. Se rimane uno spazio vuoto accanto al fiore, hai individuato il pezzo di racconto che manca. Servirebbe una fonte sulla materia prima specifica. È un metodo che torna utile anche leggendo la descrizione di un cosmetico, quando un nome evocativo suggerisce molto più di quanto l’etichetta documenti."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Orgue à parfum - Musée international de la parfumerie - Grasse.jpg",
+      "credit": "LhuA",
+      "alt": "L’organo del profumiere con file di flaconi esposto al museo di Grasse",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "grasse-profumo-alambicco-organo-profumiere-1.jpg"
+    },
+    {
+      "commons_title": "File:Alambic - Musée international de la parfumerie - Grasse.jpg",
+      "credit": "LhuA",
+      "alt": "Alambicco in metallo esposto al Musée international de la parfumerie",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "grasse-profumo-alambicco-organo-profumiere-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "luca-parmitano-verissimo-beyond-cosa-fece-sulla-iss",
+  "category_slug": "people-gossip",
+  "title": "Luca Parmitano a Verissimo: la missione Beyond in tre numeri",
+  "excerpt": "Mediaset annuncia l’astronauta per domenica 29 novembre. La scheda ESA aiuta a distinguere il comando della stazione, la ricerca e il lavoro all’esterno.",
+  "sources": [
+    {
+      "name": "Mediaset Infinity — Luca Parmitano ospite a Verissimo",
+      "url": "https://mediasetinfinity.mediaset.it/news/mediasetinfinity/verissimo/luca-parmitano-ospite-verissimo-domenica-29-novembre_SE000000000023_t3aZvf3wLt7rLAc54e4ME7z"
+    },
+    {
+      "name": "Agenzia Spaziale Europea — Beyond",
+      "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Beyond"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Mediaset ha annunciato Luca Parmitano tra gli ospiti di Verissimo di domenica 29 novembre. Per seguire il racconto del suo lavoro senza confondere viaggi diversi, conviene partire da una data. Nel 2013 l’astronauta italiano andò nello spazio per la prima volta. Beyond, la missione nella quale assunse il comando della Stazione spaziale internazionale, cominciò invece il 20 luglio 2019."
+    },
+    {
+      "type": "h2",
+      "text": "Quattro uscite, una missione di 201 giorni"
+    },
+    {
+      "type": "paragraph",
+      "text": "La scheda dell’Agenzia Spaziale Europea riporta 201 giorni nello spazio, quattro attività extraveicolari e oltre duecento esperimenti e dimostrazioni tecnologiche a cui Parmitano lavorò durante Beyond. Sono numeri che misurano cose diverse. I giorni descrivono la durata della missione. Le uscite sono singole operazioni fuori dalla stazione. Le attività scientifiche e tecnologiche raccontano una parte del lavoro svolto dall’interno. Sommarli in un unico elenco di record farebbe perdere la differenza più interessante."
+    },
+    {
+      "type": "paragraph",
+      "text": "Tra i compiti assegnati all’equipaggio c’era anche la manutenzione di AMS-02, uno strumento dedicato alla ricerca sull’antimateria. Se durante un’intervista senti parlare di una passeggiata spaziale, pensa dunque a un luogo di lavoro e a un intervento da eseguire. Il termine suggestivo, da solo, non dice quale strumento richiedesse attenzione."
+    },
+    {
+      "type": "h2",
+      "text": "Come leggere le immagini che accompagnano la storia"
+    },
+    {
+      "type": "paragraph",
+      "text": "La foto di un modulo con gli stemmi delle agenzie spaziali sembra perfetta per raccontare una missione. Qui, però, mostra una replica del laboratorio europeo Columbus esposta in Belgio. L’altra immagine documenta un modello per l’addestramento a terra. Nessuna delle due raffigura Parmitano durante Beyond. La distinzione conta perché una replica permette di osservare l’ambiente, mentre è la documentazione dell’ESA a collegare un compito preciso all’equipaggio e alla missione. Per il programma televisivo, la fonte diretta resta l’annuncio di Verissimo."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:European Columbus space laboratory.jpg",
+      "credit": "SpaceMusk",
+      "alt": "Replica a grandezza naturale del laboratorio Columbus esposta in Belgio",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "luca-parmitano-verissimo-beyond-cosa-fece-sulla-iss-1.jpg"
+    },
+    {
+      "commons_title": "File:Training Model.jpg",
+      "credit": "Iona Pramayon",
+      "alt": "Modello per l’addestramento su apparecchiature sperimentali al centro astronauti dell’ESA",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "filename": "luca-parmitano-verissimo-beyond-cosa-fece-sulla-iss-2.jpg"
+    }
+  ],
+  "social_embeds": [],
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  }
+}
