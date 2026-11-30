@@ -20,8 +20,9 @@ from zoneinfo import ZoneInfo
 
 from genzone_topic_mix import edition_topics
 from newsroom import canonical_url, normalized, stamp
-from genzone_gemini import Client, GeminiError
-from genzone_multi_ai import MultiClient,TavilyDiscovery,enabled as multi_ai_enabled
+from genzone_gemini import GeminiError
+from genzone_freellmapi import RouterClient
+from genzone_multi_ai import TavilyDiscovery,enabled as multi_ai_enabled
 from genzone_daily_scheduler import public_posts
 from genzone_publish_pilot import fetch_json
 
@@ -669,13 +670,7 @@ def main():
         return
     out=args.output;out.mkdir(parents=True,exist_ok=True)
     request_budget=min(40,max(1,int(os.environ.get("GENZONE_REQUEST_BUDGET","24"))))
-    client_class=MultiClient if multi else Client
-    router_mode = bool(os.environ.get("FREELLMAPI_BASE_URL", "").strip())
-    if router_mode:
-        from genzone_freellmapi import RouterClient
-        client = RouterClient(request_budget)
-    else:
-        client=client_class(os.environ.get("GEMINI_API_KEY","").strip(),max_requests=request_budget,rounds=1 if primary_only else 2,flash_cap=2,retry_transient=not primary_only)
+    client = RouterClient(request_budget)
     drafts=[];skips=[];counts={};approved=[]
     approved_path=out/"approved.json"
     if approved_path.is_file() and not private_research:
@@ -751,7 +746,7 @@ def main():
                 skips.append({"id":lead["id"],"reason":"private_quota_and_no_eligible_primary"});continue
             if primary_only:
                 evidence["primary_candidates"]=[p for p in evidence["primary_candidates"] if allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in (urls|approved_urls)]
-            result,reason=make_draft(client,lead,evidence,used,release_only=primary_only,draft_generator=client.generate_draft if multi and not router_mode else None)
+            result,reason=make_draft(client,lead,evidence,used,release_only=primary_only)
             if result and not duplicate(result["title"],titles):
                 drafts.append(result);titles.append(result["title"]);counts[c]=counts.get(c,0)+1
                 # Persist the private checkpoint before visual review; failures never fabricate approval.

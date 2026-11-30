@@ -9,7 +9,8 @@ from urllib.error import URLError
 from urllib.request import ProxyHandler, build_opener, Request
 
 IMAGE = "ghcr.io/tashfeenahmed/freellmapi@sha256:0228792f7ebe9be9e6d27ea5b51372f5a23b99e0d074e1be54eb163c24dc63bd"
-DEFAULT_MODEL = "gemini-3.1-flash-lite"
+TEXT_MODEL = "@cf/openai/gpt-oss-120b"
+VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
 
 
 def main(command):
@@ -17,10 +18,11 @@ def main(command):
     if env.get("FREELLMAPI_BASE_URL"):
         return subprocess.run(command, env=env).returncode
 
-    google = env.get("GEMINI_API_KEY")
-    if not google:
-        raise SystemExit("Missing GEMINI_API_KEY for editorial text and image review")
-    keys = [{"platform": "google", "key": google}]
+    account = env.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    token = env.get("CLOUDFLARE_API_TOKEN", "").strip()
+    if not account or not token:
+        raise SystemExit("FreeLLMAPI needs the configured Cloudflare credentials for text and vision")
+    keys = [{"platform": "cloudflare", "key": f"{account}:{token}"}]
     if (env.get("GENZONE_MULTI_AI_FREE_CONFIRMED") == "true"
             and env.get("GENZONE_GROQ_ENABLED") == "true" and env.get("GROQ_API_KEY")):
         keys.append({"platform": "groq", "key": env["GROQ_API_KEY"]})
@@ -56,8 +58,8 @@ def main(command):
         if not key or not isinstance(key, str):
             raise SystemExit("FreeLLMAPI did not issue a key")
         env.update(FREELLMAPI_BASE_URL=base + "/v1", FREELLMAPI_API_KEY=key)
-        for field in ("FREELLMAPI_TEXT_MODEL", "FREELLMAPI_VISION_MODEL"):
-            env[field] = env.get(field) or DEFAULT_MODEL
+        env["FREELLMAPI_TEXT_MODEL"] = env.get("FREELLMAPI_TEXT_MODEL") or TEXT_MODEL
+        env["FREELLMAPI_VISION_MODEL"] = env.get("FREELLMAPI_VISION_MODEL") or VISION_MODEL
         print("FreeLLMAPI ready on the editorial runner", flush=True)
         return subprocess.run(command, env=env).returncode
     finally:
