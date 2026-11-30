@@ -4,7 +4,7 @@ on:
     paths:
       - .github/workflows/genzone-publish-pilot.yml
       - scripts/genzone_publish_pilot.py
-      - editorial/pilot/**
+      - editorial/pilot/samurai-jay-isobel-amici-26.json
   workflow_dispatch:
     inputs:
       mode:
