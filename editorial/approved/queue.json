@@ -1,15 +1,11 @@
 {
   "version": 1,
-  "description": "Edizione del 29 novembre 2026 con fonti primarie e immagini di archivio verificate.",
-  "edition_date": "2026-11-29",
+  "edition_date": "2026-11-30",
+  "description": "Dossier verificati per l’edizione italiana del 30 novembre.",
   "articles": [
     {
-      "manifest": "editorial/pilot/luca-parmitano-verissimo-beyond-cosa-fece-sulla-iss.json",
+      "manifest": "editorial/pilot/issey-miyake-pleats-please-leggere-pieghe.json",
       "priority": 1
-    },
-    {
-      "manifest": "editorial/pilot/torino-t-rex-mole-fossili-effetti-speciali.json",
-      "priority": 2
     }
   ]
 }

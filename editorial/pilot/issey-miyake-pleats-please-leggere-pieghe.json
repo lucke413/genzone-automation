@@ -1,0 +1,83 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "issey-miyake-pleats-please-leggere-pieghe",
+  "category_slug": "moda",
+  "title": "Pleats Please, il dettaglio da guardare è dove la piega incontra la cucitura",
+  "excerpt": "Per leggere un capo plissettato di Issey Miyake, segui una piega fino al bordo. L’ordine tra cucitura e plissettatura spiega anche perché conviene pensarci prima di accorciarlo.",
+  "sources": [
+    {
+      "name": "Issey Miyake, storia della linea Pleats Please",
+      "url": "https://eu.isseymiyake.com/pages/pleatsplease"
+    },
+    {
+      "name": "Issey Miyake, assistenza per le riparazioni",
+      "url": "https://support.isseymiyake.com/hc/en-us/articles/115010891887-Please-tell-me-about-repairs-for-PLEATS-products"
+    },
+    {
+      "name": "Issey Miyake, cura dei capi",
+      "url": "https://eu.isseymiyake.com/pages/product-care"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "In una foto frontale di un abito plissettato, l’occhio segue subito le righe. Per capire il lavoro di Issey Miyake prova a fare il percorso opposto: scegli una cucitura e osserva come le pieghe arrivano fino a quel punto. Nella linea Pleats Please il tessuto viene tagliato e cucito prima della plissettatura. Quando riceve le pieghe, il capo ha quindi già una forma. La sequenza è descritta dalla maison sia nella storia della collezione sia nelle indicazioni per chi chiede una riparazione."
+    },
+    {
+      "type": "h2",
+      "text": "Due date per orientarsi in un archivio"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le prime ricerche presentate nella collezione donna risalgono al 1988. Il debutto di Pleats Please come marchio indipendente riguarda invece la collezione primavera-estate 1994. Se davanti a una fotografia trovi una didascalia che parla degli anni Ottanta e accanto una scheda di collezione degli anni Novanta, puoi dunque collocarle entrambe: una data racconta gli esperimenti, l’altra identifica una stagione del marchio. Per datare un singolo vestito serve comunque la sua scheda. Il nome dello stilista da solo dice poco sulla collezione o sull’anno."
+    },
+    {
+      "type": "h2",
+      "text": "Tre verifiche davanti a un capo di seconda mano"
+    },
+    {
+      "type": "paragraph",
+      "text": "Guarda innanzitutto il capo per intero e poi chiedi una foto ravvicinata dell’orlo. Ti aiuterà a vedere se il bordo conserva lo stesso andamento lungo tutto il perimetro. Fatti mostrare l’etichetta con le istruzioni specifiche e chiedi se la lunghezza è già stata modificata. Prima di comprare contando su un orlo più corto, confronta il lavoro necessario con le indicazioni del servizio riparazioni: tagliare un capo già plissettato significa intervenire dopo la fase che gli ha dato forma."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per riporlo, il marchio suggerisce di arrotolare il capo seguendo la direzione delle pieghe. È un’indicazione più facile da applicare se hai già osservato il vestito steso: individua prima il verso in cui corrono le righe, soprattutto se cambia tra il busto e una manica. Per lavaggio e altre cure fa fede l’etichetta del tuo modello."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Issey miyake, pleats please, series n.1, a-i 1996-97 (hasselt, modemuseum).jpg",
+      "credit": "Francesco Bini",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Un capo Pleats Please della stagione autunno-inverno 1996–97 esposto in museo",
+      "filename": "issey-miyake-pleats-please-leggere-pieghe-1.jpg"
+    },
+    {
+      "commons_title": "File:Black pleated polyester ensemble by Issey Miyake, 2004.jpg",
+      "credit": "Peloponnesian Folklore Foundation",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Completo nero plissettato di Issey Miyake del 2004",
+      "filename": "issey-miyake-pleats-please-leggere-pieghe-2.jpg"
+    }
+  ],
+  "poll": {
+    "question": "Quale dettaglio controlli prima in un vestito vintage?",
+    "options": [
+      "L’etichetta interna",
+      "Le cuciture e gli orli",
+      "La forma del capo intero"
+    ]
+  }
+}
