@@ -20,7 +20,7 @@ concurrency:
 jobs:
   distribute:
     if: vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4

@@ -13,7 +13,7 @@ concurrency:
 jobs:
   watchdog:
     if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

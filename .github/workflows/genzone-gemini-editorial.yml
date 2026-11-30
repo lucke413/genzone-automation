@@ -31,7 +31,7 @@ concurrency:
 jobs:
   editorial-pilot:
     if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 38
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +60,10 @@ jobs:
         if: steps.rome.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          FREELLMAPI_BASE_URL: ${{ vars.FREELLMAPI_BASE_URL }}
+          FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
+          FREELLMAPI_TEXT_MODEL: ${{ vars.FREELLMAPI_TEXT_MODEL }}
+          FREELLMAPI_VISION_MODEL: ${{ vars.FREELLMAPI_VISION_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GENZONE_MULTI_AI_FREE_CONFIRMED: ${{ vars.GENZONE_MULTI_AI_FREE_CONFIRMED }}
           GENZONE_GROQ_ENABLED: ${{ vars.GENZONE_GROQ_ENABLED }}
