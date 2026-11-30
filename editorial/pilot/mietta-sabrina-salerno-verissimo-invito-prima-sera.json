@@ -1,0 +1,86 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "mietta-sabrina-salerno-verissimo-invito-prima-sera",
+  "category_slug": "people-gossip",
+  "title": "Mietta invitò Sabrina Salerno a uscire. A Verissimo raccontano la prima sera di un’amicizia lunga 36 anni",
+  "excerpt": "Un incontro dietro le quinte da Raffaella Carrà, una notte a casa di Sabrina e le telefonate dopo i periodi di silenzio. Le due cantanti raccontano la stessa sera da due punti di vista.",
+  "sources": [
+    {
+      "name": "Mediaset, sedi dei programmi televisivi",
+      "url": "https://mediasetinfinity.mediaset.it/info/pubblico_s25"
+    },
+    {
+      "name": "Verissimo, il racconto delle due ospiti",
+      "url": "https://mediasetinfinity.mediaset.it/news/mediasetinfinity/sabrina-salerno-mietta-36-anni-amicizia_SE000000000023_tsorFku17Vj84iJcr1NFKR"
+    },
+    {
+      "name": "Verissimo, il video sul primo incontro",
+      "url": "https://mediasetinfinity.mediaset.it/video/verissimo/sabrina-salerno-e-mietta-linizio-della-nostra-amicizia_F314717301022C18"
+    },
+    {
+      "name": "Verissimo, la clip sulla loro amicizia",
+      "url": "https://mediasetinfinity.mediaset.it/video/verissimo/sabrina-salerno-e-mietta-la-nostra-amicizia_F314717301022C20"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Mietta si avvicina a Sabrina Salerno durante un programma di Raffaella Carrà e le chiede che cosa farà quella sera. A ricordare la domanda, domenica 29 novembre a Verissimo, è Sabrina. A spiegare perché l’aveva fatta è Mietta. Sedute nello stesso studio a distanza di 36 anni dal loro incontro, le due cantanti restituiscono a un invito tra colleghe il significato che aveva per ciascuna di loro."
+    },
+    {
+      "type": "h2",
+      "text": "Chi fece il primo passo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sabrina faceva parte del programma, Mietta era arrivata come ospite. Nel ricordo di Sabrina è la nuova arrivata a prendere l’iniziativa. Nel racconto di Mietta il desiderio era passare la serata in compagnia. Finirono per trascorrere insieme anche la notte, a casa di Sabrina. Il particolare che dà un altro peso alla scena viene da Mietta stessa: in quel periodo per lei dormire da sola era difficile. Dell’amica ricorda soprattutto la naturalezza con cui accolse quella difficoltà."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa succede quando passano mesi fra due telefonate"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ascoltando soltanto il ricordo della prima notte, si potrebbe immaginare che da allora si siano sentite ogni giorno. Sabrina racconta invece che ci sono stati periodi di contatti più radi. Nella sua versione della storia ha un posto importante anche la prima telefonata dopo il silenzio: quella in cui ci si racconta quanto è successo nel frattempo e si riprende confidenza. È un dettaglio che porta la loro amicizia fuori dallo studio televisivo, in un’esperienza familiare anche a chi le conosce solo per le loro canzoni."
+    },
+    {
+      "type": "paragraph",
+      "text": "Chi vuole ascoltare entrambe può partire dalla clip di Mediaset Infinity dedicata all’inizio dell’amicizia. Vale la pena tenere insieme le due voci: Sabrina ricostruisce il gesto che vide da fuori, Mietta racconta il bisogno che l’aveva spinta a farlo. Nel secondo filmato, dedicato al rapporto di oggi, quella distanza di prospettiva lascia spazio a una storia che ormai possono raccontare a due."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Mietta @ Camellino 2016.jpg",
+      "credit": "Yoruno",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Mietta al Camellino nel 2016, foto di repertorio",
+      "filename": "mietta-sabrina-salerno-verissimo-invito-prima-sera-1.jpg"
+    },
+    {
+      "commons_title": "File:Centro di produzione Mediaset di Cologno Monzese 1.jpg",
+      "credit": "Antonio Mette",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Il centro di produzione Mediaset di Cologno Monzese, dove viene realizzato Verissimo",
+      "filename": "mietta-sabrina-salerno-verissimo-invito-prima-sera-2.jpg"
+    }
+  ],
+  "poll": {
+    "question": "Quale momento del racconto ti ha colpito di più?",
+    "options": [
+      "Il primo invito di Mietta",
+      "La telefonata dopo un lungo silenzio"
+    ]
+  }
+}

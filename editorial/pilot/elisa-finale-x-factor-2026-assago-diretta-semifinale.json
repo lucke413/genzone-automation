@@ -1,0 +1,83 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "elisa-finale-x-factor-2026-assago-diretta-semifinale",
+  "category_slug": "reality-talent",
+  "title": "Elisa alla finale di X Factor ad Assago: quando seguirla e cosa rivedere prima",
+  "excerpt": "Sky ha annunciato l’ospite della finale del 3 dicembre. Per arrivare alla diretta con le idee chiare bastano due filmati della semifinale, anche se hai perso il sesto Live.",
+  "sources": [
+    {
+      "name": "X Factor, annuncio ufficiale di Elisa per la finale",
+      "url": "https://xfactor.sky.it/info/2026/elisa-ospite-finale-x-factor-2026"
+    },
+    {
+      "name": "X Factor, puntate ed esibizioni",
+      "url": "https://xfactor.sky.it/puntate"
+    },
+    {
+      "name": "X Factor, archivio dei video",
+      "url": "https://xfactor.sky.it/video"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Elisa sarà ospite della finale di X Factor giovedì 3 dicembre. L’appuntamento comunicato da Sky è alle 21, in diretta dall’Unipol Forum di Assago, su Sky e NOW. Per chi vuole organizzare una serata davanti alla tv c’è già abbastanza per segnare data, luogo e inizio della trasmissione. Le 21 indicano però l’orario della finale nel suo insieme: il momento preciso in cui Elisa salirà sul palco resta da scoprire durante la serata."
+    },
+    {
+      "type": "h2",
+      "text": "Due esibizioni da recuperare prima di giovedì"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se hai saltato la semifinale del 26 novembre, l’archivio ufficiale permette di entrare nella gara anche senza il tempo per una puntata intera. Una strada è cercare Teo Bok con Faith di George Michael. Prima di avviare la clip, prova a canticchiare il punto in cui ricordi l’ingresso della voce nell’originale. Poi ascolta dove il concorrente prende fiato e quanto spazio lascia tra le parole. È un modo semplice per accorgersi delle scelte di chi interpreta una canzone molto conosciuta."
+    },
+    {
+      "type": "paragraph",
+      "text": "La seconda tappa è Mon amour nella versione di Le Distanze. Qui c’è anche un motivo per cercare il filmato della singola esibizione: l’archivio presenta separatamente la performance e il momento dell’eliminazione del gruppo. Guardandoli in questo ordine puoi farti un’idea della loro lettura del pezzo prima di riascoltare il verdetto. Entrambi i passaggi sono recuperabili dal sito del programma, anche se sulla tua bacheca social è arrivato soltanto il secondo."
+    },
+    {
+      "type": "h2",
+      "text": "Il posto di Elisa nel programma della serata"
+    },
+    {
+      "type": "paragraph",
+      "text": "L’annuncio dell’ospite è arrivato da Sky il 27 novembre e riguarda la stessa serata in cui verrà proclamato il vincitore. Chi cerca un brano specifico di Elisa farà quindi bene a distinguere l’annuncio della sua presenza da una scaletta confermata. Se invece vuoi seguire soprattutto il concorso, nell’archivio delle puntate trovi il sesto Live in ordine di edizione: è il punto da cui ripartire per ritrovare la gara prima che si sposti al Forum."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Elisa Toffoli - Tour 2020.jpg",
+      "credit": "Massimo Dalla Barba",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Elisa in concerto nel 2020, foto di repertorio",
+      "filename": "elisa-finale-x-factor-2026-assago-diretta-semifinale-1.jpg"
+    },
+    {
+      "commons_title": "File:Forum Assago esterno.jpg",
+      "credit": "Michiolimpia",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "L’esterno del Forum di Assago dove è annunciata la finale",
+      "filename": "elisa-finale-x-factor-2026-assago-diretta-semifinale-2.jpg"
+    }
+  ],
+  "poll": {
+    "question": "Quale parte della finale seguirai con più attenzione?",
+    "options": [
+      "Le esibizioni in gara",
+      "Il live di Elisa",
+      "La proclamazione finale"
+    ]
+  }
+}
