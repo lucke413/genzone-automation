@@ -79,7 +79,7 @@ jobs:
           GENZONE_PRIMARY_ONLY: ${{ inputs.private_research && '0' || '1' }}
           GENZONE_PRIVATE_RESEARCH: ${{ inputs.private_research && '1' || '0' }}
         timeout-minutes: 29
-        run: python3 -u scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
+        run: python3 scripts/genzone_gateway_session.py python3 -u scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
       - uses: actions/upload-artifact@v4
         if: always() && steps.rome.outputs.run == 'true'
         with:
