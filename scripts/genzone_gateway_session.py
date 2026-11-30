@@ -1,0 +1,68 @@
+"""Run the editorial command behind a job-local FreeLLMAPI gateway."""
+import json
+import os
+import secrets
+import subprocess
+import sys
+import time
+from urllib.error import URLError
+from urllib.request import ProxyHandler, build_opener, Request
+
+IMAGE = "ghcr.io/tashfeenahmed/freellmapi@sha256:0228792f7ebe9be9e6d27ea5b51372f5a23b99e0d074e1be54eb163c24dc63bd"
+DEFAULT_MODEL = "gemini-3.1-flash-lite"
+
+
+def main(command):
+    env = os.environ.copy()
+    if env.get("FREELLMAPI_BASE_URL"):
+        return subprocess.run(command, env=env).returncode
+
+    google = env.get("GEMINI_API_KEY")
+    if not google:
+        raise SystemExit("Missing GEMINI_API_KEY for editorial text and image review")
+    keys = [{"platform": "google", "key": google}]
+    if (env.get("GENZONE_MULTI_AI_FREE_CONFIRMED") == "true"
+            and env.get("GENZONE_GROQ_ENABLED") == "true" and env.get("GROQ_API_KEY")):
+        keys.append({"platform": "groq", "key": env["GROQ_API_KEY"]})
+    admin = {"email": "editorial@example.org", "password": secrets.token_urlsafe(40)}
+    container_env = dict(env, ENCRYPTION_KEY=secrets.token_hex(32),
+                         FREEAPI_CONFIG_JSON=json.dumps({"admin": admin, "keys": keys}))
+    name = "genzone-editorial-" + secrets.token_hex(8)
+    try:
+        subprocess.run(["docker", "run", "--detach", "--name", name, "--publish",
+                        "127.0.0.1::3001", "--env", "ENCRYPTION_KEY", "--env",
+                        "FREEAPI_CONFIG_JSON", IMAGE], check=True, env=container_env)
+        mapping = subprocess.check_output(["docker", "port", name, "3001/tcp"], text=True)
+        host, port = mapping.strip().split(":")
+        if host != "127.0.0.1" or not port.isdecimal():
+            raise SystemExit("Unexpected gateway port mapping")
+        base = f"http://127.0.0.1:{port}"
+        opener = build_opener(ProxyHandler({}))
+        for attempt in range(60):
+            try:
+                with opener.open(base + "/api/ping", timeout=2):
+                    break
+            except (URLError, TimeoutError):
+                if attempt == 59:
+                    raise SystemExit("FreeLLMAPI startup timed out")
+                time.sleep(1)
+        login = Request(base + "/api/auth/login", data=json.dumps(admin).encode(),
+                        headers={"Content-Type": "application/json"})
+        with opener.open(login, timeout=10) as response:
+            session = json.load(response)["token"]
+        request = Request(base + "/api/settings/api-key", headers={"Authorization": "Bearer " + session})
+        with opener.open(request, timeout=10) as response:
+            key = json.load(response)["apiKey"]
+        if not key or not isinstance(key, str):
+            raise SystemExit("FreeLLMAPI did not issue a key")
+        env.update(FREELLMAPI_BASE_URL=base + "/v1", FREELLMAPI_API_KEY=key)
+        for field in ("FREELLMAPI_TEXT_MODEL", "FREELLMAPI_VISION_MODEL"):
+            env[field] = env.get(field) or DEFAULT_MODEL
+        print("FreeLLMAPI ready on the editorial runner", flush=True)
+        return subprocess.run(command, env=env).returncode
+    finally:
+        subprocess.run(["docker", "rm", "-fv", name], check=False)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
