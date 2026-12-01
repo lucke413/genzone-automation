@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "ex-libris-libro-usato-nome-proprietario",
+  "category_slug": "manga-libri",
+  "title": "Hai trovato un ex libris in un libro usato? Come leggere quel nome",
+  "excerpt": "Un piccolo foglio incollato può raccontare a chi appartenne una copia. Cosa fotografare e dove cercare per distinguerlo da una dedica o da un marchio editoriale.",
+  "sources": [
+    {
+      "name": "Library of Congress, segni di proprietà e provenienza",
+      "url": "https://guides.loc.gov/ownership-marking"
+    },
+    {
+      "name": "Library of Congress, esemplare di Ex libris con precedenti possessori",
+      "url": "https://www.loc.gov/item/05005184/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Apri un romanzo comprato al mercatino e sulla parte interna del piatto trovi un foglietto con un disegno e un cognome. Prima di cercare quel nome fra gli autori, guarda se compare la formula ex libris. Indica che la copia proveniva dai libri di una persona o di un’istituzione. Potresti avere tra le mani proprio la stessa edizione di un amico e al tempo stesso un oggetto con una storia del tutto diversa."
+    },
+    {
+      "type": "h2",
+      "text": "Cerca il nome nel posto giusto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il primo confronto è con il frontespizio, dove puoi identificare il titolo, l’autore e l’editore. Torna poi al foglietto. Uno stemma, un animale, un edificio o una sigla possono accompagnare il nome del proprietario. In una biblioteca anche il solo nome dell’istituzione serve allo scopo. Le due fotografie che accompagnano questa guida mostrano quanto possano cambiare i risultati: la biblioteca pubblica di Washington utilizza un’immagine figurata, mentre nell’esempio londinese risalta subito la scritta Central Library."
+    },
+    {
+      "type": "h2",
+      "text": "Fai due foto prima di iniziare la ricerca"
+    },
+    {
+      "type": "paragraph",
+      "text": "Scatta una foto dell’intera pagina aperta, in modo da ricordare dove si trova il segno, e una seconda abbastanza vicina da leggere le lettere. Trascrivi il nome come compare, conservando iniziali e accenti. Se la prima ricerca non funziona, prova a cercare soltanto la parte certa insieme alle parole ex libris. In un catalogo di libri antichi il nominativo può comparire fra i precedenti possessori dell’esemplare. La Library of Congress mostra un caso concreto nella scheda del volume Ex libris: essays of a collector."
+    },
+    {
+      "type": "paragraph",
+      "text": "Resta una domanda che un foglietto da solo lascia aperta: in quale momento quella copia entrò nella raccolta? Una dedica datata, un timbro o una nota manoscritta su un’altra pagina possono aggiungere un passaggio. Per questo vale la pena conservarli nella loro posizione originale, insieme al libro che li tiene in relazione."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:DC Public Library pre-1923 bookplate - Sarah Stierch.jpg",
+      "credit": "Sarah Stierch",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Ex libris storico della biblioteca pubblica di Washington fotografato da Sarah Stierch",
+      "filename": "ex-libris-libro-usato-nome-proprietario-1.jpg"
+    },
+    {
+      "commons_title": "File:Central Library Bookplate, Imperial College of Science, Technology and Medicine.jpg",
+      "credit": "Shadowssettle",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Ex libris della Central Library dell’Imperial College con il nome dell’istituzione",
+      "filename": "ex-libris-libro-usato-nome-proprietario-2.jpg"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "game-boy-camera-ritratto-obiettivo-girevole",
+  "category_slug": "game-tech",
+  "title": "Un ritratto con la Game Boy Camera, cosa cambia se giri l’obiettivo?",
+  "excerpt": "Una cartuccia, due inquadrature e una prova pratica per capire le foto scattate con l’accessorio Nintendo. Come riconoscere anche il ruolo della stampante.",
+  "sources": [
+    {
+      "name": "Nintendo Italia, funzioni della Game Boy Camera",
+      "url": "https://www.nintendo.com/it-it/Assistenza/Console-precedenti/Game-Boy-Camera-619598.html"
+    },
+    {
+      "name": "Nintendo Italia, la Game Boy Printer",
+      "url": "https://www.nintendo.com/it-it/Assistenza/Console-precedenti/Game-Boy-Printer-619594.html"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "La sfera che spunta dalla cartuccia non è una levetta per giocare. È l’occhio della Game Boy Camera e può girare di mezzo giro. Sullo stesso apparecchio si poteva così passare da un autoritratto alla foto di un amico tenendo lo schermo rivolto verso chi scattava. Nella foto della cartuccia montata su un Game Boy Color si distingue bene quanto sia piccola la finestra dell’obiettivo rispetto all’impugnatura della console."
+    },
+    {
+      "type": "h2",
+      "text": "Due scatti per capire che cosa arriva sullo schermo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se hai la possibilità di provarne una, scegli due oggetti con forme molto diverse e mettili uno davanti all’altro. Fai il primo scatto davanti a una parete sgombra. Per il secondo lascia gli oggetti al loro posto e aggiungi alle loro spalle una stoffa a piccoli motivi. Confrontando i contorni ti accorgerai di quali dettagli restano leggibili e quali si confondono con il fondo. Lo stesso esercizio funziona con il ritratto di un amico davanti a una libreria e poi davanti a una porta."
+    },
+    {
+      "type": "paragraph",
+      "text": "La scheda italiana di Nintendo indica una memoria per trenta foto. Prima di fare altre prove su una cartuccia usata, apri l’album e verifica quali posti sono già occupati. Potresti ritrovare scatti di chi ci giocava prima, un ricordo che merita una scelta consapevole prima di liberare spazio."
+    },
+    {
+      "type": "h2",
+      "text": "La stampante è un accessorio a parte"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nei lotti usati la Camera e la Printer compaiono talvolta insieme. La prima serve per scattare e rivedere le immagini, la seconda per averne una copia su carta. Nintendo dedica a ciascuna una scheda distinta. Se stai identificando un oggetto da una foto, cerca prima la cartuccia con la lente snodata. Una piccola macchina con il vano della carta accanto alla console spiega invece come si passava dallo schermo alla stampa."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Game Boy Camera 7996.jpg",
+      "credit": "Ashley Pomeroy",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Game Boy Camera montata su un Game Boy Color, con lente ruotata verso il fotografo",
+      "filename": "game-boy-camera-ritratto-obiettivo-girevole-1.jpg"
+    },
+    {
+      "commons_title": "File:Photo of DSi and Game Boy Color on Game Boy Camera.jpg",
+      "credit": "King Mayro",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Nintendo DSi e Game Boy Color ripresi con la Game Boy Camera, esempio di scatto",
+      "filename": "game-boy-camera-ritratto-obiettivo-girevole-2.jpg"
+    }
+  ]
+}
