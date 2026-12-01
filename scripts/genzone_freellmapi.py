@@ -37,6 +37,7 @@ class RouterClient:
         if self.count >= self.max_requests or len(prompt) > 48000:
             raise GeminiError(0, "FreeLLMAPI local budget exceeded")
         model = self.vision if extra_parts else self.text
+        operation = "visual review" if extra_parts else "text generation"
         content = [{"type": "text", "text": prompt}]
         for part in extra_parts or ():
             photo = part["inlineData"]
@@ -63,10 +64,11 @@ class RouterClient:
             if not isinstance(value, dict):
                 raise ValueError
         except HTTPError as exc:
+            print(f"FreeLLMAPI {operation} failed ({model}): HTTP {exc.code}", flush=True)
             raise GeminiError(exc.code, "FreeLLMAPI rejected request") from None
-        except (ValueError, IndexError, KeyError, TypeError, URLError, TimeoutError, ConnectionError):
+        except (ValueError, IndexError, KeyError, TypeError, URLError, TimeoutError, ConnectionError) as exc:
+            print(f"FreeLLMAPI {operation} failed ({model}): {type(exc).__name__}", flush=True)
             raise GeminiError(0, "FreeLLMAPI unavailable or invalid JSON response") from None
         actual_model = result.get("model") or model
-        operation = "visual review" if extra_parts else "text generation"
         print(f"FreeLLMAPI {operation} completed ({model})", flush=True)
         return value, actual_model

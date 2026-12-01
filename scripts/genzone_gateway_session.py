@@ -10,7 +10,7 @@ from urllib.request import ProxyHandler, build_opener, Request
 
 IMAGE = "ghcr.io/tashfeenahmed/freellmapi@sha256:0228792f7ebe9be9e6d27ea5b51372f5a23b99e0d074e1be54eb163c24dc63bd"
 TEXT_MODEL = "@cf/openai/gpt-oss-120b"
-VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
+VISION_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 
 
 def wait_for_gateway(opener, base, name):
@@ -46,8 +46,16 @@ def main(command):
             and env.get("GENZONE_GROQ_ENABLED") == "true" and env.get("GROQ_API_KEY")):
         keys.append({"platform": "groq", "key": env["GROQ_API_KEY"]})
     admin = {"email": "editorial@example.org", "password": secrets.token_urlsafe(40)}
+    vision_model = env.get("FREELLMAPI_VISION_MODEL") or VISION_MODEL
+    gateway_config = {"admin": admin, "keys": keys}
+    if vision_model == VISION_MODEL:
+        # A fresh gateway has no persisted fallback chain from previous jobs.
+        gateway_config["models"] = [{
+            "platform": "cloudflare", "modelId": vision_model, "enabled": True,
+            "fallbackEnabled": True, "supportsVision": True,
+        }]
     container_env = dict(env, ENCRYPTION_KEY=secrets.token_hex(32),
-                         FREEAPI_CONFIG_JSON=json.dumps({"admin": admin, "keys": keys}))
+                         FREEAPI_CONFIG_JSON=json.dumps(gateway_config))
     name = "genzone-editorial-" + secrets.token_hex(8)
     try:
         subprocess.run(["docker", "run", "--detach", "--name", name, "--publish",
@@ -71,7 +79,7 @@ def main(command):
             raise SystemExit("FreeLLMAPI did not issue a key")
         env.update(FREELLMAPI_BASE_URL=base + "/v1", FREELLMAPI_API_KEY=key)
         env["FREELLMAPI_TEXT_MODEL"] = env.get("FREELLMAPI_TEXT_MODEL") or TEXT_MODEL
-        env["FREELLMAPI_VISION_MODEL"] = env.get("FREELLMAPI_VISION_MODEL") or VISION_MODEL
+        env["FREELLMAPI_VISION_MODEL"] = vision_model
         print("FreeLLMAPI ready on the editorial runner", flush=True)
         return subprocess.run(command, env=env).returncode
     finally:
