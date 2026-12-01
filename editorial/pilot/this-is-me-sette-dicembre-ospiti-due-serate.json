@@ -1,0 +1,75 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "this-is-me-sette-dicembre-ospiti-due-serate",
+  "category_slug": "people-gossip",
+  "title": "This Is Me, da Laura Chiatti a Luca Zingaretti. Chi aspettarsi nelle due serate",
+  "excerpt": "Silvia Toffanin torna su Canale 5 dal 7 dicembre. Mediaset ha pubblicato gli ospiti del ciclo e un promo per ritrovare il debutto in prima serata.",
+  "sources": [
+    {
+      "name": "Mediaset, presentazione delle due serate",
+      "url": "https://mediasetinfinity.mediaset.it/news/mediasetinfinity/thisisme/this-is-me-canale-5-nuove-puntate_SE000000002345_t5y6mc8A6oaWRyxVQbX6lEx"
+    },
+    {
+      "name": "Mediaset Infinity, il promo del 7 dicembre",
+      "url": "https://mediasetinfinity.mediaset.it/video/thisisme/this-is-me-da-lunedi-7-dicembre-in-prima-serata-su-canale-5_FD00000000555098"
+    },
+    {
+      "name": "Mediaset Infinity, la pagina del programma",
+      "url": "https://mediasetinfinity.mediaset.it/programmi-tv/thisisme_SE000000002345"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Laura Chiatti, Marco Bocci, Luisa Ranieri e Luca Zingaretti figurano fra gli ospiti annunciati per il ritorno di This Is Me. Il primo appuntamento con Silvia Toffanin è lunedì 7 dicembre, in prima serata su Canale 5. Per chi aspetta soprattutto uno di questi volti del cinema c’è un particolare da tenere a mente prima di organizzare la serata. Il comunicato di Mediaset presenta gli invitati di due appuntamenti e indica la data di partenza del ciclo. Dall’ordine in cui compaiono i nomi sarebbe prematuro ricavare l’ordine di ingresso in studio."
+    },
+    {
+      "type": "h2",
+      "text": "Chi ritroverà chi segue la musica o la televisione"
+    },
+    {
+      "type": "paragraph",
+      "text": "Fra gli artisti annunciati ci sono Claudio Baglioni, Andrea Bocelli, Elisa, Miguel Bosé, Tommaso Paradiso e i Negramaro. Per chi segue i protagonisti della televisione l’elenco comprende Gerry Scotti, Paolo Bonolis, Pio e Amedeo, oltre a Marco Fantini e Beatrice Valli. Il filo che il programma propone per queste serate è il racconto del talento e dei legami personali. Le singole storie arriveranno con la trasmissione: nell’annuncio i nomi permettono già di scegliere chi si vuole ascoltare, ma sarebbe azzardato attribuire agli ospiti confidenze che devono ancora fare."
+    },
+    {
+      "type": "h2",
+      "text": "Come ritrovare l’edizione giusta su Infinity"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nell’archivio ci sono anche le stagioni precedenti. Il progetto era partito nel 2024 seguendo le strade prese dai talenti di Amici dopo il passaggio nella scuola. Per questo cercando il titolo si possono incontrare filmati con Annalisa o Giulia Stabile. L’anno successivo erano arrivati anche personaggi dello sport e dello spettacolo, fra cui Zlatan Ibrahimović. Sono indizi che aiutano a datare una clip quando ricompare senza contesto."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per riconoscere il nuovo ciclo, sulla pagina ufficiale cerca il breve promo che indica espressamente lunedì 7 dicembre. È il riferimento più semplice da condividere con chi vuole vedere l’inizio della trasmissione. Per un ospite preciso, meglio tenere a portata di mano anche la pagina della serie dove ritrovare i filmati con il suo nome."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Laura Chiatti at 81st Venice International Film Festival.jpg",
+      "credit": "LucaFazPhoto",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Laura Chiatti alla Mostra di Venezia, foto di repertorio",
+      "filename": "this-is-me-sette-dicembre-ospiti-due-serate-1.jpg"
+    },
+    {
+      "commons_title": "File:Montalbano Actor Luca Zingaretti & RAI Corp. producer Alessandra Chiappetti Paquet.jpg",
+      "credit": "InfoBrunhildmedia",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Luca Zingaretti con la produttrice Alessandra Chiappetti Paquet, foto di repertorio",
+      "filename": "this-is-me-sette-dicembre-ospiti-due-serate-2.jpg"
+    }
+  ]
+}

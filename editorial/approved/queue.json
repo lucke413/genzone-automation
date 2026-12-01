@@ -10,6 +10,18 @@
     {
       "manifest": "editorial/pilot/delphos-fortuny-henriette-quattro-teli.json",
       "priority": 2
+    },
+    {
+      "manifest": "editorial/pilot/malgioglio-elettra-lamborghini-verissimo-ultime-due-puntate.json",
+      "priority": 3
+    },
+    {
+      "manifest": "editorial/pilot/x-factor-quattro-finalisti-gabbani-tilt-come-sono-passati.json",
+      "priority": 4
+    },
+    {
+      "manifest": "editorial/pilot/this-is-me-sette-dicembre-ospiti-due-serate.json",
+      "priority": 5
     }
   ]
 }
