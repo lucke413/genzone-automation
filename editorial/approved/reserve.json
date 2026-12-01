@@ -36,6 +36,27 @@
       "type": "evergreen",
       "valid_from": "2026-12-01",
       "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/masterchef-italia-quindici-grigio-bianco-all-in.json",
+      "priority": 6,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/laura-pausini-1993-maturita-famiglia-filmati-rai.json",
+      "priority": 7,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/maneskin-rotterdam-quattro-nomi-prima-intervista.json",
+      "priority": 8,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
     }
   ]
 }

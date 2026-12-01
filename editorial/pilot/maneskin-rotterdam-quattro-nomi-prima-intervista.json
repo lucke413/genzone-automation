@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "maneskin-rotterdam-quattro-nomi-prima-intervista",
+  "category_slug": "people-gossip",
+  "title": "Måneskin, quattro nomi dietro Zitti e buoni. Come ritrovare la prima intervista da vincitori",
+  "excerpt": "La scheda Eurovision del 2021 conserva esibizione, reazione e intervista. Tre documenti per rivedere il gruppo a Rotterdam e ricordare da dove arrivava il suo nome.",
+  "sources": [
+    {
+      "name": "Eurovision, profilo e prima intervista dei Måneskin a Rotterdam",
+      "url": "https://www.eurovision.com/eurovision-song-contest/rotterdam-2021/participants/maneskin-1/"
+    },
+    {
+      "name": "Eurovision, archivio della finale di Rotterdam",
+      "url": "https://www.eurovision.com/eurovision-song-contest/rotterdam-2021/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Se scrivi Måneskin e Rotterdam nello stesso campo di ricerca puoi ritrovarti davanti a tre momenti diversi della stessa settimana. C’è l’esibizione di Zitti e buoni, c’è la reazione dei quattro alla vittoria e c’è l’intervista concessa da vincitori. Il sito ufficiale di Eurovision conserva riferimenti distinti per ritrovarli. Tornare alla pagina della band è anche un’occasione per ricordare perché il nome del gruppo italiano è una parola danese."
+    },
+    {
+      "type": "h2",
+      "text": "La traccia di Victoria nel nome della band"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella scheda dell’edizione 2021 Eurovision collega il nome, che significa chiaro di luna, alle origini danesi della bassista Victoria. Il profilo presenta poi Damiano alla voce, Thomas alla chitarra ed Ethan alla batteria. La foto di gruppo del 2018 aiuta a rimettere insieme i quattro volti prima della ribalta europea. A quella data l’avventura era già cominciata. L’organizzazione fa risalire al 2015 la formazione del gruppo, i cui membri si conoscevano dagli anni della scuola."
+    },
+    {
+      "type": "h2",
+      "text": "Tre video, tre domande diverse"
+    },
+    {
+      "type": "paragraph",
+      "text": "Per ricordare com’era costruito il numero televisivo, scegli l’esibizione della Grand Final. Guarda l’inquadratura quando passa dalla voce agli strumenti e prova a seguire un musicista diverso a ogni visione. La fotografia dalla tribuna che accompagna questa guida viene da una prova: restituisce lo spazio attorno a loro, senza i cambi di camera che orientano lo sguardo nella versione televisiva."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se invece cerchi gli istanti subito dopo il risultato, sulla pagina dei partecipanti trovi la prima reazione. Il collegamento alla prima intervista da campioni è una voce distinta. È quello da aprire quando vuoi riascoltare una risposta nel contesto della domanda. Una smorfia catturata durante i festeggiamenti e una frase pronunciata davanti a un intervistatore possono riguardare la stessa serata, ma raccontano due cose diverse. La raccolta dell’organizzazione permette di rimettere ciascuna al suo posto."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Maneskin 2018.jpg",
+      "credit": "Paolo Santambrogio",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "I quattro Måneskin fotografati nel 2018, prima della vittoria europea",
+      "filename": "maneskin-rotterdam-quattro-nomi-prima-intervista-1.jpg"
+    },
+    {
+      "commons_title": "File:ESC 2021 Rotterdam 1st Semi Jury Show Italy2.jpg",
+      "credit": "Sietske",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Il palco dei Måneskin visto dalla tribuna durante una prova di Eurovision a Rotterdam",
+      "filename": "maneskin-rotterdam-quattro-nomi-prima-intervista-2.jpg"
+    }
+  ]
+}

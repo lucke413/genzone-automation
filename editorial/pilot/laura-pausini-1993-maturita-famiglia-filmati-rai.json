@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "laura-pausini-1993-maturita-famiglia-filmati-rai",
+  "category_slug": "people-gossip",
+  "title": "Laura Pausini dopo Sanremo doveva ancora fare la maturità. Dove rivedere quei giorni",
+  "excerpt": "Tre filmati Rai riportano al 1993 fra la festa in famiglia, gli esami e un’apparizione con papà Fabrizio. Come ritrovarli e che cosa raccontano dei suoi inizi.",
+  "sources": [
+    {
+      "name": "Rai Teche, la selezione di materiali originali del 1993",
+      "url": "https://www.teche.rai.it/2026/02/laura-pausini-e-ritorno-da-me/"
+    },
+    {
+      "name": "RaiPlay, raccolta Laura Pausini: e ritorno da me",
+      "url": "https://www.raiplay.it/programmi/laurapausinieritornodame"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Cosa fai dopo aver vinto il Festival di Sanremo? Nel 1993, fra le cose che aspettavano Laura Pausini c’erano gli esami di maturità. Lo mostra un servizio del telegiornale regionale dell’Emilia-Romagna recuperato da Rai Teche. Rivederlo accanto alle immagini dei festeggiamenti in famiglia cambia la prospettiva sulla ragazza che cantava La solitudine. Il debutto che da fuori sembrava già una svolta definitiva doveva ancora trovare posto nel suo calendario di scuola."
+    },
+    {
+      "type": "h2",
+      "text": "La televisione accesa in casa Pausini"
+    },
+    {
+      "type": "paragraph",
+      "text": "La raccolta Laura Pausini: e ritorno da me comprende le immagini della famiglia riunita davanti al televisore dopo la vittoria fra le Nuove Proposte. Per ritrovarle su RaiPlay cerca il titolo della raccolta per intero. Se digiti soltanto il nome della canzone, rischi di finire su un’esibizione di molti anni dopo. Qui il dettaglio da osservare è chi guarda lo schermo. Per una volta i familiari entrano nell’inquadratura insieme all’eco della serata sanremese."
+    },
+    {
+      "type": "h2",
+      "text": "Dalla scuola alla trasmissione con papà Fabrizio"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nel servizio del TGR il centro della storia cambia ancora. Laura viene intervistata nei giorni degli esami e il punto di osservazione diventa la vita di una studentessa dopo il Festival. C’è poi una terza tappa nella selezione Rai: la partecipazione a Partita doppia con Pippo Baudo e con il padre Fabrizio. Se vuoi seguire il filo familiare, passa dal televisore di casa a questa apparizione in studio. Se ti interessa la sua esperienza di coetanea degli studenti di allora, parti invece dal servizio regionale."
+    },
+    {
+      "type": "paragraph",
+      "text": "Le fotografie che accompagnano questo articolo ritraggono Laura e Fabrizio al Festival del 2026. Per vedere i due all’epoca degli esordi servono proprio i materiali d’archivio. Tenere d’occhio l’anno della ripresa, distinto dall’anno in cui la Rai l’ha riproposta, aiuta a riconoscere il prezioso pezzo di storia che si sta guardando."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Laura Pausini a Sanremo 2026 (headshot).jpg",
+      "credit": "Ferdinando Traversa",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Laura Pausini in sala stampa a Sanremo nel 2026, fotografia di repertorio",
+      "filename": "laura-pausini-1993-maturita-famiglia-filmati-rai-1.jpg"
+    },
+    {
+      "commons_title": "File:Fabrizio Pausini.jpg",
+      "credit": "Ferdinando Traversa",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Fabrizio Pausini, padre di Laura, a Sanremo nel 2026",
+      "filename": "laura-pausini-1993-maturita-famiglia-filmati-rai-2.jpg"
+    }
+  ]
+}
