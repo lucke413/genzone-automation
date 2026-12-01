@@ -64,6 +64,9 @@ class RouterClient:
                 raise ValueError
         except HTTPError as exc:
             raise GeminiError(exc.code, "FreeLLMAPI rejected request") from None
-        except (ValueError, IndexError, KeyError, TypeError, URLError, TimeoutError):
+        except (ValueError, IndexError, KeyError, TypeError, URLError, TimeoutError, ConnectionError):
             raise GeminiError(0, "FreeLLMAPI unavailable or invalid JSON response") from None
-        return value, result.get("model") or model
+        actual_model = result.get("model") or model
+        operation = "visual review" if extra_parts else "text generation"
+        print(f"FreeLLMAPI {operation} completed ({model})", flush=True)
+        return value, actual_model

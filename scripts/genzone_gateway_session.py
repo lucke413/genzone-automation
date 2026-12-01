@@ -13,6 +13,25 @@ TEXT_MODEL = "@cf/openai/gpt-oss-120b"
 VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
 
 
+def wait_for_gateway(opener, base, name):
+    for attempt in range(60):
+        try:
+            with opener.open(base + "/api/ping", timeout=2):
+                return
+        except (URLError, TimeoutError, ConnectionError):
+            # Docker can briefly accept the connection before the app binds the port.
+            if attempt % 5 == 0:
+                state = subprocess.check_output(
+                    ["docker", "inspect", "--format", "{{.State.Status}} {{.State.ExitCode}}", name],
+                    text=True, timeout=5,
+                ).strip()
+                if state.split()[0] in {"exited", "dead"}:
+                    raise SystemExit(f"FreeLLMAPI container stopped during startup ({state})") from None
+            if attempt < 59:
+                time.sleep(1)
+    raise SystemExit("FreeLLMAPI startup timed out")
+
+
 def main(command):
     env = os.environ.copy()
     if env.get("FREELLMAPI_BASE_URL"):
@@ -40,14 +59,7 @@ def main(command):
             raise SystemExit("Unexpected gateway port mapping")
         base = f"http://127.0.0.1:{port}"
         opener = build_opener(ProxyHandler({}))
-        for attempt in range(60):
-            try:
-                with opener.open(base + "/api/ping", timeout=2):
-                    break
-            except (URLError, TimeoutError):
-                if attempt == 59:
-                    raise SystemExit("FreeLLMAPI startup timed out")
-                time.sleep(1)
+        wait_for_gateway(opener, base, name)
         login = Request(base + "/api/auth/login", data=json.dumps(admin).encode(),
                         headers={"Content-Type": "application/json"})
         with opener.open(login, timeout=10) as response:
