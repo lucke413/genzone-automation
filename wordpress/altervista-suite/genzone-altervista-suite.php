@@ -132,3 +132,33 @@ function gzav_admin_menu() {
     }
 }
 add_action('admin_menu','gzav_admin_menu');
+
+
+/* Social preview fallback. Existing SEO providers retain ownership. */
+function gzav_social_preview_fallback() {
+    if (!gzav_host_allowed() || !is_singular('post') || is_preview()) { return; }
+    if (defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') ||
+        defined('AIOSEO_VERSION') || defined('SEOPRESS_VERSION') ||
+        defined('JETPACK__VERSION')) { return; }
+    $id = get_queried_object_id();
+    if (!$id || get_post_status($id) !== 'publish' || post_password_required($id)) { return; }
+    $image = wp_get_attachment_image_src(get_post_thumbnail_id($id), 'full');
+    if (!$image || wp_parse_url($image[0], PHP_URL_SCHEME) !== 'https') { return; }
+    $description = wp_trim_words(wp_strip_all_tags(get_the_excerpt($id)), 28, '…');
+    $tags = array(
+        'og:type' => 'article',
+        'og:title' => get_the_title($id),
+        'og:description' => $description,
+        'og:url' => get_permalink($id),
+        'og:image' => $image[0],
+        'og:image:width' => (string) $image[1],
+        'og:image:height' => (string) $image[2],
+    );
+    foreach ($tags as $property => $value) {
+        echo '<meta property="'.esc_attr($property).'" content="'.esc_attr($value).'">'."\n";
+    }
+}
+// Opt-in only after live HTML audit confirms no other Open Graph provider.
+if (defined('GENZONE_SOCIAL_PREVIEW_FALLBACK') && GENZONE_SOCIAL_PREVIEW_FALLBACK) {
+    add_action('wp_head', 'gzav_social_preview_fallback', 5);
+}
