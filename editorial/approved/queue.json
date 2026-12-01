@@ -1,19 +1,15 @@
 {
   "version": 1,
-  "edition_date": "2026-11-30",
-  "description": "Dossier verificati per l’edizione italiana del 30 novembre.",
+  "edition_date": "2026-12-01",
+  "description": "Dossier verificati per il 1° dicembre 2026.",
   "articles": [
     {
-      "manifest": "editorial/pilot/issey-miyake-pleats-please-leggere-pieghe.json",
+      "manifest": "editorial/pilot/amici-29-novembre-riccardo-lollo-gara-compiti.json",
       "priority": 1
     },
     {
-      "manifest": "editorial/pilot/mietta-sabrina-salerno-verissimo-invito-prima-sera.json",
+      "manifest": "editorial/pilot/delphos-fortuny-henriette-quattro-teli.json",
       "priority": 2
-    },
-    {
-      "manifest": "editorial/pilot/elisa-finale-x-factor-2026-assago-diretta-semifinale.json",
-      "priority": 3
     }
   ]
 }

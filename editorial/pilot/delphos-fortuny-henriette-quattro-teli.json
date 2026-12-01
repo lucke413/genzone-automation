@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "delphos-fortuny-henriette-quattro-teli",
+  "category_slug": "moda",
+  "title": "Il Delphos di Fortuny si legge di lato. Quattro teli raccontano il lavoro di Henriette",
+  "excerpt": "Un abito di seta può sembrare un pezzo unico anche quando è costruito con più pannelli. Le schede del Museo Fortuny di Venezia aiutano a riconoscerli e a dare un nome alla loro ideatrice.",
+  "sources": [
+    {
+      "name": "Museo Fortuny, il Delphos e il brevetto",
+      "url": "https://fortuny.visitmuve.it/wp-content/uploads/2020/12/DOWNLOADS-Mariano-fortuny-ITA-2020.pdf"
+    },
+    {
+      "name": "Museo Fortuny, scheda di sala degli abiti",
+      "url": "https://fortuny.visitmuve.it/wp-content/uploads/2022/04/Fortuny-SALA-MODA-FORTUNY-STYLE-Final-OK-1.pdf"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Prova a disegnare un Delphos senza copiare ogni singola piega. Bastano il contorno delle spalle, due linee lunghe per i fianchi e il segno dell’orlo. Poi prova a segnare dove finisce un pezzo di stoffa e ne comincia un altro. È la parte difficile. Nell’abito dell’atelier Fortuny le righe sottilissime catturano lo sguardo così bene che si rischia di perdere il disegno più grande, quello dei teli che formano il vestito."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa cercare lungo il fianco"
+    },
+    {
+      "type": "paragraph",
+      "text": "La guida del museo veneziano descrive la prima struttura come un cilindro composto da quattro teli di seta uniti nel senso della lunghezza. Intorno al 1919-1920 i teli passarono a cinque. Se hai davanti una foto, cerca prima il punto in cui cambia il verso del tessuto vicino alla spalla e poi seguilo verso il basso. Una vista solo frontale difficilmente ti permetterà di contare tutti i pannelli. Per attribuire una data a quell’esemplare, la didascalia della collezione resta più affidabile di un conto fatto sullo schermo."
+    },
+    {
+      "type": "h2",
+      "text": "Due modi di guardare la stessa seta"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella fotografia dell’abito rosso, il peso del tessuto accompagna le pieghe verso l’orlo. Nella seconda immagine i vestiti sono avvolti, e le stesse linee sottili disegnano curve che seguono la torsione. Accostare le due viste aiuta a capire quanto della forma che diamo per scontata dipenda dal modo in cui l’abito è presentato. Nelle schede di sala compare anche un Delphos con cintura. Immagina di aggiungerla al tuo disegno e osserva come cambia la proporzione tra busto e gonna pur lasciando intatte le cuciture."
+    },
+    {
+      "type": "paragraph",
+      "text": "C’è infine un dettaglio che nessuna fotografia del vestito mostra. Secondo il museo, a margine del brevetto Mariano Fortuny annotò il contributo di Henriette, riconoscendole l’ideazione del Delphos. Vale la pena conservare quel nome accanto al disegno. Restituisce una firma a una scelta di costruzione che ancora oggi possiamo osservare da vicino."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Delphos Mariano Fortuny 02.jpg",
+      "credit": "MorenaClara",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Un modello Delphos rosso esposto su manichino",
+      "filename": "delphos-fortuny-henriette-quattro-teli-1.jpg"
+    },
+    {
+      "commons_title": "File:Delphos Mariano Fortuny 01.jpg",
+      "credit": "MorenaClara",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Modelli Delphos avvolti su se stessi, con le pieghe visibili",
+      "filename": "delphos-fortuny-henriette-quattro-teli-2.jpg"
+    }
+  ]
+}
