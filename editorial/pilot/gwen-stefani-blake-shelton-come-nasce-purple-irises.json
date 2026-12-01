@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "gwen-stefani-blake-shelton-come-nasce-purple-irises",
+  "category_slug": "people-gossip",
+  "title": "Chi ha invitato chi a cantare Purple Irises? Gwen Stefani e Blake Shelton lo raccontano",
+  "excerpt": "La canzone del 2024 era già scritta quando Blake entrò nel progetto. Le parole dei due artisti e una foto dal vivo per ricostruire il passaggio al duetto.",
+  "sources": [
+    {
+      "name": "Warner Records Nashville, dichiarazioni di Gwen Stefani e Blake Shelton",
+      "url": "https://www.warnerrecordsnashville.com/news/music-icons-gwen-stefani-blake-shelton-team-dynamic-new-single-purple-irises-7901"
+    },
+    {
+      "name": "Audacy, intervista a Gwen Stefani sulla scrittura",
+      "url": "https://www.audacy.com/991themix/news/join-us-for-an-audacy-check-in-with-gwen-stefani"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "A sentire due persone che stanno insieme cantare una canzone d’amore, viene spontaneo immaginarle allo stesso tavolo fin dalla prima riga. Per Purple Irises le cose andarono diversamente. Nel febbraio 2024 Blake Shelton raccontò che Gwen Stefani aveva già scritto il pezzo con altri autori quando glielo fece sentire. A chiedergli di unirsi al microfono fu lei. Su quel piccolo invito coincidono due storie diverse, quella di una coppia e quella della registrazione di un disco."
+    },
+    {
+      "type": "h2",
+      "text": "Gwen parte da una pianta, Blake da un ascolto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nelle dichiarazioni pubblicate da Warner, Gwen associa il gesto di piantare qualcosa alla speranza che cresca e al tempo che bisogna concedergli. Blake ricorda invece la prima volta in cui ascoltò il pezzo e il passaggio successivo in studio. A produrlo fu Scott Hendricks, con cui aveva lavorato a lungo. Parlando con Audacy, Gwen torna ancora più indietro, al lavoro di scrittura con Niko. Se vuoi seguire il percorso creativo, comincia da quella conversazione e passa poi al racconto dei due interpreti."
+    },
+    {
+      "type": "h2",
+      "text": "Cosa cambia quando una voce diventa due"
+    },
+    {
+      "type": "paragraph",
+      "text": "Prova un primo ascolto concentrandoti solo su chi prende la parola. Al secondo, segui ciò che accade quando arriva l’altra voce. La stessa immagine dei fiori, ascoltata da una persona sola, sembra un pensiero privato. Quando la riprendono entrambi può sembrare un ricordo condiviso. È una lettura che puoi verificare con le tue orecchie, anche lasciando per un momento da parte la storia della coppia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella foto dal Minnesota Yacht Club Festival il duetto ha già fatto un altro passo. Ora davanti ai cantanti c’è un pubblico che può riconoscere il brano. È una scena successiva alla registrazione di Nashville. Tenerle in ordine permette di apprezzare il particolare più semplice della vicenda: prima di diventare una cosa da cantare insieme, quella canzone Blake l’ha ascoltata."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Gwen Stefani – MN Yacht Club Music Festival (\"Purple Irises\" with Blake Shelton).jpeg",
+      "credit": "Zach Cierzan",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Gwen Stefani e Blake Shelton cantano Purple Irises al Minnesota Yacht Club Festival",
+      "filename": "gwen-stefani-blake-shelton-come-nasce-purple-irises-1.jpg"
+    },
+    {
+      "commons_title": "File:Gwen Stefani Las Vegas 2019.jpg",
+      "credit": "Sanne649",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Gwen Stefani in concerto a Las Vegas nel 2019, prima del duetto",
+      "filename": "gwen-stefani-blake-shelton-come-nasce-purple-irises-2.jpg"
+    }
+  ]
+}

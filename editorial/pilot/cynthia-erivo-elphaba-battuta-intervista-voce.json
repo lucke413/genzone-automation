@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "cynthia-erivo-elphaba-battuta-intervista-voce",
+  "category_slug": "people-gossip",
+  "title": "Cynthia Erivo racconta il momento in cui Elphaba perde la battuta pronta",
+  "excerpt": "In un’intervista radiofonica l’attrice ripercorre la scena in classe di Wicked. Riascoltando il dialogo si sente quando il personaggio smette di proteggersi con l’ironia.",
+  "sources": [
+    {
+      "name": "NPR, conversazione di Scott Detrow con Cynthia Erivo e trascrizione",
+      "url": "https://www.northcountrypublicradio.org/news/npr/nx-s1-138314/"
+    },
+    {
+      "name": "The Tonight Show, Cynthia Erivo parla del provino e della voce di Elphaba",
+      "url": "https://www.youtube.com/watch?v=RNKEqjQAfi4"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "C’è una scena del primo Wicked che Cynthia Erivo dice di trovare scomoda ancora quando la rivede. Elphaba è in classe, Glinda la prende in giro e questa volta è l’altra ragazza ad arrivare prima con la battuta. Nell’intervista a Scott Detrow per NPR, Erivo si ferma proprio su quel ritardo. Per un personaggio abituato a cavarsela anticipando gli altri, basta perdere un secondo perché una risata faccia molto più male."
+    },
+    {
+      "type": "h2",
+      "text": "Cosa cambia quando non può più anticipare gli altri"
+    },
+    {
+      "type": "paragraph",
+      "text": "Erivo spiega di riconoscere in Elphaba l’esperienza di chi si sente fuori posto. Nella sua interpretazione, fiutare la battuta prima che arrivi serve anche a difendersi. La conversazione radiofonica alterna le parole dell’attrice e brevi estratti del film. Vale la pena ascoltarla così, soprattutto nel passaggio dalla battuta in classe all’invito per la serata all’Ozdust. Nella voce di Elphaba fa capolino la speranza di essere finalmente inclusa. Per Erivo quel momento di fiducia rende più esposto tutto quello che viene dopo."
+    },
+    {
+      "type": "h2",
+      "text": "Riguardarla una volta senza inseguire la musica"
+    },
+    {
+      "type": "paragraph",
+      "text": "Prova a seguire la scena due volte. La prima cerca l’istante in cui il gruppo comincia a ridere. La seconda tieni gli occhi su Elphaba per tutto il tempo, anche mentre a parlare è Glinda. Quello che cambia è quanto tempo passi ad aspettare una sua risposta. È un piccolo esercizio per riconoscere il lavoro di chi recita pure nei secondi in cui la battuta appartiene a un’altra persona."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per ritrovare invece il lato musicale di quella interpretazione c’è la conversazione di Erivo al Tonight Show. Lì racconta il provino e fa sentire la voce legata a Defying Gravity. Ascoltate vicine, le due interviste restituiscono scelte molto diverse dello stesso ruolo. Una si sente in un grande numero cantato, l’altra nello spazio lasciato fra due risposte."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Cynthia Erivo - Wicked-FYC-1.jpg",
+      "credit": "Kevin Paul",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Cynthia Erivo ascolta una domanda durante un incontro su Wicked a Santa Monica",
+      "filename": "cynthia-erivo-elphaba-battuta-intervista-voce-1.jpg"
+    },
+    {
+      "commons_title": "File:Cynthia Erivo - Wicked-FYC-2.jpg",
+      "credit": "Kevin Paul",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Cynthia Erivo con il microfono nello stesso incontro pubblico, seconda fotografia",
+      "filename": "cynthia-erivo-elphaba-battuta-intervista-voce-2.jpg"
+    }
+  ]
+}

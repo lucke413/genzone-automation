@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "bake-off-battenberg-mary-berry-prova-tecnica",
+  "category_slug": "reality-talent",
+  "title": "A Bake Off una sola fetta svelava tutto. La prova della Battenberg di Mary Berry",
+  "excerpt": "Nel talent britannico una torta al caffè e noci mise alla prova dodici concorrenti. Ecco cosa osservare al taglio per capire il giudizio sulla precisione.",
+  "sources": [
+    {
+      "name": "The Great British Bake Off, resoconto della gara del 16 agosto 2011",
+      "url": "https://thegreatbritishbakeoff.co.uk/show-one-round-up/"
+    },
+    {
+      "name": "The Great British Bake Off, costruzione di una Battenberg classica",
+      "url": "https://thegreatbritishbakeoff.co.uk/recipes/all/battenberg-cake/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Quattro quadrati e una croce al centro. La Battenberg è una di quelle torte che a Bake Off ti permettono di giocare a fare il giudice anche dal divano. Finché rimane intera puoi valutare la copertura. Appena viene servita la prima fetta, scopri quanto lavoro c’è stato sotto. Nella gara britannica raccontata dal programma il 16 agosto 2011, i dodici concorrenti dovevano prepararne una al caffè e noci seguendo una ricetta di Mary Berry."
+    },
+    {
+      "type": "h2",
+      "text": "Perché la linea in mezzo conta così tanto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Immagina due barrette chiare e due scure affiancate a coppie e poi sovrapposte, alternando i colori. Se una barretta è più alta della vicina, la linea che attraversa la fetta sale o scende. Se un lato è tagliato in diagonale, al centro ottieni quattro spicchi irregolari. Puoi quindi riconoscere una rifilatura precisa prima ancora di chiederti se la copertura è liscia. Il resoconto di Bake Off racconta che Holly arrivò prima proprio con una torta di cui Mary apprezzò il taglio."
+    },
+    {
+      "type": "h2",
+      "text": "La classica rosa e quella della puntata"
+    },
+    {
+      "type": "paragraph",
+      "text": "Per vedere bene il sistema di montaggio, il sito dello show mette a disposizione anche una Battenberg classica. Nella foto di una versione casalinga si distingue il contrasto fra i quattro riquadri. La prova televisiva richiedeva invece la variante al caffè e noci. È una differenza da ricordare quando si cerca la ricetta dopo aver visto uno spezzone. Lo stesso nome identifica la struttura della torta e lascia spazio a combinazioni diverse."
+    },
+    {
+      "type": "paragraph",
+      "text": "Al prossimo fermo immagine osserva il punto in cui le quattro parti si incontrano, poi segui la giuntura fino al bordo. Se resta dritta su entrambe le fette visibili, hai un indizio su come erano allineate le barrette anche dentro. Il sapore resta ai giudici in tenda. Sulla geometria puoi già farti un’idea tua."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Mary Berry at BAFTA 2026.jpg",
+      "credit": "JaceMerlyn",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Mary Berry ai BAFTA del 2026, foto di repertorio della giudice",
+      "filename": "bake-off-battenberg-mary-berry-prova-tecnica-1.jpg"
+    },
+    {
+      "commons_title": "File:Homemade Battenberg.jpg",
+      "credit": "DefectorChris",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Battenberg fatta in casa e tagliata per mostrare i quattro riquadri",
+      "filename": "bake-off-battenberg-mary-berry-prova-tecnica-2.jpg"
+    }
+  ]
+}

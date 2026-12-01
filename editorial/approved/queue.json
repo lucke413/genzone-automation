@@ -50,6 +50,18 @@
     {
       "manifest": "editorial/pilot/cianotipia-foglie-blu-anna-atkins-leggere-impronta.json",
       "priority": 12
+    },
+    {
+      "manifest": "editorial/pilot/bake-off-battenberg-mary-berry-prova-tecnica.json",
+      "priority": 13
+    },
+    {
+      "manifest": "editorial/pilot/gwen-stefani-blake-shelton-come-nasce-purple-irises.json",
+      "priority": 14
+    },
+    {
+      "manifest": "editorial/pilot/cynthia-erivo-elphaba-battuta-intervista-voce.json",
+      "priority": 15
     }
   ]
 }
