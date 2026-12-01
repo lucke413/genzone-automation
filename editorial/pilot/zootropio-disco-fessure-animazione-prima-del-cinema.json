@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "zootropio-disco-fessure-animazione-prima-del-cinema",
+  "category_slug": "cinema-tv",
+  "title": "Prima della GIF, come faceva un tamburo di carta ad animare un disegno?",
+  "excerpt": "Dischi da leggere allo specchio e strisce che girano dentro un cilindro. Due oggetti da museo spiegano come un disegno immobile diventa una scena da guardare insieme.",
+  "sources": [
+    {
+      "name": "Science Museum Group, dischi di William Soffe",
+      "url": "https://collection.sciencemuseumgroup.org.uk/objects/co8084522/phenakistoscope-disc"
+    },
+    {
+      "name": "Science Museum Group, zootropio con materiali intercambiabili",
+      "url": "https://collection.sciencemuseumgroup.org.uk/objects/co18314"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "C’è un buon motivo per cui davanti a uno zootropio conviene abbassarsi all’altezza delle fessure. Se guardi il cilindro dall’alto, riconosci la striscia di carta e puoi seguire con il dito tutti i passaggi del disegno. Quando invece il tamburo gira e guardi di lato, la stessa figura sembra restare davanti a te e muoversi sul posto. Cambiare punto di vista fa parte del funzionamento del giocattolo."
+    },
+    {
+      "type": "h2",
+      "text": "Il disco ha bisogno di uno specchio"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un oggetto imparentato con lo zootropio, il fenachistoscopio, dispone i disegni lungo un disco. La faccia stampata va rivolta verso uno specchio. Chi lo tiene guarda attraverso i tagli sul bordo mentre il disco ruota. Nella collezione del Science Museum Group c’è un esempio con un contrabbassista e un ballerino. Osserva un piede in due figure vicine e poi cerca lo stesso piede dopo un giro completo. È lì che puoi vedere dove l’illustratore ha chiuso il movimento."
+    },
+    {
+      "type": "h2",
+      "text": "Il tamburo si può guardare in compagnia"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dentro lo zootropio i disegni corrono lungo la parete. Più persone possono disporsi intorno al tamburo e sbirciare attraverso le aperture nello stesso momento. Il museo britannico conserva un esemplare accompagnato da trentotto strisce e sei dischi. Cambiando la carta si cambia spettacolo, mentre il meccanismo resta lo stesso. Una foto dell’oggetto a riposo racconta quindi solo metà della storia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Vuoi riconoscere un buon ciclo anche in una GIF di oggi? Scegli un particolare piccolo, per esempio la punta di una scarpa. Metti in pausa l’ultima immagine e confrontala con la prima. Se la scarpa deve percorrere di colpo più spazio di quanto ne percorra negli altri passaggi, vedrai un salto ogni volta che il ciclo ricomincia. È un dettaglio facile da perdere quando segui soltanto il personaggio nel suo insieme."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Mutoscope Zoetrope.jpg",
+      "credit": "Rhododendrites",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Giocattolo ottico esposto al Musée Mécanique di San Francisco",
+      "filename": "zootropio-disco-fessure-animazione-prima-del-cinema-1.jpg"
+    },
+    {
+      "commons_title": "File:Disks for a phenakistiscope - CnAM 17959-….jpg",
+      "credit": "Sukkoria",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Dischi di carta con sequenze disegnate per fenachistoscopio",
+      "filename": "zootropio-disco-fessure-animazione-prima-del-cinema-2.jpg"
+    }
+  ]
+}

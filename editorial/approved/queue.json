@@ -38,6 +38,18 @@
     {
       "manifest": "editorial/pilot/pennelli-trucco-lavaggio-asciugatura-bordo.json",
       "priority": 9
+    },
+    {
+      "manifest": "editorial/pilot/frida-kahlo-diego-rivera-due-indirizzi-messico.json",
+      "priority": 10
+    },
+    {
+      "manifest": "editorial/pilot/zootropio-disco-fessure-animazione-prima-del-cinema.json",
+      "priority": 11
+    },
+    {
+      "manifest": "editorial/pilot/cianotipia-foglie-blu-anna-atkins-leggere-impronta.json",
+      "priority": 12
     }
   ]
 }

@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "frida-kahlo-diego-rivera-due-indirizzi-messico",
+  "category_slug": "people-gossip",
+  "title": "Frida Kahlo e Diego Rivera, quale casa stai guardando nelle foto?",
+  "excerpt": "A Coyoacán c’è la Casa Azul, a San Ángel gli studi progettati da Juan O’Gorman. Una guida in due indirizzi per ritrovare le stanze e le tracce dei due artisti.",
+  "sources": [
+    {
+      "name": "Museo Frida Kahlo, storia della Casa Azul",
+      "url": "https://www.museofridakahlo.org.mx/museo/"
+    },
+    {
+      "name": "Secretaría de Cultura, Museo Casa Estudio Diego Rivera y Frida Kahlo",
+      "url": "https://sic.cultura.gob.mx/ficha.php?table=museo&table_id=805"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Due foto possono avere la stessa didascalia, «a casa di Frida Kahlo e Diego Rivera», ed essere state scattate in quartieri diversi di Città del Messico. Succede perché nella storia della coppia ci sono sia la casa di famiglia di Frida a Coyoacán sia il complesso di case e studi a San Ángel. Per orientarsi fra le immagini conviene partire dal nome del museo. Anche il colore blu può portare fuori strada."
+    },
+    {
+      "type": "h2",
+      "text": "A Coyoacán si entra nella casa di famiglia di Frida"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il Museo Frida Kahlo racconta che la pittrice trascorse gran parte della sua vita nella Casa Azul, prima con la famiglia e in seguito con Diego. Sul sito del museo si può iniziare dal percorso della casa e poi aprire le collezioni. Prova a scegliere un oggetto e a ritrovarlo nell’ambiente in cui viene presentato. Una foto ritagliata su un vestito o su un mobile aiuta a vederne il dettaglio, ma fa sparire la relazione con il resto della stanza. La visita digitale consente di ricostruirla."
+    },
+    {
+      "type": "h2",
+      "text": "A San Ángel si entra nel luogo di lavoro dei due pittori"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella scheda della Secretaría de Cultura compare invece il nome dell’architetto Juan O’Gorman. È questo il museo da cercare se ti interessano gli spazi progettati per vivere e dipingere. Accanto alle opere, il complesso conserva materiali come disegni, documenti, fotografie e oggetti personali. Nell’immagine interna che accompagna questa guida si vede la camera nella casa di Rivera a San Ángel. Attribuirla a Frida solo perché il suo nome compare nell’intestazione del museo cambierebbe la storia della foto."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se salvi le due tappe sulla mappa, usa i nomi completi e aggiungi il quartiere a ciascun segnaposto. Torna utile anche davanti a un album di viaggio: puoi distinguere la testimonianza sulla famiglia Kahlo da quella sulla vita professionale della coppia, e sapere quale museo consultare per verificare un dettaglio."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Casa Azul Frida y Diego.jpg",
+      "credit": "Gamaliel2412",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Facciata blu del Museo Frida Kahlo nel quartiere di Coyoacán",
+      "filename": "frida-kahlo-diego-rivera-due-indirizzi-messico-1.jpg"
+    },
+    {
+      "commons_title": "File:FridaDiegoSanAngel001.jpg",
+      "credit": "AlejandroLinaresGarcia",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Camera nella casa di Diego Rivera nel complesso di San Ángel",
+      "filename": "frida-kahlo-diego-rivera-due-indirizzi-messico-2.jpg"
+    }
+  ]
+}

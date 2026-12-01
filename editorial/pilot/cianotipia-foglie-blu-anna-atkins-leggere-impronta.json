@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "cianotipia-foglie-blu-anna-atkins-leggere-impronta",
+  "category_slug": "trend-viral",
+  "title": "Foglie bianche su fondo blu, cosa guardare per capire una cianotipia",
+  "excerpt": "Il libro di alghe di Anna Atkins e due lavori contemporanei aiutano a leggere profili, sovrapposizioni e scale diverse in un fotogramma botanico.",
+  "sources": [
+    {
+      "name": "Metropolitan Museum of Art, Photographs of British Algae",
+      "url": "https://www.metmuseum.org/art/collection/search/286656"
+    },
+    {
+      "name": "Metropolitan Museum of Art, Spiraea aruncus",
+      "url": "https://www.metmuseum.org/art/collection/search/285421"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Se un’immagine di foglie tutta blu ti ferma mentre scorri lo schermo, ingrandisci il bordo di una foglia. In un fotogramma botanico puoi trovare un picciolo nettissimo accanto a una parte che quasi si perde nel fondo. Stai osservando la traccia lasciata dalla luce intorno a un esemplare reale. Per scoprire come è stata fatta quella particolare immagine, il credito e la descrizione dell’autore contano almeno quanto il colore."
+    },
+    {
+      "type": "h2",
+      "text": "Le alghe di Anna Atkins si potevano sfogliare"
+    },
+    {
+      "type": "paragraph",
+      "text": "A partire dal 1843 Anna Atkins pubblicò a fascicoli un libro sulle alghe britanniche. La scheda del Metropolitan Museum racconta un gesto molto concreto. Atkins appoggiava le alghe bagnate sulla carta sensibile e la esponeva al sole. Un esemplare poteva così lasciare sulla pagina ramificazioni che un lettore avrebbe potuto confrontare con quelle dell’esemplare successivo. Apri la riproduzione digitale e segui una sola ramificazione dal centro fino all’ultima punta. È un modo per leggere la tavola anche senza conoscere il nome della specie."
+    },
+    {
+      "type": "h2",
+      "text": "Tre indizi per guardare una stampa sul telefono"
+    },
+    {
+      "type": "paragraph",
+      "text": "Per primo cerca i vuoti fra due foglie vicine. Sono quelli che ti fanno capire se vedi un’unica sagoma larga oppure due elementi sovrapposti. Poi passa dalla vista intera all’ingrandimento. Un ramo che sembra una venatura nella miniatura può appartenere a tutt’altra parte della composizione. Infine controlla la scala dichiarata. Nel lavoro contemporaneo Quercus ilex di Simone Kessler il soggetto è addirittura un albero intero."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per mettere alla prova l’occhio, confronta le alghe con la Spiraea aruncus conservata dallo stesso museo. Qui si tratta di rametti di un arbusto da fiore e la tavola viene da un altro album. A colpo d’occhio i due blu sembrano raccontare la stessa storia. Il nome della pianta, il titolo della raccolta e il modo in cui sono disposti i rami permettono di distinguerle."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Cianotipia com plantas.jpg",
+      "credit": "Barão de Itararé",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Cianotipia botanica con foglie e piccoli rami chiari su fondo blu",
+      "filename": "cianotipia-foglie-blu-anna-atkins-leggere-impronta-1.jpg"
+    },
+    {
+      "commons_title": "File:Quercus ilex, 2021.jpg",
+      "credit": "Simone Kessler",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Quercus ilex di Simone Kessler, fotogramma in cianotipia di un leccio",
+      "filename": "cianotipia-foglie-blu-anna-atkins-leggere-impronta-2.jpg"
+    }
+  ]
+}
