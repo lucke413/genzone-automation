@@ -1,0 +1,1 @@
+<?php get_header(); ?><div class="pz-container pz-not-found"><span aria-hidden="true" class="pz-404-mark">404!</span><h1>Oops! Questa pagina è sparita.</h1><p>Ma il mondo Gen-Zone è ancora tutto da scoprire.</p><a class="pz-pill-button" href="<?php echo esc_url(home_url('/')); ?>">Torna alla homepage ↗</a></div><?php get_footer(); ?>

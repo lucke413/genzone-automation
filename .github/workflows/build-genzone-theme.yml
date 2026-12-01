@@ -1,0 +1,30 @@
+name: GENZONE — pacchetto tema
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - wordpress/themes/popzine/**
+      - scripts/build_genzone_theme.py
+      - .github/workflows/build-genzone-theme.yml
+  push:
+    paths:
+      - wordpress/themes/popzine/**
+      - scripts/build_genzone_theme.py
+      - .github/workflows/build-genzone-theme.yml
+permissions:
+  contents: read
+jobs:
+  build-theme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Controllo sintassi del tema
+        run: find wordpress/themes/popzine -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Crea ZIP installabile da Aspetto → Temi
+        run: python3 scripts/build_genzone_theme.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GENZONE-TEMA-0.9.8
+          path: build/genzone-theme-v0.9.8.zip
+          retention-days: 30

@@ -1,0 +1,140 @@
+/* Gen-Zone v0.9 — Original GZ artwork + accessible editorial micro-interactions.
+   Loaded after navigation.css and readability.css; preserved all 11 category links. */
+.pz-site-header {background:#121018;}
+.pz-site-header::before{
+  content:"";position:absolute;inset:0 0 auto; height:150px;pointer-events:none;
+  background:radial-gradient(ellipse at 23% 50%,rgba(110,13,200,.35),transparent 53%);
+}
+.pz-site-header .pz-header-inner{position:relative;}
+.pz-site-header .pz-brand.pz-brand-v09 {
+  display:inline-flex;align-items:center;gap:15px;min-width:0;max-width:calc(100% - 84px);
+  font-family:inherit;font-style:normal;letter-spacing:normal;font-size:inherit;
+  margin:11px 0 13px;line-height:normal;transform:none;isolation:isolate;
+  transition:filter .26s ease;
+}
+.pz-brand-v09 .pz-brand-mark{
+  width:96px;height:98px;object-fit:contain;flex:0 0 auto;
+  filter:drop-shadow(0 0 15px rgba(114,19,225,.43));
+  transition:filter .3s ease,transform .3s cubic-bezier(.22,.7,.35,1);
+}
+.pz-brand-v09 .pz-brand-lockup{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;gap:6px;}
+.pz-brand-v09 .pz-brand-wordmark{
+  width:clamp(290px,31vw,475px);height:auto;object-fit:contain;
+  max-width:100%;filter:drop-shadow(0 2px 1px #05030a);
+  transition:filter .25s ease,transform .25s ease;
+}
+.pz-site-header .pz-brand-v09 .pz-brand-tagline{
+  display:inline-flex;align-items:center;position:relative;
+  padding:5px 13px 6px;background:#dfff35;color:#17121d;
+  font-family:Arial,Helvetica,sans-serif;font-size:clamp(12px,.95vw,15px);font-style:italic;font-weight:800;
+  letter-spacing:-.012em;line-height:1.27;text-align:left;text-wrap:balance;
+  clip-path:polygon(2.3% 0,100% 0,97.7% 100%,0 100%);
+  transition:background-color .27s ease, color .27s ease,filter .27s ease;
+}
+.pz-brand-v09:hover .pz-brand-mark,.pz-brand-v09:focus-visible .pz-brand-mark {
+  transform:translateY(-2px) rotate(-1.2deg);filter:drop-shadow(0 0 18px rgba(209,255,18,.5));
+}
+.pz-brand-v09:hover .pz-brand-wordmark,.pz-brand-v09:focus-visible .pz-brand-wordmark {
+  transform:translateX(2px);filter:drop-shadow(0 0 8px rgba(255,39,155,.32));
+}
+.pz-brand-v09:hover .pz-brand-tagline,.pz-brand-v09:focus-visible .pz-brand-tagline {background:#f5ff69;}
+.pz-user-custom-brand{margin:16px 0 18px;max-width:calc(100% - 88px)}
+.pz-user-custom-brand img{max-width:min(470px,67vw);max-height:112px;width:auto;height:auto;object-fit:contain;}
+
+/* Editorial hover: only interactive links and buttons, not whole text blocks. */
+.pz-site-header .pz-nav-list>li>a{position:relative;transition:color .26s ease, text-shadow .26s ease;}
+.pz-site-header .pz-nav-list>li>a::after{
+  content:"";height:2px;position:absolute;left:9%;right:9%;bottom:6px;
+  transform:scaleX(0);transform-origin:left center;transition:transform .26s ease;
+  background:linear-gradient(90deg,#dfff35,#ff279b);border-radius:3px;
+}
+.pz-site-header .pz-nav-list>li:is(:hover,:focus-within)>a::after,
+.pz-site-header .pz-nav-list>li:is(.current-menu-item,.current-menu-ancestor)>a::after{transform:scaleX(1);}
+.pz-site-header .pz-nav-list>li:is(:hover,:focus-within)>a{text-shadow:0 0 11px rgba(223,255,53,.18);}
+.pz-site-header .pz-nav-list .sub-menu a{transition:background-color .23s ease,color .23s ease,transform .23s ease;}
+.pz-site-header .pz-nav-list .sub-menu a:is(:hover,:focus-visible){transform:translateX(2px);background:#f0e3ff;color:#4c138f;}
+.pz-card h3 a,.pz-play-story-body h2 a{transition:color .24s ease, text-decoration-color .24s ease; text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:4px;}
+.pz-card:hover h3 a,.pz-card h3 a:focus-visible,.pz-play-story-body h2 a:is(:hover,:focus-visible){color:#6a24b6;text-decoration-color:#ff279b;}
+.pz-card{transition:transform .28s ease,box-shadow .28s ease;}
+.pz-card:hover,.pz-card:focus-within{transform:translateY(-3px);box-shadow:0 13px 25px rgba(30,17,47,.12);}
+.pz-hero-cta,.pz-pill-button,.pz-search-row button,.pz-text-link{transition:transform .24s ease,box-shadow .24s ease,background-color .24s ease,color .24s ease;}
+.pz-hero-main:is(:hover,:focus-within) .pz-hero-cta,.pz-pill-button:is(:hover,:focus-visible),.pz-search-row button:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 6px 13px rgba(255,39,155,.25);}
+.pz-mini-feature h2{transition:color .23s ease;}
+.pz-mini-feature:is(:hover,:focus-within) h2{color:#faffdb;}
+.pz-topic-nav a{transition:background-color .25s ease,transform .25s ease,color .25s ease;}
+.pz-topic-nav a:is(:hover,:focus-visible){background:#f0e2ff;transform:translateY(-2px);color:#5815a1;}
+.pz-icon-button{transition:border-color .22s ease,background-color .22s ease,transform .22s ease;}
+.pz-icon-button:is(:hover,:focus-visible){border-color:#dfff35;background:#3b264f;transform:translateY(-1px);}
+
+@media(min-width:1121px){
+  .pz-site-header .pz-brand.pz-brand-v09{margin:10px 0 12px;}
+  .pz-site-header .pz-header-inner{column-gap:18px;}
+  .pz-site-header .pz-nav-list>li>a::after{bottom:5px;}
+}
+@media(max-width:1120px){
+  .pz-site-header::before{height:105px;}
+  .pz-site-header .pz-header-inner{gap:8px;min-height:79px;}
+  .pz-site-header .pz-brand.pz-brand-v09{gap:8px;margin:8px 0;max-width:calc(100% - 94px);}
+  .pz-brand-v09 .pz-brand-mark{width:62px;height:63px;}
+  .pz-brand-v09 .pz-brand-wordmark{width:clamp(180px,36vw,305px);}
+  .pz-site-header .pz-brand-v09 .pz-brand-tagline{font-size:10.5px;padding:4px 8px 5px;}
+  .pz-site-header .pz-nav-list>li>a::after{left:9px;right:0;bottom:4px;}
+}
+@media(max-width:530px){
+  .pz-site-header .pz-header-inner{min-height:67px;}
+  .pz-site-header .pz-brand.pz-brand-v09{gap:5px;max-width:calc(100% - 91px);}
+  .pz-brand-v09 .pz-brand-mark{width:48px;height:50px;}
+  .pz-brand-v09 .pz-brand-wordmark{width:clamp(135px,43vw,214px);}
+  .pz-site-header .pz-brand-v09 .pz-brand-tagline{font-size:9px;padding:2px 6px;max-width:100%;}
+  .pz-site-header .pz-header-tools{gap:3px;}
+  .pz-site-header .pz-icon-button{width:34px;height:36px;}
+}
+@media(max-width:365px){
+  .pz-brand-v09 .pz-brand-mark{width:37px;height:43px;}
+  .pz-brand-v09 .pz-brand-wordmark{width:129px;}
+  .pz-site-header .pz-brand-v09 .pz-brand-tagline{font-size:8px;padding:2px 3px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .pz-site-header .pz-brand-v09 *, .pz-site-header .pz-nav-list a, .pz-card,
+  .pz-card h3 a,.pz-hero-cta,.pz-pill-button,.pz-search-row button,
+  .pz-mini-feature h2,.pz-icon-button,.pz-topic-nav a{transition:none!important;animation:none!important;}
+  .pz-site-header .pz-nav-list>li>a::after{transition:none!important;}
+  .pz-brand-v09:hover .pz-brand-mark,.pz-brand-v09:focus-visible .pz-brand-mark,
+  .pz-brand-v09:hover .pz-brand-wordmark,.pz-brand-v09:focus-visible .pz-brand-wordmark,
+  .pz-card:hover,.pz-card:focus-within,.pz-pill-button:hover,.pz-topic-nav a:hover{transform:none!important;}
+}
+
+/* Device parity patch: preserve text legibility and touch targets on tablets/phones. */
+@media (min-width: 720px) and (max-width:1120px) {
+  .pz-site-header .pz-header-inner { min-height:100px; }
+  .pz-site-header .pz-brand.pz-brand-v09 {gap:12px;}
+  .pz-brand-v09 .pz-brand-mark {width:78px;height:79px;}
+  .pz-brand-v09 .pz-brand-wordmark {width:min(39vw,370px);}
+  .pz-site-header .pz-brand-v09 .pz-brand-tagline {font-size:12px;padding:5px 12px;}
+  .pz-site-header .pz-icon-button {height:44px;width:44px;}
+}
+@media (max-width:719px) {
+  .pz-site-header .pz-brand.pz-brand-v09 {flex:0 1 auto; min-width:0;}
+  .pz-site-header .pz-brand-v09 .pz-brand-lockup {min-width:0; max-width:100%;}
+  .pz-site-header .pz-brand-v09 .pz-brand-tagline {display:block; width:fit-content; max-width:100%; overflow-wrap:normal;}
+  .pz-site-header .pz-header-tools {flex:0 0 auto;}
+}
+@media (max-width:390px) {
+  .pz-site-header .pz-brand-v09 .pz-brand-tagline {font-size:8.5px;line-height:1.2;}
+  .pz-brand-v09 .pz-brand-wordmark {max-width:100%;}
+  .pz-site-header .pz-brand.pz-brand-v09 {max-width:calc(100% - 86px);}
+}
+/* Very narrow phones: keep all three social chips visible without document overflow. */
+@media (max-width:359px) {
+  .pz-social-rail-items { flex-wrap:wrap; justify-content:flex-start; row-gap:5px; }
+  .pz-social-rail-chip {flex:0 0 auto;}
+}
+/* Touch users never have to hover to reveal navigation or a visual affordance. */
+@media (hover:none) {
+  .pz-card:hover,.pz-card:focus-within,.pz-hero-main:hover .pz-hero-cta,
+  .pz-pill-button:hover,.pz-search-row button:hover,.pz-topic-nav a:hover,
+  .pz-brand-v09:hover .pz-brand-mark,.pz-brand-v09:hover .pz-brand-wordmark,
+  .pz-icon-button:hover {transform:none;}
+  .pz-card:hover {box-shadow:0 5px 18px rgba(24,14,48,.04);}
+  .pz-brand-v09:hover .pz-brand-mark {filter:drop-shadow(0 0 15px rgba(114,19,225,.43));}
+}

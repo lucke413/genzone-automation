@@ -2,7 +2,9 @@
 
 Destinazione esatta prevista: **https://genzone.altervista.org**.  
 Origine: **http://genzone-test.local**, LocalWP (Windows).  
-Tema: **Popzine personalizzato** (risiede sul PC e non è presente nel repository GitHub).
+Tema: **Popzine personalizzato**, ora versionato in `wordpress/themes/popzine/`.
+
+**Aggiornamento 1 dicembre 2026:** il tema 0.9.8 e il relativo workflow di pacchettizzazione sono nel repository. Per la rimozione del riquadro community vedere [note di aggiornamento](genzone-theme-0.9.8.md). Le sezioni seguenti descrivono il piano di migrazione originale, non lo stato corrente della produzione.
 
 ## Stato dell'allestimento
 
@@ -58,7 +60,7 @@ I contenuti editoriali non sono finti: se non esistono notizie approvate, i riqu
 
 Da **LocalWP** avvia il sito `genzone-test`, quindi usa il comando **Export** dell'app per creare una copia completa. Archivia lo ZIP **solo sul PC**: il backup comprende database e file e può contenere configurazioni riservate.
 
-Il tema **Popzine personalizzato** è disponibile unicamente qui:
+La copia originale del tema **Popzine personalizzato** si trovava qui:
 `Local Sites/genzone-test/app/public/wp-content/themes/popzine`.
 
 Non caricarti il backup privato nel repository GitHub. Non installare lo ZIP LocalWP dalla schermata «Carica plugin»: è un backup completo, non un plugin.
@@ -68,7 +70,7 @@ Non caricarti il backup privato nel repository GitHub. Non installare lo ZIP Loc
 1. Controllare di avere **Hosting con File Manager**, e non un account WordPress gestito con limitazioni differenti.
 2. Assicurarsi che `https://genzone.altervista.org` funzioni e WordPress sia installato; aprire `https://genzone.altervista.org/wp-admin/`.
 3. Eseguire prima un backup del sito nuovo.
-4. Trasferire il **tema Popzine**, e se si vuole conservare il sito precedente, il database, le immagini, le pagine, i menu e le opzioni con una migrazione WordPress compatibile con il piano. **L'artefatto GitHub non include il tema né il database locale.**
+4. Trasferire il **tema Popzine**, e se si vuole conservare il sito precedente, il database, le immagini, le pagine, i menu e le opzioni con una migrazione WordPress compatibile con il piano. **L'artefatto della Suite non include il tema né il database locale. Il tema dispone ora del pacchetto separato `GENZONE-TEMA-0.9.8`.**
 5. La migrazione deve sostituire correttamente gli URL `genzone-test.local` con `genzone.altervista.org`, preservando i valori PHP serializzati. Non eseguire sostituzioni manuali nel dump SQL.
 6. Installare la **Suite GENZONE** dalla bacheca WordPress. La Suite evita la ridefinizione delle funzioni che fossero già attive come MU-plugin da una migrazione completa.
 7. Aprire **Strumenti → GENZONE — Migrazione** e correggere tutti gli errori segnalati.

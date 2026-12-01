@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18 — miglioramenti mirati
  * Description: Correzioni non distruttive per magazine, social, anteprime e navigazione.
- * Version: 18.10.12
+ * Version: 18.10.15
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -333,7 +333,7 @@ add_action('wp_footer','gz1816_back_to_categories',90);
 
 function gz18_assets() {
     if (is_admin()) return;
-    wp_register_style('gz18-polish',false,array(),'18.10.12');wp_enqueue_style('gz18-polish');
+    wp_register_style('gz18-polish',false,array(),'18.10.15');wp_enqueue_style('gz18-polish');
     $css=<<<'CSS'
 /* V18.10.12: brand wordmark only; restore all editorial headline typography. */
 .gz1819-brand-wordmark{
@@ -565,7 +565,7 @@ body.single-post .gz1814-continuation :is(article,.pz-card,.pz-story-card) a{box
 @media(prefers-reduced-motion:reduce){.gz1816-back-top{transition:none!important;transform:none!important}}
 CSS;
     wp_add_inline_style('gz18-polish',$css);
-    wp_register_script('gz18-ui',false,array(),'18.10.12',true);wp_enqueue_script('gz18-ui');
+    wp_register_script('gz18-ui',false,array(),'18.10.15',true);wp_enqueue_script('gz18-ui');
     $js=<<<'JS'
 (function(){
 "use strict";
@@ -574,8 +574,6 @@ function moduleBox(el) {
   if(!el)return null;
   return el.closest('.widget,.pz-widget,.sidebar-widget,.sidebar-box,.pz-sidebar-panel,.card') || null;
 }
-// The native Popzine community banner is separate from the configured social
-// rail and the sidebar follow widget. Match its own heading and copy, not a generic section.
 // Guard editorial DOM substitutions. A provider may initialize its existing
 // slot asynchronously, so empty ad containers are not safe to delete either.
 function hasAdvertisingInfrastructure(node){
@@ -586,28 +584,6 @@ function hasAdvertisingInfrastructure(node){
    const tokens=((el.id||'')+' '+(el.getAttribute('class')||'')).toLowerCase();
    return /(?:^|[\s_-])(?:ad|ads|adv|advert|advertisement|advertising|banner|pubblicita|pubblicità)(?:$|[\s_-])|adsbygoogle|av_adv|altervista.*(?:ad|banner)|(?:ad|ads|adv)[_-]?(?:slot|container|unit|wrapper|widget)|google_ads_iframe/.test(tokens);
  });
-}
-function removeArticleCommunityBanners(){
-  document.querySelectorAll('h2,h3,h4').forEach(function(h){
-    if(normalized(h.textContent)!=='entra nella gen-zone!')return;
-    if(h.closest('#wpadminbar,footer,.pz-article-aside,.gz18-article-aside-panel,.gz18-follow-widget,.pz-social-rail,.gz18-follow-bar,.gz18-share'))return;
-    var box=h.parentElement, candidate=null;
-    for(var depth=0;box&&depth<5;depth++,box=box.parentElement){
-      if(box.matches('body,main,article,footer,header,.pz-article-columns,.entry-content,.pz-article-content'))break;
-      var copy=normalized(box.textContent);
-      if(!copy.includes('la community gen-zone')||!copy.includes('news, quiz, video e nuove storie'))continue;
-      if(box.querySelectorAll('h1,h2,h3,h4').length!==1)break;
-      if(hasAdvertisingInfrastructure(box)||box.querySelector('.gzbr-poll,.gz183-auto-affiliate,.gz18-share,.gz18-follow-widget,.gz18-newsbox,.gz18-lookbook,.pz-article-aside,article,iframe'))break;
-      // Prefer the dedicated outer banner over its inner text column.
-      // Bound the match to the short banner, never a general article wrapper.
-      if(copy.length>800||box.querySelector('img,video,figure,form'))break;
-      if(box.matches('section,aside,div')){
-        candidate=box;
-        if(box.matches('section,aside')||/community|(?:^|[-_])cta(?:[-_]|$)/i.test(String(box.className)))break;
-      }
-    }
-    if(candidate){var box=candidate;box.remove();}
-  });
 }
 function styleSiteWordmark(){
   // Only an exact text wordmark in the header, never article titles, tagline or nav.
@@ -668,7 +644,6 @@ function init(){
  // Do not set a thumbnail/card's parent to height:100% or expand a link containing text.
  var single=document.body.classList.contains('single-post');
  if(single){
-   removeArticleCommunityBanners();
    movePhotoCredits();
    var primary=document.querySelector('.pz-article-hero img.wp-post-image,.pz-article-hero img,.post-thumbnail img.wp-post-image,.featured-image img.wp-post-image');
    if(!primary)primary=Array.from(document.querySelectorAll('img.wp-post-image')).find(function(img){
