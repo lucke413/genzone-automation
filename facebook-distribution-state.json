@@ -352,9 +352,12 @@
     },
     "439": {
       "url": "https://genzone.altervista.org/burano-merletto-fondo-barrette-rete/",
-      "status": "pending",
-      "updated": "2026-12-01T20:56:11.801285+00:00",
-      "attempts": 1
+      "status": "sent",
+      "updated": "2026-12-01T20:56:19.609030+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122105970711560058",
+      "photo_id": "122105970639560058",
+      "format": "photo_with_link"
     }
   },
   "last_scan": "2026-12-01T01:49:32.803593+01:00"
