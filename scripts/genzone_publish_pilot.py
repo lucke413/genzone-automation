@@ -99,6 +99,33 @@ def commons_file(spec):
     }
 
 
+def jpeg_dimensions(data):
+    """Read the actual JPEG frame dimensions, independent of thumbnail metadata."""
+    if data[:2] != b"\xff\xd8":
+        raise ValueError("Not a JPEG image")
+    offset = 2
+    while offset < len(data) and data[offset] == 0xff:
+        while offset < len(data) and data[offset] == 0xff:
+            offset += 1
+        if offset + 3 > len(data):
+            break
+        marker = data[offset]
+        offset += 1
+        if marker in (0xda, 0xd9):
+            break
+        length = int.from_bytes(data[offset:offset+2], "big")
+        if length < 2 or offset + length > len(data):
+            break
+        if 0xc0 <= marker <= 0xcf and marker not in (0xc4, 0xc8, 0xcc):
+            if length < 8:
+                break
+            height = int.from_bytes(data[offset+3:offset+5], "big")
+            width = int.from_bytes(data[offset+5:offset+7], "big")
+            return width, height
+        offset += length
+    raise ValueError("No readable JPEG frame dimensions")
+
+
 def download_photo(url):
     if urlsplit(url).scheme != "https" or urlsplit(url).hostname not in ("upload.wikimedia.org","thumb.wikimedia.org"):
         raise RuntimeError("Photo host not permitted")
@@ -110,6 +137,9 @@ def download_photo(url):
         raise RuntimeError("Commons thumbnail JPG exceeds size restrictions")
     if not data.startswith(b"\xff\xd8\xff"):
         raise RuntimeError("Commons thumbnail not JPEG")
+    width, height = jpeg_dimensions(data)
+    if not (600 <= width <= 4000 and 450 <= height <= 4000):
+        raise ValueError(f"WordPress Bridge rejects actual JPEG dimensions {width}x{height}")
     return data
 
 
@@ -186,6 +216,8 @@ def main():
     if doc.get('poll') is not None:
         validate_poll_text(doc['poll'])
     if args.mode == "check":
+        for photo in photos:
+            download_photo(photo["image_url"])
         print("CHECK ONLY: no photos uploaded and no WordPress article created")
         return 0
     if args.confirm_live != "PUBBLICA-UN-ARTICOLO":

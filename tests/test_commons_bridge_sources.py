@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from genzone_publish_pilot import bridge_commons_source, commons_file
+from genzone_publish_pilot import bridge_commons_source, commons_file, jpeg_dimensions
 
 
 class CommonsBridgeTests(unittest.TestCase):
@@ -14,6 +14,12 @@ class CommonsBridgeTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertIsNone(bridge_commons_source(title))
         self.assertIsNotNone(bridge_commons_source("File:Città d'Italia (2026).JPG"))
+
+    def test_real_dimensions_after_app_segment(self):
+        image = bytes.fromhex("ffd8 ffe0 0004 1122 ffc2 000b 08 0190 0266 01 011100")
+        self.assertEqual(jpeg_dimensions(image), (614, 400))
+        with self.assertRaises(ValueError):
+            jpeg_dimensions(image[:-3])
 
     def test_institutional_attribution_without_artist(self):
         spec = dict(commons_title="File:Zoetrope (museum).jpg", credit="Auckland Museum",

@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "boro-sashiko-differenza-toppa-punti",
+  "category_slug": "moda",
+  "title": "Boro e sashiko, la differenza si vede girando la stoffa",
+  "excerpt": "Le toppe raccontano dove il tessuto è stato riutilizzato. I punti mostrano come gli strati sono tenuti insieme. Come osservare una riparazione e riconoscere una reinterpretazione moderna.",
+  "sources": [
+    {
+      "name": "Museo delle arti dell’Asia orientale, Stitch after stitch",
+      "url": "https://www.ostasiatiskamuseet.se/en/exhibitions/stitch-after-stitch/"
+    },
+    {
+      "name": "Japan Society, Boro Textiles: Sustainable Aesthetics",
+      "url": "https://assets.ctfassets.net/zwqohdz2e0fx/51iliFha8rfDfrgpvJ1aoK/5090b16c8326f55d5c41063b93d2a2b5/Japan_Society_Gallery_Boro_Textiles.pdf"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Davanti a una giacca blu con tante piccole cuciture bianche è facile guardare soltanto il disegno dei punti. Prova invece a individuare l’orlo di una pezza. Se lo segui con gli occhi potresti scoprire che passa sotto un altro frammento di stoffa e ricompare poco più in là. Le parole boro e sashiko aiutano a leggere due aspetti di quello che stai osservando. Una riguarda la storia del tessuto rammendato e riusato. L’altra descrive il lavoro dell’ago."
+    },
+    {
+      "type": "h2",
+      "text": "Il retro conserva una mappa delle riparazioni"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella fotografia della coperta giapponese, il rovescio fa vedere come cambiano le direzioni e la densità dei punti. Al museo svedese delle arti dell’Asia orientale le cuciture sashiko sono spiegate come punti filza impiegati per riparare e rinforzare i tessuti. Il materiale boro rimanda anche a condizioni di scarsità nel nord del Giappone, dove indumenti e coperte potevano servire più generazioni. Su un oggetto antico, un’altra pezza poteva voler dire un’altra stagione di uso. Ridurre tutto a una combinazione di colori cancella proprio quella parte della sua storia."
+    },
+    {
+      "type": "h2",
+      "text": "Una toppa aggiunta oggi può raccontare altro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Guarda ora il capo contemporaneo nella seconda foto. Chi lo ha realizzato spiega di aver adattato il procedimento per fissare una toppa a forma di cuore. Qui conosciamo l’intenzione decorativa perché l’autrice la dichiara. Su una coperta senza documentazione, invece, il colore dei punti da solo non rivela chi l’abbia riparata o in quale anno."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per osservare un tuo rammendo, fai una foto all’esterno e una al rovescio, mantenendo nello stesso punto un riferimento come una tasca. Nella prima immagine segui il contorno che volevi ottenere. Nella seconda cerca fin dove l’ago ha preso insieme lo strato vecchio e quello aggiunto. È il modo più diretto per distinguere il disegno visibile dalla parte della cucitura che continua a tenere la stoffa."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Boro textile from Japan, with sashiko.jpg",
+      "credit": "Karl Zetterström, Statens museer för världskultur",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Rovescio di una coperta boro giapponese con punti sashiko",
+      "filename": "boro-sashiko-differenza-toppa-punti-1.jpg"
+    },
+    {
+      "commons_title": "File:Prenda transformada y customizada mediante la combinación de técnicas boro y sashiko.jpg",
+      "credit": "AgustinaMRK",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Capo contemporaneo personalizzato con toppe e punti ispirati a boro e sashiko",
+      "filename": "boro-sashiko-differenza-toppa-punti-2.jpg"
+    }
+  ]
+}

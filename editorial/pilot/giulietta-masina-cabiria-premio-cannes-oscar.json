@@ -1,0 +1,75 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "giulietta-masina-cabiria-premio-cannes-oscar",
+  "category_slug": "people-gossip",
+  "title": "Giulietta Masina con l’Oscar in mano. Per quale premio salì sul palco?",
+  "excerpt": "Una foto di Los Angeles e due archivi ufficiali distinguono il premio assegnato all’attrice a Cannes dal riconoscimento ritirato per il film di Federico Fellini.",
+  "sources": [
+    {
+      "name": "Festival de Cannes, premio per Le notti di Cabiria",
+      "url": "https://www.festival-cannes.com/f/le-notti-di-cabiria/"
+    },
+    {
+      "name": "Academy, trentesima cerimonia degli Oscar",
+      "url": "https://www.oscars.org/oscars/ceremonies/1958"
+    },
+    {
+      "name": "Comune di Rimini, la vita e i film di Federico Fellini",
+      "url": "https://riminiturismo.it/cosa-vedere/personaggi-storia-tradizioni/personaggi-illustri/federico-fellini"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "C’è una foto in cui Giulietta Masina tiene in mano una statuetta degli Oscar, con Fred Astaire da un lato e Dana Wynter dall’altro. Se ne ricavassi che quella sera fu eletta migliore attrice indovineresti la protagonista, ma sbaglieresti il premio. Per la sua Cabiria la distinzione personale arrivò dall’altra parte dell’Atlantico. Le date dei due archivi aiutano a restituire all’attrice e al film di Federico Fellini i rispettivi riconoscimenti."
+    },
+    {
+      "type": "h2",
+      "text": "A Cannes il premio porta il nome di Giulietta"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella scheda del Festival di Cannes, accanto a Le notti di Cabiria, compare il premio per l’interpretazione femminile assegnato all’unanimità nel 1957. Scorrendo il cast si trova l’abbinamento fra il nome di Masina e quello di Cabiria. Qui la giuria ha premiato il lavoro di chi sta davanti alla macchina da presa. Per controllarlo non occorre ricostruire la cerimonia da una foto. Basta aprire l’archivio della manifestazione e leggere la categoria per esteso."
+    },
+    {
+      "type": "h2",
+      "text": "A Los Angeles sul palco per l’Italia"
+    },
+    {
+      "type": "paragraph",
+      "text": "La trentesima cerimonia degli Academy Awards si svolse nel 1958. Nel palmarès dell’Academy il vincitore per il film in lingua straniera è Le notti di Cabiria e il paese indicato è l’Italia. Masina ritirò la statuetta, ed è proprio quel momento che la fotografia conserva. Nella stessa immagine convivono quindi il volto che il pubblico associava al titolo e un premio assegnato al film."
+    },
+    {
+      "type": "paragraph",
+      "text": "Fellini e Masina si erano sposati nel 1943. Conoscere il loro rapporto spiega una parte della storia del cinema italiano, ma per scrivere la didascalia di quello scatto serve un dettaglio ancora più concreto: la categoria del premio. Se vuoi conservarlo nel tuo archivio di immagini, segna Cannes 1957 per l’interpretazione e Los Angeles 1958 per la statuetta. Due righe bastano a non cancellare, per errore, il riconoscimento che Giulietta vinse per sé."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Fred Astaire, Giulietta Masina, and Dana Wynter.jpg",
+      "credit": "Los Angeles Times",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Giulietta Masina fra Fred Astaire e Dana Wynter alla trentesima cerimonia degli Oscar",
+      "filename": "giulietta-masina-cabiria-premio-cannes-oscar-1.jpg"
+    },
+    {
+      "commons_title": "File:Fellini Museum, Castel Sismondo, Rimini 0.jpg",
+      "credit": "Nicola Quirico",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Il percorso del Fellini Museum a Castel Sismondo di Rimini",
+      "filename": "giulietta-masina-cabiria-premio-cannes-oscar-2.jpg"
+    }
+  ]
+}

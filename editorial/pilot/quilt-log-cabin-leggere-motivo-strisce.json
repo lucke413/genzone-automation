@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "quilt-log-cabin-leggere-motivo-strisce",
+  "category_slug": "lifestyle",
+  "title": "Un quilt, decine di quadrati e una diagonale che sembra attraversarli tutti",
+  "excerpt": "Nei motivi Log Cabin i pezzi piccoli costruiscono un secondo disegno che si vede da lontano. Due viste della stessa coperta e un esercizio da fare sulla carta.",
+  "sources": [
+    {
+      "name": "Metropolitan Museum, Log Cabin con disposizione Straight Furrow",
+      "url": "https://www.metmuseum.org/art/collection/search/13901"
+    },
+    {
+      "name": "Metropolitan Museum, Log Cabin con disposizione Barn Raising",
+      "url": "https://www.metmuseum.org/art/collection/search/13893"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Allontana il telefono dal volto e guarda la foto della coperta quasi socchiudendo gli occhi. È probabile che tu segua subito una grande diagonale o una cornice di colore. Avvicinandoti, quel percorso sembra sparire fra pezzetti lunghi pochi centimetri. Il motivo chiamato Log Cabin sfrutta proprio questo cambio di scala. Una coperta può ripetere quadrati costruiti in modo simile e ottenere un disegno che sembra molto più grande di ogni singolo pezzo."
+    },
+    {
+      "type": "h2",
+      "text": "Parti dal centro di un blocco"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella foto di dettaglio cerca un piccolo quadrato circondato da strisce. Prova a seguire la fine di una striscia fino al bordo di quella accanto. I pezzi terminano in punti diversi e il blocco si allarga attorno al centro. Nei modelli descritti dal Metropolitan Museum una parte contiene strisce chiare e l’altra strisce scure. È questa divisione a far apparire una diagonale anche quando i singoli rettangoli sono cuciti con i lati orizzontali e verticali."
+    },
+    {
+      "type": "h2",
+      "text": "Cosa succede ruotando quattro quadrati"
+    },
+    {
+      "type": "paragraph",
+      "text": "Puoi fare la prova senza tagliare stoffa. Disegna quattro quadrati di carta e colora di scuro una metà lungo la diagonale di ciascuno. Disponili in due file mantenendo tutte le diagonali nello stesso verso. Poi ruotali finché i lati scuri si incontrano al centro. I materiali sono identici eppure vedrai emergere prima una serie di bande e poi una forma raccolta intorno a un punto. Ora confronta le fotografie dei due esempi del museo, catalogati come Straight Furrow e Barn Raising."
+    },
+    {
+      "type": "paragraph",
+      "text": "Una coperta vera aggiunge differenze che i quadrati di carta nascondono. Stoffe stampate, bordi consumati e colori vicini possono indebolire una diagonale o farne risaltare un’altra. Prima di assegnare un nome a un motivo incontrato in una foto, cerca quanta parte del quilt è rimasta dentro l’inquadratura. Un dettaglio basta a spiegare la cucitura. Per capire come i blocchi lavorano insieme serve una vista più larga."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Bedcover (AM 14319-1).jpg",
+      "credit": "Auckland Museum",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Coperta patchwork Log Cabin dell’Auckland Museum vista nel suo insieme",
+      "filename": "quilt-log-cabin-leggere-motivo-strisce-1.jpg"
+    },
+    {
+      "commons_title": "File:Bedcover (AM 14319-3).jpg",
+      "credit": "Auckland Museum",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Dettaglio della stessa coperta con le strisce di stoffa intorno ai quadrati",
+      "filename": "quilt-log-cabin-leggere-motivo-strisce-2.jpg"
+    }
+  ]
+}

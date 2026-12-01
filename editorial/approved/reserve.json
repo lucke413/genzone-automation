@@ -57,6 +57,27 @@
       "type": "evergreen",
       "valid_from": "2026-12-01",
       "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/giulietta-masina-cabiria-premio-cannes-oscar.json",
+      "priority": 9,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/boro-sashiko-differenza-toppa-punti.json",
+      "priority": 10,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/quilt-log-cabin-leggere-motivo-strisce.json",
+      "priority": 11,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
     }
   ]
 }
