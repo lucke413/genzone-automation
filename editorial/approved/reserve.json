@@ -78,6 +78,13 @@
       "type": "evergreen",
       "valid_from": "2026-12-01",
       "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/pennelli-trucco-lavaggio-asciugatura-bordo.json",
+      "priority": 12,
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28",
+      "type": "evergreen"
     }
   ]
 }
