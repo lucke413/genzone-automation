@@ -215,7 +215,7 @@ def search_photos(query,used):
     if not isinstance(query,str) or not 3<=len(query)<=100:return []
     params={"action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+query,
             "gsrnamespace":6,"gsrlimit":40,"prop":"imageinfo","iiprop":"mime|url|extmetadata|size",
-            "iiextmetadatafilter":"LicenseShortName|Artist|ImageDescription","iiurlwidth":600}
+            "iiextmetadatafilter":"LicenseShortName|Artist|Attribution|ImageDescription","iiurlwidth":600}
     endpoint="https://commons.wikimedia.org/w/api.php?"
     try:
         pages=fetch_json(endpoint+urlencode(params)).get("query",{}).get("pages",{})
@@ -253,27 +253,28 @@ def openverse_commons_pages(query):
 
 def commons_pages(field,values):
     meta={"action":"query","format":"json",field:"|".join(dict.fromkeys(values)),"prop":"imageinfo",
-          "iiprop":"mime|url|extmetadata|size","iiextmetadatafilter":"LicenseShortName|Artist|ImageDescription","iiurlwidth":960}
+          "iiprop":"mime|url|extmetadata|size","iiextmetadatafilter":"LicenseShortName|Artist|Attribution|ImageDescription","iiurlwidth":960}
     data=fetch_json("https://commons.wikimedia.org/w/api.php?"+urlencode(meta))
     return data.get("query",{}).get("pages",{})
 
 def licensed_candidates(pages,used):
     found=[]
+    from genzone_publish_pilot import bridge_commons_source
     from genzone_image_audit import source_key
     seen={source_key(x) or x for x in used}
     for page in pages.values():
         title=page.get("title","")
         key=source_key(title)
-        if not key or key in seen or not title.startswith("File:") or not title.lower().endswith((".jpg",".jpeg")):continue
+        if not key or key in seen or not bridge_commons_source(title):continue
         info=(page.get("imageinfo") or [{}])[0]
         if info.get("mime")!="image/jpeg" or min(info.get("width",0),info.get("height",0))<400:continue
         m=info.get("extmetadata",{})
         def field(k):return " ".join(re.sub("<[^>]+>"," ",html.unescape(m.get(k,{}).get("value",""))).split())
-        lic=field("LicenseShortName");credit=field("Artist")
-        if lic not in ("CC BY-SA 4.0","CC BY 4.0") or not credit:continue
+        lic=field("LicenseShortName");credit=field("Artist") or field("Attribution")
+        if lic not in ("CC BY-SA 4.0","CC BY 4.0") or not credit or len(credit.encode("utf-8"))>160:continue
         url=info.get("thumburl") or info.get("url") or ""
         if host(url) not in {"upload.wikimedia.org","thumb.wikimedia.org"}:continue
-        found.append({"commons_title":title,"credit":credit[:180],"license":lic,
+        found.append({"commons_title":title,"credit":credit,"license":lic,
                       "license_url":"https://creativecommons.org/licenses/"+("by-sa" if lic=="CC BY-SA 4.0" else "by")+"/4.0/",
                       "description":field("ImageDescription")[:300],"thumbnail":url,
                       "subject_match_verified":False})

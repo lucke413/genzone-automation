@@ -32,11 +32,21 @@ def fetch_json(url):
     return json.loads(raw)
 
 
+def bridge_commons_source(title):
+    """Match the decoded filename policy in WordPress gzbr_commons_source."""
+    if not isinstance(title, str) or not re.fullmatch(
+        r"File:[A-Za-z0-9À-ÿ _().,'%\-]{5,240}\.(?:jpg|jpeg)", title, re.IGNORECASE | re.ASCII
+    ):
+        return None
+    source = "https://commons.wikimedia.org/wiki/" + quote(title.replace(" ", "_"), safe=":()'")
+    return source if len(source) <= 500 else None
+
+
 def commons_file(spec):
     title = spec.get("commons_title", "")
-    if not isinstance(title, str) or not title.startswith("File:") or len(title) > 230 or not title.lower().endswith((".jpg", ".jpeg")):
-        raise ValueError("Unsupported Commons file title")
-    source = "https://commons.wikimedia.org/wiki/" + quote(title.replace(" ", "_"), safe=":()'")
+    source = bridge_commons_source(title)
+    if not source:
+        raise ValueError("Unsupported Commons file title for WordPress Bridge")
     params = {
         "action": "query", "format": "json", "prop": "imageinfo",
         "iiprop": "url|extmetadata|mime|size", "iiurlwidth": "1200",
@@ -58,13 +68,20 @@ def commons_file(spec):
         v = metadata.get(name, {})
         return v.get("value", "") if isinstance(v, dict) else ""
     license_name = html.unescape(meta("LicenseShortName"))
+    licenses = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+                "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"}
+    if license_name not in licenses or spec.get("license_url") != licenses[license_name]:
+        raise ValueError("Commons license is not accepted by the WordPress Bridge")
     if spec.get("license") != license_name:
         raise RuntimeError(f"Commons license metadata mismatch for {title}: {license_name}")
-    artist = re.sub(r"<[^>]+>", " ", html.unescape(meta("Artist")))
+    artist = re.sub(r"<[^>]+>", " ", html.unescape(meta("Artist") or meta("Attribution")))
     artist = re.sub(r"\s+", " ", artist).strip()
     expected = spec.get("credit", "")
-    if not isinstance(expected, str) or expected.casefold() not in artist.casefold():
+    if not isinstance(expected, str) or not expected.strip() or len(expected.encode("utf-8")) > 160 or expected.casefold() not in artist.casefold():
         raise RuntimeError("Commons artist mismatch for " + title)
+    width, height = (info.get("thumbwidth"), info.get("thumbheight")) if info.get("thumburl") else (info.get("width"), info.get("height"))
+    if not isinstance(width, int) or not isinstance(height, int) or not (600 <= width <= 4000 and 450 <= height <= 4000):
+        raise ValueError("Commons image dimensions are not accepted by the WordPress Bridge")
     image_url = info.get("thumburl") or info.get("url")
     if not isinstance(image_url, str) or not image_url.startswith("https://") or urlsplit(image_url).hostname not in ("upload.wikimedia.org","thumb.wikimedia.org"):
         host = urlsplit(image_url).hostname if isinstance(image_url, str) else "absent"
