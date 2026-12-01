@@ -280,9 +280,12 @@
     },
     "407": {
       "url": "https://genzone.altervista.org/malgioglio-elettra-lamborghini-verissimo-ultime-due-puntate/",
-      "status": "pending",
-      "updated": "2026-12-01T16:40:46.904978+00:00",
-      "attempts": 1
+      "status": "sent",
+      "updated": "2026-12-01T16:40:52.590044+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122105795391560058",
+      "photo_id": "122105795337560058",
+      "format": "photo_with_link"
     }
   },
   "last_scan": "2026-12-01T01:49:32.803593+01:00"
