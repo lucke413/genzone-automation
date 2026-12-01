@@ -14,6 +14,7 @@ on:
       - tests/test_genzone_altervista_suite.py
       - tests/wp_genzone_consent_editorial_smoke.php
       - tests/wp_genzone_header_smoke.php
+      - tests/wp_retired_community_smoke.php
       - tests/wp_legal_finalize_v18_8_smoke.php
       - tests/test_genzone_v18_2_fix.py
       - scripts/build_altervista_plugin.py
@@ -38,6 +39,7 @@ on:
       - tests/test_genzone_altervista_suite.py
       - tests/wp_genzone_consent_editorial_smoke.php
       - tests/wp_genzone_header_smoke.php
+      - tests/wp_retired_community_smoke.php
       - tests/wp_legal_finalize_v18_8_smoke.php
       - tests/test_genzone_v18_2_fix.py
       - tests/wp_amazon_v18_3_smoke.php
@@ -61,6 +63,8 @@ jobs:
           php -l wordpress/altervista-suite/genzone-altervista-suite.php
           php -l wordpress/altervista-suite/genzone-site-setup.php
           php -l wordpress/altervista-suite/genzone-consent-editorial.php
+          php -l wordpress/altervista-suite/genzone-retired-community.php
+          php tests/wp_retired_community_smoke.php
           php tests/wp_article_readings_smoke.php
           php tests/wp_pop_v14_smoke.php
           php tests/wp_genzone_consent_editorial_smoke.php
@@ -94,7 +98,7 @@ jobs:
           set -euo pipefail
           dest=build/altervista-plugin/genzone-altervista-suite
           mkdir -p "$dest/modules/genzone-v13-assets"
-          cp wordpress/altervista-suite/genzone-altervista-suite.php wordpress/altervista-suite/genzone-site-setup.php wordpress/altervista-suite/genzone-consent-editorial.php wordpress/altervista-suite/genzone-article-readings.php "$dest/"
+          cp wordpress/altervista-suite/genzone-altervista-suite.php wordpress/altervista-suite/genzone-site-setup.php wordpress/altervista-suite/genzone-consent-editorial.php wordpress/altervista-suite/genzone-article-readings.php wordpress/altervista-suite/genzone-retired-community.php "$dest/"
           cp wordpress/mu-plugins/genzone-local-interactions.php wordpress/mu-plugins/genzone-rubriche-v13.php wordpress/mu-plugins/genzone-pop-experience-v14.php wordpress/mu-plugins/genzone-media-editor-v15.php wordpress/mu-plugins/genzone-v16-amazon.php wordpress/mu-plugins/genzone-v17-magazine-style.php wordpress/mu-plugins/genzone-v18-polish.php wordpress/mu-plugins/genzone-v18-legal-setup.php wordpress/mu-plugins/genzone-v18-8-legal-finalize.php wordpress/mu-plugins/genzone-v18-3-amazon-engine.php "$dest/modules/"
           cp wordpress/mu-plugins/genzone-v13-assets/*.js wordpress/mu-plugins/genzone-v13-assets/*.css wordpress/mu-plugins/genzone-v13-assets/category-rubric.php "$dest/modules/genzone-v13-assets/"
           cp build/genzone-v13-assets/gz13-*.png "$dest/modules/genzone-v13-assets/"
@@ -103,6 +107,7 @@ jobs:
           test -f "$dest/genzone-altervista-suite.php"
           test -f "$dest/genzone-site-setup.php"
           test -f "$dest/genzone-consent-editorial.php"
+          test -f "$dest/genzone-retired-community.php"
           test -f "$dest/modules/genzone-v18-8-legal-finalize.php"
           python tools/render_genzone_repair_assets.py "$dest/assets"
           test -s "$dest/assets/genzone-amici-senza-cri-cover.jpg"
@@ -115,15 +120,16 @@ jobs:
       - name: Prepara ZIP nativo WordPress e verifica archivio
         run: |
           cd build/altervista-plugin
-          zip -qr ../genzone-altervista-suite-v18-10-15.zip genzone-altervista-suite
-          unzip -t ../genzone-altervista-suite-v18-10-15.zip | tail -n 2
-          unzip -Z1 ../genzone-altervista-suite-v18-10-15.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-3-amazon-engine.php'
-          unzip -Z1 ../genzone-altervista-suite-v18-10-15.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php'
-          unzip -Z1 ../genzone-altervista-suite-v18-10-15.zip | grep -q 'genzone-altervista-suite/assets/genzone-amici-senza-cri-cover.jpg'
-          unzip -p ../genzone-altervista-suite-v18-10-15.zip genzone-altervista-suite/genzone-altervista-suite.php | grep -q 'Version: 18.10.15'
+          zip -qr ../genzone-altervista-suite-v18-10-16.zip genzone-altervista-suite
+          unzip -t ../genzone-altervista-suite-v18-10-16.zip | tail -n 2
+          unzip -Z1 ../genzone-altervista-suite-v18-10-16.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-3-amazon-engine.php'
+          unzip -Z1 ../genzone-altervista-suite-v18-10-16.zip | grep -q 'genzone-altervista-suite/modules/genzone-v18-8-legal-finalize.php'
+          unzip -Z1 ../genzone-altervista-suite-v18-10-16.zip | grep -q 'genzone-altervista-suite/assets/genzone-amici-senza-cri-cover.jpg'
+          unzip -Z1 ../genzone-altervista-suite-v18-10-16.zip | grep -q 'genzone-altervista-suite/genzone-retired-community.php'
+          unzip -p ../genzone-altervista-suite-v18-10-16.zip genzone-altervista-suite/genzone-altervista-suite.php | grep -q 'Version: 18.10.16'
       - name: Scarica archivio WordPress aggiornabile (aprire lo ZIP esterno)
         uses: actions/upload-artifact@v4
         with:
-          name: GENZONE-ALTERVISTA-SUITE-V18-10-15
-          path: build/genzone-altervista-suite-v18-10-15.zip
+          name: GENZONE-ALTERVISTA-SUITE-V18-10-16
+          path: build/genzone-altervista-suite-v18-10-16.zip
           retention-days: 30

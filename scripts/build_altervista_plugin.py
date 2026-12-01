@@ -28,6 +28,8 @@ HEADER = re.compile(r"(?m)^[ \t]*\*[ \t]*Plugin Name:[ \t]*[^\r\n]*(?:\r?\n|$)")
 def main():
     if not MAIN.is_file():
         raise SystemExit(f"Plugin principale assente: {MAIN}")
+    if not (ROOT / "genzone-retired-community.php").is_file():
+        raise SystemExit("Modulo rimozione community assente dal pacchetto")
     for name in MODULES:
         path = ROOT / "modules" / name
         data = path.read_text(encoding="utf-8")
