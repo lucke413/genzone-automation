@@ -173,8 +173,9 @@
     },
     "456": {
       "url": "https://genzone.altervista.org/ex-libris-libro-usato-nome-proprietario/",
-      "status": "pending",
-      "updated": "2026-12-01T20:58:00.407182+00:00"
+      "status": "sent",
+      "updated": "2026-12-01T20:58:02.583968+00:00",
+      "message_id": 33
     }
   }
 }
