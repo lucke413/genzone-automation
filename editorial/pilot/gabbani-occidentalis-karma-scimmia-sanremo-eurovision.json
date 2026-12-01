@@ -1,0 +1,75 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "gabbani-occidentalis-karma-scimmia-sanremo-eurovision",
+  "category_slug": "musica",
+  "title": "Gabbani, perché c’era una scimmia sul palco di Occidentali’s Karma?",
+  "excerpt": "In un’intervista prima di Kyiv il cantautore spiegò il riferimento a Desmond Morris. Una targa di Sanremo e la classifica Eurovision raccontano due finali diverse.",
+  "sources": [
+    {
+      "name": "Corriere, intervista filmata a Francesco Gabbani del 27 aprile 2017",
+      "url": "https://www.corriere.it/video-articoli/2017/04/27/gabbani-vado-europa-pensiono-scimmiasi-puo-avere-successo-senza-talent/527fa186-2b60-11e7-9442-4fba01914cee.shtml"
+    },
+    {
+      "name": "Eurovision, Francesco Gabbani a Kyiv 2017",
+      "url": "https://www.eurovision.com/eurovision-song-contest/kyiv-2017/participants/francesco-gabbani-1/"
+    },
+    {
+      "name": "Eurovision, classifica della finale 2017",
+      "url": "https://www.eurovision.com/eurovision-song-contest/kyiv-2017/kyiv-2017-grand-final/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Il gesto si ricorda anche a distanza di anni: Francesco Gabbani canta e sul palco una scimmia comincia a ballare. Chi ritrova il filmato di Occidentali’s Karma in un montaggio può avere due dubbi diversi. Perché proprio quell’animale? E stiamo guardando il Festival di Sanremo oppure l’Eurovision? Per la prima domanda c’è il racconto del cantautore. Per la seconda si può risalire al video della gara e ai dati pubblicati dall’organizzazione."
+    },
+    {
+      "type": "h2",
+      "text": "Cosa spiegava Gabbani prima della partenza"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nell’intervista video al Corriere del 27 aprile 2017, Gabbani cita l’etologo Desmond Morris e il suo modo di descrivere l’essere umano come una scimmia nuda. L’animale peloso sul palco diventa così una battuta visiva che ha per bersaglio anche chi la guarda. Vale la pena ascoltare il passaggio dalla voce del cantante. Il riferimento viene spiegato quando la partenza per l’Ucraina deve ancora avvenire, mentre noi oggi rischiamo di leggerlo attraverso il risultato che conosciamo già."
+    },
+    {
+      "type": "h2",
+      "text": "Due palchi da tenere distinti"
+    },
+    {
+      "type": "paragraph",
+      "text": "A Sanremo il brano vinse il Festival. La targa fotografata in città ricorda proprio quella vittoria. A Kyiv rappresentò l’Italia e chiuse al sesto posto. Il tabellone ufficiale permette di andare oltre il piazzamento: dei 334 punti italiani, 126 arrivarono dalle giurie e 208 dal televoto. Se trovi una grafica che mostra soltanto una di queste cifre, verifica quale parte della votazione sta raccontando prima di confrontarla con il totale di un altro paese."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per rivedere il numero europeo scegli la scheda dell’artista sul sito Eurovision e cerca l’edizione Kyiv 2017. Poi riguarda il ritornello concentrandoti una volta sul cantante, una volta sulla figura che gli balla accanto. L’effetto comico dipende dal loro muoversi insieme. Isolare il costume in un fermo immagine fa perdere proprio quel gioco di imitazione fra persona e animale."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Francesco Gabbani (Italy). Photo 338.jpg",
+      "credit": "Alina Vozna",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Francesco Gabbani alla prova generale della finale Eurovision 2017",
+      "filename": "gabbani-occidentalis-karma-scimmia-sanremo-eurovision-1.jpg"
+    },
+    {
+      "commons_title": "File:Placca canzone vincente festival di Sanremo 4.jpg",
+      "credit": "Bramfab",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Targa di Sanremo dedicata a Occidentali’s Karma, brano vincitore nel 2017",
+      "filename": "gabbani-occidentalis-karma-scimmia-sanremo-eurovision-2.jpg"
+    }
+  ]
+}

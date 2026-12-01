@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "madeleine-vionnet-sbieco-drittofilo-come-cade-abito",
+  "category_slug": "moda",
+  "title": "Il segreto è nella diagonale. Come guardare un abito di Madeleine Vionnet",
+  "excerpt": "Per capire il taglio in sbieco bastano un piccolo quadrato di stoffa e due direzioni in cui tirare. Poi si può tornare agli abiti e riconoscere che lavoro fa il tessuto.",
+  "sources": [
+    {
+      "name": "Metropolitan Museum, abito da sera della maison Vionnet",
+      "url": "https://www.metmuseum.org/art/collection/search/158999"
+    },
+    {
+      "name": "Metropolitan Museum, Madeleine Vionnet e le possibilità dello sbieco",
+      "url": "https://www.metmuseum.org/art/collection/search/765647"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Prova a prendere un fazzoletto di tessuto piano per due angoli vicini, poi per due angoli opposti. Tirando piano, la risposta cambia. Nella prima posizione segui una delle direzioni dei fili, nella seconda lavori sulla diagonale. Questo piccolo movimento aiuta a capire perché Madeleine Vionnet guardava alla stoffa già sul manichino quando progettava un abito. Poteva osservare come rispondeva sotto il proprio peso prima che il modello fosse finito."
+    },
+    {
+      "type": "h2",
+      "text": "Che cosa significa sbieco davanti allo specchio"
+    },
+    {
+      "type": "paragraph",
+      "text": "In un tessuto a navetta, ordito e trama si incrociano. Il taglio lungo la diagonale orienta quei fili diversamente rispetto al corpo. Il Metropolitan Museum descrive un abito da sera in crêpe di seta della maison in cui i pannelli passano dalle spalle alla schiena e la gonna cade morbida. Apri la scheda e segui con lo sguardo un pannello fino alla sua estremità. Si può capire perché la forma sulla gruccia racconti così poco di un abito pensato per trovare volume sul corpo."
+    },
+    {
+      "type": "h2",
+      "text": "Due vestiti, due dettagli da cercare"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nella fotografia scattata al museo del Fashion Institute of Technology il vestito di Vionnet è quello rosa. Quello nero accanto è di Augustabernard. È una distinzione importante se cerchi altre immagini dello stesso modello. La seconda fotografia mostra invece una rete ricamata della stessa Vionnet. Qui è più facile concentrarsi sulla superficie e sui punti decorativi che seguire la costruzione dei pannelli. Uno stilista può usare effetti molto diversi e il semplice aspetto fluido non dimostra da solo come sia stato tagliato un capo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A casa fai l’esperimento con uno scampolo e senza tirare le cuciture di un vestito. Se vuoi ricordarti la differenza, traccia su un foglio il quadrato del fazzoletto e una sola diagonale. Avrai una piccola mappa per interpretare la parola sbieco la prossima volta che compare su una scheda di moda."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:FITMuseumBlackSatinGownAndLightPinkSilkCrepeDress.jpg",
+      "credit": "DanielPenfield",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Abito rosa di Vionnet accanto a un abito nero di Augustabernard al Museum at FIT",
+      "filename": "madeleine-vionnet-sbieco-drittofilo-come-cade-abito-1.jpg"
+    },
+    {
+      "commons_title": "File:Vionnet evening gown, embroidered silk net, 1931.jpg",
+      "credit": "Mabalu (photograph), Madeleine Vionnet (dress).",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Abito da sera di Madeleine Vionnet in rete di seta ricamata, circa 1931",
+      "filename": "madeleine-vionnet-sbieco-drittofilo-come-cade-abito-2.jpg"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "bologna-san-petronio-come-leggere-mezzogiorno-meridiana",
+  "category_slug": "lifestyle",
+  "title": "A San Petronio il mezzogiorno passa sul pavimento. Dove cercare la luce",
+  "excerpt": "La meridiana di Cassini si legge mettendo in relazione un foro in alto e una linea in basso. Una guida per ritrovare i due punti guardando la basilica di Bologna.",
+  "sources": [
+    {
+      "name": "Chiesa di Bologna, funzionamento della linea meridiana di Cassini",
+      "url": "https://www.chiesadibologna.it/wp-content/uploads/sites/2/2019/12/2018_11_18.pdf"
+    },
+    {
+      "name": "Bologna Welcome, la basilica di San Petronio",
+      "url": "https://www.bolognawelcome.com/it/luoghi/edifici-religiosi/basilica-di-san-petronio"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Se ti aspetti di trovare una lancetta sulla facciata, davanti a San Petronio puoi passare accanto alla meridiana senza accorgertene. La parte da leggere corre infatti sul pavimento della basilica in piazza Maggiore. L’altra parte è molto più in alto. Da un piccolo foro entra la luce del Sole e, quando le condizioni lo consentono, sul pavimento si forma un’immagine luminosa. È il suo passaggio sulla linea a indicare il mezzogiorno solare locale."
+    },
+    {
+      "type": "h2",
+      "text": "Una fotografia in alto e una in basso"
+    },
+    {
+      "type": "paragraph",
+      "text": "Guarda prima la foto della volta. Il foro si trova a oltre ventisette metri da terra, secondo la ricostruzione pubblicata dalla Chiesa di Bologna. Ora passa alla foto del pavimento, scattata al solstizio d’estate. Si vede un disco chiaro che arriva sulla linea. Nessuno dei due dettagli preso isolatamente spiega tutto. Il primo mostra dove entra la luce e il secondo che cosa si può osservare lungo il suo percorso. La linea realizzata dall’astronomo Giovanni Domenico Cassini risale al 1655."
+    },
+    {
+      "type": "h2",
+      "text": "Perché le dodici sul telefono possono deludere"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il mezzogiorno segnato da un orologio vale per un intero fuso. L’attraversamento della linea dipende invece dal passaggio del Sole sul meridiano di Bologna. Anche l’ora legale cambia ciò che leggi sul display. Per organizzare una visita evita quindi di interpretare l’orario di una fotografia come un appuntamento valido tutto l’anno. L’altro elemento indispensabile è la luce diretta. Con il cielo coperto puoi distinguere la linea anche se il disco luminoso non compare."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per raccontare la visita con due scatti, inquadra prima un tratto abbastanza ampio da mostrare come la linea attraversi lo spazio, poi un particolare delle indicazioni sul pavimento. Annota giorno e ora prima di archiviarli. Se torni in un’altra stagione avrai qualcosa di concreto da confrontare, oltre al ricordo della posizione in cui eri in piedi."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Basilica di San PEtroni, Bologna. Dettaglio navata est con oculi della meridiana.jpg",
+      "credit": "Richard 00 00 00 00",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Volta laterale di San Petronio con l’apertura della meridiana",
+      "filename": "bologna-san-petronio-come-leggere-mezzogiorno-meridiana-1.jpg"
+    },
+    {
+      "commons_title": "File:Proiezione del sole attraverso la meridiana di san Petronio a Bologna nel giorno del solstizio d'estate.jpg",
+      "credit": "Elisabetta Bignami",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Immagine solare sulla linea di Cassini al solstizio estivo a Bologna",
+      "filename": "bologna-san-petronio-come-leggere-mezzogiorno-meridiana-2.jpg"
+    }
+  ]
+}

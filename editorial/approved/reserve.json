@@ -15,6 +15,27 @@
       "type": "evergreen",
       "valid_from": "2026-12-01",
       "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/madeleine-vionnet-sbieco-drittofilo-come-cade-abito.json",
+      "priority": 3,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/bologna-san-petronio-come-leggere-mezzogiorno-meridiana.json",
+      "priority": 4,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
+    },
+    {
+      "manifest": "editorial/pilot/gabbani-occidentalis-karma-scimmia-sanremo-eurovision.json",
+      "priority": 5,
+      "type": "evergreen",
+      "valid_from": "2026-12-01",
+      "valid_until": "2027-02-28"
     }
   ]
 }
