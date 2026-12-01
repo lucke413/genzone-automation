@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
+from genzone_edition_policy import edition_slots, daily_target
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://genzone.altervista.org"
@@ -35,7 +36,7 @@ def due_slot(at=None):
     """GitHub schedule is UTC and may arrive late. Handle CET/CEST, never double-trigger."""
     at = (at or datetime.now(ROME)).astimezone(ROME)
     minutes = at.hour * 60 + at.minute
-    for s in SLOTS:
+    for s in edition_slots(at.date()):
         h, m = map(int, s.split(":"))
         offset = minutes - (h * 60 + m)
         if 0 <= offset <= SLOT_GRACE_MINUTES:
@@ -47,7 +48,7 @@ def elapsed_slots(at):
     at=at.astimezone(ROME)
     minute=at.hour*60+at.minute
     if minute>22*60+5:return 0
-    return sum(minute>=int(x[:2])*60+int(x[3:]) for x in SLOTS)
+    return sum(minute>=int(x[:2])*60+int(x[3:]) for x in edition_slots(at.date()))
 
 
 def load_queue(tolerant=False):
@@ -190,14 +191,15 @@ def today_count(at):
 
 def slot_occupied(times, at, slot):
     """Avoid two scheduled releases if adjacent UTC triggers hit one Rome slot."""
-    if slot not in SLOTS:
-        return False
     at = at.astimezone(ROME)
+    slots = edition_slots(at.date())
+    if slot not in slots:
+        return False
     h, m = map(int, slot.split(":"))
     start = at.replace(hour=h, minute=m, second=0, microsecond=0)
-    index = SLOTS.index(slot)
-    if index+1 < len(SLOTS):
-        h, m = map(int, SLOTS[index+1].split(":"))
+    index = slots.index(slot)
+    if index+1 < len(slots):
+        h, m = map(int, slots[index+1].split(":"))
         end = at.replace(hour=h, minute=m, second=0, microsecond=0)
     else:
         end = at.replace(hour=23, minute=59, second=59, microsecond=999999)
@@ -207,8 +209,9 @@ def slot_occupied(times, at, slot):
 def run(mode, max_items=1, manifest=None):
     now = datetime.now(ROME)
     slot = due_slot(now)
+    target = daily_target(now.date())
     print("GENZONE scheduler:", mode, "Rome:", now.isoformat(),
-          "slot:", slot, "target:", MAX_DAILY, "daily articles", flush=True)
+          "slot:", slot, "target:", target, "daily articles", flush=True)
     try:
         queue = load_queue(tolerant=True)
         edition = json.loads(QUEUE.read_text(encoding="utf-8")).get("edition_date")
@@ -248,7 +251,7 @@ def run(mode, max_items=1, manifest=None):
     if mode == "due" and (count>=elapsed_slots(now) or any(0<=(now-t).total_seconds()<20*60 for t in times)):
         print("Publication pace up to date or last article less than 20 minutes ago.",flush=True)
         return 0
-    remaining = max(0, MAX_DAILY - count)
+    remaining = max(0, target - count)
     print("Public WP posts dated today:", count, "remaining:", remaining)
     if remaining <= 0:
         print("Daily limit reached. No new publications.")
@@ -288,7 +291,7 @@ def run(mode, max_items=1, manifest=None):
             print("Rome day changed; stop safely.")
             break
         fresh_times = today_times(current)
-        if len(fresh_times) >= MAX_DAILY or (mode == "due" and (len(fresh_times)>=elapsed_slots(current) or any(0<=(current-t).total_seconds()<20*60 for t in fresh_times))):
+        if len(fresh_times) >= target or (mode == "due" and (len(fresh_times)>=elapsed_slots(current) or any(0<=(current-t).total_seconds()<20*60 for t in fresh_times))):
             print("Daily limit or slot already occupied; stop safely.")
             break
         # Validate again within the publisher and verify real Commons licenses before writing.

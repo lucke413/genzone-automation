@@ -3,6 +3,7 @@ import argparse,hashlib,json,os,re,subprocess,tempfile,time
 from datetime import datetime,date
 from pathlib import Path
 from genzone_editorial_clock import ROME
+from genzone_edition_policy import daily_target
 from newsroom import canonical_url,make_id
 ROOT=Path(__file__).resolve().parents[1]
 BANK_NAME="genzone-evergreen-bank-v1"
@@ -153,6 +154,7 @@ def restore():
         except (ValueError,OSError,RuntimeError,KeyError):continue
     if restored:RESERVE.write_text(json.dumps(q,ensure_ascii=False,indent=2))
     print("AUTO EVERGREEN RESERVES RESTORED:",restored,flush=True)
-    if restored<MINIMUM:print("::warning title=GENZONE reserve::Automatic reserve below 15; no artificial approval",flush=True)
+    minimum=daily_target(datetime.now(ROME).date())
+    if restored<minimum:print(f"::warning title=GENZONE reserve::Automatic reserve below {minimum}; no artificial approval",flush=True)
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--restore",action="store_true",required=True);p.parse_args();restore()

@@ -21,7 +21,8 @@ jobs:
           import sys,json,os
           from datetime import datetime,timedelta
           sys.path.insert(0,"scripts")
-          from genzone_daily_scheduler import load_reserve,already_online,ROOT,ROME,SLOTS,due_slot
+          from genzone_daily_scheduler import load_reserve,already_online,ROOT,ROME,due_slot
+          from genzone_edition_policy import edition_slots,daily_target
           from genzone_publish_pilot import commons_file,download_photo
           from genzone_bridge import request
           tomorrow=(datetime.now(ROME)+timedelta(days=1)).replace(hour=9,minute=30,second=0,microsecond=0)
@@ -52,13 +53,14 @@ jobs:
                   continue
               ready.append(item["slug"])
               print("RESERVE VERIFIED:",item["slug"],flush=True)
-          assert len(SLOTS)==15
-          for slot in SLOTS:
+          slots=edition_slots(tomorrow.date());target=daily_target(tomorrow.date())
+          assert len(slots)==target
+          for slot in slots:
               h,m=map(int,slot.split(":"))
               assert due_slot(tomorrow.replace(hour=h,minute=m))==slot
-          print("SLOTS VERIFIED:",", ".join(SLOTS),flush=True)
+          print("SLOTS VERIFIED:",", ".join(slots),flush=True)
           print("NEXT EDITION READY RESERVES:",len(ready),flush=True)
-          print("TARGET SHORTFALL:",max(0,15-len(ready)),flush=True)
+          print("TARGET SHORTFALL:",max(0,target-len(ready)),flush=True)
           print("NO WORDPRESS CONTENT WRITTEN",flush=True)
-          if len(ready)<15:raise SystemExit("Reserve shortfall: fewer than 15 verified unused articles")
+          if len(ready)<target:raise SystemExit(f"Reserve shortfall: fewer than {target} verified unused articles")
           PY

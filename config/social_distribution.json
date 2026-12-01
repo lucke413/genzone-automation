@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "mode": "preview_only",
   "timezone": "Europe/Rome",
   "site": "https://genzone.altervista.org",
@@ -20,19 +20,22 @@
     },
     "instagram": {
       "enabled": false,
-      "selection": "editorial_review_no_fixed_daily_quota",
+      "selection": "up_to_5_verified_pop_articles_per_rome_day",
       "format": "original_editorial_poster_carousel_or_reel",
       "timing": "immediately_after_confirmed_wordpress_publication_if_media_approved",
-      "prepare_media": "before_wordpress_publication"
+      "prepare_media": "before_wordpress_publication",
+      "daily_limit": 5
     },
     "tiktok": {
       "enabled": false,
-      "selection": "deferred_by_owner",
-      "format": "not_scheduled"
+      "selection": "up_to_3_of_instagram_eligible_pop_articles_per_rome_day",
+      "format": "original_vertical_edited_video",
+      "daily_limit": 3,
+      "timing": "only_after_confirmed_publication_and_authorized_platform_delivery"
     },
     "whatsapp": {
       "enabled": false,
-      "selection": "all",
+      "selection": "all_if_verified_free_production",
       "format": "channel_update_pending_supported_delivery",
       "timing": "after_confirmed_wordpress_publication",
       "text_format": "title_short_article_summary_direct_link"
@@ -45,6 +48,17 @@
     "require_channel_specific_idempotency_before_live": true,
     "require_authorized_credentials_before_live": true,
     "never_publish_social_before_wordpress": true,
-    "hold_instagram_if_media_not_approved": true
+    "hold_instagram_if_media_not_approved": true,
+    "free_plan_required": true,
+    "no_paid_google_api": true,
+    "social_asset_priority": [
+      "people-gossip",
+      "reality-talent",
+      "cinema-tv"
+    ],
+    "live_channels_managed_by_existing_workflows": [
+      "facebook",
+      "telegram"
+    ]
   }
 }

@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: 'Numero massimo di bozze (1-15)'
+        description: 'Bozze private 1-15; edizione ordinaria limitata a 10 dal 2 dicembre'
         type: string
-        default: '15'
+        default: '10'
       mode:
         description: 'Edizione o radar straordinario (solo bozze)'
         type: choice
@@ -66,7 +66,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
-          LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '15' }}
+          LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '10' }}
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
           GENZONE_RECOVERY_ONLY: ${{ steps.rome.outputs.recovery == 'true' && '1' || '0' }}
@@ -101,6 +101,11 @@ jobs:
           approved=report.get("approved",0)
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
               f.write(f"### Redazione GENZONE\n- Bozze private: {drafts}\n- Dossier auto-approvati: {approved}\n- Pubblicazioni: non verificate da questo workflow\n")
-          if approved<15:
+          import sys
+          from datetime import datetime
+          sys.path.insert(0,"scripts")
+          from genzone_edition_policy import daily_target
+          from genzone_editorial_clock import ROME
+          if approved<daily_target(datetime.now(ROME).date()):
               print(f"::warning title=GENZONE redazione::Solo {approved} dossier auto-approvati; le bozze non contano come pubblicazioni.")
           PY

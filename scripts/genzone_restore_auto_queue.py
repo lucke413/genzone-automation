@@ -6,6 +6,7 @@ import json,os,re,subprocess,tempfile
 from datetime import datetime
 from pathlib import Path
 from genzone_editorial_clock import ROME
+from genzone_edition_policy import daily_target
 from genzone_publish_pilot import validate_pilot
 from genzone_auto_approval import ALLOWED,CATS,exact_review,allowed_primary
 from genzone_gemini_editorial import host
@@ -46,7 +47,7 @@ def main():
     q=json.loads(queuepath.read_text())
     if q.get("edition_date")!=day:q["articles"]=[]
     q["edition_date"]=day
-    for slug,doc in list(entries.items())[:15]:
+    for slug,doc in list(entries.items())[:daily_target(datetime.now(ROME).date())]:
         rel="editorial/pilot/auto/"+day+"/"+slug+".json"
         path=ROOT/rel;path.parent.mkdir(parents=True,exist_ok=True)
         path.write_text(json.dumps(doc,ensure_ascii=False,indent=2))

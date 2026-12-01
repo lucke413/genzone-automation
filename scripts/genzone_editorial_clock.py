@@ -1,6 +1,7 @@
 """Rome edition catch-up and conservative daily API budget reservations."""
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from genzone_edition_policy import editorial_sessions,daily_request_cap
 ROME=ZoneInfo("Europe/Rome")
 DAILY_CAP=88
 SESSIONS=((8,40),(12,24),(18,24))
@@ -14,6 +15,9 @@ CLOSE_HOUR=21
 def budget_for(at,prior,verified_zero_runs=()):
     at=at.astimezone(ROME)
     if not OPEN_HOUR<=at.hour<=CLOSE_HOUR:return None,0
+    sessions=editorial_sessions(at.date())
+    daily_cap=daily_request_cap(at.date())
+    recovery_cap=dict(sessions)[18]
     # A delayed first execution still runs the morning session; later runs recover
     # missed sessions in chronological order. A reservation consumes its whole cap.
     seen=set()
@@ -28,13 +32,13 @@ def budget_for(at,prior,verified_zero_runs=()):
         seen.add(session);spent+=budget
         # The caller independently verifies the same-run zero-usage final log.
         if session==18 and item.get("run") in verified:credit+=budget
-    if spent-credit>DAILY_CAP or (spent>DAILY_CAP and RECOVERY_SESSION not in seen):
+    if spent-credit>daily_cap or (spent>daily_cap and RECOVERY_SESSION not in seen):
         raise ValueError("Daily budget already exceeded")
     if RECOVERY_SESSION in seen:return None,0
-    for hour,cap in SESSIONS:
+    for hour,cap in sessions:
         if SESSION_STARTS[hour]<=at.hour and hour not in seen:
-            return hour,max(0,min(cap,DAILY_CAP-spent))
-    if at.hour>=18 and credit and set(dict(SESSIONS))<=seen:
-        available=max(0,min(RECOVERY_CAP,credit,DAILY_CAP-(spent-credit)))
+            return hour,max(0,min(cap,daily_cap-spent))
+    if at.hour>=18 and credit and set(dict(sessions))<=seen:
+        available=max(0,min(recovery_cap,credit,daily_cap-(spent-credit)))
         if available:return RECOVERY_SESSION,available
     return None,0

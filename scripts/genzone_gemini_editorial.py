@@ -620,6 +620,9 @@ def main():
     if primary_only:os.environ["GENZONE_API_TIMEOUT"]="35"
     pool=json.loads(args.input.read_text());titles,urls,used=archives()
     now=datetime.now(timezone.utc)
+    from genzone_edition_policy import daily_target
+    target=daily_target(now.astimezone(ROME).date())
+    if args.mode=="daily" and not private_research:args.limit=min(args.limit,target)
     multi=primary_only and multi_ai_enabled()
     recovery_only=os.environ.get("GENZONE_RECOVERY_ONLY")=="1"
     discovery=TavilyDiscovery() if multi and not recovery_only and not args.source_audit else None
@@ -707,14 +710,14 @@ def main():
                 urls.update(canonical_url(x["url"]) for x in d["sources"])
                 used.update(x["commons_title"] for x in d["photo_specs"])
             save_bank(bank)
-            print("EVERGREEN UNUSED AUTO STOCK:",len(bank),"target 30; alert below 15",flush=True)
-            if len(bank)<15 and not recovery_only and client.max_requests-client.count>=3:
+            print("EVERGREEN UNUSED AUTO STOCK:",len(bank),"target 30; alert below",target,flush=True)
+            if len(bank)<target and not recovery_only and client.max_requests-client.count>=3:
                 replenish(bank,client,titles,urls,used,min(deadline,time.monotonic()+150),min(9,max(3,request_budget//4)),max_new=2)
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     # Prefer the usual category mix. Defer eligible overflow leads for a second pass.
     news_deadline=deadline
-    if bank is not None and len(bank)<15 and not recovery_only:
+    if bank is not None and len(bank)<target and not recovery_only:
         news_deadline=deadline-max(0,deadline-time.monotonic())*0.35
     overflow_ids=set()
     for lead in ordered:
@@ -784,7 +787,7 @@ def main():
             skips.append({"id":lead["id"],"reason":reason})
     if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=3 and not recovery_only:
         try:
-            replenish(bank,client,titles,urls|approved_urls,used,deadline,client.max_requests-client.count,max_new=15)
+            replenish(bank,client,titles,urls|approved_urls,used,deadline,client.max_requests-client.count,max_new=target)
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))

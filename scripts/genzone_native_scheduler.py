@@ -4,7 +4,8 @@ Exit 20 means legacy bridge; no writes attempted. All other failures stop, never
 """
 import json,os,subprocess,sys
 from datetime import datetime,timedelta
-from genzone_daily_scheduler import ROME,SLOTS,ROOT,QUEUE,load_queue,load_reserve,combined_queue,already_online
+from genzone_daily_scheduler import ROME,ROOT,QUEUE,load_queue,load_reserve,combined_queue,already_online
+from genzone_edition_policy import edition_slots,daily_target
 from genzone_bridge import request
 from genzone_publish_pilot import commons_file,download_photo
 from genzone_image_audit import ensure_unused,source_key,archive_inventory
@@ -42,6 +43,7 @@ def run():
     if released.get("ok") is not True:raise RuntimeError("Overdue release check failed")
     print("DUE WORDPRESS POSTS RELEASED:",released.get("published_ids",[]),flush=True)
     now=datetime.now(ROME);day=now.date().isoformat()
+    target=daily_target(now.date()); planned_slots=edition_slots(now.date())
     # X Factor dossier withdrawn by site owner; never retry this draft.
     inv=request("schedule-inventory",{},secret)
     if inv.get("ok") is not True:raise RuntimeError("Schedule inventory not verified")
@@ -51,18 +53,18 @@ def run():
     # Existing posts consume today's allowance. Future slots also respect spacing.
     times=[datetime.fromisoformat(x["rome"]).replace(tzinfo=ROME) for x in today]
     slots=[]
-    for slot in SLOTS:
+    for slot in planned_slots:
         at=datetime.fromisoformat(day+"T"+slot+":00").replace(tzinfo=ROME)
         if slot not in taken and at>=now+timedelta(minutes=3) and all(abs((at-t).total_seconds())>=20*60 for t in times):slots.append(at)
     published=sum(row["status"]=="publish" for row in today)
-    elapsed=sum(slot<=now.strftime("%H:%M") for slot in SLOTS)
+    elapsed=sum(slot<=now.strftime("%H:%M") for slot in planned_slots)
     # When the remaining regular slots cannot cover the shortfall, allow
     # a catch-up between them after ten minutes of separation.
-    spacing = 600 if len(today) + len(slots) < 15 else 1200
-    if elapsed>published and all(abs((now-t).total_seconds())>=spacing for t in times):
+    spacing = 600 if len(today) + len(slots) < target else 1200
+    if now.strftime("%H:%M") <= "22:05" and elapsed>published and all(abs((now-t).total_seconds())>=spacing for t in times):
         # Catch up one missed slot immediately; keep subsequent publications spaced.
         slots=[None]+[at for at in slots if (at-now).total_seconds()>=spacing]
-    slots=slots[:max(0,15-len(today))]
+    slots=slots[:max(0,target-len(today))]
     print("WORDPRESS TODAY INVENTORY:",len(today),"future slots available",len(slots),flush=True)
     try:daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
     except (ValueError,OSError,TypeError,KeyError):
@@ -104,9 +106,9 @@ def run():
     confirmed=request("schedule-inventory",{},secret)
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")
     ordinary=[x for x in confirmed["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}]
-    shortfall=max(0,15-len(ordinary))
+    shortfall=max(0,target-len(ordinary))
     print("ORDINARY EDITION SHORTFALL:",shortfall,flush=True)
-    print("ORDINARY EDITION CONFIRMED:",json.dumps({"published":sum(x["status"]=="publish" for x in ordinary),"scheduled":sum(x["status"]=="future" for x in ordinary),"missing":shortfall}),flush=True)
+    print("ORDINARY EDITION CONFIRMED:",json.dumps({"published":sum(x["status"]=="publish" for x in ordinary),"scheduled":sum(x["status"]=="future" for x in ordinary),"missing":shortfall,"target":target}),flush=True)
     if shortfall:
         print(f"::warning title=GENZONE quota editoriale::{shortfall} dossier ordinari mancanti; nessuna approvazione forzata",flush=True)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")

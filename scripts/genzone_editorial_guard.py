@@ -4,6 +4,7 @@ import json,os,subprocess,sys
 from datetime import datetime
 from pathlib import Path
 from genzone_editorial_clock import ROME,budget_for,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
+from genzone_edition_policy import daily_target
 def verified_zero_report(report,day,budget):
     # Partial checkpoints have no final counters. Require exact final fields.
     return (isinstance(report,dict) and report.get("mode")=="daily" and
@@ -108,7 +109,7 @@ def main():
                 (out/"drafts.json").write_bytes((report.parent/"drafts.json").read_bytes())
                 if (report.parent/"approved.json").is_file():
                     (out/"approved.json").write_bytes((report.parent/"approved.json").read_bytes())
-                if r.get("approved",0)>=15:
+                if r.get("approved",0)>=daily_target(now.date()):
                     print("DAILY APPROVED TARGET REACHED; remaining session can replenish reserve",flush=True)
                 break
     Path("build/reservation.json").write_text(json.dumps({"date":day,"session":session,"budget":budget,"run":current}))

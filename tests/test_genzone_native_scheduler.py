@@ -26,7 +26,7 @@ class TestNativeNoop(unittest.TestCase):
         from datetime import date, timedelta
         rotation = Counter()
         for offset in range(3):
-            counts = Counter(native.edition_topics(date(2026, 11, 30) + timedelta(days=offset)))
+            counts = Counter(native.edition_topics(date(2026, 11, 29) + timedelta(days=offset)))
             self.assertEqual(sum(counts.values()), 15)
             for slug, target in [("people-gossip", 6), ("reality-talent", 4), ("moda", 2)]:
                 self.assertEqual(counts.pop(slug), target)
@@ -44,7 +44,7 @@ class TestNativeNoop(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             queue=Path(tmp)/"queue.json"
             queue.write_text(json.dumps({"edition_date":"2026-11-27","articles":[]}))
-            with patch.object(native,"QUEUE",queue),patch.object(native,"SLOTS",["21:30"]),patch.object(native,"datetime") as clock,patch.object(native,"request",side_effect=fake_request),patch.object(native,"load_queue",return_value=[]),patch.object(native,"load_reserve",return_value=[{"slug":"old"}]),patch.object(native,"combined_queue",return_value=[{"slug":"old"}]),patch.object(native,"already_online",return_value=True) as online,patch.object(native,"archive_inventory") as archive,patch.dict("os.environ",{"GITHUB_STEP_SUMMARY":""}):
+            with patch.object(native,"QUEUE",queue),patch.object(native,"edition_slots",return_value=["21:30"]),patch.object(native,"datetime") as clock,patch.object(native,"request",side_effect=fake_request),patch.object(native,"load_queue",return_value=[]),patch.object(native,"load_reserve",return_value=[{"slug":"old"}]),patch.object(native,"combined_queue",return_value=[{"slug":"old"}]),patch.object(native,"already_online",return_value=True) as online,patch.object(native,"archive_inventory") as archive,patch.dict("os.environ",{"GITHUB_STEP_SUMMARY":""}):
                 clock.now.return_value=datetime(2026,11,27,20,0,tzinfo=native.ROME)
                 clock.fromisoformat.side_effect=datetime.fromisoformat
                 output=Path(tmp)/"outputs"

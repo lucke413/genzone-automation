@@ -21,6 +21,15 @@ class TestCatchup(unittest.TestCase):
         self.assertEqual(budget_for(self.at(12,17),[{"session":8,"budget":40},{"session":9,"budget":12}]),(12,24))
         self.assertEqual(budget_for(self.at(18,17),[{"session":8,"budget":40},{"session":9,"budget":12},{"session":12,"budget":24}]),(18,12))
         self.assertEqual(budget_for(self.at(18,17),[{"session":8,"budget":40},{"session":12,"budget":24}]),(18,24))
+    def test_december_reduced_budget(self):
+        from genzone_edition_policy import daily_request_cap
+        prior=[]
+        for h,session,expected in ((6,8,28),(12,12,16),(18,18,16)):
+            now=datetime(2026,12,2,h,17,tzinfo=ROME)
+            self.assertEqual(budget_for(now,prior),(session,expected))
+            prior.append({"session":session,"budget":expected})
+        self.assertEqual(sum(r["budget"] for r in prior),daily_request_cap(now.date()))
+        self.assertEqual(budget_for(now.replace(hour=21),prior),(None,0))
     def test_night(self):
         self.assertEqual(budget_for(self.at(2),[]),(None,0))
     def test_elapsed_slots(self):
