@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "burano-merletto-fondo-barrette-rete",
+  "category_slug": "moda",
+  "title": "Merletto di Burano, il dettaglio da guardare è lo spazio fra due fiori",
+  "excerpt": "Barrette o rete? Le schede del Museo del Merletto di Burano suggeriscono come leggere colletti e bordure, dai fili che uniscono i motivi al disegno da cui parte il lavoro.",
+  "sources": [
+    {
+      "name": "Museo del Merletto, tecniche e materiali",
+      "url": "https://museomerletto.visitmuve.it/it/il-museo/sede/la-sede-e-la-storia-2/"
+    },
+    {
+      "name": "Fondazione Musei Civici di Venezia, guida al Museo del Merletto",
+      "url": "https://www.visitmuve.it/wp-content/uploads/2025/10/DOWNLOADS-Museo-Merletto-2020-ITA.pdf"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Scegli un fiore sul bordo di un colletto di merletto e seguilo fino al petalo. Il passaggio interessante arriva subito dopo. Come raggiunge il motivo successivo un filo così sottile, se in mezzo riesci a vedere il colore del vestito? La risposta cambia da un lavoro all’altro. Per questo la prima cosa da confrontare, davanti a due merletti in una vetrina o a due foto dello stesso polsino, è proprio il piccolo intervallo che di solito ignoriamo."
+    },
+    {
+      "type": "h2",
+      "text": "Il fondo tiene insieme il disegno"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il Museo del Merletto di Burano distingue due modi per collegare i motivi del lavoro ad ago. Nel punto Venezia si incontrano barrette, chiamate anche sbari. Nel punto Burano il fondo ha l’aspetto di una rete. Prova a partire da una zona ampia del disegno, dove i contorni si allontanano. Sarà più facile distinguere alcuni piccoli ponti che attraversano lo spazio da una trama di maglie che continua da una parte all’altra. Se il merletto è fotografato sul bianco, chiedi una seconda immagine con uno sfondo a contrasto prima di trarre conclusioni."
+    },
+    {
+      "type": "h2",
+      "text": "Come nasce un motivo sospeso"
+    },
+    {
+      "type": "paragraph",
+      "text": "Per il punto in aria si comincia con un disegno e con un filo di imbastitura che ne segue il profilo. La guida del museo descrive anche gli appoggi di chi lavora, un cilindro di legno e un cuscino imbottito. Il motivo viene costruito punto dopo punto. Il disegno guida la mano durante la lavorazione, mentre nell’oggetto finito è il filo stesso a reggere la struttura. Ecco perché vale la pena osservare anche il bordo e i rilievi oltre alle aperture."
+    },
+    {
+      "type": "paragraph",
+      "text": "Su un capo vintage questa lettura permette di descrivere con precisione ciò che si vede prima ancora di provare a datarlo. Una foto d’insieme mostra dove cade la decorazione sul corpo, il dettaglio del fondo suggerisce come è stata costruita. La provenienza del singolo pezzo richiede invece la sua scheda o una storia documentata."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Museum of Lace (Burano) 02.jpg",
+      "credit": "Derbrauni",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Veste battesimale veneziana esposta al Museo del Merletto di Burano",
+      "filename": "burano-merletto-fondo-barrette-rete-1.jpg"
+    },
+    {
+      "commons_title": "File:Museum of Lace (Burano) 04.jpg",
+      "credit": "Derbrauni",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Colletto e manufatti traforati esposti nelle vetrine del museo di Burano",
+      "filename": "burano-merletto-fondo-barrette-rete-2.jpg"
+    }
+  ]
+}

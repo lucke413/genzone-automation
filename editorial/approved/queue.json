@@ -22,6 +22,22 @@
     {
       "manifest": "editorial/pilot/this-is-me-sette-dicembre-ospiti-due-serate.json",
       "priority": 5
+    },
+    {
+      "manifest": "editorial/pilot/diana-charles-spencer-nipoti-giardino-kensington.json",
+      "priority": 6
+    },
+    {
+      "manifest": "editorial/pilot/ornella-muti-ballando-due-video-novembre.json",
+      "priority": 7
+    },
+    {
+      "manifest": "editorial/pilot/burano-merletto-fondo-barrette-rete.json",
+      "priority": 8
+    },
+    {
+      "manifest": "editorial/pilot/pennelli-trucco-lavaggio-asciugatura-bordo.json",
+      "priority": 9
     }
   ]
 }

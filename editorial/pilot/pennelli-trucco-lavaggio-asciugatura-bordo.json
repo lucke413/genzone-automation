@@ -1,0 +1,67 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "pennelli-trucco-lavaggio-asciugatura-bordo",
+  "category_slug": "beauty",
+  "title": "Pennelli da trucco, dove appoggiarli dopo il lavaggio fa la differenza",
+  "excerpt": "Per lavarli bastano pochi utensili. Il posto da preparare prima di iniziare è un bordo libero su cui le setole possano asciugare distese.",
+  "sources": [
+    {
+      "name": "American Academy of Dermatology, pulizia dei pennelli",
+      "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/clean-your-makeup-brushes"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Quando decidi di lavare i pennelli da trucco la prima domanda viene quasi sempre davanti al lavandino: che cosa uso? Ce n’è una che conviene farsi ancora prima. Dove li metterò, da bagnati, con le punte libere e il manico appoggiato bene? Sgomberare un pezzo di piano e stendere un asciugamano pulito evita di ritrovarsi con cinque pennelli in mano e il solito bicchiere come unico posto in cui infilarli."
+    },
+    {
+      "type": "h2",
+      "text": "Perché la punta e il manico richiedono attenzioni diverse"
+    },
+    {
+      "type": "paragraph",
+      "text": "L’American Academy of Dermatology suggerisce di lavare i pennelli ogni sette-dieci giorni. Il colore visibile sulle setole è solo uno dei residui che si accumulano con l’uso. Se vuoi ricordarti quando tocca, puoi scegliere un giorno ricorrente della settimana e lasciare vicino alla trousse una piccola nota con la data dell’ultimo lavaggio. È più facile che provare a indovinarlo dal colore di un pennello già scuro."
+    },
+    {
+      "type": "paragraph",
+      "text": "Prepara una ciotola d’acqua tiepida con uno shampoo delicato. Bagna le punte sotto il rubinetto e falle ruotare nella soluzione, aiutandoti con il palmo pulito per distribuire la schiuma. Lavora un pennello alla volta. Al risciacquo guarda l’acqua che esce dal ciuffo: se porta ancora via colore, ripeti il passaggio e risciacqua di nuovo. Lascia fuori dalla ciotola la parte che tiene insieme le setole e il manico. L’immersione dell’intera testa può indebolire la colla."
+    },
+    {
+      "type": "h2",
+      "text": "Come usare il bordo del piano"
+    },
+    {
+      "type": "paragraph",
+      "text": "Assorbi l’acqua in eccesso con carta pulita e asciutta e appoggia il manico in orizzontale sull’asciugamano. Sposta il pennello quel tanto che basta perché il ciuffo sporga dal bordo. In questa posizione le punte hanno spazio anche quando il pennello è largo e fitto, come un kabuki. Riporlo subito in verticale farebbe scendere l’acqua verso l’attacco del manico. Una volta che ogni pezzo ha il suo spazio, la parte più laboriosa è già finita: puoi lasciare asciugare i pennelli prima di rimetterli nella custodia."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Makeup weapons Brushes .jpg",
+      "credit": "Makeupweapons",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Pennelli per il trucco con setole di forme e dimensioni diverse",
+      "filename": "pennelli-trucco-lavaggio-asciugatura-bordo-1.jpg"
+    },
+    {
+      "commons_title": "File:Lg-kabuki-brush.jpg",
+      "credit": "Gabyistrash",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Un pennello kabuki dal ciuffo fitto e arrotondato",
+      "filename": "pennelli-trucco-lavaggio-asciugatura-bordo-2.jpg"
+    }
+  ]
+}

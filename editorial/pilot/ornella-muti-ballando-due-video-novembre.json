@@ -1,0 +1,71 @@
+{
+  "site": "https://genzone.altervista.org",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true
+  },
+  "social_embeds": [],
+  "slug": "ornella-muti-ballando-due-video-novembre",
+  "category_slug": "reality-talent",
+  "title": "Ornella Muti si ferma a Ballando. Le due clip Rai che raccontano momenti diversi",
+  "excerpt": "Il servizio del 30 novembre spiega l’assenza di sabato. Il filmato del 9 novembre conserva invece le parole dell’attrice dopo una precedente esibizione interrotta.",
+  "sources": [
+    {
+      "name": "RaiPlay, il servizio del 30 novembre",
+      "url": "https://www.raiplay.it/video/2026/11/Ballando-Ornella-Muti-si-ferma-dalla-salute-alle-tensioni-con-la-DUrso---La-volta-buona-30112026-e65d9527-390e-4d59-849c-be2d4ae26ce8.html"
+    },
+    {
+      "name": "RaiPlay, il racconto dopo l’infortunio del 9 novembre",
+      "url": "https://www.raiplay.it/video/2026/11/Ballando-esclusiva-le-parole-di-Ornella-Muti-dopo-linfortunio---La-volta-buona-09112026-8e53f2a0-d212-478d-b762-e8f76da9cf84.html"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Chi ha seguito Ballando con le Stelle sabato 28 novembre ha visto una gara senza Ornella Muti in pista. Nel servizio trasmesso lunedì 30 novembre da La volta buona, la Rai attribuisce lo stop dell’attrice a una broncopolmonite. Nello stesso archivio c’è un altro filmato in cui Muti parla di un’esibizione interrotta. Le date spiegano perché i due video, anche se possono comparire uno sotto l’altro cercando il suo nome, raccontano episodi distinti."
+    },
+    {
+      "type": "h2",
+      "text": "Il filmato in cui parla Ornella"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il contributo del 9 novembre dura due minuti ed è dedicato a un precedente infortunio. In quella occasione si ascolta l’attrice raccontare come sta vivendo l’interruzione. Interviene anche il maestro di ballo, che prende le sue difese davanti ad alcune critiche. È il video da scegliere se si vuole sentire la voce della concorrente e capire a quale esibizione si riferiva in quel momento. Quelle parole precedono di quasi tre settimane l’assenza di sabato."
+    },
+    {
+      "type": "h2",
+      "text": "Il minuto che ricostruisce la nona puntata"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il servizio del 30 novembre dura invece circa un minuto. La redazione torna sull’assenza più recente e ripercorre anche le difficoltà precedenti, tra cui il problema alla spalla e le fratture alle costole. Nella stessa scheda compaiono le tensioni con la giurata Barbara D’Urso. La Rai le inserisce nella storia della partecipazione al programma e indica separatamente il motivo per cui l’attrice ha dovuto rinunciare a ballare."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per ritrovare i due passaggi basta cercare La volta buona su RaiPlay e scegliere il titolo con la data giusta. Se vuoi condividere il racconto dell’infortunio, il riferimento è il 9 novembre. Per spiegare che cosa è mancato nell’ultima gara, scegli il 30. Nei due contributi non viene fissata una data per rivedere Muti in pista. Un eventuale rientro richiederà un nuovo aggiornamento da parte del programma."
+    }
+  ],
+  "photo_specs": [
+    {
+      "commons_title": "File:Ornella-Muti.jpg",
+      "credit": "Leo Medvedev/Лев Леонидович Медведев",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Ornella Muti in un ritratto di repertorio a Mosca nel 1995",
+      "filename": "ornella-muti-ballando-due-video-novembre-1.jpg"
+    },
+    {
+      "commons_title": "File:O-Muti.jpg",
+      "credit": "Leo Medvedev/Лев Леонидович Медведев",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Un ritratto a colori di Ornella Muti dell’ottobre 1995",
+      "filename": "ornella-muti-ballando-due-video-novembre-2.jpg"
+    }
+  ]
+}
