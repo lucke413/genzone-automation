@@ -10,11 +10,11 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    - cron: '40 10 * * *'
+    - cron: '43 10 * * *'
       timezone: Europe/Rome
-    - cron: '55 12,17,21 * * *'
+    - cron: '53 12,17,21 * * *'
       timezone: Europe/Rome
-    - cron: '10 15,20 * * *'
+    - cron: '13 15,20 * * *'
       timezone: Europe/Rome
 permissions:
   contents: write
@@ -26,11 +26,18 @@ jobs:
     if: vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 12
+    env:
+      GENZONE_SOCIAL_BATCH_LIMIT: '15'
     steps:
       - uses: actions/checkout@v4
         id: checkout
         with:
           ref: main
+      - name: Offline social safety tests
+        id: social_tests
+        run: |
+          python3 -m unittest discover -s tests -p test_genzone_facebook_publish.py -v
+          python3 -m unittest discover -s tests -p test_genzone_telegram_publish.py -v
       - name: Facebook - confirmed articles and persistent ledger
         env:
           FACEBOOK_SYSTEM_USER_TOKEN: ${{ secrets.FACEBOOK_SYSTEM_USER_TOKEN }}
@@ -40,7 +47,7 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/genzone-fb-state" FETCH_HEAD
           python3 scripts/genzone_facebook_publish.py --state-dir "$RUNNER_TEMP/genzone-fb-state"
       - name: Telegram - independent result, same runner
-        if: always() && !cancelled() && steps.checkout.outcome == 'success' && vars.TELEGRAM_ENABLED == 'true'
+        if: always() && !cancelled() && steps.checkout.outcome == 'success' && steps.social_tests.outcome == 'success' && vars.TELEGRAM_ENABLED == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

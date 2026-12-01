@@ -1,0 +1,9 @@
+# GENZONE – recupero social indipendente (facoltativo, non attivo)
+Il workflow principale mantiene sei fasce Europe/Rome: 10:43, 12:53, 15:13, 17:53, 20:13, 21:53. GitHub può ritardare o scartare gli eventi schedule. Una modifica alle espressioni cron può inoltre riassociare l'actor, se la causa era un actor non più disponibile.
+Il file `ops/cloudflare/social-recovery.mjs` prepara un controllo esterno. Non è stato distribuito su Cloudflare.
+- Cloudflare Workers Free: creare un Worker dedicato, usare il modulo JavaScript, non esporre un endpoint pubblico, aggiungere Cron Trigger `*/15 * * * *` (UTC).
+- Creare un fine-grained PAT GitHub limitato esclusivamente a lucke413/genzone-automation con Actions: read/write; memorizzarlo come secret GITHUB_TOKEN del Worker. Non usare token classici con scope eccessivi, non committare il valore, non inviarlo in chat.
+- Il Worker usa l'ora di Roma, controlla solo tra 20 e 49 minuti dopo ciascuna fascia e richiede un workflow_dispatch soltanto se GitHub non ha registrato nessuna esecuzione per la fascia. Il workflow conserva la pausa, la verifica dei post pubblici, la concorrenza serializzata e i registri persistenti.
+- Una run fallita non viene ritentata ciecamente; il batch successivo recupera gli articoli recenti. Se entrambe le attivazioni arrivano in ritardo, i ledger impediscono un nuovo invio di articoli già registrati. L'attivazione parallela può consumare minuti runner aggiuntivi.
+- Impostare e verificare un limite di spesa GitHub di zero; il fallback non aggira quote, fatturazione o pause. Controllare i limiti Cloudflare Free. Non considerare il servizio attivo prima di un test della cron esterna e di un controllo dei log.
+- Riferimenti: https://docs.github.com/en/actions/how-tos/troubleshoot-workflows e https://developers.cloudflare.com/workers/configuration/cron-triggers/

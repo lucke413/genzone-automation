@@ -290,7 +290,7 @@ class Ledger:
             "updated":datetime.now(timezone.utc).isoformat(),**extra}
         self.save()
 
-def select_rows(rows, entries, remote, verified):
+def select_rows(rows, entries, remote, verified, limit=3):
     eligible=[]
     for row in rows:
         prior=entries.get(row["id"],{})
@@ -301,7 +301,7 @@ def select_rows(rows, entries, remote, verified):
         if any(e.get("url")==row["url"] and e.get("status") in ("sent","external","pending","uncertain") for e in entries.values()):
             continue
         eligible.append(row)
-    return eligible[:3] if verified else eligible[-1:]
+    return eligible[:max(1, min(15, int(limit)))] if verified else eligible[-1:]
 
 def run(directory):
     ledger=Ledger(directory)
@@ -312,9 +312,12 @@ def run(directory):
     if last:
         since=max(START,min(since,datetime.fromisoformat(last)-timedelta(days=1)))
     rows=public_articles(since,now)
+    limit=max(1,min(15,int(os.environ.get("GENZONE_SOCIAL_BATCH_LIMIT","3"))))
+    today=[{"id":r["id"],"url":r["url"],"date":r["date"]} for r in rows if datetime.fromisoformat(r["date"]).date()==now.date()]
+    print("PUBLIC WORDPRESS TODAY:",json.dumps(today,ensure_ascii=False),flush=True)
     entries=ledger.data["entries"]
     outstanding=any(e.get("status") in ("pending","uncertain","held_metricool","exhausted") for e in entries.values())
-    if not outstanding and not select_rows(recent_candidates(rows,now),entries,{},ledger.data["verified"]):
+    if not outstanding and not select_rows(recent_candidates(rows,now),entries,{},ledger.data["verified"],limit):
         print("FACEBOOK: no new eligible public article; no Meta calls",flush=True)
         return
     token=page_token()
@@ -329,7 +332,7 @@ def run(directory):
     outstanding=[k for k,e in entries.items() if e.get("status") in ("pending","uncertain")]
     if outstanding:
         print("::warning::Invii sospesi per riconciliazione: "+",".join(outstanding),flush=True)
-    candidates=select_rows(recent_candidates(rows,now),entries,links,ledger.data["verified"])
+    candidates=select_rows(recent_candidates(rows,now),entries,links,ledger.data["verified"],limit)
     print(f"Articoli pubblici verificati: {len(rows)}; candidati: {len(candidates)}")
     media_blocked=[]
     for row in candidates:

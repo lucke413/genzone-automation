@@ -19,6 +19,12 @@ class TelegramTests(unittest.TestCase):
     def test_pending_blocks_retries(self):
         self.state["entries"]["2"]={"url":self.row(2,1)["url"],"status":"pending"}
         self.assertEqual(tg.candidates([self.row(2,1),self.row(3,1)],self.state,self.now),[self.row(3,1)])
+    def test_recovery_batch_bounded_and_reserved_entries_excluded(self):
+        rows=[self.row(i,1) for i in range(1,21)]
+        self.state["entries"]["1"]={"url":rows[0]["url"],"status":"uncertain"}
+        result=tg.candidates(rows,self.state,self.now,99)
+        self.assertEqual(len(result),15)
+        self.assertEqual(result[0]["id"],"2")
     def test_disabled_no_network(self):
         with patch.object(tg,"api",side_effect=AssertionError):
             tg.run("","","disabled","")

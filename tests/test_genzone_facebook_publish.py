@@ -21,6 +21,13 @@ class FacebookTests(unittest.TestCase):
         remote={rows[2]["url"]:"fb123"}
         self.assertEqual([x["id"] for x in select_rows(rows,entries,remote,False)],["6"])
         self.assertEqual([x["id"] for x in select_rows(rows,entries,remote,True)],["4","5","6"])
+    def test_recovery_batch_bounded_and_reserved_entries_excluded(self):
+        rows=[{"id":str(i),"url":f"https://genzone.altervista.org/article-{i}/"} for i in range(1,21)]
+        entries={"1":{"status":"sent","url":rows[0]["url"]},"2":{"status":"uncertain","url":rows[1]["url"]}}
+        result=select_rows(rows,entries,{rows[2]["url"]:"fb"},True,99)
+        self.assertEqual(len(result),15)
+        self.assertEqual(result[0]["id"],"4")
+        self.assertEqual(len(select_rows(rows,entries,{},False,15)),1)
     def test_links(self):
         self.assertEqual(normalize_url("https://genzone.altervista.org/prova?utm_source=facebook"),"https://genzone.altervista.org/prova/")
         self.assertIsNone(normalize_url("https://example.org/prova/"))

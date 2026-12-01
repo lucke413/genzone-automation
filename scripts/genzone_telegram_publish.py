@@ -49,7 +49,7 @@ def verify_channel(token, chat):
         raise TelegramError("Bot cannot publish to the channel")
     return target["id"]
 
-def candidates(rows,state,now):
+def candidates(rows,state,now,limit=5):
     if any(e.get("status") not in ("sent","pending","uncertain") for e in state["entries"].values()):
         raise TelegramError("Unknown delivery state")
     since=max(datetime.fromisoformat(state["activated_at"]),now-timedelta(hours=24))
@@ -60,7 +60,7 @@ def candidates(rows,state,now):
         if not url or url in seen or row["id"] in state["entries"]:continue
         if not since<=datetime.fromisoformat(row["date"])<=now:continue
         out.append(row);seen.add(url)
-    return out[:5]
+    return out[:max(1,min(15,int(limit)))]
 
 class Ledger:
     filename = "telegram-distribution-state.json"
@@ -103,7 +103,8 @@ def run(token,chat,mode,directory):
     now=datetime.now(ROME)
     ledger=Ledger(directory,channel,now)
     rows=public_articles(max(datetime.fromisoformat(ledger.data["activated_at"]),now-timedelta(hours=24)),now)
-    todo=candidates(rows,ledger.data,now)
+    limit=max(1,min(15,int(os.environ.get("GENZONE_SOCIAL_BATCH_LIMIT","5"))))
+    todo=candidates(rows,ledger.data,now,limit)
     print("TELEGRAM VERIFIED PUBLIC CANDIDATES:",len(todo),flush=True)
     blocked=[]
     for row in todo:
