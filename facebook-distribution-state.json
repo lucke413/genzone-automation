@@ -370,9 +370,12 @@
     },
     "447": {
       "url": "https://genzone.altervista.org/bake-off-battenberg-mary-berry-prova-tecnica/",
-      "status": "pending",
-      "updated": "2026-12-01T20:56:43.407389+00:00",
-      "attempts": 1
+      "status": "sent",
+      "updated": "2026-12-01T20:56:50.208494+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122105971365560058",
+      "photo_id": "122105971341560058",
+      "format": "photo_with_link"
     }
   },
   "last_scan": "2026-12-01T01:49:32.803593+01:00"
