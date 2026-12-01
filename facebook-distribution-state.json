@@ -385,6 +385,12 @@
       "facebook_id": "1502157899640565_122105971665560058",
       "photo_id": "122105971575560058",
       "format": "photo_with_link"
+    },
+    "456": {
+      "url": "https://genzone.altervista.org/ex-libris-libro-usato-nome-proprietario/",
+      "status": "pending",
+      "updated": "2026-12-01T20:57:10.754925+00:00",
+      "attempts": 1
     }
   },
   "last_scan": "2026-12-01T01:49:32.803593+01:00"
