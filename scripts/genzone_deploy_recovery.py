@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Deploy only the already-created GENZONE recovery Worker, using its scoped Cloudflare credential.
+Never print secrets, raw settings, API response bodies, or request headers.
+No plan changes, AI calls, or credential minting.
+"""
+import json
+import os
+import re
+import sys
+import uuid
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+WORKER = "genzone-recovery"
+CRON = "*/15 * * * *"
+ROOT = Path(__file__).resolve().parents[1]
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+def main():
+    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    if not re.fullmatch(r"[a-fA-F0-9]{32}", account) or not token:
+        raise RuntimeError("Cloudflare account ID or API token unavailable")
+    base = f"https://api.cloudflare.com/client/v4/accounts/{account}/workers/scripts/{WORKER}"
+    opener = build_opener(NoRedirect())
+    def api(method, path, body=None, content_type="application/json"):
+        headers={"Authorization":"Bearer "+token,"Content-Type":content_type,"Accept":"application/json"}
+        if isinstance(body,(dict,list)):
+            body=json.dumps(body).encode()
+        try:
+            with opener.open(Request(base+path,data=body,method=method,headers=headers),timeout=30) as resp:
+                data=json.loads(resp.read(2_000_001))
+        except HTTPError as exc:
+            codes=[]
+            try:
+                codes=[x.get("code") for x in json.loads(exc.read(65536)).get("errors",[]) if type(x.get("code")) is int]
+            except (ValueError,TypeError,AttributeError):pass
+            raise RuntimeError(f"Cloudflare {method} {path or 'worker'} HTTP {exc.code}; codes={codes}") from None
+        except (URLError,TimeoutError,ValueError):
+            raise RuntimeError(f"Cloudflare {method} {path or 'worker'} connection or response failed") from None
+        if data.get("success") is not True:
+            raise RuntimeError(f"Cloudflare {method} {path or 'worker'} not confirmed")
+        return data.get("result")
+    settings=api("GET","/settings")
+    if not isinstance(settings,dict) or not isinstance(settings.get("bindings",[]),list):
+        raise RuntimeError("Existing Worker settings not verified; no deployment")
+    bindings=settings.get("bindings",[])
+    if any(b.get("name")!="GITHUB_TOKEN" or b.get("type")!="secret_text" for b in bindings):
+        raise RuntimeError("Unexpected existing Worker bindings; no overwrite")
+    cron=api("GET","/schedules")
+    if not isinstance(cron,dict) or not isinstance(cron.get("schedules"),list):
+        raise RuntimeError("Existing Cron configuration not verified")
+    if any(s.get("cron")!=CRON for s in cron["schedules"]):
+        raise RuntimeError("Existing unexpected Cron configuration; no overwrite")
+    print("CLOUDFLARE_WORKER_ACCESS: confirmed",flush=True)
+    metadata={"main_module":"worker.mjs","compatibility_date":"2025-01-01",
+              "bindings":[],"keep_bindings":["secret_text"],"observability":{"enabled":True}}
+    boundary="genzone-"+uuid.uuid4().hex
+    source=(ROOT/"ops/cloudflare/social-recovery.mjs").read_bytes()
+    body=(f"--{boundary}\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n".encode()
+          +json.dumps(metadata).encode()
+          +f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"worker.mjs\"; filename=\"worker.mjs\"\r\nContent-Type: application/javascript+module\r\n\r\n".encode()
+          +source+f"\r\n--{boundary}--\r\n".encode())
+    api("PUT","",body,"multipart/form-data; boundary="+boundary)
+    print("CLOUDFLARE_WORKER_CODE: deployed",flush=True)
+    api("POST","/subdomain",{"enabled":False,"previews_enabled":False})
+    visibility=api("GET","/subdomain")
+    if not isinstance(visibility,dict) or visibility.get("enabled") is not False or visibility.get("previews_enabled") is not False:
+        raise RuntimeError("Public Worker visibility not confirmed disabled")
+    print("CLOUDFLARE_WORKER_PUBLIC_ENDPOINT: disabled",flush=True)
+    api("PUT","/schedules",[{"cron":CRON}])
+    confirmed=api("GET","/schedules")
+    if not isinstance(confirmed,dict) or [x.get("cron") for x in confirmed.get("schedules",[])]!=[CRON]:
+        raise RuntimeError("Cron configuration not confirmed")
+    print("CLOUDFLARE_CRON: confirmed "+CRON,flush=True)
+    final=api("GET","/settings")
+    present=any(b.get("name")=="GITHUB_TOKEN" and b.get("type")=="secret_text" for b in final.get("bindings",[]))
+    print("CLOUDFLARE_GITHUB_SECRET:", "present (validity unverified)" if present else "missing; owner must create scoped persistent token",flush=True)
+    summary=os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary,"a",encoding="utf-8") as f:
+            f.write("### Cloudflare recovery\n- Worker code deployed\n- Public endpoint disabled\n- Cron verified: every 15 minutes\n- GitHub persistent secret: "+("present (validity unverified)" if present else "missing; no dispatch until configured")+"\n")
+if __name__=="__main__":
+    try:main()
+    except RuntimeError as exc:
+        print("CLOUDFLARE_DEPLOY_BLOCKED:",str(exc),file=sys.stderr,flush=True)
+        sys.exit(1)

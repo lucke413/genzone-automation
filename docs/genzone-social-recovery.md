@@ -1,9 +1,11 @@
-# GENZONE – recupero social indipendente (facoltativo, non attivo)
-Il workflow principale mantiene sei fasce Europe/Rome: 10:43, 12:53, 15:13, 17:53, 20:13, 21:53. GitHub può ritardare o scartare gli eventi schedule. Una modifica alle espressioni cron può inoltre riassociare l'actor, se la causa era un actor non più disponibile.
-Il file `ops/cloudflare/social-recovery.mjs` prepara un controllo esterno. Non è stato distribuito su Cloudflare.
-- Cloudflare Workers Free: creare un Worker dedicato, usare il modulo JavaScript, non esporre un endpoint pubblico, aggiungere Cron Trigger `*/15 * * * *` (UTC).
-- Creare un fine-grained PAT GitHub limitato esclusivamente a lucke413/genzone-automation con Actions: read/write; memorizzarlo come secret GITHUB_TOKEN del Worker. Non usare token classici con scope eccessivi, non committare il valore, non inviarlo in chat.
-- Il Worker usa l'ora di Roma, controlla solo tra 20 e 49 minuti dopo ciascuna fascia e richiede un workflow_dispatch soltanto se GitHub non ha registrato nessuna esecuzione per la fascia. Il workflow conserva la pausa, la verifica dei post pubblici, la concorrenza serializzata e i registri persistenti.
-- Una run fallita non viene ritentata ciecamente; il batch successivo recupera gli articoli recenti. Se entrambe le attivazioni arrivano in ritardo, i ledger impediscono un nuovo invio di articoli già registrati. L'attivazione parallela può consumare minuti runner aggiuntivi.
-- Impostare e verificare un limite di spesa GitHub di zero; il fallback non aggira quote, fatturazione o pause. Controllare i limiti Cloudflare Free. Non considerare il servizio attivo prima di un test della cron esterna e di un controllo dei log.
-- Riferimenti: https://docs.github.com/en/actions/how-tos/troubleshoot-workflows e https://developers.cloudflare.com/workers/configuration/cron-triggers/
+# GENZONE – recupero indipendente Cloudflare
+
+Worker dedicato: genzone-recovery. Il codice non esegue richieste AI, non accede alle credenziali Facebook, Telegram o WordPress e non pubblica direttamente. Controlla soltanto GitHub Actions tramite API HTTPS. Le policy, la pausa, le prenotazioni giornaliere e i registri anti-duplicato rimangono in GitHub.
+
+- Cron Cloudflare: */15 * * * * UTC (96 invocazioni teoriche al giorno). Le finestre sono calcolate in Europe/Rome, anche in ora legale.
+- Controlla tre sessioni redazionali (06:17, 12:17, 18:17), le otto fasce del publisher e le sei del batch social. Richiede un recupero tra 20 e 49 minuti dopo l'orario previsto solo se non risulta una nuova esecuzione e non è già in corso una run pertinente. Nessun retry cieco di esecuzioni fallite. Non cambia la quota editoriale di 10 articoli ordinari e 60 richieste AI/giorno.
+- Il workflow genzone-cloudflare-recovery.yml prova a installare il codice sul Worker esistente usando i segreti Cloudflare configurati su GitHub, senza mostrarli. Richiede permessi Workers Scripts Write; se mancano, si ferma. Verifica le configurazioni esistenti, preserva il secret e disabilita workers.dev e anteprime. Non abilita piani a pagamento.
+- L'autorizzazione persistente per GitHub deve essere un fine-grained PAT dedicato al solo repository lucke413/genzone-automation, Actions read/write, con scadenza. Inserirlo direttamente in Cloudflare, Worker > Settings > Variables and Secrets, tipo Secret, nome GITHUB_TOKEN. Non usare il token temporaneo di un job, non incollarlo in chat e non committarlo.
+- Se il secret manca, il Worker non chiama GitHub. Non dichiarare l'automazione attiva prima di un Cron reale e della verifica del run recuperato. Un token presente non dimostra che sia valido.
+- L'installazione richiede la verifica dei limiti del piano Workers Free e del budget GitHub. Il recupero può consumare minuti GitHub; non aggira quote, pause o blocchi. Nessuna garanzia di puntualità o di spesa nulla senza verificare il piano e i limiti.
+- Riferimenti: https://developers.cloudflare.com/workers/configuration/cron-triggers/ e https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event

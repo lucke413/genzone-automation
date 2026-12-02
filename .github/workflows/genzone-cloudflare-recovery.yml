@@ -1,0 +1,42 @@
+name: GENZONE — installazione recupero Cloudflare
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ops/cloudflare/social-recovery.mjs'
+      - 'ops/cloudflare/test-social-recovery.mjs'
+      - 'scripts/genzone_deploy_recovery.py'
+      - '.github/workflows/genzone-cloudflare-recovery.yml'
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: genzone-cloudflare-recovery-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline recovery safety tests
+        id: tests
+        run: |
+          node --test ops/cloudflare/test-social-recovery.mjs
+          python3 -m py_compile scripts/genzone_deploy_recovery.py
+      - name: Install existing Worker using configured Cloudflare token
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/genzone_deploy_recovery.py
+      - name: Recover current WordPress edition and trigger social batch once
+        if: always() && !cancelled() && steps.tests.outcome == 'success' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run genzone-publish-now.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=schedule
+          echo "CURRENT_EDITION_RECOVERY_REQUESTED"
