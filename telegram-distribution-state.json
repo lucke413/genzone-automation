@@ -227,8 +227,9 @@
     },
     "493": {
       "url": "https://genzone.altervista.org/bologna-san-petronio-come-leggere-mezzogiorno-meridiana/",
-      "status": "pending",
-      "updated": "2026-12-02T21:06:25.842594+00:00"
+      "status": "sent",
+      "updated": "2026-12-02T21:06:28.367155+00:00",
+      "message_id": 42
     }
   }
 }
