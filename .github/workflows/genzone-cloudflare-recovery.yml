@@ -31,3 +31,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
           GENZONE_RECOVERY_GITHUB_TOKEN: ${{ secrets.GENZONE_RECOVERY_GITHUB_TOKEN }}
         run: python3 scripts/genzone_deploy_recovery.py
+      - name: Confirm dedicated GitHub dispatch and recover missed social posts
+        env:
+          GENZONE_RECOVERY_GITHUB_TOKEN: ${{ secrets.GENZONE_RECOVERY_GITHUB_TOKEN }}
+        run: |
+          python3 scripts/genzone_deploy_recovery.py --verify-dispatch

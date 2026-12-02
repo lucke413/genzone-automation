@@ -1,5 +1,6 @@
 {
   "request": "install-genzone-recovery",
   "date": "2026-12-02",
-  "reason": "Owner confirmed dedicated Cloudflare and GitHub credentials configured"
+  "attempt": 2,
+  "reason": "Fresh push after stalled rerun; owner confirmed repository secret, verify dedicated dispatch once"
 }

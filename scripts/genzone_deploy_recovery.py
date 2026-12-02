@@ -105,8 +105,42 @@ def main():
     if summary:
         with open(summary,"a",encoding="utf-8") as f:
             f.write("### Cloudflare recovery\n- Worker code deployed\n- Public endpoint disabled\n- Cron verified: every 15 minutes\n- GitHub persistent secret: "+("present (validity unverified)" if present else "missing; no dispatch until configured")+"\n")
+
+def verify_dispatch():
+    # One real social recovery, not a synthetic publish. Its existing pause,
+    # verified public-post gates, concurrency and ledgers remain authoritative.
+    token=os.environ.get("GENZONE_RECOVERY_GITHUB_TOKEN","").strip()
+    if not token.startswith("github_pat_"):
+        raise RuntimeError("Dedicated GitHub credential absent from Actions secrets")
+    root="https://api.github.com/repos/lucke413/genzone-automation/actions/workflows/genzone-social-batch.yml"
+    headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",
+             "X-GitHub-Api-Version":"2022-11-28","User-Agent":"GENZONE-recovery-deploy"}
+    opener=build_opener(NoRedirect())
+    try:
+        with opener.open(Request(root+"/runs?branch=main&per_page=10",headers=headers),timeout=20) as resp:
+            recent=json.loads(resp.read(2_000_001))
+        rows=recent.get("workflow_runs")
+        if not isinstance(rows,list) or not isinstance(recent.get("total_count"),int):
+            raise RuntimeError("Unexpected GitHub runs response")
+        if any(x.get("status") in {"queued","in_progress","waiting","requested","pending"} for x in rows):
+            print("GENZONE_LIVE_DISPATCH: deferred; social run already active",flush=True)
+            return
+        body=json.dumps({"ref":"main"}).encode()
+        with opener.open(Request(root+"/dispatches",data=body,method="POST",
+                                 headers={**headers,"Content-Type":"application/json"}),timeout=20) as resp:
+            if resp.status not in (200,201,204):
+                raise RuntimeError("GitHub dispatch response not confirmed")
+        print("GENZONE_LIVE_DISPATCH: accepted; social outcome to verify separately",flush=True)
+    except HTTPError as exc:
+        raise RuntimeError(f"GitHub recovery dispatch HTTP {exc.code}") from None
+    except (URLError,TimeoutError,ValueError):
+        raise RuntimeError("GitHub recovery dispatch request failed") from None
+
 if __name__=="__main__":
-    try:main()
+    try:
+        if sys.argv[1:]==["--verify-dispatch"]:verify_dispatch()
+        elif not sys.argv[1:]:main()
+        else:raise RuntimeError("Unknown argument")
     except RuntimeError as exc:
         print("CLOUDFLARE_DEPLOY_BLOCKED:",str(exc),file=sys.stderr,flush=True)
         sys.exit(1)
