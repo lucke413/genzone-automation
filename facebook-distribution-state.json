@@ -478,9 +478,12 @@
     },
     "497": {
       "url": "https://genzone.altervista.org/gabbani-occidentalis-karma-scimmia-sanremo-eurovision/",
-      "status": "pending",
-      "updated": "2026-12-02T21:06:10.817146+00:00",
-      "attempts": 1
+      "status": "sent",
+      "updated": "2026-12-02T21:06:18.091350+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122106938157560058",
+      "photo_id": "122106938127560058",
+      "format": "photo_with_link"
     }
   },
   "last_scan": "2026-12-02T07:01:53.773204+01:00"
