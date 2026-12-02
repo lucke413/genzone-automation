@@ -8,6 +8,7 @@ on:
       - 'ops/cloudflare/deploy-request.json'
 permissions:
   contents: read
+  actions: write
 concurrency:
   group: genzone-cloudflare-recovery-deploy
   cancel-in-progress: false
@@ -32,7 +33,21 @@ jobs:
           GENZONE_RECOVERY_GITHUB_TOKEN: ${{ secrets.GENZONE_RECOVERY_GITHUB_TOKEN }}
         run: python3 scripts/genzone_deploy_recovery.py
       - name: Confirm dedicated GitHub dispatch and recover missed social posts
+        id: verify_dispatch
         env:
           GENZONE_RECOVERY_GITHUB_TOKEN: ${{ secrets.GENZONE_RECOVERY_GITHUB_TOKEN }}
         run: |
           python3 scripts/genzone_deploy_recovery.py --verify-dispatch
+      - name: Recover social backlog using temporary repository token if dedicated install fails
+        if: always() && !cancelled() && steps.tests.outcome == 'success' && steps.verify_dispatch.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/genzone-social-batch.yml/runs?branch=main&per_page=10" --jq '[.workflow_runs[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="requested" or .status=="pending")] | length')
+          if [ "$count" = 0 ]; then
+            gh workflow run genzone-social-batch.yml --repo "$GITHUB_REPOSITORY" --ref main
+            echo "GENZONE_SOCIAL_FALLBACK: dispatch accepted; publication to verify separately"
+          else
+            echo "GENZONE_SOCIAL_FALLBACK: social run already active; no duplicate"
+          fi

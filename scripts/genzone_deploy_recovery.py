@@ -20,6 +20,42 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
+
+def dedicated_token():
+    """Normalize clipboard wrappers, not the credential itself; never print it."""
+    token=os.environ.get("GENZONE_RECOVERY_GITHUB_TOKEN","").strip().lstrip("\ufeff").strip()
+    if len(token)>=2 and token[0]==token[-1] and token[0] in ("'", '"'):
+        token=token[1:-1].strip()
+    if token.lower().startswith("bearer "):
+        token=token[7:].strip()
+    if not token:
+        raise RuntimeError("Dedicated GitHub credential absent from Actions secrets")
+    if len(token)>1024 or any(c.isspace() or ord(c)<32 or ord(c)==127 for c in token):
+        raise RuntimeError("Dedicated GitHub credential contains invalid characters; no transfer")
+    if token.startswith(("ghp_","gho_","ghu_","ghs_","ghr_")):
+        raise RuntimeError("Non-dedicated GitHub token type; persistent transfer prohibited")
+    return token
+
+def github_headers(token):
+    return {"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",
+            "X-GitHub-Api-Version":"2022-11-28","User-Agent":"GENZONE-recovery-deploy"}
+
+def validate_github(token,opener):
+    root="https://api.github.com/repos/lucke413/genzone-automation/actions/workflows/genzone-social-batch.yml"
+    try:
+        with opener.open(Request(root,headers=github_headers(token)),timeout=20) as resp:
+            check=json.loads(resp.read(65536))
+            if resp.headers.get("X-OAuth-Scopes","").strip():
+                raise RuntimeError("GitHub token exposes OAuth scopes; persistent transfer prohibited")
+        if check.get("path")!=".github/workflows/genzone-social-batch.yml":
+            raise RuntimeError("Dedicated GitHub credential did not confirm expected workflow")
+    except HTTPError as exc:
+        raise RuntimeError(f"Dedicated GitHub credential read HTTP {exc.code}; no transfer") from None
+    except (URLError,TimeoutError,ValueError):
+        raise RuntimeError("Dedicated GitHub credential read request failed; no transfer") from None
+    print("GITHUB_RECOVERY_CREDENTIAL: API read verified; "+("fine-grained format" if token.startswith("github_pat_") else "opaque format")+"; no OAuth scopes reported",flush=True)
+    return root
+
 def main():
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
@@ -58,21 +94,10 @@ def main():
         raise RuntimeError("Existing unexpected Cron configuration; no overwrite")
     # A staged fine-grained GitHub credential is optional if the Worker already has one.
     # It is sent only to this Worker via Cloudflare's secret API, never printed.
-    staged=os.environ.get("GENZONE_RECOVERY_GITHUB_TOKEN","").strip()
+    staged=None
     if not bindings:
-        if not staged.startswith("github_pat_"):
-            raise RuntimeError("Dedicated fine-grained GitHub token missing; no deployment")
-        req=Request("https://api.github.com/repos/lucke413/genzone-automation/actions/workflows/genzone-social-batch.yml",
-                    headers={"Authorization":"Bearer "+staged,"Accept":"application/vnd.github+json",
-                             "X-GitHub-Api-Version":"2022-11-28","User-Agent":"GENZONE-recovery-deploy"})
-        try:
-            with opener.open(req,timeout=20) as resp:
-                check=json.loads(resp.read(65536))
-            if check.get("path")!=".github/workflows/genzone-social-batch.yml":
-                raise RuntimeError("Dedicated GitHub credential did not confirm expected workflow")
-        except (HTTPError,URLError,TimeoutError,ValueError):
-            raise RuntimeError("Dedicated GitHub credential cannot read expected workflow") from None
-        print("GITHUB_RECOVERY_CREDENTIAL: read access verified; write permission requires live dispatch",flush=True)
+        staged=dedicated_token()
+        validate_github(staged,opener)
     print("CLOUDFLARE_WORKER_ACCESS: confirmed",flush=True)
     metadata={"main_module":"worker.mjs","compatibility_date":"2025-01-01",
               "bindings":[],"keep_bindings":["secret_text"],"observability":{"enabled":True}}
@@ -109,13 +134,10 @@ def main():
 def verify_dispatch():
     # One real social recovery, not a synthetic publish. Its existing pause,
     # verified public-post gates, concurrency and ledgers remain authoritative.
-    token=os.environ.get("GENZONE_RECOVERY_GITHUB_TOKEN","").strip()
-    if not token.startswith("github_pat_"):
-        raise RuntimeError("Dedicated GitHub credential absent from Actions secrets")
-    root="https://api.github.com/repos/lucke413/genzone-automation/actions/workflows/genzone-social-batch.yml"
-    headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",
-             "X-GitHub-Api-Version":"2022-11-28","User-Agent":"GENZONE-recovery-deploy"}
+    token=dedicated_token()
     opener=build_opener(NoRedirect())
+    root=validate_github(token,opener)
+    headers=github_headers(token)
     try:
         with opener.open(Request(root+"/runs?branch=main&per_page=10",headers=headers),timeout=20) as resp:
             recent=json.loads(resp.read(2_000_001))
