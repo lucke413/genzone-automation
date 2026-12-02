@@ -56,6 +56,23 @@ def main():
         raise RuntimeError("Existing Cron configuration not verified")
     if any(s.get("cron")!=CRON for s in cron["schedules"]):
         raise RuntimeError("Existing unexpected Cron configuration; no overwrite")
+    # A staged fine-grained GitHub credential is optional if the Worker already has one.
+    # It is sent only to this Worker via Cloudflare's secret API, never printed.
+    staged=os.environ.get("GENZONE_RECOVERY_GITHUB_TOKEN","").strip()
+    if not bindings:
+        if not staged.startswith("github_pat_"):
+            raise RuntimeError("Dedicated fine-grained GitHub token missing; no deployment")
+        req=Request("https://api.github.com/repos/lucke413/genzone-automation/actions/workflows/genzone-social-batch.yml",
+                    headers={"Authorization":"Bearer "+staged,"Accept":"application/vnd.github+json",
+                             "X-GitHub-Api-Version":"2022-11-28","User-Agent":"GENZONE-recovery-deploy"})
+        try:
+            with opener.open(req,timeout=20) as resp:
+                check=json.loads(resp.read(65536))
+            if check.get("path")!=".github/workflows/genzone-social-batch.yml":
+                raise RuntimeError("Dedicated GitHub credential did not confirm expected workflow")
+        except (HTTPError,URLError,TimeoutError,ValueError):
+            raise RuntimeError("Dedicated GitHub credential cannot read expected workflow") from None
+        print("GITHUB_RECOVERY_CREDENTIAL: read access verified; write permission requires live dispatch",flush=True)
     print("CLOUDFLARE_WORKER_ACCESS: confirmed",flush=True)
     metadata={"main_module":"worker.mjs","compatibility_date":"2025-01-01",
               "bindings":[],"keep_bindings":["secret_text"],"observability":{"enabled":True}}
@@ -67,6 +84,12 @@ def main():
           +source+f"\r\n--{boundary}--\r\n".encode())
     api("PUT","",body,"multipart/form-data; boundary="+boundary)
     print("CLOUDFLARE_WORKER_CODE: deployed",flush=True)
+    if not bindings:
+        api("PUT","/secrets",{"name":"GITHUB_TOKEN","type":"secret_text","text":staged})
+    final=api("GET","/settings")
+    present=any(b.get("name")=="GITHUB_TOKEN" and b.get("type")=="secret_text" for b in final.get("bindings",[]))
+    if not present:
+        raise RuntimeError("Persistent Worker secret not confirmed; Cron not configured")
     api("POST","/subdomain",{"enabled":False,"previews_enabled":False})
     visibility=api("GET","/subdomain")
     if not isinstance(visibility,dict) or visibility.get("enabled") is not False or visibility.get("previews_enabled") is not False:
@@ -77,9 +100,7 @@ def main():
     if not isinstance(confirmed,dict) or [x.get("cron") for x in confirmed.get("schedules",[])]!=[CRON]:
         raise RuntimeError("Cron configuration not confirmed")
     print("CLOUDFLARE_CRON: confirmed "+CRON,flush=True)
-    final=api("GET","/settings")
-    present=any(b.get("name")=="GITHUB_TOKEN" and b.get("type")=="secret_text" for b in final.get("bindings",[]))
-    print("CLOUDFLARE_GITHUB_SECRET:", "present (validity unverified)" if present else "missing; owner must create scoped persistent token",flush=True)
+    print("CLOUDFLARE_GITHUB_SECRET: present; live dispatch still to verify",flush=True)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary,"a",encoding="utf-8") as f:
