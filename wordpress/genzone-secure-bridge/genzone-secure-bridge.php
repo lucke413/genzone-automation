@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE Secure Bridge
  * Description: Collegamento firmato GitHub, fotografie con licenza e post/Reel Instagram o TikTok integrati nel magazine.
- * Version: 1.5.7
+ * Version: 1.5.8
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */
@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
@@ -145,6 +145,11 @@ function gzbr_create_draft(WP_REST_Request $request) {
     if ($pos !== false) $pos = strpos($html, $needle, $pos + strlen($needle));
     if ($pos !== false) $html = substr_replace($html, $figure, $pos + strlen($needle), 0);
     else $html .= $figure;
+    $provider=gzbr_focus_provider();
+    $body=implode(' ',array_column($sections,'text'));
+    $keyword=$doc['focus_keyword']??gzbr_focus_derive($title,$body);
+    if(!$provider||!gzbr_focus_valid($keyword,$title,$body))return new WP_Error('gzbr_seo_keyword','Parola chiave SEO non verificata nel titolo e nel testo, o plugin SEO non supportato.',array('status'=>400));
+    $keyword=trim($keyword);
     $slug = $doc['slug'];
     // Check ALL statuses, including trash, to fail closed against duplicates.
     $existing = get_posts(array('name'=>$slug,'post_type'=>'post','post_status'=>'any',
@@ -167,6 +172,8 @@ function gzbr_create_draft(WP_REST_Request $request) {
     if (is_wp_error($post_id)) {
         return new WP_Error('gzbr_insert','WordPress non ha creato la bozza.',array('status'=>500));
     }
+    if(!gzbr_focus_store_missing($post_id,$keyword,$provider)||!gzbr_focus_post_ready($post_id))return new WP_Error('gzbr_seo_save','Keyword SEO non salvata: bozza conservata, nessuna pubblicazione.',array('status'=>500,'post_id'=>$post_id));
+    update_post_meta($post_id,'_gzbr_focus_gate','1');
     set_post_thumbnail($post_id, (int)$cover['media_id']);
     update_post_meta($post_id,'_gzbr_signed_dossier', '1');
     // Store editorial references separately from mandatory photo attribution.
@@ -227,6 +234,7 @@ add_action('admin_menu',static function(){
 });
 
 require_once plugin_dir_path(__FILE__) . 'genzone-editorial-sources.php';
+require_once plugin_dir_path(__FILE__) . 'genzone-focus-keywords.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-publication.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-polls.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-social-embeds.php';

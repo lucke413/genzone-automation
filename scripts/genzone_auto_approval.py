@@ -127,5 +127,8 @@ def promote(client,draft,lead,evidence,used):
         day=datetime.now(ROME).date()
         doc.update(approval_method="automated_evergreen_text_and_visual_review",reserve_valid_from=day.isoformat(),reserve_valid_until=(day+timedelta(days=30)).isoformat())
         doc["approval_evidence"]["primary_text_sha256"]=source_digest(primary[0]["text"])
+    from genzone_focus_keyword import prepare_focus_keyword
+    try:prepare_focus_keyword(doc)
+    except ValueError:return None
     validate_pilot(doc)
     return doc

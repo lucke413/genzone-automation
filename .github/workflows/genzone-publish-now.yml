@@ -86,6 +86,12 @@ jobs:
           if p.get("schedule_revision")!=2 or p.get("video_revision")!=1 or p.get("breaking_revision")!=1:raise SystemExit("Bridge 1.5.2 capabilities required; no publication")
           print("LIVE BRIDGE CAPABILITIES:",json.dumps({k:p.get(k) for k in ("native_scheduling","schedule_revision","video_revision","breaking_revision")}),flush=True)
           PY
+      - name: Audit and fill missing SEO keywords once per Rome day (signed, no article rewrites)
+        if: github.event_name != 'workflow_dispatch' || inputs.mode != 'check'
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: |
+          python3 scripts/genzone_focus_audit.py --mode repair --daily || echo 'SEO archive audit requires installed Bridge 1.5.8; new releases still have their own strict gate.'
       - name: Publish eligible approved articles only, or check
         id: publication
         env:

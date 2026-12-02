@@ -151,6 +151,7 @@ function gzbr_release_due_future(WP_REST_Request $request) {
     foreach(gzbr_today_scheduling_posts() as $post) {
         if($post->post_status!=='future'||get_post_meta($post->ID,'_gzbr_editorial_release',true)!=='approved-hmac')continue;
         if(strtotime($post->post_date_gmt.' GMT')>time()||!has_post_thumbnail($post->ID))continue;
+        if(!gzbr_focus_prepare_future($post->ID))continue;
         check_and_publish_future_post($post->ID);
         if(get_post_status($post->ID)!=='publish')return new WP_Error('gzbr_due_failed','Pubblicazione programmata non confermata.',array('status'=>500));
         $ids[]=(int)$post->ID;

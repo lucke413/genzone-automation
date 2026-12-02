@@ -230,6 +230,8 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         $cat = get_category_by_slug($slug);
         if ($cat) wp_set_post_categories($id,array((int)$cat->term_id));
     }
+    if(!gzbr_focus_post_ready($id))return new WP_Error('gzbr_seo_not_ready','Keyword SEO assente o non pertinente; bozza conservata.',array('status'=>409,'post_id'=>$id));
+    $focus=gzbr_focus_existing($id,gzbr_focus_provider());
     if ($scheduled) {
         if (!gzbr_parse_slot($p['schedule_rome']??null))return new WP_Error('gzbr_schedule_elapsed','Orario scaduto; bozza non pubblicata.',array('status'=>409));
         $gmt=$at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
@@ -239,7 +241,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         if (is_wp_error($published)) return $published;
         update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
         update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
-        return new WP_REST_Response(array('id'=>$id,'status'=>'future','slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id),'schedule_rome'=>$p['schedule_rome']),201);
+        return new WP_REST_Response(array('id'=>$id,'status'=>'future','slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id),'schedule_rome'=>$p['schedule_rome'],'focus_keyword'=>$focus),201);
     }
     if($breaking)update_post_meta($id,'_gzbr_publication_kind','breaking');
     $published=wp_update_post(array('ID'=>$id,'post_status'=>'publish'),true);
@@ -251,7 +253,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
     update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
     return new WP_REST_Response(array('id'=>$id,'status'=>'publish',
-        'slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id)),201);
+        'slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id),'focus_keyword'=>$focus),201);
 }
 
 add_action('rest_api_init',static function(){

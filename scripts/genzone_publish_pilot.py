@@ -200,6 +200,9 @@ def main():
         raise ValueError("Manifest must be a real JSON file inside editorial/pilot/")
     doc = json.loads(path.read_text(encoding="utf8"))
     validate_pilot(doc)
+    from genzone_focus_keyword import prepare_focus_keyword
+    focus=prepare_focus_keyword(doc)
+    print('SEO FOCUS KEYWORD:',focus,flush=True)
     if args.breaking:
         from genzone_breaking import validate_breaking
         validate_breaking(doc)
@@ -232,6 +235,8 @@ def main():
     ping = bridge_request("ping", {}, key)
     if ping.get("ok") is not True:
         raise RuntimeError("Signed WordPress bridge connectivity failed")
+    if ping.get("seo_revision")!=1 or ping.get("seo_provider") not in {"yoast","rank_math"}:
+        raise RuntimeError("SEO gate requires Secure Bridge 1.5.8 and exactly one supported SEO plugin; no new publication")
     if args.breaking and ping.get("breaking_revision")!=1:raise RuntimeError("Bridge 1.5.2 required for breaking")
     if args.schedule_rome and ping.get("native_scheduling") is not True:
         raise RuntimeError("Native scheduling not supported by installed bridge")
@@ -270,6 +275,8 @@ def main():
         raise
     if not isinstance(result, dict) or result.get("status") != ("future" if args.schedule_rome else "publish"):
         raise RuntimeError("WordPress did not confirm publication; examine WordPress admin")
+    if result.get("focus_keyword")!=focus:
+        raise RuntimeError("WordPress did not confirm the stored SEO keyword; inspect post, do not retry blindly")
     url = result.get("url", "")
     if not isinstance(url, str) or not url.startswith(SITE + "/"):
         raise RuntimeError("WordPress returned unexpected public permalink")
