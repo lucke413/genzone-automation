@@ -17,6 +17,7 @@ from urllib.parse import urlencode, quote, urlsplit
 from urllib.request import Request, urlopen
 
 from genzone_bridge import request as bridge_request
+from genzone_edition_policy import validate_schedule_rome, UnsafeScheduleSlot
 
 SITE = "https://genzone.altervista.org"
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,6 +206,7 @@ def main():
         if args.schedule_rome:raise ValueError("Breaking must be immediate")
     elif doc.get("publication_kind")=="breaking":
         raise ValueError("Breaking dossier requires separate approval queue")
+    if args.schedule_rome:validate_schedule_rome(args.schedule_rome)
     # Additional semantic release gate, separate from historical dossier validation.
     # Generic studio/equipment photos must not illustrate a named person/event.
     from genzone_image_audit import ensure_editorial_relevance
@@ -233,6 +235,8 @@ def main():
     if args.breaking and ping.get("breaking_revision")!=1:raise RuntimeError("Bridge 1.5.2 required for breaking")
     if args.schedule_rome and ping.get("native_scheduling") is not True:
         raise RuntimeError("Native scheduling not supported by installed bridge")
+    # Validate immediately before uploads, not only before the slow media preflight.
+    if args.schedule_rome:validate_schedule_rome(args.schedule_rome)
     created = []
     for item in photos:
         data = dict(item)
@@ -254,7 +258,16 @@ def main():
     article["cover"], article["inside_photo"] = created
     endpoint="schedule-approved" if args.schedule_rome else "publish-approved"
     if args.schedule_rome:article["schedule_rome"]=args.schedule_rome
-    result = bridge_request(endpoint, article, key)
+    # No post has been created yet. A slot may have expired during media upload.
+    if args.schedule_rome:validate_schedule_rome(args.schedule_rome)
+    try:
+        result = bridge_request(endpoint, article, key)
+    except RuntimeError as exc:
+        # Bridge revision 2 returns this exact rejection BEFORE inserting a post.
+        # Other errors (including elapsed after draft insertion) remain ambiguous and stop.
+        if args.schedule_rome and str(exc)=="GENZONE Bridge HTTP 400, WordPress code=gzbr_schedule_time":
+            raise UnsafeScheduleSlot("WordPress explicitly rejected slot before post creation") from None
+        raise
     if not isinstance(result, dict) or result.get("status") != ("future" if args.schedule_rome else "publish"):
         raise RuntimeError("WordPress did not confirm publication; examine WordPress admin")
     url = result.get("url", "")
@@ -271,6 +284,9 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except UnsafeScheduleSlot as ex:
+        print("GENZONE SLOT REJECTED BEFORE POST CREATION:", str(ex), file=sys.stderr, flush=True)
+        sys.exit(21)
     except (OSError, ValueError, RuntimeError, HTTPError, URLError, KeyError) as ex:
         print("GENZONE PILOT FAILED:", str(ex), file=sys.stderr)
         sys.exit(1)

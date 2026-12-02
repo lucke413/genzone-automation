@@ -92,7 +92,7 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
         while seeds:
             index=min(range(len(seeds)),key=lambda i:(counts[CATS[seeds[i]["category"]]],seeds[i]["category"]=="Game & Tech"))
             t=seeds.pop(index)
-            if len(bank)>=TARGET or added>=max_new or time.monotonic()>=deadline or client.max_requests-client.count<3:break
+            if len(bank)>=TARGET or added>=max_new or time.monotonic()>=deadline or client.max_requests-client.count<3 or not getattr(client,"vision_available",True):break
             url=t["url"];key=canonical_url(url)
             if key in urls or duplicate(t["title"],titles):continue
             try:

@@ -43,7 +43,9 @@ class SourceCoverageTests(unittest.TestCase):
 
     def test_publication_limit_preserved(self):
         pub = read("config/editions.json")["publication"]
-        self.assertEqual(pub["max_articles_per_day"], 15)
+        self.assertEqual(pub["max_articles_per_day"], 10)
+        self.assertEqual(len(pub["daily_slots_rome"]), 10)
+        self.assertEqual(len(pub["legacy_daily_slots_rome"]), 15)
         self.assertTrue(pub["publish_only_after_manual_approval"])
 
 if __name__ == "__main__":

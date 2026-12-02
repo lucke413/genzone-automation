@@ -101,7 +101,14 @@ def run():
         if not slots:break
         at=slots[0]
         schedule_args=["--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")] if at else []
-        subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320)
+        try:
+            subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320)
+        except subprocess.CalledProcessError as exc:
+            if exc.returncode!=21:raise
+            # Only the explicitly pre-insert rejection is safe to skip. Never retry an ambiguous write.
+            print("::warning title=GENZONE slot::Rejected time; continuing with next approved item",item["slug"],flush=True)
+            slots.pop(0)
+            continue
         slots.pop(0);used.update(keys);scheduled+=1
     confirmed=request("schedule-inventory",{},secret)
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")

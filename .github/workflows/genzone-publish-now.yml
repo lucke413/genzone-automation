@@ -56,6 +56,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Validate installed bridge scheduling contract (offline)
+        run: python3 -m unittest discover -s tests -p 'test_genzone_edition_policy.py' -v
       - name: Validate scheduler and publication gates
         if: github.event_name == 'workflow_dispatch'
         run: |

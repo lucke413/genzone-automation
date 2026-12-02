@@ -91,14 +91,14 @@
     "workflow": ".github/workflows/genzone-publish-now.yml",
     "daily_slots_rome": [
       "09:30",
-      "10:30",
-      "12:00",
+      "10:15",
+      "11:45",
       "13:15",
-      "14:30",
-      "16:00",
+      "14:45",
+      "16:15",
       "17:30",
       "18:30",
-      "20:00",
+      "20:30",
       "21:30"
     ],
     "emergency_release": "Separate signed breaking queue, up to 3 additional verified articles per Rome day; two sources and maximum three hours since review",
@@ -176,7 +176,8 @@
       "fallback": "Legacy bridge: continue existing due publication until upgraded; no fallback after ambiguous writes",
       "enabled": true,
       "last_failure": "2026-11-26, post X Factor: server returned gzbr_schedule_failed; do not retry slug until draft reconciled",
-      "recovery": "Explicit draft edit_date; exact cron arguments; scoped X Factor recovery; signed overdue release"
+      "recovery": "Explicit draft edit_date; exact cron arguments; scoped X Factor recovery; signed overdue release",
+      "compatibility": "Use a subset of the installed Secure Bridge revision 2 Rome slot allowlist; validate before any write."
     },
     "breaking": {
       "max_additional": 3,

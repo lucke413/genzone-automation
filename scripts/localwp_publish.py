@@ -398,9 +398,10 @@ def run(args):
     cfg = load(ROOT / "config/editions.json")
     rules = load(ROOT / "config/content_policy.json")
     policy = cfg["publication"]
-    limit = policy["max_articles_per_day"]
-    if limit != 15:
-        raise RuntimeError("Expected editorial limit: 15")
+    from genzone_edition_policy import daily_target
+    limit = daily_target(datetime.now(ROME).date())
+    if limit not in (10,15):
+        raise RuntimeError("Unexpected editorial limit")
     preview = list(eligible(args.drafts, rules, "draft"))
     approved = list(eligible(args.drafts, rules, "publish"))
     if args.mode == "check":

@@ -1,5 +1,5 @@
 {
-  "edition_date": "2026-12-01",
+  "edition_date": "2026-12-02",
   "advance_midday": true,
-  "purpose": "Recupera la redazione FreeLLMAPI dopo l'interruzione in avvio, usando la sessione di mezzogiorno già prevista."
+  "purpose": "Recovery after schedule mismatch and upstream visual 502; use existing noon reservation only, no extra budget."
 }

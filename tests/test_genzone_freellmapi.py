@@ -34,6 +34,23 @@ class RouterTests(unittest.TestCase):
                 client.generate("over budget")
             self.assertEqual(send.call_count, 2)
 
+    def test_visual_fallback_counts_attempts_and_stops_on_quota(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ,FREELLMAPI_VISION_FALLBACK_MODEL="vision-alt"):
+            client=RouterClient(2)
+            reply=b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}'
+            images=[{"inlineData":{"mimeType":"image/jpeg","data":"YWJj"}}]
+            failed=HTTPError("http://127.0.0.1",502,"upstream",{},None)
+            with patch.object(client.opener,"open",side_effect=[failed,io.BytesIO(reply)]) as send:
+                self.assertEqual(client.generate("review",extra_parts=images),({},"vision-alt"))
+                self.assertEqual(client.count,2)
+                self.assertEqual(client.model_counts,{"vision":1,"vision-alt":1})
+                self.assertEqual(send.call_count,2)
+            client=RouterClient(2)
+            quota=HTTPError("http://127.0.0.1",429,"quota",{},None)
+            with patch.object(client.opener,"open",side_effect=quota) as send:
+                with self.assertRaises(GeminiError):client.generate("review",extra_parts=images)
+                self.assertEqual(send.call_count,1)
     def test_invalid_review_counts_attempt(self):
         client = RouterClient(1)
         with patch.object(client.opener, "open", return_value=io.BytesIO(b'{}')):

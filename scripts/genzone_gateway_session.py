@@ -11,6 +11,7 @@ from urllib.request import ProxyHandler, build_opener, Request
 IMAGE = "ghcr.io/tashfeenahmed/freellmapi@sha256:0228792f7ebe9be9e6d27ea5b51372f5a23b99e0d074e1be54eb163c24dc63bd"
 TEXT_MODEL = "@cf/openai/gpt-oss-120b"
 VISION_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+VISION_FALLBACK_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
 
 
 def wait_for_gateway(opener, base, name):
@@ -51,9 +52,11 @@ def main(command):
     if vision_model == VISION_MODEL:
         # A fresh gateway has no persisted fallback chain from previous jobs.
         gateway_config["models"] = [{
-            "platform": "cloudflare", "modelId": vision_model, "enabled": True,
-            "fallbackEnabled": True, "supportsVision": True,
-        }]
+            "platform": "cloudflare", "modelId": model, "enabled": True,
+            "fallbackEnabled": False, "supportsVision": True,
+        } for model in (vision_model,VISION_FALLBACK_MODEL)]
+        # Application counts each explicit alternate request in the same reservation.
+        env["FREELLMAPI_VISION_FALLBACK_MODEL"] = VISION_FALLBACK_MODEL
     container_env = dict(env, ENCRYPTION_KEY=secrets.token_hex(32),
                          FREEAPI_CONFIG_JSON=json.dumps(gateway_config))
     name = "genzone-editorial-" + secrets.token_hex(8)

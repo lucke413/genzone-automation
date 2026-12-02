@@ -725,6 +725,8 @@ def main():
             print("SOFT DEADLINE: preserving approved checkpoint and private drafts",flush=True);break
         if lead["id"] in existing_ids or canonical_url(lead["source_url"]) in approved_urls:continue
         if len(approved)>=args.limit or client.count>=client.max_requests:break
+        if primary_only and not client.vision_available:
+            print("VISUAL REVIEW UNAVAILABLE: stop new text generation; approved reserve remains eligible",flush=True);break
         if primary_only and client.max_requests-client.count<3:
             print("RELEASE BUDGET: fewer than three calls remain; no new dossier started",flush=True);break
         c=category(lead)
@@ -785,7 +787,7 @@ def main():
                 reason=str(exc)
             print("EDITORIAL SKIP:",lead["id"],reason,flush=True)
             skips.append({"id":lead["id"],"reason":reason})
-    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=3 and not recovery_only:
+    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=3 and client.vision_available and not recovery_only:
         try:
             replenish(bank,client,titles,urls|approved_urls,used,deadline,client.max_requests-client.count,max_new=target)
         except Exception as exc:
