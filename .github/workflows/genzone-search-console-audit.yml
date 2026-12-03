@@ -1,0 +1,32 @@
+name: GENZONE — diagnostica Search Console
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/genzone_search_console_audit.py'
+      - '.github/workflows/genzone-search-console-audit.yml'
+  schedule:
+    - cron: '37 5 * * 1'
+      timezone: Europe/Rome
+permissions:
+  contents: read
+concurrency:
+  group: genzone-search-console-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/genzone_search_console_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('build/genzone-search-console-audit.json') != ''
+        with:
+          name: genzone-search-console-audit
+          path: build/genzone-search-console-audit.json
+          retention-days: 7
