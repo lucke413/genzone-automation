@@ -26,7 +26,7 @@ class CommonsBridgeTests(unittest.TestCase):
                     license="CC BY 4.0", license_url="https://creativecommons.org/licenses/by/4.0/",
                     alt="Zootropio a tamburo", filename="zootropio-museo.jpg")
         info = dict(mime="image/jpeg", width=1280, height=800, url="https://upload.wikimedia.org/example.jpg",
-                    extmetadata={"Attribution": {"value": "Auckland Museum"}, "LicenseShortName": {"value": "CC BY 4.0"}})
+                    extmetadata={"Attribution": {"value": "Auckland Museum"}, "LicenseShortName": {"value": "CC BY 4.0"}, "LicenseUrl":{"value":"https://creativecommons.org/licenses/by/4.0/"}})
         with patch("genzone_publish_pilot.fetch_json", return_value={"query":{"pages":{"1":{"imageinfo":[info]}}}}):
             self.assertEqual(commons_file(spec)["credit"], "Auckland Museum")
             info["height"] = 300

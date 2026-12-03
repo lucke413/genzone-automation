@@ -55,7 +55,7 @@ class EditorialTests(unittest.TestCase):
         self.assertLessEqual(search.call_count,4)
     def test_commons_original_url_fallback_keeps_license_gate(self):
         from genzone_gemini_editorial import search_photos
-        info={"mime":"image/jpeg","width":900,"height":700,"url":"https://upload.wikimedia.org/example.jpg","extmetadata":{"LicenseShortName":{"value":"CC BY 4.0"},"Artist":{"value":"Example author"}}}
+        info={"mime":"image/jpeg","width":900,"height":700,"url":"https://upload.wikimedia.org/example.jpg","extmetadata":{"LicenseShortName":{"value":"CC BY 4.0"},"LicenseUrl":{"value":"https://creativecommons.org/licenses/by/4.0/"},"Artist":{"value":"Example author"}}}
         pages={"1":{"title":"File:Example.jpg","imageinfo":[info]},"2":{"title":"File:Bad.jpg","imageinfo":[{**info,"extmetadata":{"LicenseShortName":{"value":"Unknown"},"Artist":{"value":"Example author"}}}]}}
         with patch("genzone_gemini_editorial.fetch_json",return_value={"query":{"pages":pages}}):
             found=search_photos("example object",set())
