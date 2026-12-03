@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE Secure Bridge
  * Description: Collegamento firmato GitHub, fotografie con licenza e post/Reel Instagram o TikTok integrati nel magazine.
- * Version: 1.5.10
+ * Version: 1.5.11
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */
@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
@@ -136,12 +136,14 @@ function gzbr_create_draft(WP_REST_Request $request) {
         if ($inline!==null || !gzbr_graphic_ready($cover,$doc))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
         $cover_url=wp_get_attachment_url($cover['media_id']);
     } else {
+    $single=($doc['media_mode']??'')==='commons_cover';
     $cover_url = gzbr_image($cover);
-    $inline_url = gzbr_image($inline);
-    if (!$cover_url || !$inline_url) {
+    $inline_url = $inline===null && $single ? null : gzbr_image($inline);
+    if (!$cover_url || (!$single && !$inline_url) || ($single && $inline!==null && !$inline_url)) {
         return new WP_Error('gzbr_media','Sono obbligatorie due foto autorizzate già nella Libreria Media.',array('status'=>400));
     }
-    // Insert the licensed second photo after the second text paragraph.
+    // An approved real cover is mandatory. A second distinct photo is optional.
+    if ($inline_url) {
     $figure = '<figure class="wp-block-image genzone-licensed-photo">' .
         '<img src="' . esc_url($inline_url) . '" alt="' . esc_attr($inline['alt']) . '" loading="lazy">' .
         '</figure>';
@@ -150,6 +152,7 @@ function gzbr_create_draft(WP_REST_Request $request) {
     if ($pos !== false) $pos = strpos($html, $needle, $pos + strlen($needle));
     if ($pos !== false) $html = substr_replace($html, $figure, $pos + strlen($needle), 0);
     else $html .= $figure;
+    }
     }
     $provider=gzbr_focus_provider();
     $body=implode(' ',array_column($sections,'text'));
@@ -189,6 +192,7 @@ function gzbr_create_draft(WP_REST_Request $request) {
         update_post_meta($post_id,'_gzbr_photo_credit','Grafica editoriale originale GENZONE');
         update_post_meta($post_id,'_gzbr_photo_license','original-editorial-graphic');
     } else {
+        update_post_meta($post_id,'_gzbr_media_mode','commons_cover');
         update_post_meta($post_id,'_gzbr_photo_credit', sanitize_text_field($cover['credit']));
         update_post_meta($post_id,'_gzbr_photo_license', sanitize_text_field($cover['license']));
     }
@@ -258,3 +262,5 @@ require_once plugin_dir_path(__FILE__) . 'genzone-photo-repair.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-scheduling.php';
 
 require_once plugin_dir_path(__FILE__) . 'genzone-archive-repairs.php';
+
+require_once plugin_dir_path(__FILE__) . 'genzone-real-cover.php';

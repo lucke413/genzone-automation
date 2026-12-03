@@ -37,10 +37,7 @@ function gzbr_commons_upload(WP_REST_Request $request) {
         !gzbr_commons_source($p['source_page'] ?? null)) {
         return new WP_Error('gzbr_photo_rights','Fonte o verifiche foto mancanti.',array('status'=>400));
     }
-    $allow = array(
-        'CC BY-SA 4.0' => 'https://creativecommons.org/licenses/by-sa/4.0/',
-        'CC BY 4.0' => 'https://creativecommons.org/licenses/by/4.0/'
-    );
+    $allow = gzbr_photo_licenses();
     $license = $p['license'] ?? '';
     if (!is_string($license) || !isset($allow[$license]) ||
         ($p['license_url'] ?? '') !== $allow[$license]) {
@@ -103,14 +100,21 @@ function gzbr_commons_upload(WP_REST_Request $request) {
     return new WP_REST_Response(array('media_id'=>$attachment_id,'status'=>'created','source_page'=>$source),201);
 }
 
+function gzbr_photo_licenses() {
+    $out=array('CC0'=>'https://creativecommons.org/publicdomain/zero/1.0/');
+    foreach(array('2.0','2.5','3.0','4.0') as $v) {
+        $out['CC BY '.$v]='https://creativecommons.org/licenses/by/'.$v.'/';
+        $out['CC BY-SA '.$v]='https://creativecommons.org/licenses/by-sa/'.$v.'/';
+    }
+    return $out;
+}
 function gzbr_attribution($data) {
     $source = (string)$data['source_page'];
     $license = (string)$data['license'];
     $license_url = (string)($data['license_url'] ?? '');
-    if (!gzbr_commons_source($source) || !in_array($license, array('CC BY-SA 4.0','CC BY 4.0'),true)) return '';
-    $required = $license === 'CC BY-SA 4.0' ?
-       'https://creativecommons.org/licenses/by-sa/4.0/' :
-       'https://creativecommons.org/licenses/by/4.0/';
+    $allow=gzbr_photo_licenses();
+    if (!gzbr_commons_source($source) || !isset($allow[$license])) return '';
+    $required=$allow[$license];
     if ($license_url !== $required) return '';
     return '<a href="'.esc_url($source).'" rel="license external noopener" target="_blank">'.
       esc_html($data['credit']).'</a> · <a href="'.esc_url($license_url).
@@ -126,13 +130,15 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     $inside = $p['inside_photo'] ?? null;
     $graphic=($p['media_mode']??'')==='editorial_graphic';
     if($graphic) {
+        if(($p['graphic_override']??false)!==true)return new WP_Error('gzbr_graphic_manual','Grafica solo con autorizzazione esplicita.',array('status'=>400));
         if($inside!==null||!gzbr_graphic_ready($cover,$p))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
     } else {
-    if (!is_array($cover) || !is_array($inside) ||
-        !gzbr_attribution($cover) || !gzbr_attribution($inside)) {
+    $single=($p['media_mode']??'')==='commons_cover';
+    if (!is_array($cover) || (!$single && !is_array($inside)) || ($inside!==null&&!is_array($inside)) ||
+        !gzbr_attribution($cover) || ($inside!==null&&!gzbr_attribution($inside))) {
         return new WP_Error('gzbr_credits','Crediti fotografici e licenze mancanti.',array('status'=>400));
     }
-    foreach (array($cover,$inside) as $photo) {
+    foreach (array_filter(array($cover,$inside),'is_array') as $photo) {
         if (!gzbr_commons_source($photo['source_page'] ?? '')) {
             return new WP_Error('gzbr_source','Origine foto non ammessa.',array('status'=>400));
         }
@@ -208,8 +214,8 @@ function gzbr_publish_approved(WP_REST_Request $request) {
       ? '<details class="gzbr-photo-credits"><summary aria-label="Informazioni sulle immagini">ⓘ</summary><p>Copertina: <span class="gzbr-original-cover-credit">Grafica editoriale originale GENZONE (non fotografia dell’evento)</span></p></details>'
       : '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">'.
       '<summary aria-label="Autore, origine e licenza delle fotografie" title="Informazioni sulle immagini" style="font-size:1rem;cursor:pointer">ⓘ</summary><p>'.
-      'Copertina: '.gzbr_attribution($cover).' · '.
-      'Immagine interna: '.gzbr_attribution($inside).'</p></details>';
+      'Copertina: '.gzbr_attribution($cover).' · Foto di repertorio, ridimensionata; non necessariamente relativa all’evento. '.
+      ($inside!==null?'Immagine interna: '.gzbr_attribution($inside):'').'</p></details>';
     $post = get_post($id);
     if (!$post) {
         return new WP_Error('gzbr_post','Articolo non disponibile.',array('status'=>500));
