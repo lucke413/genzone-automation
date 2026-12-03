@@ -2,5 +2,6 @@
   "edition_date": "2026-12-03",
   "advance_midday": true,
   "advance_repair": true,
-  "purpose": "Recover today's independently reviewed drafts using the improved FreeLLMAPI adapter; one six-request slice of the existing evening allowance, never above 60 reserved requests for the day."
+  "advance_evening": true,
+  "purpose": "Owner requests immediate restart after source/topic and subject-first photo changes. Advance existing evening reservation once, within 60 daily requests; existing FreeLLMAPI terminal 429/auth/billing stops remain mandatory. No extra quota."
 }

@@ -53,3 +53,13 @@ def early_repair_budget(at,prior,enabled=False):
     # The ordinary budget function validates the entire ledger first.
     _,available=budget_for(at.replace(hour=18),prior)
     return (15,min(6,available)) if available>0 else (None,0)
+
+def advance_evening_budget(at,prior,enabled=False):
+    """Owner-requested early start of the existing evening session, not a new session."""
+    at=at.astimezone(ROME)
+    if not enabled or not OPEN_HOUR<=at.hour<18:return None,0
+    if at.date().isoformat()<"2026-12-03":return None,0
+    seen={x["session"] for x in prior}
+    if not {8,12}<=seen or 18 in seen or RECOVERY_SESSION in seen:return None,0
+    session,budget=budget_for(at.replace(hour=18),prior)
+    return (session,budget) if session==18 and budget else (None,0)

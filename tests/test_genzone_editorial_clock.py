@@ -65,3 +65,16 @@ class TestCatchup(unittest.TestCase):
         self.assertEqual(early_repair_budget(at,prior,True),(None,0))
         self.assertEqual(budget_for(at.replace(hour=18),prior),(18,10))
         self.assertEqual(sum(x["budget"] for x in prior)+10,60)
+
+    def test_owner_advance_evening_uses_remaining_allowance_once(self):
+        from genzone_editorial_clock import advance_evening_budget
+        at=datetime(2026,12,3,11,15,tzinfo=ROME)
+        prior=[{"session":8,"budget":28},{"session":12,"budget":16},{"session":15,"budget":6}]
+        self.assertEqual(advance_evening_budget(at,prior,False),(None,0))
+        self.assertEqual(advance_evening_budget(at,prior,True),(18,10))
+        self.assertEqual(advance_evening_budget(at,prior[:1],True),(None,0))
+        self.assertEqual(advance_evening_budget(at.replace(hour=2),prior,True),(None,0))
+        prior.append({"session":18,"budget":10})
+        self.assertEqual(advance_evening_budget(at,prior,True),(None,0))
+        self.assertEqual(budget_for(at.replace(hour=18),prior),(None,0))
+        self.assertEqual(sum(r["budget"] for r in prior),60)
