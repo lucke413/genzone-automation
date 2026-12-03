@@ -67,6 +67,16 @@
           "alt": "Maria De Filippi, conduttrice del programma, a Sanremo nel 2009, foto di repertorio"
         }
       ]
+    },
+    {
+      "match": "classifica di canto",
+      "files": [
+        {
+          "title": "File:Marco Vito ad Amici nel 2019.jpg",
+          "alt": "Marco Vito, direttore d'orchestra di Amici, fotografato nel programma nel 2019 (repertorio, non i concorrenti attuali)",
+          "requires_text": "Amici 26"
+        }
+      ]
     }
   ]
 }

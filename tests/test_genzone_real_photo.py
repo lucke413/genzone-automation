@@ -2,7 +2,7 @@ import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from genzone_photo_licenses import LICENSES,matches_license
-from genzone_real_photo import metadata_match,curated
+from genzone_real_photo import metadata_match,curated,search_terms
 class RealCoverTests(unittest.TestCase):
     def test_license_urls_exact(self):
         for label,url in LICENSES.items():self.assertTrue(matches_license(label,url))
@@ -31,3 +31,15 @@ class RealCoverTests(unittest.TestCase):
         self.assertTrue(exact_review(review,1))
         self.assertFalse(exact_review(review,2))
         self.assertFalse(exact_review({**review,"real_photograph":False},1))
+
+    def test_people_name_and_profession_required(self):
+        doc={"title":"Andreas Müller dopo il GF Vip","category_slug":"reality-talent","sections":[{"text":"Il ballerino ha vinto il reality."}]}
+        self.assertIn("Andreas Müller",search_terms(doc))
+        self.assertTrue(metadata_match({"commons_title":"File:Andreas Müller photo.jpg","description":"Andreas Müller, Italian dancer at a public event"},"Andreas Müller",doc))
+        self.assertFalse(metadata_match({"commons_title":"File:Andreas Müller photo.jpg","description":"Andreas Müller, German comedian"},"Andreas Müller",doc))
+        self.assertFalse(metadata_match({"commons_title":"File:Andreas Müller photo.jpg","description":"Andreas Müller"},"Andreas Müller",doc))
+
+    def test_curated_music_program_archive_is_labeled(self):
+        doc={"title":"Amici 26, nuova classifica di canto: cosa recuperare","sections":[]}
+        files=list(curated(doc))
+        self.assertTrue(any("Marco Vito" in x["title"] and "non i concorrenti attuali" in x["alt"] for x in files))

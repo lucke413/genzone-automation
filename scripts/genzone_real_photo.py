@@ -17,14 +17,30 @@ def curated(doc):
         for row in entry["files"]:
             if row.get("requires_text") and not has_phrase(txt,row["requires_text"]):continue
             yield row
+# Names require both exact identification in Commons metadata and matching
+# professional context. A name alone must never pass (especially homonyms).
+PERSON_ROLES=tuple(re.compile(x,re.I) for x in (
+    r"\b(?:ballerin[oaie]|dancer|danseur|danseuse|choreograph(?:er|y)|coreograf[oa]|danza)\b",
+    r"\b(?:reality|concorrent[ei]|contestant|influencer|personaggio televisivo|television personality|tv personality|grande fratello|big brother)\b",
+    r"\b(?:cantant[ei]|singer|musicist[ai]|musician|rapper|vocalist|compositor[ei])\b",
+    r"\b(?:attor[ei]|attric[ei]|actor|actress|regista|film director)\b",
+    r"\b(?:conduttric[ei]|conduttor[ei]|presenter|television host|tv host|presentator[ei])\b",
+    r"\b(?:creator|youtuber|streamer|tiktoker|content creator)\b",
+))
+def person_queries(doc):
+    if doc.get("category_slug") not in {"people-gossip","reality-talent","cinema-tv","musica","trend-viral"}:
+        return []
+    title=doc["title"]
+    names=re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",title)
+    excluded=tuple(PROGRAMS)+tuple(PROGRAMS.values())+PRODUCTS
+    return list(dict.fromkeys(n for n in names if len(tokens(n))>=2 and not any(has_phrase(n,x) or has_phrase(x,n) for x in excluded)))[:4]
 def search_terms(doc):
-    title=doc["title"];out=[]
+    title=doc["title"];out=person_queries(doc)
     for phrase in PRODUCTS:
         if has_phrase(title,phrase):out.append(phrase)
     for phrase,q in PROGRAMS.items():
         if has_phrase(title,phrase):out.append(q)
-    # A specific subject or programme must be matched, not just a generic name.
-    return list(dict.fromkeys(out))[:5]
+    return list(dict.fromkeys(out))[:8]
 def metadata_match(row,q,doc):
     title=row.get("commons_title","")
     desc=row.get("description","")
@@ -36,6 +52,12 @@ def metadata_match(row,q,doc):
         if specific and product!=specific:return False
         return has_phrase(title,product) and has_phrase(desc,product)
     if program:return has_phrase(title,q) and has_phrase(desc,q) and not re.search(r"\b(?:contestant|concorrente|portrait|ritratto)\b",desc,re.I)
+    if q in person_queries(doc):
+        if not has_phrase(title,q) or not has_phrase(desc,q):return False
+        # The description must confirm the relevant profession / programme,
+        # not merely repeat a person's name. Keep the camera and license checks.
+        text=context(doc)
+        return any(role.search(text) and role.search(desc) for role in PERSON_ROLES)
     return False
 def camera_metadata(title):
     # For autonomous search results, require camera EXIF on the original.
@@ -78,10 +100,16 @@ def resolve(doc,inventory=None,reserved=(),audit=None):
             result=attempt(row,entry["alt"],"curated_source_description")
             if result:return result
     for q in search_terms(doc):
-        try:
-            rows=search_photos(q,set())
-            if not any(metadata_match(row,q,doc) for row in rows):
-                rows+=licensed_candidates(openverse_commons_pages(q),set())
+        # Exclude already allocated photos before candidate truncation, then
+        # try exact-phrase search and the independent Openverse index as needed.
+        for lookup in (q,'"'+q+'"'):
+            try:rows=search_photos(lookup,used|tried)
+            except (ValueError,OSError,RuntimeError,KeyError):continue
+            for row in rows:
+                if not metadata_match(row,q,doc):continue
+                result=attempt(row,"Foto di repertorio: "+q,"exact_commons_metadata")
+                if result:return result
+        try:rows=licensed_candidates(openverse_commons_pages(q),used|tried)
         except (ValueError,OSError,RuntimeError,KeyError):continue
         for row in rows:
             if not metadata_match(row,q,doc):continue
