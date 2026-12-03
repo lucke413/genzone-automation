@@ -30,8 +30,10 @@ class MediaAndMixTests(unittest.TestCase):
         rows=[{"c":"musica","rank":0},{"c":"moda","rank":9},{"c":"people-gossip","rank":5},{"c":"reality-talent","rank":6},{"c":"game-tech","rank":1}]
         result=ordered_news(rows,day,lambda x:x["c"],lambda x:x["rank"])
         self.assertEqual([x["c"] for x in result[:3]],["people-gossip","reality-talent","moda"])
-        self.assertFalse(mix_allows("game-tech",{"musica":1},day))
-        self.assertFalse(mix_allows("people-gossip",{"people-gossip":4},day))
+        self.assertTrue(mix_allows("game-tech",{"musica":1},day))
+        self.assertFalse(mix_allows("game-tech",{"game-tech":1},day))
+        self.assertTrue(mix_allows("people-gossip",{"people-gossip":4},day))
+        self.assertFalse(mix_allows("people-gossip",{"people-gossip":6},day))
         self.assertTrue(mix_allows("reality-talent",{"musica":1,"reality-talent":2},day))
     def test_real_inventory_includes_missing_manifest_public_post(self):
         with tempfile.TemporaryDirectory() as t:
@@ -40,7 +42,7 @@ class MediaAndMixTests(unittest.TestCase):
             queue=[{"slug":"fashion","manifest":"a.json"}]
             counts=inventory_counts(rows,queue,root,lambda missing:{"spotify":"musica"})
             self.assertEqual(dict(counts),{"moda":1,"musica":1})
-            self.assertFalse(mix_allows("game-tech",counts,date(2026,12,3)))
+            self.assertTrue(mix_allows("game-tech",counts,date(2026,12,3)))
             with self.assertRaises(ValueError):inventory_counts(rows,queue,root)
     def test_official_broadcaster_scope_and_structured_date(self):
         good="https://mediasetinfinity.mediaset.it/news/mediasetinfinity/grandefratellovip/ok-il-prezzo-e-giusto-ilary-blasi-annuncio-megan-ria-grande-fratello-vip_SE000000000024_t4vS2WgkOznWhIiSZUofbTV"

@@ -132,7 +132,7 @@
         "rotation_rounds": 1,
         "checkpoint": "Daily reservation ledger, soft generation deadline and checkpointed approved dossiers; restore latest same-day artifacts.",
         "billing": "never enable billing; no paid tools",
-        "scope": "Current news first; only remaining existing time/request budget for evergreen reserve replenishment.",
+        "scope": "Current news text first. Use remaining budget for verified relevant media and reserve replenishment; no additional provider budget.",
         "morning_session_ledger_id": 8,
         "soft_generation_seconds": 600,
         "hard_generation_minutes": 14,
@@ -207,20 +207,27 @@
     ],
     "current_news_policy": {
       "effective_date": "2026-12-03",
-      "maximum_source_age_hours": 48,
+      "maximum_source_age_hours": 72,
       "preferred_source_age_hours": 24,
-      "ordinary_news_target": 8,
-      "maximum_evergreen_per_day": 2,
-      "reserve_earliest_rome": "17:00",
-      "reserve_schedule_earliest_rome": "18:30",
-      "rule": "Prioritize a genuinely current verified development, not an anniversary or archival source republished today. Two explicitly approved evergreen guides maximum; never manufacture news to fill slots. Preserve all editorial and media checks.",
+      "ordinary_news_target": 7,
+      "maximum_evergreen_per_day": 4,
+      "reserve_earliest_rome": "12:00",
+      "reserve_schedule_earliest_rome": "16:15",
+      "rule": "Prioritize genuine current news, 24 hours preferred; accept documented developments up to 72 hours with accurate dates. Up to four clearly evergreen approved useful guides if current supply falls short; no fake news, no old event presented as new. Flexible topic ceilings, real source and rights gates.",
       "category_limits": {
+        "people_gossip": 6,
+        "reality_talent": 6,
+        "moda": 4,
+        "all_other_categories_combined": 3,
+        "game_tech": 1
+      },
+      "category_limits_scope": "Ordinary article target 10; core topic targets 4/3/2/1, flexible ceilings when an approved category is short. Use only supported catch-up slots.",
+      "category_targets": {
         "people-gossip": 4,
         "reality-talent": 3,
         "moda": 2,
         "all_other_categories_combined": 1
-      },
-      "category_limits_scope": "Current and evergreen combined, published and scheduled ordinary posts; no overflow to other categories. Shortfall allowed rather than irrelevant news."
+      }
     }
   },
   "media": {

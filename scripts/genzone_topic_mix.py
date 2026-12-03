@@ -27,9 +27,12 @@ def strict_mix(day):
 
 def mix_allows(slug,counts,day):
     if not strict_mix(day):return True
-    if slug in CORE_CAPS:return counts.get(slug,0)<CORE_CAPS[slug]
-    # One shared rotating slot, not one slot for every optional category.
-    return sum(v for k,v in counts.items() if k not in CORE_CAPS)<1
+    # Targets guide discovery and scheduling; flexible ceilings prevent an
+    # otherwise relevant current article from being discarded for a quota gap.
+    flex={"people-gossip":6,"reality-talent":6,"moda":4}
+    if slug in flex:return counts.get(slug,0)<flex[slug]
+    if slug=="game-tech" and counts.get(slug,0)>=1:return False
+    return counts.get(slug,0)<2 and sum(v for k,v in counts.items() if k not in CORE_CAPS)<3
 
 def reader_relevant(title,source_url=""):
     """Cheap deterministic exclusion of trade/advertising/investor news."""

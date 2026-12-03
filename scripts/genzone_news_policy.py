@@ -25,7 +25,15 @@ def fresh_source(value,now):
 
 def verified_news(doc,now):
     if not isinstance(doc,dict) or doc.get("publication_kind")=="breaking":return False
-    from genzone_media_policy import NEWS_PHOTO,NEWS_GRAPHIC,approved_graphic
+    from genzone_media_policy import NEWS_PHOTO,NEWS_GRAPHIC,MANUAL_GRAPHIC,approved_graphic
+    if doc.get("approval_method")==MANUAL_GRAPHIC:
+        ev=doc.get("approval_evidence",{})
+        if not approved_graphic(doc):return False
+        # Explicitly dated first-party launch, not pretending the product
+        # page was published today.
+        if ev.get("evidence_kind")=="official_launch_calendar":
+            return fresh_source(doc.get("news_event_at"),now)
+        return fresh_source(doc.get("news_published_at"),now)
     if doc.get("approval_method") in {NEWS_PHOTO,NEWS_GRAPHIC}:
         ev=doc.get("approval_evidence",{})
         checked=(ev.get("visual_review",{}).get("current_news_angle") is True if doc["approval_method"]==NEWS_PHOTO else approved_graphic(doc))

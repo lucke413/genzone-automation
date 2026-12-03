@@ -22,6 +22,7 @@ SOURCE_CATEGORIES={
     "mediasetinfinity.mediaset.it":{"People & Gossip","Reality & Talent","Cinema & TV"},
     "wittytv.it":{"Reality & Talent","Cinema & TV","People & Gossip"},
     "xfactor.sky.it":{"Reality & Talent","Musica","People & Gossip"},
+    "tg24.sky.it":{"Reality & Talent","Cinema & TV","Musica","People & Gossip"},
     "rai.it":{"Cinema & TV","Reality & Talent","People & Gossip","Musica"},
     "newsroom.pinterest.com":{"Moda","Beauty","Trend & Viral","Lifestyle"},
     "about.nike.com":{"Moda","Lifestyle"},"news.adidas.com":{"Moda","Lifestyle"},
@@ -30,7 +31,7 @@ SOURCE_CATEGORIES={
 }
 ALLOWED=set(SOURCE_CATEGORIES)
 CATS={"Game & Tech":"game-tech","Trend & Viral":"trend-viral","Musica":"musica","Cinema & TV":"cinema-tv","Lifestyle":"lifestyle","People & Gossip":"people-gossip","Reality & Talent":"reality-talent","Moda":"moda","Beauty":"beauty","Manga & Libri":"manga-libri","Quiz & Curiosità":"quiz-curiosita","Amore & Vita":"amore-vita"}
-APPROVAL_CAPS={"Game & Tech":1,"Trend & Viral":3,"Musica":3,"Cinema & TV":3,"Lifestyle":2,"People & Gossip":6,"Reality & Talent":4,"Moda":2,"Beauty":2,"Manga & Libri":2,"Quiz & Curiosità":1,"Amore & Vita":1}
+APPROVAL_CAPS={"Game & Tech":1,"Trend & Viral":3,"Musica":3,"Cinema & TV":3,"Lifestyle":2,"People & Gossip":6,"Reality & Talent":6,"Moda":4,"Beauty":2,"Manga & Libri":2,"Quiz & Curiosità":1,"Amore & Vita":1}
 def allowed_primary(category, url):
     from urllib.parse import urlsplit
     from genzone_gemini_editorial import host
@@ -51,7 +52,8 @@ def allowed_primary(category, url):
         program=re.match(r"^/news/mediasetinfinity/(verissimo|grandefratellovip|grandefratello|uominiedonne|amici|temptationisland|tusiquevales|promo)/[^/]+_SE[0-9]+_[A-Za-z0-9]+/?$",path)
         return bool(program and (program.group(1)!="promo" or category=="Cinema & TV"))
     if h=="wittytv.it":return len(path.strip("/").split("/"))>=2 and not path.startswith(("/privacy","/cookie","/login"))
-    if h=="xfactor.sky.it":return "/news/" in path or "/articoli/" in path
+    if h=="xfactor.sky.it":return "/news/" in path or "/articoli/" in path or bool(re.fullmatch(r"/info/20[0-9]{2}/[^/]+/?",path))
+    if h=="tg24.sky.it":return bool(re.fullmatch(r"/spettacolo/(?:tv-show|musica|cinema|people)/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[^/]+/?",path))
     if h=="newsroom.pinterest.com":return "/news/" in path
     if h=="about.nike.com":return "/newsroom/" in path and len(path.strip("/").split("/"))>=3
     if h=="news.adidas.com":return "/s/" in path
@@ -116,7 +118,7 @@ def promote(client,draft,lead,evidence,used):
         print("INDEPENDENT TEXT VERIFIED:",slug,flush=True)
     # Prefer real photos; spend at most the remaining reservation, not an
     # additional request to approve text after a failed visual call.
-    photo_budget=client.max_requests-client.count>=1
+    photo_budget=client.max_requests-client.count>=1 and lead.get("defer_visual") is not True
     for p in (draft.get("photo_candidates",[])[:5] if getattr(client,"vision_available",True) and photo_budget else []):
         if not reserve and not metadata_relevant(p,draft["title"],lead.get("source_title",""),draft.get("photo_query") or ""):continue
         k=source_key(p["commons_title"])
@@ -140,7 +142,7 @@ def promote(client,draft,lead,evidence,used):
     if reserve:
         system+=" Per questa guida pratica evergreen, non un annuncio, autorizza solo informazioni durevoli non sensibili con utilità concreta. Nessuna scadenza, prezzo, promozione o disponibilità temporanea. Aggiungi al JSON evergreen (booleano) true solo se resta utile per almeno 30 giorni."
     if not reserve:
-        system+=" Per una notizia attuale verifica che la fonte primaria documenti un fatto nuovo concreto nelle ultime 48 ore. Non basta la data di pubblicazione di un articolo che ripropone un evento passato. Il passato è solo contesto. Aggiungi al JSON current_news_angle (booleano), true soltanto se questa condizione è soddisfatta; altrimenti eligible:false."
+        system+=" Per una notizia attuale verifica che la fonte primaria documenti un fatto nuovo concreto nelle ultime 72 ore. Non basta la data di pubblicazione di un articolo che ripropone un evento passato. Il passato è solo contesto. Aggiungi al JSON current_news_angle (booleano), true soltanto se questa condizione è soddisfatta; altrimenti eligible:false."
     payload={"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],"primary":primary[0],"photos":[{"title":x[0]["commons_title"],"license":x[0]["license"]} for x in candidates]}
     review=None;model=None;photo_ok=False
     if len(candidates)==2 and getattr(client,"vision_available",True) and photo_budget:
@@ -149,6 +151,7 @@ def promote(client,draft,lead,evidence,used):
             review,model=client.generate(json.dumps(payload,ensure_ascii=False),max_tokens=1500,system=system,extra_parts=parts,prefer_alternative=False,reserve_requests=0)
             photo_ok=exact_review(review) and review.get("evergreen" if reserve else "current_news_angle") is True
             if isinstance(review,dict) and any(review.get(k) is False for k in ("all_facts_supported","original","title_supported","evergreen" if reserve else "current_news_angle")):
+                draft["visual_text_rejected"]=True
                 print("FINAL TEXT REVIEW REJECTED:",slug,flush=True);return None
         except Exception as exc:
             if reserve and getattr(exc,"status",None) in (401,402,403,429):raise

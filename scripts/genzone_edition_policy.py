@@ -38,7 +38,7 @@ def validate_schedule_rome(value, now=None):
     except (ValueError,TypeError) as exc:
         raise UnsafeScheduleSlot("Invalid Rome schedule") from exc
     if (at.strftime("%Y-%m-%dT%H:%M:%S")!=value or at.second!=0 or at.date()!=now.date()
-            or at.strftime("%H:%M") not in edition_slots(at.date()) or at-now<timedelta(minutes=2)):
+            or at.strftime("%H:%M") not in (bridge_slots() if at.date()>=date(2026,12,3) else edition_slots(at.date())) or at-now<timedelta(minutes=2)):
         raise UnsafeScheduleSlot("Schedule slot unsupported, expired or too close; no post created")
     return at
 

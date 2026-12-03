@@ -64,6 +64,17 @@ def run():
     if now.strftime("%H:%M") <= "22:05" and elapsed>published and all(abs((now-t).total_seconds())>=spacing for t in times):
         # Catch up one missed slot immediately; keep subsequent publications spaced.
         slots=[None]+[at for at in slots if (at-now).total_seconds()>=spacing]
+    # If delayed generation left regular slots unusable, fill from the
+    # already-supported legacy timetable. Never exceed today's 10-post cap.
+    if now.date().isoformat()>="2026-12-03" and len(slots)<max(0,target-len(today)):
+        from genzone_edition_policy import bridge_slots
+        for slot in bridge_slots():
+            at=datetime.fromisoformat(day+"T"+slot+":00").replace(tzinfo=ROME)
+            if slot in taken or at<now+timedelta(minutes=3):continue
+            occupied=times+[s or now for s in slots]
+            if any(abs((at-t).total_seconds())<20*60 for t in occupied):continue
+            slots.append(at)
+        slots.sort(key=lambda x:x or now)
     slots=slots[:max(0,target-len(today))]
     print("WORDPRESS TODAY INVENTORY:",len(today),"future slots available",len(slots),flush=True)
     try:daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
@@ -141,7 +152,7 @@ def run():
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")
     ordinary=[x for x in confirmed["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}]
     shortfall=max(0,target-len(ordinary))
-    print("EDITORIAL MIX CONFIRMED:",json.dumps({"current_confirmed":sum(x["slug"] in fresh_slugs and x["slug"] not in reserve_slugs for x in ordinary),"reserve_or_unclassified":reserve_count(ordinary,fresh_slugs,reserve_slugs),"target_current":8,"maximum_reserve":2}),flush=True)
+    print("EDITORIAL MIX CONFIRMED:",json.dumps({"current_confirmed":sum(x["slug"] in fresh_slugs and x["slug"] not in reserve_slugs for x in ordinary),"reserve_or_unclassified":reserve_count(ordinary,fresh_slugs,reserve_slugs),"target_current":7,"maximum_reserve":4}),flush=True)
     print("STRICT TOPIC INVENTORY:",json.dumps(dict(mix)),flush=True)
     print("ORDINARY EDITION SHORTFALL:",shortfall,flush=True)
     print("ORDINARY EDITION CONFIRMED:",json.dumps({"published":sum(x["status"]=="publish" for x in ordinary),"scheduled":sum(x["status"]=="future" for x in ordinary),"missing":shortfall,"target":target}),flush=True)
