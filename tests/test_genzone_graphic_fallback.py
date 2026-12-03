@@ -65,4 +65,34 @@ class GraphicTests(unittest.TestCase):
         self.assertNotIn("extra_parts",client.generate.call_args.kwargs)
         client.generate.return_value=({"eligible":False,"issues":["Facts unsupported"]},"text-model")
         self.assertIsNone(promote(client,draft,{"id":"abcdef12345678"},{"primary_candidates":[source]},set()))
+    def test_completed_text_survives_terminal_visual_quota_without_new_call(self):
+        from genzone_news_review import checkpoint,checked_checkpoint
+        from genzone_gemini import GeminiError
+        doc=fixture()
+        source={"url":doc["sources"][0]["url"],"title":"Fonte ufficiale","text":"Fonte verificata","published_at":datetime.now(ROME).isoformat()}
+        title="Spotify presenta una nuova funzione per i fan"
+        draft={"category":"People & Gossip","title":title,"excerpt":doc["excerpt"],"sections":[{"type":"paragraph","text":("Una notizia originale verificata per GENZONE. "*55)} for _ in range(4)],"sources":[{"role":"primary_candidate","url":source["url"]}],"photo_candidates":[{"commons_title":"File:Spotify app "+str(i)+".jpg","credit":"Autore "+str(i),"license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","description":"Spotify"} for i in range(2)],"model_review":{"pass":True,"issues":[]}}
+        review=doc["approval_evidence"]["editorial_review"]
+        draft["independent_news_review"]=checkpoint(draft,source,review,"verified-text")
+        self.assertIsNotNone(checked_checkpoint(draft,source))
+        self.assertIsNone(checked_checkpoint(draft,{**source,"text":"Changed source"}))
+        client=Mock();client.count=2;client.max_requests=3;client.vision_available=True
+        client.generate.side_effect=GeminiError(429,"quota")
+        with patch("genzone_auto_approval.commons_file",side_effect=[{"image_url":"https://upload.wikimedia.org/1.jpg","source_page":"https://commons.wikimedia.org/wiki/File:Spotify_app_0.jpg"},{"image_url":"https://upload.wikimedia.org/2.jpg","source_page":"https://commons.wikimedia.org/wiki/File:Spotify_app_1.jpg"}]),patch("genzone_auto_approval.download_photo",return_value=b"jpeg"),patch("genzone_auto_approval.ensure_unused"),patch("genzone_focus_keyword.prepare_focus_keyword",return_value="nuova funzione"):
+            result=promote(client,draft,{"id":"abcdef12345678","source_title":title},{"primary_candidates":[source]},set())
+        self.assertIsNotNone(result)
+        self.assertEqual(result["media_mode"],GRAPHIC)
+        self.assertEqual(result["approval_evidence"]["editorial_review"],review)
+        self.assertEqual(result["approval_evidence"]["review_model"],"verified-text")
+        self.assertEqual(client.generate.call_count,1)
+        self.assertIn("extra_parts",client.generate.call_args.kwargs)
+    def test_checkpoint_cannot_reuse_changed_article(self):
+        from genzone_news_review import checkpoint,checked_checkpoint
+        doc=fixture()
+        source={"url":doc["sources"][0]["url"],"title":"Fonte","text":"Testo","published_at":datetime.now(ROME).isoformat()}
+        review=doc["approval_evidence"]["editorial_review"]
+        doc["independent_news_review"]=checkpoint(doc,source,review,"text")
+        self.assertIsNotNone(checked_checkpoint(doc,source))
+        self.assertIsNone(checked_checkpoint({**doc,"title":"Titolo modificato non verificato"},source))
+        self.assertIsNone(checkpoint(doc,source,{**review,"current_news_angle":False},"text"))
 if __name__=="__main__":unittest.main()

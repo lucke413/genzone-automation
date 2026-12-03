@@ -1,8 +1,10 @@
-"""Cancel only stale main-branch Gemini editorial runs, never publisher/social runs."""
+"""Recover missing main-branch pipeline triggers; cancel only stale editorial jobs."""
 import json
 import os
 import subprocess
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
+from pathlib import Path
 
 WORKFLOW="genzone-gemini-editorial.yml"
 PATH=".github/workflows/"+WORKFLOW
@@ -20,6 +22,80 @@ def stale(run,now,repo):
 
 def gh(*args):
     return subprocess.check_output(["gh","api",*args],text=True,timeout=45)
+
+
+ROME=ZoneInfo("Europe/Rome")
+PUBLISHER="genzone-publish-now.yml"
+SOCIAL="genzone-social-batch.yml"
+ACTIVE={"queued","in_progress","pending","waiting","requested"}
+def parse_time(value):
+    try:
+        at=datetime.fromisoformat(value.replace("Z","+00:00"))
+        return at if at.tzinfo else None
+    except (ValueError,TypeError,AttributeError):return None
+def relevant(rows,workflow,repo):
+    return [x for x in rows if x.get("head_branch")=="main"
+            and x.get("path","").split("@",1)[0]==".github/workflows/"+workflow
+            and (x.get("head_repository") or {}).get("full_name")==repo
+            and parse_time(x.get("created_at"))]
+def latest_success(rows,now):
+    good=[parse_time(x.get("updated_at")) for x in rows
+          if x.get("status")=="completed" and x.get("conclusion")=="success"]
+    return max((x for x in good if x and x<=now and x.astimezone(ROME).date()==now.astimezone(ROME).date()),default=None)
+def recovery_plan(now,repo,all_runs):
+    local=now.astimezone(ROME)
+    if not 6<=local.hour<22:return []
+    ed=relevant(all_runs.get(WORKFLOW,[]),WORKFLOW,repo)
+    pub=relevant(all_runs.get(PUBLISHER,[]),PUBLISHER,repo)
+    social=relevant(all_runs.get(SOCIAL,[]),SOCIAL,repo)
+    def active(rows):return any(x.get("status") in ACTIVE for x in rows)
+    # Existing editorial guard owns the daily budget and reservations. Only
+    # dispatch when a due session has no attempt at all. A failed/429 session
+    # stays with the normal later schedule and is not replayed by watchdog.
+    slot=max(h for h in (6,12,18) if h<=local.hour)
+    start=local.replace(hour=slot,minute=0,second=0,microsecond=0)
+    if local-start>=timedelta(minutes=50) and not active(ed) and not any(parse_time(x["created_at"])>=start for x in ed):
+        return [(WORKFLOW,"scheduled editorial session missing")]
+    # If the downstream workflow already attempted (even unsuccessfully), do
+    # not retry ambiguous writes. The normal publisher/social ledgers handle
+    # them safely. Only recover a missing completion-trigger.
+    ready=latest_success(ed,now)
+    if ready and now-ready>=timedelta(minutes=5) and not active(ed) and not active(pub) and not any(parse_time(x["created_at"])>=ready for x in pub):
+        return [(PUBLISHER,"editorial completion did not trigger publisher")]
+    published=latest_success(pub,now)
+    if published and now-published>=timedelta(minutes=5) and not active(ed) and not active(pub) and not active(social) and not any(parse_time(x["created_at"])>=published for x in social):
+        return [(SOCIAL,"publisher completion did not trigger distribution")]
+    return []
+def read_pipeline(repo):
+    result={}
+    for workflow in (WORKFLOW,PUBLISHER,SOCIAL):
+        data=json.loads(gh(f"repos/{repo}/actions/workflows/{workflow}/runs?branch=main&per_page=40"))
+        rows=data.get("workflow_runs")
+        if not isinstance(rows,list):raise ValueError("Pipeline inventory unavailable")
+        result[workflow]=rows
+    return result
+def report_and_recover(repo):
+    now=datetime.now(timezone.utc)
+    rows=read_pipeline(repo)
+    plan=recovery_plan(now,repo,rows)
+    summary=[]
+    for workflow in (WORKFLOW,PUBLISHER,SOCIAL):
+        known=relevant(rows[workflow],workflow,repo)
+        newest=max(known,key=lambda x:parse_time(x["created_at"]),default={})
+        summary.append({"workflow":workflow,"run":newest.get("id"),"status":newest.get("status"),"conclusion":newest.get("conclusion")})
+    print("PIPELINE WATCHDOG:",json.dumps({"workflows":summary,"recovery":plan}),flush=True)
+    for workflow,reason in plan:
+        # Re-read to avoid creating a duplicate if a scheduled run appeared.
+        if (workflow,reason) not in recovery_plan(datetime.now(timezone.utc),repo,read_pipeline(repo)):continue
+        gh("--method","POST",f"repos/{repo}/actions/workflows/{workflow}/dispatches","-f","ref=main")
+        print("AUTOMATIC RECOVERY DISPATCHED:",workflow,reason,flush=True)
+    path=os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with Path(path).open("a",encoding="utf-8") as out:
+            out.write("### GENZONE — controllo autonomo\n")
+            for row in summary:
+                out.write("- "+row["workflow"]+": "+str(row["status"])+"/"+str(row["conclusion"])+"\n")
+            out.write("- Recupero richiesto: "+str(len(plan))+"\n")
 
 def main():
     repo=os.environ["GITHUB_REPOSITORY"]
@@ -45,6 +121,7 @@ def main():
             if latest.get("status") not in ("completed","cancelled"):
                 raise
             print(f"RUN ALREADY FINISHED: {rid}",flush=True)
+    report_and_recover(repo)
     print("EDITORIAL WATCHDOG CHECK COMPLETE",flush=True)
 
 if __name__=="__main__":

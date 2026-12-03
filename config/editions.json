@@ -144,12 +144,13 @@
           "13:07",
           "19:07"
         ],
-        "gateway_resilience": "FreeLLMAPI explicit same-account text fallback GPT-OSS-120B to GPT-OSS-20B; strict complete JSON, bounded counted alternate attempts, terminal auth/quota/billing stop; original graphics first for recovered drafts; no increase in 60-call daily reservation."
+        "gateway_resilience": "FreeLLMAPI explicit same-account text fallback GPT-OSS-120B to GPT-OSS-20B; strict complete JSON, bounded counted alternate attempts, terminal auth/quota/billing stop; original graphics first for recovered drafts; no increase in 60-call daily reservation.",
+        "autonomous_pipeline": "Existing Rome watchdog checks missed editorial, publisher and social triggers and dispatches at most one missing step per check. No automatic replay of ambiguous writes, failed or terminal quota sessions. Existing reservations, dedup and pause guard retained."
       },
       "auto_approval": {
         "scope": "Verified first-party entertainment, fashion and service news, talent results and attributable public statements by adults about couples or collaborations. Exclude speculation and private details.",
         "source": "Exact official first-party URL with substantial retrieved evidence and independent text review",
-        "media": "Prefer two independently reviewed licensed Commons photos; otherwise independently reviewed current-news text may use one original graphic cover.",
+        "media": "Complete independent text review first, bound to exact source and article by SHA-256. Prefer relevant licensed photos; optional visual review outage, even terminal quota, can use independently approved original cover without another AI request. Reject real text failures, never invent a visual approval.",
         "approval_method": "automated_first_party_text_and_visual_review or automated_first_party_text_and_graphic_review",
         "queue": "same-day isolated publisher artifact, never persisted unapproved",
         "status": "implemented_pending_live_validation"
