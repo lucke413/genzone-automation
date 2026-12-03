@@ -261,12 +261,15 @@ def run(mode, max_items=1, manifest=None):
         print("Daily limit reached. No new publications.")
         return 0
     limit = 1 if mode in ("single", "due", "one") else min(max_items, remaining)
-    used_reserves=0
+    used_reserves=0;mix={}
+    from genzone_topic_mix import strict_mix,mix_allows,inventory_counts,public_category_lookup,reader_relevant
     if freshness_active(now.date()):
         from genzone_bridge import request
         inv=request("schedule-inventory",{},os.environ["GENZONE_BRIDGE_SECRET"].strip())
         if inv.get("ok") is not True:raise RuntimeError("Reserve quota cannot be confirmed")
         used_reserves=reserve_count(inv["rows"],fresh_slugs,reserve_slugs)
+        if strict_mix(now.date()):
+            mix=inventory_counts([x for x in inv["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}],queue,ROOT,public_category_lookup)
         count=max(count,sum(x.get("kind")!="breaking" and x.get("status") in {"publish","future"} for x in inv["rows"]))
         limit=min(limit,max(0,target-count))
     published = 0
@@ -287,6 +290,8 @@ def run(mode, max_items=1, manifest=None):
             from genzone_publish_pilot import choose_media
             from genzone_media_policy import GRAPHIC
             doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
+            if strict_mix(now.date()) and (not mix_allows(doc.get("category_slug"),mix,now.date()) or not reader_relevant(doc["title"])):
+                print("EDITORIAL MIX HOLD:",item["slug"],doc.get("category_slug"),flush=True);continue
             from genzone_focus_keyword import prepare_focus_keyword
             prepare_focus_keyword(doc)
             if freshness_active(now.date()) and not is_reserve and not verified_news(doc,datetime.now(ROME)):raise ValueError("Current-news source stale")
@@ -323,6 +328,7 @@ def run(mode, max_items=1, manifest=None):
             raise RuntimeError("Publication was not confirmed by WordPress")
         published += 1
         if is_reserve:used_reserves+=1
+        mix[doc["category_slug"]]=mix.get(doc["category_slug"],0)+1
     print("NEW ARTICLES CONFIRMED:", published, flush=True)
     print("READ-ONLY PREFLIGHT FAILURES:",preflight_failures,flush=True)
     if mode in ("due","one","single","ready") and published==0 and preflight_failures:

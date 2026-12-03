@@ -106,20 +106,35 @@ def robots_allowed(url):
 
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__(convert_charrefs=True);self.skip=0;self.depth=0;self.p=0;self.paras=[];self.cur=[];self.links=[];self.title=[];self.intitle=False;self.published_at=None
+        super().__init__(convert_charrefs=True);self.skip=0;self.depth=0;self.p=0;self.paras=[];self.cur=[];self.links=[];self.title=[];self.intitle=False;self.published_at=None;self.ld=False;self.ld_text=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag=="script" and a.get("type")=="application/ld+json" and not self.skip:self.ld=True;self.ld_text=[]
         if tag in ("script","style","nav","footer","aside","noscript"):self.skip+=1
         if self.skip:return
         if tag in ("article","main"):self.depth+=1
         if tag=="meta" and (a.get("property") or a.get("itemprop")) in {"article:published_time","datePublished"}:
             self.published_at=self.published_at or a.get("content")
+        if tag=="time" and a.get("itemprop")=="datePublished" and a.get("datetime"):self.published_at=self.published_at or a["datetime"]
         if tag=="title":self.intitle=True
         if tag=="p" or (tag=="li" and self.depth and not self.p):self.p=1;self.cur=[]
         if tag in ("a","iframe","blockquote"):
             for field in ("href","src","cite","data-instgrm-permalink","data-video-id"):
                 if field in a and isinstance(a[field],str):self.links.append(a[field])
     def handle_endtag(self,tag):
+        if tag=="script" and self.ld:
+            self.ld=False
+            try:
+                raw=json.loads("".join(self.ld_text))
+                nodes=raw if isinstance(raw,list) else [raw]
+                for node in list(nodes):
+                    if isinstance(node,dict) and isinstance(node.get("@graph"),list):nodes.extend(node["@graph"])
+                articles=[n for n in nodes if isinstance(n,dict) and set(n.get("@type",[]) if isinstance(n.get("@type"),list) else [n.get("@type")])&{"Article","NewsArticle","BlogPosting","VideoObject"} and isinstance(n.get("datePublished"),str)]
+                # Ambiguous date metadata is not evidence.
+                dates={n["datePublished"] for n in articles}
+                if len(dates)==1:self.published_at=self.published_at or next(iter(dates))
+            except (ValueError,TypeError):pass
+            self.ld_text=[]
         if tag in ("script","style","nav","footer","aside","noscript"):
             self.skip=max(0,self.skip-1);return
         if self.skip:return
@@ -130,6 +145,7 @@ class Page(HTMLParser):
             self.p=max(0,self.p-1);self.cur=[]
         if tag in ("article","main"):self.depth=max(0,self.depth-1)
     def handle_data(self,data):
+        if self.ld and sum(map(len,self.ld_text))+len(data)<200000:self.ld_text.append(data)
         if self.skip:return
         if self.p:self.cur.append(data)
         if self.intitle:self.title.append(data)
@@ -460,8 +476,37 @@ def photo_search_queries(doc,lead):
     values=[doc.get("photo_query")]+queries[:2]+[lead.get("reserve_photo_query"),lead.get("source_title","")[:90]]
     return list(dict.fromkeys(q.strip() for q in values if isinstance(q,str) and 3<=len(q.strip())<=100 and not re.search(r"https?://|[<>]",q)))[:4]
 
+def collect_story_photos(doc,lead,used,initial=()):
+    from genzone_photo_relevance import subject_queries,metadata_relevant,subject_anchors
+    from genzone_image_audit import source_key
+    title=doc.get("title","");source_title=lead.get("source_title","")
+    queries=photo_search_queries(doc,lead)
+    # The subject-aware path is for current articles, not established reserve seed rules.
+    if lead.get("reserve_guide") is True:return list(initial)[:5]
+    queries=subject_queries(title,source_title,queries)
+    result=[];seen={source_key(x) or x for x in used}
+    def add(rows,q=""):
+        for p in rows:
+            key=source_key(p.get("commons_title",""))
+            if not key or key in seen or not metadata_relevant(p,title,source_title,q):continue
+            seen.add(key);result.append(p)
+    add(initial)
+    for query in queries:
+        if len(result)>=4:break
+        try:
+            rows=search_photos(query,used|{p["commons_title"] for p in result})
+            add(rows,query)
+        except (OSError,ValueError,RuntimeError,KeyError) as exc:print("PHOTO SEARCH ERROR:",type(exc).__name__,flush=True)
+    print("SUBJECT PHOTO CANDIDATES:",lead.get("id",""),len(result),"queries",len(queries),flush=True)
+    return result[:5]
+
 INDEX_PAGES=(
+    ("Reality & Talent","https://www.wittytv.it/"),
+    ("Reality & Talent","https://www.wittytv.it/tag/puntata/"),
     ("Reality & Talent","https://www.wittytv.it/amici/"),
+    ("Reality & Talent","https://mediasetinfinity.mediaset.it/programmi-tv/grandefratellovip"),
+    ("Reality & Talent","https://mediasetinfinity.mediaset.it/programmi-tv/uominiedonne_SE000000000054"),
+    ("People & Gossip","https://www.wittytv.it/originals/"),
     ("People & Gossip","https://mediasetinfinity.mediaset.it/programmi-tv/verissimo_SE000000000023"),
     ("Moda","https://about.nike.com/en/newsroom"),
     ("Manga & Libri","https://www.panini.it/shp_ita_it/blog"),
@@ -482,7 +527,7 @@ def official_index_leads(now,known):
             parser=Page();parser.feed(raw.decode("utf-8","replace"))
             links=dict.fromkeys(urljoin(final,x) for x in parser.links if len(x)<500)
             candidates=[u for u in links if host(u)==domain and canonical_url(u) not in known and allowed_primary(cat,u) and u!=index]
-            for url in candidates[:6]:
+            for url in candidates[:12 if cat in {"People & Gossip","Reality & Talent","Moda"} else 6]:
                 try:
                     page=read_page(url,{domain})
                     dt=stamp(page.get("published_at"))
@@ -513,6 +558,7 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
         instruction+="\nApri con la novità concreta delle ultime 24–48 ore, indicando la data reale dell'evento, annuncio o dichiarazione se documentata. Privilegia cosa succede ora, prossima puntata, nuova uscita, decisione o reazione verificata. Il passato è solo contesto breve; non fare retrospettive, anniversari senza un fatto nuovo, guide storiche o vecchie notizie riproposte. Se la fonte non documenta una novità attuale, restituisci skip."
     if release_only:
         if not primary:return None,"no_eligible_primary"
+        instruction+="\nIl pubblico è Gen Z italiano: racconta cosa cambia per fan, spettatori, utenti e giovani lettori. Non scrivere articoli per investitori, inserzionisti o professionisti del marketing. Le foto devono essere cercate usando il nome proprio del soggetto (es. Spotify), non parole polisemiche isolate come Wrapped."
         instruction+="\nIndica la data reale dell’annuncio se nota; non presentare una notizia precedente come annunciata oggi, non dare per confermata la disponibilità in Italia se la fonte riguarda altri Paesi."
         # The release gate accepts exactly one primary source. Do not present a
         # duplicate secondary copy of that source or unrelated corroboration as evidence.
@@ -547,15 +593,14 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
         break
     else:return None,reason
     if release_only and not claimed:return None,"no_primary_claimed"
-    photos=list(lead.get("reserve_photo_candidates",[]))[:5] if lead.get("reserve_guide") is True else []
-    for query in photo_search_queries(doc,lead):
-        if len(photos)>=2:break
-        try:
-            photos.extend(search_photos(query,used_photos|{x["commons_title"] for x in photos}))
-        except Exception as exc:
-            print("PHOTO SEARCH ERROR:",type(exc).__name__,flush=True)
-        if len(photos)>=2:break
-    photos=photos[:5]
+    if lead.get("reserve_guide") is True:
+        photos=list(lead.get("reserve_photo_candidates",[]))[:5]
+        for query in photo_search_queries(doc,lead):
+            if len(photos)>=2:break
+            try:photos.extend(search_photos(query,used_photos|{x["commons_title"] for x in photos}))
+            except (OSError,ValueError,RuntimeError):pass
+        photos=photos[:5]
+    else:photos=collect_story_photos(doc,lead,used_photos)
     # Current-news text is independently reviewed even without photographs.
     # Evergreen replenishment remains on the existing two-photo approval path.
     if release_only and len(photos)<2:
@@ -575,7 +620,7 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
         return None,"model_review_rejected"
     result={"id":lead["id"],"category":category(lead),"title":doc["title"],"excerpt":doc["excerpt"],"sections":doc["sections"],
             "sources":([] if release_only else [{"name":lead["source_name"],"url":evidence["secondary"]["url"],"role":"secondary"}])+[{"name":p["title"],"url":p["url"],"role":"primary_candidate"} for p in evidence["primary_candidates"] if p["url"] in claimed],
-            "photo_candidates":photos,"social_candidates":evidence["social_candidates"],"poll":doc.get("poll"),
+            "photo_candidates":photos,"photo_query":doc.get("photo_query"),"photo_queries":doc.get("photo_queries",[]),"social_candidates":evidence["social_candidates"],"poll":doc.get("poll"),
             "model":model,"model_review":review,"publication_authorized":False,
             "review":{k:False for k in ("facts_checked","primary_sources_verified","original_text_approved","media_rights_approved","title_checked","editor_approved")},
             "status":"draft_needs_evidence_and_media_approval"}
@@ -598,11 +643,9 @@ def api_pop_leads(discovery,pool,now,urls,titles):
     from genzone_auto_approval import SOURCE_CATEGORIES,allowed_primary
     from newsroom import make_id
     counts={c:sum(allowed_primary(c,x["source_url"]) and category(x)==c and candidate_age_ok(x,now,"daily",True) for x in pool) for c in POP_API_QUERIES}
-    cats=list(POP_API_QUERIES)
-    # Rotate categories by session, prioritise those with no official RSS leads.
-    shift=(now.astimezone(ROME).hour//6*3)%len(cats)
-    cats=cats[shift:]+cats[:shift]
-    cats.sort(key=lambda c:counts[c] - edition_topics(now.astimezone(ROME).date()).count(CATEGORIES[c]))
+    # The three editorial pillars get the existing three targeted searches.
+    cats=["People & Gossip","Reality & Talent","Moda"]
+    cats.sort(key=lambda c:counts[c]-edition_topics(now.astimezone(ROME).date()).count(CATEGORIES[c]))
     seen={canonical_url(x["source_url"]) for x in pool}|set(urls)
     added=[]
     for c in cats[:3]:
@@ -648,11 +691,14 @@ def main():
         pool.extend(official_index_leads(now,urls|{canonical_url(x["source_url"]) for x in pool}))
     if discovery:
         pool.extend(api_pop_leads(discovery,pool,now,urls,titles))
+    from genzone_topic_mix import strict_mix,reader_relevant,ordered_news,mix_allows,CORE_CAPS
+    day=now.astimezone(ROME).date()
     candidates=[]
     for lead in pool:
         if not candidate_age_ok(lead,now,args.mode,primary_only):continue
         if canonical_url(lead["source_url"]) in urls or duplicate(lead["source_title"],titles):continue
         if RISK.search(lead["source_title"]):continue
+        if primary_only and strict_mix(day) and not reader_relevant(lead["source_title"],lead["source_url"]):continue
         candidates.append(lead)
     candidates.sort(key=lambda x:primary_rank(x,now))
     # Round-robin by category, with a bounded pool and priority to pop coverage.
@@ -670,8 +716,10 @@ def main():
                 ordered.append(groups[name][round_])
     # Keep round-robin within fresh/older and direct/secondary groups.
     ordered.sort(key=lambda x:primary_rank(x,now)[:2])
+    if primary_only and strict_mix(day):
+        ordered=ordered_news(candidates,day,lambda x:CATEGORIES[category(x)],lambda x:primary_rank(x,now))
     ordered=ordered[:min(100,max(30,args.limit*6))]
-    direct=[x for x in candidates if allowed_primary(category(x),x["source_url"])]
+    direct=[x for x in (ordered if primary_only and strict_mix(day) else candidates) if allowed_primary(category(x),x["source_url"])]
     print("OFFICIAL SOURCE POOL:",json.dumps({"all_candidates":len(candidates),"direct_primary":len(direct),"hosts":sorted({host(x["source_url"]) for x in direct})}),flush=True)
     if args.source_audit:
         # No model client, secrets, approval files, or publishing path in this mode.
@@ -738,7 +786,9 @@ def main():
     overflow_ids=set()
     # Finish previously reviewed current drafts first; no additional generation call.
     if primary_only:
-        ordered.sort(key=lambda x:x["id"] not in prior_drafts)
+        if strict_mix(day):
+            ordered.sort(key=lambda x:(CATEGORIES[category(x)] not in CORE_CAPS,x["id"] not in prior_drafts))
+        else:ordered.sort(key=lambda x:x["id"] not in prior_drafts)
     for lead in ordered:
         if time.monotonic()>=news_deadline:
             print("SOFT DEADLINE: preserving approved checkpoint and private drafts",flush=True);break
@@ -753,8 +803,11 @@ def main():
         cap=APPROVAL_CAPS.get(c,0)
         if lead["id"] in overflow_ids:cap=7
         eligible_category=args.mode=="daily" and not private_research and c in APPROVAL_CAPS and approved_counts.get(c,0)<cap
+        if primary_only and strict_mix(day):
+            mix={CATEGORIES[k]:v for k,v in approved_counts.items()}
+            eligible_category=eligible_category and mix_allows(CATEGORIES[c],mix,day)
         if primary_only and not eligible_category:
-            if (c in APPROVAL_CAPS and approved_counts.get(c,0)<7 and lead["id"] not in overflow_ids
+            if (not strict_mix(day) and c in APPROVAL_CAPS and approved_counts.get(c,0)<7 and lead["id"] not in overflow_ids
                 and allowed_primary(c,lead["source_url"])):
                 overflow_ids.add(lead["id"]);ordered.append(lead)
             continue
@@ -773,6 +826,8 @@ def main():
             if primary_only:
                 from genzone_news_policy import fresh_source
                 evidence["primary_candidates"]=[p for p in evidence["primary_candidates"] if allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in (urls|approved_urls) and fresh_source(p.get("published_at"),datetime.now(timezone.utc))]
+                if strict_mix(day):
+                    evidence["primary_candidates"]=[p for p in evidence["primary_candidates"] if reader_relevant(p["title"],p["url"])]
                 if not evidence["primary_candidates"]:
                     skips.append({"id":lead["id"],"reason":"no_verified_current_primary_before_ai"});continue
             reused=False
@@ -780,6 +835,8 @@ def main():
                 claimed={x["url"] for x in prior.get("sources",[]) if x.get("role")=="primary_candidate"}
                 if len(claimed)==1 and any(p["url"] in claimed for p in evidence["primary_candidates"]):
                     result,reason=prior,"recovered_text_review";reused=True
+                    if client.vision_available and client.max_requests-client.count>=2:
+                        result["photo_candidates"]=collect_story_photos(result,lead,used,result.get("photo_candidates",[]))
                     print("REVIEWED DRAFT RECOVERED:",lead["id"],flush=True)
                 else:result,reason=None,"prior_source_changed"
             else:result,reason=make_draft(client,lead,evidence,used,release_only=primary_only)
@@ -793,7 +850,7 @@ def main():
                 try:
                     from genzone_auto_approval import promote
                     if eligible_category:
-                        release=promote(client,result,{**lead,"graphic_first":bool(reused)},evidence,used)
+                        release=promote(client,result,lead,evidence,used)
                         if release and not any(canonical_url(s["url"]) in approved_urls for s in release["sources"]):
                             approved.append(release)
                             approved_counts[c]=approved_counts.get(c,0)+1

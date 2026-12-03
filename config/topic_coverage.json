@@ -124,11 +124,17 @@
     }
   ],
   "balance_policy": {
-    "daily_max_total": 6,
+    "daily_max_total": 10,
     "all_categories_eligible": true,
     "avoid_monoculture": true,
     "never_fill_quota_with_unverified_or_stale_items": true,
     "gossip_daily_priority": "include only when verified and eligible",
-    "subcategories_require_real_wordpress_ids": true
+    "subcategories_require_real_wordpress_ids": true,
+    "category_limits": {
+      "people-gossip": 4,
+      "reality-talent": 3,
+      "moda": 2,
+      "all_other_categories_combined": 1
+    }
   }
 }

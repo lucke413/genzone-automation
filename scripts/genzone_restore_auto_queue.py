@@ -50,7 +50,14 @@ def main():
     q=json.loads(queuepath.read_text())
     if q.get("edition_date")!=day:q["articles"]=[]
     q["edition_date"]=day
-    for slug,doc in list(entries.items())[:daily_target(datetime.now(ROME).date())]:
+    from genzone_topic_mix import strict_mix,reader_relevant,mix_allows,CORE_CAPS
+    today=datetime.now(ROME).date()
+    mix={}
+    for slug,doc in sorted(entries.items(),key=lambda x:(x[1]["category_slug"] not in CORE_CAPS))[:100]:
+        cat=doc["category_slug"]
+        if strict_mix(today) and (not reader_relevant(doc["title"]) or not mix_allows(cat,mix,today)):continue
+        mix[cat]=mix.get(cat,0)+1
+        if sum(mix.values())>daily_target(today):break
         rel="editorial/pilot/auto/"+day+"/"+slug+".json"
         path=ROOT/rel;path.parent.mkdir(parents=True,exist_ok=True)
         path.write_text(json.dumps(doc,ensure_ascii=False,indent=2))

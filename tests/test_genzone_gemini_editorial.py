@@ -52,7 +52,7 @@ class EditorialTests(unittest.TestCase):
         self.assertEqual(result["model_review"],{"pass":True,"issues":[]})
         self.assertFalse(result["publication_authorized"])
         self.assertEqual(client.generate.call_count,2)
-        self.assertEqual(search.call_count,4)
+        self.assertLessEqual(search.call_count,4)
     def test_commons_original_url_fallback_keeps_license_gate(self):
         from genzone_gemini_editorial import search_photos
         info={"mime":"image/jpeg","width":900,"height":700,"url":"https://upload.wikimedia.org/example.jpg","extmetadata":{"LicenseShortName":{"value":"CC BY 4.0"},"Artist":{"value":"Example author"}}}

@@ -73,6 +73,8 @@ def run():
     except (ValueError,OSError,TypeError,KeyError):
         print("RESERVE QUEUE UNAVAILABLE; daily articles remain eligible",flush=True);reserve=[]
     from genzone_news_policy import active as freshness_active, news_queue, reserve_count, reserve_available, reserve_slot_allowed
+    from genzone_topic_mix import strict_mix,mix_allows,inventory_counts,public_category_lookup,reader_relevant
+    mix=inventory_counts(today,daily+reserve,ROOT,public_category_lookup) if strict_mix(now.date()) else {}
     daily=news_queue(daily,reserve,now,ROOT)
     fresh_slugs={x["slug"] for x in daily}
     reserve_slugs={x["slug"] for x in reserve}
@@ -92,6 +94,8 @@ def run():
         is_reserve=bool(item.get("reserve") or item["slug"] in reserve_slugs)
         if is_reserve and not reserve_available(datetime.now(ROME),used_reserves):continue
         doc=json.loads((ROOT/item["manifest"]).read_text())
+        if strict_mix(now.date()) and (not mix_allows(doc.get("category_slug"),mix,now.date()) or not reader_relevant(doc["title"])):
+            print("EDITORIAL MIX HOLD:",item["slug"],doc.get("category_slug"),flush=True);continue
         try:
             from genzone_focus_keyword import prepare_focus_keyword
             from genzone_media_policy import GRAPHIC
@@ -131,12 +135,14 @@ def run():
             continue
         slots.pop(slot_index);used.update(keys);scheduled+=1
         if is_reserve:used_reserves+=1
+        mix[doc["category_slug"]]=mix.get(doc["category_slug"],0)+1
         known.add(item["slug"])
     confirmed=request("schedule-inventory",{},secret)
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")
     ordinary=[x for x in confirmed["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}]
     shortfall=max(0,target-len(ordinary))
     print("EDITORIAL MIX CONFIRMED:",json.dumps({"current_confirmed":sum(x["slug"] in fresh_slugs and x["slug"] not in reserve_slugs for x in ordinary),"reserve_or_unclassified":reserve_count(ordinary,fresh_slugs,reserve_slugs),"target_current":8,"maximum_reserve":2}),flush=True)
+    print("STRICT TOPIC INVENTORY:",json.dumps(dict(mix)),flush=True)
     print("ORDINARY EDITION SHORTFALL:",shortfall,flush=True)
     print("ORDINARY EDITION CONFIRMED:",json.dumps({"published":sum(x["status"]=="publish" for x in ordinary),"scheduled":sum(x["status"]=="future" for x in ordinary),"missing":shortfall,"target":target}),flush=True)
     if shortfall:

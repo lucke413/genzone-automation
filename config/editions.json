@@ -212,7 +212,14 @@
       "maximum_evergreen_per_day": 2,
       "reserve_earliest_rome": "17:00",
       "reserve_schedule_earliest_rome": "18:30",
-      "rule": "Prioritize a genuinely current verified development, not an anniversary or archival source republished today. Two explicitly approved evergreen guides maximum; never manufacture news to fill slots. Preserve all editorial and media checks."
+      "rule": "Prioritize a genuinely current verified development, not an anniversary or archival source republished today. Two explicitly approved evergreen guides maximum; never manufacture news to fill slots. Preserve all editorial and media checks.",
+      "category_limits": {
+        "people-gossip": 4,
+        "reality-talent": 3,
+        "moda": 2,
+        "all_other_categories_combined": 1
+      },
+      "category_limits_scope": "Current and evergreen combined, published and scheduled ordinary posts; no overflow to other categories. Shortfall allowed rather than irrelevant news."
     }
   },
   "media": {
@@ -224,6 +231,6 @@
     "no_reuse_across_posts": true,
     "image_identity_check": "Canonical Commons source across published archive plus URL/byte audit; reject reused cover or inside photo before write",
     "same_article_distinct_images": true,
-    "fallback_policy": "Prefer two relevant licensed photos. When unavailable use original locally rendered editorial cover, explicitly not a photo; no invented license. Verified news text and SEO gates stay mandatory."
+    "fallback_policy": "Named-subject queries first, metadata relevance plus independent rights/visual checks. Keep searching if results are unrelated; reviewed real photos before original graphics, even for recovered drafts. Existing two-photo Bridge contract remains; use graphic if two relevant photos cannot be safely approved within existing budget."
   }
 }

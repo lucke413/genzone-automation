@@ -46,7 +46,10 @@ def allowed_primary(category, url):
     if h=="nintendo.com":return "/News/" in path or "/news/" in path or "/News-" in path
     if h=="sonymusic.com":return path.startswith("/sonymusic/") and len(path.strip("/").split("/"))>=2
     if h=="rai.it":return path.startswith("/ufficiostampa/") and path.endswith(".html")
-    if h=="mediasetinfinity.mediaset.it":return path.startswith("/news/") and "/verissimo/" in path and "_SE" in path
+    if h=="mediasetinfinity.mediaset.it":
+        # Official broadcaster articles, not video landing pages or arbitrary paths.
+        program=re.match(r"^/news/mediasetinfinity/(verissimo|grandefratellovip|grandefratello|uominiedonne|amici|temptationisland|tusiquevales|promo)/[^/]+_SE[0-9]+_[A-Za-z0-9]+/?$",path)
+        return bool(program and (program.group(1)!="promo" or category=="Cinema & TV"))
     if h=="wittytv.it":return len(path.strip("/").split("/"))>=2 and not path.startswith(("/privacy","/cookie","/login"))
     if h=="xfactor.sky.it":return "/news/" in path or "/articoli/" in path
     if h=="newsroom.pinterest.com":return "/news/" in path
@@ -94,10 +97,14 @@ def promote(client,draft,lead,evidence,used):
     if not re.fullmatch(r"genzone-[a-z0-9-]{8,70}",slug):return None
     from genzone_media_policy import GRAPHIC,NEWS_PHOTO,NEWS_GRAPHIC,exact_graphic_review
     candidates=[];seen=set()
-    # Recovered text-reviewed drafts use original graphics first: do not
-    # spend the remaining editorial quota repeating failed photo reviews.
-    graphic_first=(not reserve and (lead.get("graphic_first") is True or client.max_requests-client.count<4))
-    for p in (draft.get("photo_candidates",[])[:5] if getattr(client,"vision_available",True) and not graphic_first else []):
+    from genzone_photo_relevance import metadata_relevant
+    from genzone_topic_mix import reader_relevant
+    if not reserve and (not reader_relevant(draft["title"],primary[0]["url"]) or not reader_relevant(primary[0]["title"],primary[0]["url"])):return None
+    # Photos first, even on recovered drafts, when a visual attempt plus final
+    # text fallback can fit in the already-reserved request allowance.
+    photo_budget=reserve or client.max_requests-client.count>=2
+    for p in (draft.get("photo_candidates",[])[:5] if getattr(client,"vision_available",True) and photo_budget else []):
+        if not reserve and not metadata_relevant(p,draft["title"],lead.get("source_title",""),draft.get("photo_query") or ""):continue
         k=source_key(p["commons_title"])
         if not k or k in seen or k in {source_key(x) or x for x in used}:continue
         spec={x:p[x] for x in ("commons_title","credit","license","license_url")}
@@ -122,7 +129,7 @@ def promote(client,draft,lead,evidence,used):
         system+=" Per una notizia attuale verifica che la fonte primaria documenti un fatto nuovo concreto nelle ultime 48 ore. Non basta la data di pubblicazione di un articolo che ripropone un evento passato. Il passato è solo contesto. Aggiungi al JSON current_news_angle (booleano), true soltanto se questa condizione è soddisfatta; altrimenti eligible:false."
     payload={"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],"primary":primary[0],"photos":[{"title":x[0]["commons_title"],"license":x[0]["license"]} for x in candidates]}
     review=None;model=None;photo_ok=False
-    if len(candidates)==2 and getattr(client,"vision_available",True) and (reserve or client.max_requests-client.count>=2):
+    if len(candidates)==2 and getattr(client,"vision_available",True) and photo_budget:
         parts=[{"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(x[2]).decode("ascii")}} for x in candidates]
         try:
             review,model=client.generate(json.dumps(payload,ensure_ascii=False),max_tokens=1500,system=system,extra_parts=parts,prefer_alternative=False,reserve_requests=0 if reserve else 1)
