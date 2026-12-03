@@ -198,6 +198,16 @@ def cover_credit(html):
     license_url, label = licenses[0]
     return "Foto: "+author+" · "+label+"\n"+source+"\n"+license_url
 
+def original_graphic_credit(html,media,slug):
+    from html import unescape
+    marker=r'<span\s+class=["\x27]gzbr-original-cover-credit["\x27]>Grafica editoriale originale GENZONE \(non fotografia dell[’\x27]evento\)</span>'
+    if not re.search(marker,unescape(html or "")):return None
+    if not isinstance(slug,str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",slug):return None
+    name=urlsplit(media.get("source_url","")).path.rsplit("/",1)[-1]
+    if not re.fullmatch(r"gz-cover-"+re.escape(slug[:110])+r"-[0-9a-f]{12}(?:-[0-9]+)?\.jpg",name):return None
+    if not str(media.get("alt_text","")).startswith("Grafica editoriale originale GENZONE"):return None
+    return "Grafica editoriale originale GENZONE (non fotografia dell’evento)"
+
 def valid_media_url(url):
     try:
         p = urlsplit(url)
@@ -222,7 +232,7 @@ class MissingCover(ValueError):
     """Public article has no suitable credited cover to upload."""
 
 def prepare_photo(row):
-    post,_ = wordpress_json("posts/"+row["id"],"_fields=id,status,link,featured_media,content")
+    post,_ = wordpress_json("posts/"+row["id"],"_fields=id,status,link,slug,featured_media,content")
     media_id=post.get("featured_media")
     if post.get("status")!="publish" or post.get("link")!=row["url"] or str(post.get("id"))!=row["id"]:
         raise RuntimeError("Articolo pubblico non confermato")
@@ -235,7 +245,8 @@ def prepare_photo(row):
     url=media.get("source_url")
     if media.get("id")!=media_id or media.get("mime_type") not in ("image/jpeg","image/png") or not valid_media_url(url):
         raise MissingCover("Copertina WordPress non valida")
-    credit=cover_credit(post.get("content",{}).get("rendered",""))
+    content=post.get("content",{}).get("rendered","")
+    credit=cover_credit(content) or original_graphic_credit(content,media,post.get("slug"))
     if not credit:
         raise MissingCover("Attribuzione della copertina non verificabile: non riutilizzo la foto")
     try:
@@ -246,6 +257,7 @@ def prepare_photo(row):
 
 def photo_caption(message, credit):
     # Full Commons and license URLs remain in the linked article.
+    if credit.startswith("Grafica editoriale originale GENZONE"):return message+"\n\n"+credit
     return message+"\n\n"+credit.splitlines()[0]+" — crediti completi e licenza nell’articolo."
 
 def recent_candidates(rows, now):

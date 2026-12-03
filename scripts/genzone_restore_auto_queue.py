@@ -10,6 +10,7 @@ from genzone_edition_policy import daily_target
 from genzone_publish_pilot import validate_pilot
 from genzone_auto_approval import ALLOWED,CATS,exact_review,allowed_primary
 from genzone_gemini_editorial import host
+from genzone_media_policy import NEWS_METHODS,review_valid
 ROOT=Path(__file__).resolve().parents[1]
 def main():
     day=datetime.now(ROME).date().isoformat()
@@ -33,11 +34,11 @@ def main():
             if not file:continue
             for doc in json.loads(file.read_text()):
                 try:
-                    if doc.get("approval_method")!="automated_first_party_text_and_visual_review" or doc.get("approval_date")!=day:continue
+                    if doc.get("approval_method") not in NEWS_METHODS or doc.get("approval_date")!=day:continue
                     if doc["category_slug"] not in CATS.values() or not re.fullmatch(r"genzone-[a-z0-9-]{8,70}",doc["slug"]):continue
                     ev=doc["approval_evidence"]
                     category=next((k for k,v in CATS.items() if v==doc["category_slug"]),None)
-                    if not allowed_primary(category,ev["primary_url"]) or not exact_review(ev["visual_review"]):continue
+                    if not allowed_primary(category,ev["primary_url"]) or not review_valid(doc):continue
                     if ev.get("text_review")!={"pass":True,"issues":[]}:continue
                     if len(doc["sources"])!=1 or doc["sources"][0]["url"]!=ev["primary_url"]:continue
                     from genzone_news_policy import verified_news

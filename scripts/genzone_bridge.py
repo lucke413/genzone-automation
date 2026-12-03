@@ -33,12 +33,12 @@ def sign(body: bytes, key: str, stamp: str, nonce: str) -> str:
 
 
 def request(endpoint: str, payload: dict, key: str) -> dict:
-    if endpoint not in ("ping", "create-draft", "upload-commons-photo", "publish-approved", "repair-social", "repair-duplicate-photo", "schedule-approved", "schedule-inventory", "recover-xfactor", "release-due-future", "seo-keyword-inventory"):
+    if endpoint not in ("ping", "create-draft", "upload-commons-photo", "publish-approved", "repair-social", "repair-duplicate-photo", "schedule-approved", "schedule-inventory", "recover-xfactor", "release-due-future", "seo-keyword-inventory", "upload-editorial-graphic"):
         raise ValueError("Unsupported GENZONE bridge endpoint")
     if not isinstance(payload, dict):
         raise ValueError("Payload must be JSON object")
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
-    max_size = 4_800_000 if endpoint == "upload-commons-photo" else 120_000
+    max_size = 4_800_000 if endpoint in {"upload-commons-photo","upload-editorial-graphic"} else 120_000
     if len(body) > max_size:
         raise ValueError("GENZONE Bridge request exceeds safe per-endpoint maximum")
     stamp = str(int(time.time()))

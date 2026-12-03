@@ -25,11 +25,11 @@ def fresh_source(value,now):
 
 def verified_news(doc,now):
     if not isinstance(doc,dict) or doc.get("publication_kind")=="breaking":return False
-    if doc.get("approval_method")=="automated_first_party_text_and_visual_review":
+    from genzone_media_policy import NEWS_PHOTO,NEWS_GRAPHIC,approved_graphic
+    if doc.get("approval_method") in {NEWS_PHOTO,NEWS_GRAPHIC}:
         ev=doc.get("approval_evidence",{})
-        return (ev.get("current_news_angle") is True
-                and ev.get("visual_review",{}).get("current_news_angle") is True
-                and fresh_source(ev.get("primary_published_at"),now))
+        checked=(ev.get("visual_review",{}).get("current_news_angle") is True if doc["approval_method"]==NEWS_PHOTO else approved_graphic(doc))
+        return ev.get("current_news_angle") is True and checked and fresh_source(ev.get("primary_published_at"),now)
     # A human-reviewed daily dossier needs explicit actual source date and
     # current angle approval, not merely a newly assigned edition date.
     return doc.get("review",{}).get("current_news_angle") is True and fresh_source(doc.get("news_published_at"),now)

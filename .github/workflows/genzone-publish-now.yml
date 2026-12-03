@@ -56,6 +56,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Prepare local graphic renderer
+        run: python3 -c 'from PIL import Image,ImageFont' || python3 -m pip install --disable-pip-version-check 'Pillow>=10,<13'
       - name: Validate installed bridge scheduling contract (offline)
         run: python3 -m unittest discover -s tests -p 'test_genzone_edition_policy.py' -v
       - name: Validate scheduler and publication gates
@@ -84,7 +86,7 @@ jobs:
           p=request("ping",{},os.environ["GENZONE_BRIDGE_SECRET"].strip())
           if p.get("ok") is not True:raise SystemExit("Bridge authentication failed")
           if p.get("schedule_revision")!=2 or p.get("video_revision")!=1 or p.get("breaking_revision")!=1:raise SystemExit("Bridge 1.5.2 capabilities required; no publication")
-          print("LIVE BRIDGE CAPABILITIES:",json.dumps({k:p.get(k) for k in ("native_scheduling","schedule_revision","video_revision","breaking_revision")}),flush=True)
+          print("LIVE BRIDGE CAPABILITIES:",json.dumps({k:p.get(k) for k in ("native_scheduling","schedule_revision","video_revision","breaking_revision","graphic_revision")}),flush=True)
           PY
       - name: Audit and fill missing SEO keywords once per Rome day (signed, no article rewrites)
         if: github.event_name != 'workflow_dispatch' || inputs.mode != 'check'

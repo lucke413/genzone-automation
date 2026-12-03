@@ -161,11 +161,16 @@ def validate_pilot(doc):
                  "media_rights_approved", "title_checked", "editor_approved"):
         if flags.get(flag) is not True:
             raise ValueError("Missing editorial review: " + flag)
-    if len(doc.get("photo_specs", [])) != 2:
-        raise ValueError("Pilot must have two licensed Commons photos")
-    from genzone_image_audit import source_key
-    keys=[source_key(x.get("commons_title","")) for x in doc["photo_specs"]]
-    if not all(keys) or len(set(keys))!=2:raise ValueError("Two distinct Commons images required")
+    from genzone_media_policy import GRAPHIC,approved_graphic
+    if doc.get("media_mode")==GRAPHIC:
+        if not approved_graphic(doc):raise ValueError("Original graphic requires independent editorial approval")
+    else:
+        if doc.get("media_mode") not in (None,"commons_photos"):raise ValueError("Unknown media mode")
+        if len(doc.get("photo_specs", [])) != 2:
+            raise ValueError("Pilot must have two licensed Commons photos")
+        from genzone_image_audit import source_key
+        keys=[source_key(x.get("commons_title","")) for x in doc["photo_specs"]]
+        if not all(keys) or len(set(keys))!=2:raise ValueError("Two distinct Commons images required")
     sources = doc.get("sources", [])
     if not sources or any(urlsplit(x.get("url","")).scheme != "https" for x in sources):
         raise ValueError("Invalid primary source URLs")
@@ -186,6 +191,27 @@ def validate_poll_text(poll):
     return True
 
 
+class GraphicBridgeRequired(ValueError):
+    """No writes attempted; original artwork requires the updated bridge."""
+
+def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
+    from genzone_media_policy import GRAPHIC
+    from genzone_image_audit import ensure_editorial_relevance,ensure_unused,source_key
+    validate_pilot(doc)
+    if doc["slug"]=="amici-26-senza-cri-incontro-allievi-25-novembre":
+        raise ValueError("Owner-rejected dossier requires explicit editorial review")
+    if force_graphic or doc.get("media_mode")==GRAPHIC:return GRAPHIC,[],[]
+    try:
+        ensure_editorial_relevance(doc)
+        photos=[commons_file(spec) for spec in doc["photo_specs"]]
+        if set(reserved)&{source_key(p["source_page"]) for p in photos}:raise ValueError("Photo already reserved")
+        ensure_unused(photos,doc["slug"],inventory)
+        blobs=[download_photo(p["image_url"]) for p in photos]
+        return "commons_photos",photos,blobs
+    except (ValueError,RuntimeError,OSError,KeyError,TypeError) as exc:
+        print("PHOTO PREFLIGHT -> ORIGINAL GRAPHIC:",doc["slug"],type(exc).__name__,flush=True)
+        return GRAPHIC,[],[]
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", required=True)
@@ -193,6 +219,7 @@ def main():
     parser.add_argument("--confirm-live", default="")
     parser.add_argument("--schedule-rome", default="")
     parser.add_argument("--breaking", action="store_true")
+    parser.add_argument("--prefer-graphic", action="store_true")
     args = parser.parse_args()
     path = (ROOT / args.manifest).resolve()
     allowed = (ROOT / "editorial" / "pilot").resolve()
@@ -212,23 +239,16 @@ def main():
     if args.schedule_rome:validate_schedule_rome(args.schedule_rome)
     # Additional semantic release gate, separate from historical dossier validation.
     # Generic studio/equipment photos must not illustrate a named person/event.
-    from genzone_image_audit import ensure_editorial_relevance
-    ensure_editorial_relevance(doc)
-    photos = [commons_file(spec) for spec in doc["photo_specs"]]
-    print("PREFLIGHT: approved article and two Commons licenses/credits verified")
-    for p in photos:
-        print("PHOTO SOURCE:", p["source_page"], "LICENSE:", p["license"])
-    if doc.get('poll') is not None:
-        validate_poll_text(doc['poll'])
-    if args.mode == "check":
-        for photo in photos:
-            download_photo(photo["image_url"])
+    from genzone_media_policy import GRAPHIC
+    mode,photos,blobs=choose_media(doc,force_graphic=args.prefer_graphic)
+    print("PREFLIGHT MEDIA:",mode,flush=True)
+    for photo in photos:print("PHOTO SOURCE:",photo["source_page"],"LICENSE:",photo["license"])
+    if doc.get('poll') is not None:validate_poll_text(doc['poll'])
+    if args.mode=="check":
         print("CHECK ONLY: no photos uploaded and no WordPress article created")
         return 0
     if args.confirm_live != "PUBBLICA-UN-ARTICOLO":
         raise ValueError("Live publication requires explicit confirmation token")
-    from genzone_image_audit import ensure_unused
-    ensure_unused(photos,doc["slug"])
     key = os.environ.get("GENZONE_BRIDGE_SECRET", "").strip()
     if not key:
         raise ValueError("Missing GitHub Action secret GENZONE_BRIDGE_SECRET")
@@ -237,16 +257,18 @@ def main():
         raise RuntimeError("Signed WordPress bridge connectivity failed")
     if ping.get("seo_revision")!=1 or ping.get("seo_provider") not in {"yoast","rank_math"}:
         raise RuntimeError("SEO gate requires Secure Bridge 1.5.8 and exactly one supported SEO plugin; no new publication")
+    if mode==GRAPHIC and ping.get("graphic_revision")!=1:
+        raise GraphicBridgeRequired("Install Secure Bridge 1.5.10; approved article retained, no writes")
     if args.breaking and ping.get("breaking_revision")!=1:raise RuntimeError("Bridge 1.5.2 required for breaking")
     if args.schedule_rome and ping.get("native_scheduling") is not True:
         raise RuntimeError("Native scheduling not supported by installed bridge")
     # Validate immediately before uploads, not only before the slow media preflight.
     if args.schedule_rome:validate_schedule_rome(args.schedule_rome)
     created = []
-    for item in photos:
+    for item,blob in zip(photos,blobs):
         data = dict(item)
-        image_url = data.pop("image_url")
-        data["content_base64"] = base64.b64encode(download_photo(image_url)).decode("ascii")
+        data.pop("image_url")
+        data["content_base64"] = base64.b64encode(blob).decode("ascii")
         result = bridge_request("upload-commons-photo", data, key)
         media_id = result.get("media_id", 0) if isinstance(result, dict) else 0
         if type(media_id) is not int or media_id <= 0:
@@ -256,11 +278,22 @@ def main():
         created.append(data)
         print("VERIFIED MEDIA:", media_id, result.get("status"))
     article = {key: value for key, value in doc.items() if key != "photo_specs"}
+    if mode==GRAPHIC:
+        from genzone_graphic_cover import upload_payload
+        payload=upload_payload(doc)
+        result=bridge_request("upload-editorial-graphic",payload,key)
+        media_id=result.get("media_id")
+        if type(media_id) is not int or media_id<1 or result.get("sha256")!=payload["sha256"]:raise RuntimeError("Original graphic upload not confirmed")
+        article.update(media_mode=GRAPHIC,cover={"media_id":media_id,"media_kind":GRAPHIC,"sha256":payload["sha256"]},inside_photo=None)
+        print("ORIGINAL COVER VERIFIED:",media_id,doc["slug"],flush=True)
+    else:article.update(cover=created[0],inside_photo=created[1])
     if ping.get("video_revision")==1 and not article.get("social_embeds"):
         from genzone_video_discovery import discover
-        article["social_embeds"]=discover(doc)
+        try:article["social_embeds"]=discover(doc)
+        except (OSError,ValueError,RuntimeError,KeyError):
+            article["social_embeds"]=[]
+            print("OPTIONAL VIDEO DEFERRED:",doc["slug"],flush=True)
         print("VERIFIED VIDEO COUNT:",len(article["social_embeds"]),flush=True)
-    article["cover"], article["inside_photo"] = created
     endpoint="schedule-approved" if args.schedule_rome else "publish-approved"
     if args.schedule_rome:article["schedule_rome"]=args.schedule_rome
     # No post has been created yet. A slot may have expired during media upload.
@@ -291,6 +324,9 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except GraphicBridgeRequired as ex:
+        print("GRAPHIC_BRIDGE_REQUIRED:",str(ex),file=sys.stderr,flush=True)
+        sys.exit(22)
     except UnsafeScheduleSlot as ex:
         print("GENZONE SLOT REJECTED BEFORE POST CREATION:", str(ex), file=sys.stderr, flush=True)
         sys.exit(21)

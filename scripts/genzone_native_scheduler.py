@@ -7,7 +7,7 @@ from datetime import datetime,timedelta
 from genzone_daily_scheduler import ROME,ROOT,QUEUE,load_queue,load_reserve,combined_queue,already_online
 from genzone_edition_policy import edition_slots,daily_target
 from genzone_bridge import request
-from genzone_publish_pilot import commons_file,download_photo
+from genzone_publish_pilot import choose_media
 from genzone_image_audit import ensure_unused,source_key,archive_inventory
 from genzone_topic_mix import edition_topics
 
@@ -92,23 +92,19 @@ def run():
         is_reserve=bool(item.get("reserve") or item["slug"] in reserve_slugs)
         if is_reserve and not reserve_available(datetime.now(ROME),used_reserves):continue
         doc=json.loads((ROOT/item["manifest"]).read_text())
-        keys={source_key(x["commons_title"]) for x in doc["photo_specs"]}
-        if keys&used:
-            print("SKIP reserved image:",item["slug"],flush=True);continue
         try:
-            from genzone_image_audit import ensure_editorial_relevance
-            ensure_editorial_relevance(doc)
             from genzone_focus_keyword import prepare_focus_keyword
+            from genzone_media_policy import GRAPHIC
             prepare_focus_keyword(doc)
             if doc.get('poll') is not None:
                 from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
-            if archive is None:archive=archive_inventory()
-            photos=[commons_file(x) for x in doc["photo_specs"]]
-            ensure_unused(photos,doc["slug"],archive)
-            for photo in photos:download_photo(photo["image_url"])
+            mode,photos,_=choose_media(doc,reserved=used)
+            keys={source_key(x["source_page"]) for x in photos}
+            if mode==GRAPHIC and ping.get("graphic_revision")!=1:
+                print("GRAPHIC_BRIDGE_REQUIRED:",item["slug"],"approved article retained; install 1.5.10",flush=True);continue
         except (ValueError,RuntimeError,OSError,KeyError) as exc:
-            print("SKIP media:",item["slug"],str(exc)[:180],flush=True);continue
+            print("SKIP dossier:",item["slug"],str(exc)[:180],flush=True);continue
         while slots and slots[0] is not None and slots[0]<datetime.now(ROME)+timedelta(minutes=3):
             slots.pop(0)
         if not slots:break
@@ -122,9 +118,12 @@ def run():
             if freshness_active(now.date()) and not verified_news(doc,at or datetime.now(ROME)):
                 print("FRESHNESS SKIP: source too old at intended release time",item["slug"],flush=True);continue
         schedule_args=["--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")] if at else []
+        if mode==GRAPHIC:schedule_args.append("--prefer-graphic")
         try:
             subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320)
         except subprocess.CalledProcessError as exc:
+            if exc.returncode==22:
+                print('GRAPHIC_BRIDGE_REQUIRED: approved article retained',item['slug'],flush=True);continue
             if exc.returncode!=21:raise
             # Only the explicitly pre-insert rejection is safe to skip. Never retry an ambiguous write.
             print("::warning title=GENZONE slot::Rejected time; continuing with next approved item",item["slug"],flush=True)

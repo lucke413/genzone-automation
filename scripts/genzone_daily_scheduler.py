@@ -284,19 +284,16 @@ def run(mode, max_items=1, manifest=None):
             print("Read-only preflight failure budget reached; stop safely.")
             break
         try:
-            from genzone_publish_pilot import commons_file,download_photo
+            from genzone_publish_pilot import choose_media
+            from genzone_media_policy import GRAPHIC
             doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
-            from genzone_image_audit import ensure_unused,ensure_editorial_relevance
-            ensure_editorial_relevance(doc)
             from genzone_focus_keyword import prepare_focus_keyword
             prepare_focus_keyword(doc)
             if freshness_active(now.date()) and not is_reserve and not verified_news(doc,datetime.now(ROME)):raise ValueError("Current-news source stale")
             if doc.get('poll') is not None:
                 from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
-            photos=[commons_file(spec) for spec in doc["photo_specs"]]
-            ensure_unused(photos,doc["slug"])
-            for photo in photos:download_photo(photo["image_url"])
+            media_mode,photos,_=choose_media(doc)
         except (ValueError,TypeError,KeyError,OSError,RuntimeError) as exc:
             preflight_failures+=1
             print("SKIP candidate: read-only media preflight failed",item["slug"],str(exc)[:240],flush=True)
@@ -316,7 +313,12 @@ def run(mode, max_items=1, manifest=None):
                "--manifest", item["manifest"], "--mode", "publish",
                "--confirm-live", "PUBBLICA-UN-ARTICOLO"]
         print("Publishing approved and checked:", item["slug"], "reserve:",item.get("reserve",False), flush=True)
-        subprocess.run(cmd, cwd=str(ROOT), check=True, timeout=320)
+        if media_mode==GRAPHIC:cmd.append("--prefer-graphic")
+        try:subprocess.run(cmd, cwd=str(ROOT), check=True, timeout=320)
+        except subprocess.CalledProcessError as exc:
+            if exc.returncode==22:
+                print("GRAPHIC_BRIDGE_REQUIRED: approved article retained",item["slug"],flush=True);continue
+            raise
         if not already_online(item["slug"]):
             raise RuntimeError("Publication was not confirmed by WordPress")
         published += 1
