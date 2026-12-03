@@ -318,10 +318,10 @@ def run(mode, max_items=1, manifest=None):
                "--manifest", item["manifest"], "--mode", "publish",
                "--confirm-live", "PUBBLICA-UN-ARTICOLO"]
         print("Publishing approved and checked:", item["slug"], "reserve:",item.get("reserve",False), flush=True)
-        if media_mode==GRAPHIC:cmd.append("--prefer-graphic")
+        # No automatic graphic override.
         try:subprocess.run(cmd, cwd=str(ROOT), check=True, timeout=320)
         except subprocess.CalledProcessError as exc:
-            if exc.returncode==22:
+            if exc.returncode in (22,23):
                 print("GRAPHIC_BRIDGE_REQUIRED: approved article retained",item["slug"],flush=True);continue
             raise
         if not already_online(item["slug"]):

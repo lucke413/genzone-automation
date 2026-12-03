@@ -176,7 +176,10 @@ def promote(client,draft,lead,evidence,used):
         "poll":editorial_poll(draft),"publication_authorized":True,"review":{k:True for k in FLAGS},
         "approval_method":NEWS_PHOTO if photo_ok else NEWS_GRAPHIC,"approval_date":datetime.now(ROME).date().isoformat(),
         "approval_evidence":{"primary_url":primary[0]["url"],"review_model":model,("visual_review" if photo_ok else "editorial_review"):review,"text_review":draft["model_review"]}}
-    if not photo_ok:doc["media_mode"]=GRAPHIC
+    if not photo_ok:
+        # Keep independent text approval; real cover resolved before release.
+        doc["media_mode"]=GRAPHIC
+        doc["photo_search_hints"]=[q for q in [draft.get("photo_query")]+list(draft.get("photo_queries") or []) if isinstance(q,str)][:4]
     if not reserve:
         doc["approval_evidence"].update(primary_published_at=primary[0]["published_at"],current_news_angle=True,
             independent_text_sha256=text_cp["digest"],independent_text_model=text_cp["model"],independent_text_review=text_cp["review"])

@@ -1,0 +1,91 @@
+"""Conservative real photo discovery; no AI request, no invented visual verification."""
+import json,re
+from pathlib import Path
+from genzone_photo_relevance import has_phrase,tokens
+from genzone_image_audit import source_key
+ROOT=Path(__file__).resolve().parents[1]
+BLOCK=re.compile(r"\b(?:logo|logotype|icon|screenshot|screen capture|render|rendering|illustration|drawing|poster|diagram|map|collage|ai.generated|artificial intelligence)\b",re.I)
+ROLE_CONFLICT=re.compile(r"\b(?:footballer|football player|soccer|fußball|fussball|calciator[ei]|karlsruher|politician|politico)\b",re.I)
+PROGRAMS={"x factor":"X Factor Italy","amici 26":"Amici di Maria De Filippi","uomini e donne":"Uomini e Donne","grande fratello":"Grande Fratello Italia","gf vip":"Grande Fratello VIP","verissimo":"Verissimo Italia"}
+PRODUCTS=("spotify","puma speedcat","nike air bakin","playstation","nintendo switch","xbox","netflix","nike","adidas","puma","disney")
+def context(doc):
+    return doc["title"]+" "+" ".join(s.get("text","") for s in doc.get("sections",[]))
+def curated(doc):
+    txt=context(doc)
+    for entry in json.loads((ROOT/"config/real-photo-bank.json").read_text())["entries"]:
+        if not has_phrase(doc["title"],entry["match"]):continue
+        for row in entry["files"]:
+            if row.get("requires_text") and not has_phrase(txt,row["requires_text"]):continue
+            yield row
+def search_terms(doc):
+    title=doc["title"];out=[]
+    for phrase in PRODUCTS:
+        if has_phrase(title,phrase):out.append(phrase)
+    for phrase,q in PROGRAMS.items():
+        if has_phrase(title,phrase):out.append(q)
+    # A specific subject or programme must be matched, not just a generic name.
+    return list(dict.fromkeys(out))[:5]
+def metadata_match(row,q,doc):
+    title=row.get("commons_title","")
+    desc=row.get("description","")
+    if not desc or BLOCK.search(title+" "+desc) or ROLE_CONFLICT.search(title+" "+desc):return False
+    product=next((x for x in PRODUCTS if x==q and has_phrase(doc["title"],x)),None)
+    program=next((x for x,v in PROGRAMS.items() if q==v and has_phrase(doc["title"],x)),None)
+    if product:
+        specific=next((x for x in PRODUCTS if len(x.split())>1 and has_phrase(doc["title"],x)),None)
+        if specific and product!=specific:return False
+        return has_phrase(title,product) and has_phrase(desc,product)
+    if program:return has_phrase(title,q) and has_phrase(desc,q) and not re.search(r"\b(?:contestant|concorrente|portrait|ritratto)\b",desc,re.I)
+    return False
+def camera_metadata(title):
+    # For autonomous search results, require camera EXIF on the original.
+    from genzone_publish_pilot import fetch_json
+    from urllib.parse import urlencode
+    p={"action":"query","format":"json","prop":"imageinfo","iiprop":"metadata","titles":title}
+    pages=fetch_json("https://commons.wikimedia.org/w/api.php?"+urlencode(p)).get("query",{}).get("pages",{})
+    if len(pages)!=1:return False
+    entries=(next(iter(pages.values())).get("imageinfo") or [{}])[0].get("metadata",[])
+    names={str(x.get("name","")).casefold() for x in entries if isinstance(x,dict) and x.get("value")}
+    return "model" in names and bool(names&{"exposuretime","datetimeoriginal","fnumber"})
+def resolve(doc,inventory=None,reserved=(),audit=None):
+    from genzone_gemini_editorial import commons_pages,licensed_candidates,search_photos,openverse_commons_pages
+    from genzone_publish_pilot import commons_file,download_photo
+    from genzone_image_audit import archive_inventory,ensure_unused
+    inv=archive_inventory() if inventory is None else inventory
+    used={k for k,slugs in inv["used"].items() if set(slugs)-{doc["slug"]}}|set(reserved)
+    tried=set()
+    def attempt(row,alt,method):
+        key=source_key(row.get("commons_title",""))
+        if not key or key in tried or key in used:return None
+        tried.add(key)
+        try:
+            if method!="curated_source_description" and not camera_metadata(row["commons_title"]):return None
+            spec={k:row[k] for k in ("commons_title","credit","license","license_url")}
+            spec.update(alt=alt,filename=doc["slug"][:110]+"-real-cover.jpg")
+            photo=commons_file(spec);ensure_unused([photo],doc["slug"],inv)
+            raw=download_photo(photo["image_url"])
+            if audit is not None:audit.append({"file":row["commons_title"],"license":row["license"],"source":photo["source_page"],"method":method,"alt":alt})
+            print("REAL COVER VERIFIED:",doc["slug"],row["commons_title"],row["license"],method,flush=True)
+            return photo,raw
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+            print("REAL PHOTO REJECTED:",doc["slug"],type(exc).__name__,flush=True)
+            return None
+    for entry in curated(doc):
+        try:rows=licensed_candidates(commons_pages("titles",[entry["title"]]),set())
+        except (ValueError,OSError,RuntimeError,KeyError):continue
+        for row in rows:
+            if source_key(row["commons_title"])!=source_key(entry["title"]):continue
+            result=attempt(row,entry["alt"],"curated_source_description")
+            if result:return result
+    for q in search_terms(doc):
+        try:
+            rows=search_photos(q,set())
+            if not any(metadata_match(row,q,doc) for row in rows):
+                rows+=licensed_candidates(openverse_commons_pages(q),set())
+        except (ValueError,OSError,RuntimeError,KeyError):continue
+        for row in rows:
+            if not metadata_match(row,q,doc):continue
+            result=attempt(row,"Foto di repertorio: "+q,"exact_commons_metadata")
+            if result:return result
+    print("NO REAL COVER:",doc["slug"],"checked",len(tried),"qualified file identities",flush=True)
+    return None

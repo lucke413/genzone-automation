@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "match": "spotify",
+      "files": [
+        {
+          "title": "File:Spotify on smartphone (Unsplash).jpg",
+          "alt": "Spotify su smartphone, fotografia di repertorio del 2017"
+        },
+        {
+          "title": "File:Johan Larsson's Spotify.jpg",
+          "alt": "Spotify su smartphone, fotografia di repertorio del 2010"
+        }
+      ]
+    },
+    {
+      "match": "ilary blasi",
+      "files": [
+        {
+          "title": "File:Ilary blasi (cropped).jpg",
+          "alt": "Ilary Blasi a un evento del 2014, fotografia di repertorio"
+        },
+        {
+          "title": "File:Ilary Blasi 2014 (facecrop).jpg",
+          "alt": "Ritratto di Ilary Blasi del 2014, fotografia di repertorio"
+        }
+      ]
+    },
+    {
+      "match": "x factor",
+      "files": [
+        {
+          "title": "File:X Factor Italy.jpg",
+          "alt": "X Factor a Trento nel 2009, foto di repertorio"
+        },
+        {
+          "title": "File:Giorgia - Concert in Milan 2012.jpg",
+          "alt": "Giorgia in concerto nel 2012, foto di repertorio",
+          "requires_text": "Giorgia"
+        }
+      ]
+    },
+    {
+      "match": "speedcat",
+      "files": [
+        {
+          "title": "File:Puma Speedcat.jpg",
+          "alt": "PUMA Speedcat del 2025, fotografia di repertorio della famiglia, non del modello Wedge OG"
+        }
+      ]
+    },
+    {
+      "match": "amici 26",
+      "files": [
+        {
+          "title": "File:Maria De Filippi a Sanremo 2009.jpg",
+          "alt": "Maria De Filippi, conduttrice di Amici, a Sanremo nel 2009, foto di repertorio"
+        }
+      ]
+    },
+    {
+      "match": "uomini e donne",
+      "files": [
+        {
+          "title": "File:Maria De Filippi a Sanremo 2009.jpg",
+          "alt": "Maria De Filippi, conduttrice del programma, a Sanremo nel 2009, foto di repertorio"
+        }
+      ]
+    }
+  ]
+}

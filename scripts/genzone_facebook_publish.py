@@ -191,7 +191,8 @@ def cover_credit(html):
     parser = CoverLinks()
     parser.feed(cover.group(1))
     sources = [(u,n) for u,n in parser.links if urlsplit(u).scheme=="https" and urlsplit(u).hostname=="commons.wikimedia.org" and urlsplit(u).path.startswith("/wiki/File:") and n]
-    licenses = [(u,n) for u,n in parser.links if u in ("https://creativecommons.org/licenses/by/4.0/","https://creativecommons.org/licenses/by-sa/4.0/") and n]
+    from genzone_photo_licenses import LICENSES
+    licenses = [(u,n) for u,n in parser.links if u in LICENSES.values() and n]
     if len(sources)!=1 or len(licenses)!=1:
         return None
     source, author = sources[0]

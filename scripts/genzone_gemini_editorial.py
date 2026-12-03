@@ -239,7 +239,7 @@ def search_photos(query,used):
     if not isinstance(query,str) or not 3<=len(query)<=100:return []
     params={"action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+query,
             "gsrnamespace":6,"gsrlimit":40,"prop":"imageinfo","iiprop":"mime|url|extmetadata|size",
-            "iiextmetadatafilter":"LicenseShortName|Artist|Attribution|ImageDescription","iiurlwidth":600}
+            "iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription","iiurlwidth":600}
     endpoint="https://commons.wikimedia.org/w/api.php?"
     try:
         pages=fetch_json(endpoint+urlencode(params)).get("query",{}).get("pages",{})
@@ -252,7 +252,7 @@ def search_photos(query,used):
             found.extend(licensed_candidates(extra,used|{p["commons_title"] for p in found}))
         except (ValueError,RuntimeError,OSError):
             pass
-    return found[:5]
+    return found[:12]
 
 def openverse_commons_pages(query):
     """Use an independent search index; only Commons itself supplies rights and image URLs."""
@@ -260,7 +260,7 @@ def openverse_commons_pages(query):
     rows=fetch_json("https://api.openverse.org/v1/images/?"+urlencode(params)).get("results",[])
     ids=[];titles=[]
     for row in rows:
-        if row.get("license_version")!="4.0":continue
+        if row.get("license_version") not in {"2.0","2.5","3.0","4.0","1.0"}:continue
         landing=row.get("foreign_landing_url") or ""
         if host(landing)!="commons.wikimedia.org":continue
         parsed=urlsplit(landing)
@@ -277,7 +277,7 @@ def openverse_commons_pages(query):
 
 def commons_pages(field,values):
     meta={"action":"query","format":"json",field:"|".join(dict.fromkeys(values)),"prop":"imageinfo",
-          "iiprop":"mime|url|extmetadata|size","iiextmetadatafilter":"LicenseShortName|Artist|Attribution|ImageDescription","iiurlwidth":960}
+          "iiprop":"mime|url|extmetadata|size","iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription","iiurlwidth":960}
     data=fetch_json("https://commons.wikimedia.org/w/api.php?"+urlencode(meta))
     return data.get("query",{}).get("pages",{})
 
@@ -294,17 +294,18 @@ def licensed_candidates(pages,used):
         if info.get("mime")!="image/jpeg" or min(info.get("width",0),info.get("height",0))<400:continue
         m=info.get("extmetadata",{})
         def field(k):return " ".join(re.sub("<[^>]+>"," ",html.unescape(m.get(k,{}).get("value",""))).split())
-        lic=field("LicenseShortName");credit=field("Artist") or field("Attribution")
-        if lic not in ("CC BY-SA 4.0","CC BY 4.0") or not credit or len(credit.encode("utf-8"))>160:continue
+        from genzone_photo_licenses import LICENSES,license_name,matches_license
+        lic=license_name(field("LicenseShortName"));credit=field("Artist") or field("Attribution")
+        if not matches_license(lic,field("LicenseUrl")) or not credit or len(credit.encode("utf-8"))>160:continue
         url=info.get("thumburl") or info.get("url") or ""
         if host(url) not in {"upload.wikimedia.org","thumb.wikimedia.org"}:continue
         found.append({"commons_title":title,"credit":credit,"license":lic,
-                      "license_url":"https://creativecommons.org/licenses/"+("by-sa" if lic=="CC BY-SA 4.0" else "by")+"/4.0/",
+                      "license_url":LICENSES[lic],
                       "description":field("ImageDescription")[:300],"thumbnail":url,
                       "subject_match_verified":False})
         seen.add(key)
     print("PHOTO SEARCH RESULT:",len(pages),"metadata matches",len(found),"licensed unused JPEG candidates",flush=True)
-    return found[:5]
+    return found[:12]
 
 def primary_snapshot(page, matching_lead=None):
     """Retain the retrieved official page's actual published timestamp.

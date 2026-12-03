@@ -68,10 +68,9 @@ def commons_file(spec):
     def meta(name):
         v = metadata.get(name, {})
         return v.get("value", "") if isinstance(v, dict) else ""
-    license_name = html.unescape(meta("LicenseShortName"))
-    licenses = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
-                "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"}
-    if license_name not in licenses or spec.get("license_url") != licenses[license_name]:
+    from genzone_photo_licenses import LICENSES,license_name as canonical_license,matches_license
+    license_name = canonical_license(html.unescape(meta("LicenseShortName")))
+    if not matches_license(license_name,html.unescape(meta("LicenseUrl"))) or spec.get("license_url") != LICENSES.get(license_name):
         raise ValueError("Commons license is not accepted by the WordPress Bridge")
     if spec.get("license") != license_name:
         raise RuntimeError(f"Commons license metadata mismatch for {title}: {license_name}")
@@ -191,6 +190,9 @@ def validate_poll_text(poll):
     return True
 
 
+class RealCoverUnavailable(ValueError):
+    """No licensed real image verified; safe candidate-level refusal before writes."""
+
 class GraphicBridgeRequired(ValueError):
     """No writes attempted; original artwork requires the updated bridge."""
 
@@ -200,17 +202,25 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
     validate_pilot(doc)
     if doc["slug"]=="amici-26-senza-cri-incontro-allievi-25-novembre":
         raise ValueError("Owner-rejected dossier requires explicit editorial review")
-    if force_graphic or doc.get("media_mode")==GRAPHIC:return GRAPHIC,[],[]
-    try:
+    if force_graphic:return GRAPHIC,[],[]
+    photos=[];blobs=[]
+    if doc.get("photo_specs"):
         ensure_editorial_relevance(doc)
-        photos=[commons_file(spec) for spec in doc["photo_specs"]]
-        if set(reserved)&{source_key(p["source_page"]) for p in photos}:raise ValueError("Photo already reserved")
-        ensure_unused(photos,doc["slug"],inventory)
-        blobs=[download_photo(p["image_url"]) for p in photos]
-        return "commons_photos",photos,blobs
-    except (ValueError,RuntimeError,OSError,KeyError,TypeError) as exc:
-        print("PHOTO PREFLIGHT -> ORIGINAL GRAPHIC:",doc["slug"],type(exc).__name__,flush=True)
-        return GRAPHIC,[],[]
+        for spec in doc["photo_specs"]:
+            try:
+                photo=commons_file(spec)
+                if source_key(photo["source_page"]) in set(reserved):continue
+                ensure_unused([photo],doc["slug"],inventory)
+                blob=download_photo(photo["image_url"])
+                photos.append(photo);blobs.append(blob)
+            except (ValueError,RuntimeError,OSError,KeyError,TypeError):continue
+        if photos:return ("commons_photos" if len(photos)==2 else "commons_cover"),photos,blobs
+    from genzone_real_photo import resolve
+    result=resolve(doc,inventory=inventory,reserved=reserved)
+    if result:
+        photo,blob=result
+        return "commons_cover",[photo],[blob]
+    raise RealCoverUnavailable("No pertinent licensed real cover; try another approved dossier")
 
 def main():
     parser = argparse.ArgumentParser()
@@ -257,6 +267,8 @@ def main():
         raise RuntimeError("Signed WordPress bridge connectivity failed")
     if ping.get("seo_revision")!=1 or ping.get("seo_provider") not in {"yoast","rank_math"}:
         raise RuntimeError("SEO gate requires Secure Bridge 1.5.8 and exactly one supported SEO plugin; no new publication")
+    if mode=="commons_cover" and ping.get("real_cover_revision")!=1:
+        raise GraphicBridgeRequired("Install Secure Bridge 1.5.11 for one verified real cover; no writes")
     if mode==GRAPHIC and ping.get("graphic_revision")!=1:
         raise GraphicBridgeRequired("Install Secure Bridge 1.5.10; approved article retained, no writes")
     if args.breaking and ping.get("breaking_revision")!=1:raise RuntimeError("Bridge 1.5.2 required for breaking")
@@ -284,9 +296,9 @@ def main():
         result=bridge_request("upload-editorial-graphic",payload,key)
         media_id=result.get("media_id")
         if type(media_id) is not int or media_id<1 or result.get("sha256")!=payload["sha256"]:raise RuntimeError("Original graphic upload not confirmed")
-        article.update(media_mode=GRAPHIC,cover={"media_id":media_id,"media_kind":GRAPHIC,"sha256":payload["sha256"]},inside_photo=None)
+        article.update(graphic_override=True,media_mode=GRAPHIC,cover={"media_id":media_id,"media_kind":GRAPHIC,"sha256":payload["sha256"]},inside_photo=None)
         print("ORIGINAL COVER VERIFIED:",media_id,doc["slug"],flush=True)
-    else:article.update(cover=created[0],inside_photo=created[1])
+    else:article.update(media_mode=mode,cover=created[0],inside_photo=created[1] if len(created)==2 else None)
     if ping.get("video_revision")==1 and not article.get("social_embeds"):
         from genzone_video_discovery import discover
         try:article["social_embeds"]=discover(doc)
@@ -324,6 +336,9 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except RealCoverUnavailable as ex:
+        print("REAL_COVER_HOLD:",str(ex),file=sys.stderr,flush=True)
+        sys.exit(23)
     except GraphicBridgeRequired as ex:
         print("GRAPHIC_BRIDGE_REQUIRED:",str(ex),file=sys.stderr,flush=True)
         sys.exit(22)

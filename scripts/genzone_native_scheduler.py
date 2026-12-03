@@ -115,6 +115,8 @@ def run():
                 from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
             mode,photos,_=choose_media(doc,reserved=used)
+            if mode=="commons_cover" and ping.get("real_cover_revision")!=1:
+                print("REAL COVER BRIDGE REQUIRED:",item["slug"],flush=True);continue
             keys={source_key(x["source_page"]) for x in photos}
             if mode==GRAPHIC and ping.get("graphic_revision")!=1:
                 print("GRAPHIC_BRIDGE_REQUIRED:",item["slug"],"approved article retained; install 1.5.10",flush=True);continue
@@ -133,11 +135,11 @@ def run():
             if freshness_active(now.date()) and not verified_news(doc,at or datetime.now(ROME)):
                 print("FRESHNESS SKIP: source too old at intended release time",item["slug"],flush=True);continue
         schedule_args=["--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")] if at else []
-        if mode==GRAPHIC:schedule_args.append("--prefer-graphic")
+        # No automatic graphic override.
         try:
             subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320)
         except subprocess.CalledProcessError as exc:
-            if exc.returncode==22:
+            if exc.returncode in (22,23):
                 print('GRAPHIC_BRIDGE_REQUIRED: approved article retained',item['slug'],flush=True);continue
             if exc.returncode!=21:raise
             # Only the explicitly pre-insert rejection is safe to skip. Never retry an ambiguous write.
