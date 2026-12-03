@@ -1,6 +1,7 @@
 <?php
 define('ABSPATH',__DIR__);
 function add_action($a,$b){}
+function add_filter($a,$b,$c=10){}
 function get_post_thumbnail_id($id){return 11;}
 function get_post_meta($id,$key,$single){return $GLOBALS['meta'][$id][$key]??'';}
 require __DIR__.'/../wordpress/genzone-secure-bridge/genzone-real-cover.php';
