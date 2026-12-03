@@ -227,6 +227,10 @@ def run(mode, max_items=1, manifest=None):
         print("Reserve unavailable; valid daily queue may still be used:",type(exc).__name__,flush=True)
         reserve=[]
     print("Valid approved reserve manifests:",len(reserve),flush=True)
+    from genzone_news_policy import active as freshness_active,news_queue,reserve_count,reserve_available,reserve_slot_allowed,verified_news
+    queue=news_queue(queue,reserve,now,ROOT)
+    fresh_slugs={x["slug"] for x in queue}
+    reserve_slugs={x["slug"] for x in reserve}
     queue=combined_queue(queue,reserve)
     if mode == "check":
         for item in queue:
@@ -257,6 +261,14 @@ def run(mode, max_items=1, manifest=None):
         print("Daily limit reached. No new publications.")
         return 0
     limit = 1 if mode in ("single", "due", "one") else min(max_items, remaining)
+    used_reserves=0
+    if freshness_active(now.date()):
+        from genzone_bridge import request
+        inv=request("schedule-inventory",{},os.environ["GENZONE_BRIDGE_SECRET"].strip())
+        if inv.get("ok") is not True:raise RuntimeError("Reserve quota cannot be confirmed")
+        used_reserves=reserve_count(inv["rows"],fresh_slugs,reserve_slugs)
+        count=max(count,sum(x.get("kind")!="breaking" and x.get("status") in {"publish","future"} for x in inv["rows"]))
+        limit=min(limit,max(0,target-count))
     published = 0
     preflight_failures=0
     for item in queue:
@@ -264,6 +276,8 @@ def run(mode, max_items=1, manifest=None):
             break
         if already_online(item["slug"]):
             continue
+        is_reserve=bool(item.get("reserve") or item["slug"] in reserve_slugs)
+        if is_reserve and (not reserve_available(datetime.now(ROME),used_reserves) or not reserve_slot_allowed(None,datetime.now(ROME))):continue
         # A read-only preflight failure is local to this candidate; try another.
         # Never retry ambiguous WordPress writes or relax the editorial gate.
         if preflight_failures>=MAX_PREFLIGHT_ATTEMPTS:
@@ -274,6 +288,9 @@ def run(mode, max_items=1, manifest=None):
             doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
             from genzone_image_audit import ensure_unused,ensure_editorial_relevance
             ensure_editorial_relevance(doc)
+            from genzone_focus_keyword import prepare_focus_keyword
+            prepare_focus_keyword(doc)
+            if freshness_active(now.date()) and not is_reserve and not verified_news(doc,datetime.now(ROME)):raise ValueError("Current-news source stale")
             if doc.get('poll') is not None:
                 from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
@@ -303,6 +320,7 @@ def run(mode, max_items=1, manifest=None):
         if not already_online(item["slug"]):
             raise RuntimeError("Publication was not confirmed by WordPress")
         published += 1
+        if is_reserve:used_reserves+=1
     print("NEW ARTICLES CONFIRMED:", published, flush=True)
     print("READ-ONLY PREFLIGHT FAILURES:",preflight_failures,flush=True)
     if mode in ("due","one","single","ready") and published==0 and preflight_failures:

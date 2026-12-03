@@ -165,17 +165,14 @@ def candidate_age_ok(lead, now, mode, primary_only):
     dt=stamp(lead.get("published_at"))
     if not dt or dt>now:return False
     if mode=="breaking":return now-dt<=timedelta(hours=3)
-    if now-dt<=timedelta(hours=36):return True
-    # Weekend fallback only for independently verified first-party leads.
-    # Older articles must never be labelled breaking or newly announced today.
-    from genzone_auto_approval import allowed_primary
-    return primary_only and lead.get("primary_source_candidate") is True and now-dt<=timedelta(hours=96) and allowed_primary(category(lead),lead["source_url"])
+    from genzone_news_policy import fresh_source
+    return fresh_source(lead.get("published_at"),now)
 
 def primary_rank(lead,now):
     from genzone_auto_approval import allowed_primary
     dt=stamp(lead.get("published_at"))
-    return (not allowed_primary(category(lead),lead["source_url"]),
-            dt is None or now-dt>timedelta(hours=36),-lead.get("score",0),lead["id"])
+    return (dt is None or now-dt>timedelta(hours=24),
+            not allowed_primary(category(lead),lead["source_url"]),-lead.get("score",0),lead["id"])
 
 def archives():
     titles=[];urls=set();photos=set()
@@ -282,6 +279,15 @@ def licensed_candidates(pages,used):
     print("PHOTO SEARCH RESULT:",len(pages),"metadata matches",len(found),"licensed unused JPEG candidates",flush=True)
     return found[:5]
 
+def primary_snapshot(page, matching_lead=None):
+    """Retain the retrieved official page's actual published timestamp.
+    An exact official RSS/index lead may supply the date only when the page
+    itself supplies none. Never assign today's timestamp to old material."""
+    published=page.get("published_at")
+    if not published and matching_lead and canonical_url(page["url"])==canonical_url(matching_lead.get("source_url","")):
+        published=matching_lead.get("published_at")
+    return {**{k:page[k] for k in ("url","title","text")},"published_at":published}
+
 def evidence_for(lead, pool=(), primary_only=False):
     url=lead["source_url"];h=host(url)
     page=read_page(url,{h})
@@ -294,7 +300,7 @@ def evidence_for(lead, pool=(), primary_only=False):
     # Explicitly whitelisted first-party brand announcements, not general news sites.
     from genzone_auto_approval import allowed_primary
     if allowed_primary(category(lead),page["url"]):
-        primary.append({k:page[k] for k in ("url","title","text")})
+        primary.append(primary_snapshot(page,lead))
         if primary_only:
             return {"secondary":{k:page[k] for k in ("url","title","text")},"corroborating_candidates":[],"primary_candidates":primary,"social_candidates":list(social.values())[:12]}
     attempts=0
@@ -306,7 +312,7 @@ def evidence_for(lead, pool=(), primary_only=False):
         attempts+=1
         try:
             p=read_page(link,{host(link)})
-            primary.append({k:p[k] for k in ("url","title","text")})
+            primary.append(primary_snapshot(p))
             for raw in p["links"]:
                 item=social_url(raw)
                 if item:social[item["url"]]={**item,"evidence_url":p["url"],"official_account_verified":False,"story_match_verified":False,"public_post_verified":False}
@@ -338,7 +344,7 @@ def evidence_for(lead, pool=(), primary_only=False):
                 item=social_url(raw)
                 if item:social[item["url"]]={**item,"evidence_url":p["url"],"official_account_verified":False,"story_match_verified":False,"public_post_verified":False}
             if other_host in OFFICIAL and len(primary)<2:
-                primary.append({k:p[k] for k in ("url","title","text")})
+                primary.append(primary_snapshot(p))
             if len(secondary)>=2:break
         except Exception:continue
     return {"secondary":{k:page[k] for k in ("url","title","text")},"corroborating_candidates":secondary,"primary_candidates":primary,"social_candidates":list(social.values())[:12]}
@@ -352,7 +358,7 @@ def discover_primary(lead,evidence,discovery):
     now=datetime.now(timezone.utc)
     for result in discovery.search(lead["source_title"],domains):
         url=result["url"];dt=stamp(result["published_date"])
-        if not dt or not timedelta(0)<=now-dt<=timedelta(hours=36):continue
+        if not dt or not timedelta(0)<=now-dt<=timedelta(hours=48):continue
         if not allowed_primary(c,url):continue
         try:p=read_page(url,{host(url)})
         except Exception:continue
@@ -360,7 +366,10 @@ def discover_primary(lead,evidence,discovery):
         words=set(w for w in normalized(p["title"]).split() if len(w)>3)
         shared=len(target&words)
         if shared<2 or shared/max(1,min(len(target),len(words)))<.5:continue
-        evidence["primary_candidates"].append({k:p[k] for k in ("url","title","text")})
+        source=primary_snapshot(p)
+        from genzone_news_policy import fresh_source
+        if not fresh_source(source.get("published_at"),now):continue
+        evidence["primary_candidates"].append(source)
         print("TAVILY PRIMARY CANDIDATE RETRIEVED:",host(p["url"]),flush=True)
         break
 
@@ -386,14 +395,16 @@ def evidence_with_primary_recovery(lead,pool,primary_only=False,discovery=None,e
     if not primary_only:return evidence
     c=category(lead)
     excluded={canonical_url(url) for url in excluded_urls if isinstance(url,str)}
-    if evidence is not None and any(allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in excluded for p in evidence["primary_candidates"]):
-        return evidence
     now=datetime.now(timezone.utc)
+    from genzone_news_policy import fresh_source
+    if evidence is not None:
+        evidence["primary_candidates"]=[p for p in evidence["primary_candidates"] if allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in excluded and fresh_source(p.get("published_at"),now)]
+        if evidence["primary_candidates"]:return evidence
     found=[]
     for other in pool:
         url=other.get("source_url","")
         dt=stamp(other.get("published_at"))
-        if not dt or not timedelta(0)<=now-dt<=timedelta(hours=36):continue
+        if not dt or not timedelta(0)<=now-dt<=timedelta(hours=48):continue
         if not allowed_primary(c,url) or canonical_url(url) in excluded or canonical_url(url)==canonical_url(lead["source_url"]):continue
         title=other.get("source_title","")
         if RISK.search(title) or not primary_title_match(lead["source_title"],title):continue
@@ -403,7 +414,8 @@ def evidence_with_primary_recovery(lead,pool,primary_only=False,discovery=None,e
             page=read_page(other["source_url"],{host(other["source_url"])})
         except Exception:continue
         if not allowed_primary(c,page["url"]) or canonical_url(page["url"]) in excluded or not primary_title_match(lead["source_title"],page["title"]):continue
-        primary={k:page[k] for k in ("url","title","text")}
+        primary=primary_snapshot(page,other)
+        if not fresh_source(primary.get("published_at"),now):continue
         if evidence is None:
             evidence={"secondary":primary,"corroborating_candidates":[],"primary_candidates":[],"social_candidates":[]}
         evidence["primary_candidates"]=[primary]
@@ -474,7 +486,7 @@ def official_index_leads(now,known):
                 try:
                     page=read_page(url,{domain})
                     dt=stamp(page.get("published_at"))
-                    if not dt or not timedelta(0)<=now-dt<=timedelta(hours=96):continue
+                    if not dt or not timedelta(0)<=now-dt<=timedelta(hours=48):continue
                     if not allowed_primary(cat,page["url"]) or RISK.search(page["title"]):continue
                     rows.append({"id":make_id(canonical_url(page["url"])),"source_url":page["url"],"source_title":page["title"],
                                  "source_name":domain,"category":cat,"source_default_category":cat,"primary_source_candidate":True,
@@ -497,6 +509,8 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
     facts={"lead":{k:lead[k] for k in ("source_title","category","published_at") if k in lead},"sources":{"secondary":{"id":"S1",**compact(evidence["secondary"])},"primary_candidates":[{"id":k,**compact(p)} for k,p in primary.items()],"corroborating_candidates":[{"id":f"S{i+2}",**compact(p)} for i,p in enumerate(evidence.get("corroborating_candidates",[])[:1])]}}
     if lead.get("reserve_guide") is True:
         instruction+="\nScrivi una guida pratica evergreen, niente annunci odierni, scadenze, prezzi, promozioni o disponibilità temporanee. Esempio concreto derivato dalla documentazione; separa suggerimenti dai fatti. Rifiuta se la fonte non basta."
+    else:
+        instruction+="\nApri con la novità concreta delle ultime 24–48 ore, indicando la data reale dell'evento, annuncio o dichiarazione se documentata. Privilegia cosa succede ora, prossima puntata, nuova uscita, decisione o reazione verificata. Il passato è solo contesto breve; non fare retrospettive, anniversari senza un fatto nuovo, guide storiche o vecchie notizie riproposte. Se la fonte non documenta una novità attuale, restituisci skip."
     if release_only:
         if not primary:return None,"no_eligible_primary"
         instruction+="\nIndica la data reale dell’annuncio se nota; non presentare una notizia precedente come annunciata oggi, non dare per confermata la disponibilità in Italia se la fonte riguarda altri Paesi."
@@ -593,12 +607,12 @@ def api_pop_leads(discovery,pool,now,urls,titles):
         if not domains:continue
         for row in discovery.search(POP_API_QUERIES[c],domains):
             u=row.get("url","");dt=stamp(row.get("published_date"));hint=row.get("title","")
-            if not isinstance(hint,str) or not hint or (dt and not timedelta(0)<=now-dt<=timedelta(hours=96)):continue
+            if not isinstance(hint,str) or not hint or (dt and not timedelta(0)<=now-dt<=timedelta(hours=48)):continue
             if not allowed_primary(c,u) or canonical_url(u) in seen or RISK.search(hint):continue
             try:page=read_page(u,{host(u)})
             except Exception:continue
             dt=stamp(page.get("published_at")) or dt
-            if not dt or not timedelta(0)<=now-dt<=timedelta(hours=96):continue
+            if not dt or not timedelta(0)<=now-dt<=timedelta(hours=48):continue
             final=page["url"];key=canonical_url(final);title=page["title"]
             if not allowed_primary(c,final) or key in seen or RISK.search(title) or duplicate(title,titles):continue
             if not primary_title_match(hint,title):continue
@@ -711,14 +725,11 @@ def main():
                 used.update(x["commons_title"] for x in d["photo_specs"])
             save_bank(bank)
             print("EVERGREEN UNUSED AUTO STOCK:",len(bank),"target 30; alert below",target,flush=True)
-            if len(bank)<target and not recovery_only and client.max_requests-client.count>=3:
-                replenish(bank,client,titles,urls,used,min(deadline,time.monotonic()+150),min(9,max(3,request_budget//4)),max_new=2)
+            # Do not consume the news budget on evergreen generation before today's news.
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     # Prefer the usual category mix. Defer eligible overflow leads for a second pass.
     news_deadline=deadline
-    if bank is not None and len(bank)<target and not recovery_only:
-        news_deadline=deadline-max(0,deadline-time.monotonic())*0.35
     overflow_ids=set()
     for lead in ordered:
         if time.monotonic()>=news_deadline:
@@ -751,7 +762,10 @@ def main():
             if eligible_category and not any(allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in (urls|approved_urls) for p in evidence["primary_candidates"]) and (primary_only or len(drafts)>=30 or counts.get(c,0)>=CAPS.get(c,1)):
                 skips.append({"id":lead["id"],"reason":"private_quota_and_no_eligible_primary"});continue
             if primary_only:
-                evidence["primary_candidates"]=[p for p in evidence["primary_candidates"] if allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in (urls|approved_urls)]
+                from genzone_news_policy import fresh_source
+                evidence["primary_candidates"]=[p for p in evidence["primary_candidates"] if allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in (urls|approved_urls) and fresh_source(p.get("published_at"),datetime.now(timezone.utc))]
+                if not evidence["primary_candidates"]:
+                    skips.append({"id":lead["id"],"reason":"no_verified_current_primary_before_ai"});continue
             result,reason=make_draft(client,lead,evidence,used,release_only=primary_only)
             if result and not duplicate(result["title"],titles):
                 drafts.append(result);titles.append(result["title"]);counts[c]=counts.get(c,0)+1
@@ -787,9 +801,9 @@ def main():
                 reason=str(exc)
             print("EDITORIAL SKIP:",lead["id"],reason,flush=True)
             skips.append({"id":lead["id"],"reason":reason})
-    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=3 and client.vision_available and not recovery_only:
+    if bank is not None and len(approved)>=min(8,args.limit) and time.monotonic()<deadline and client.max_requests-client.count>=3 and client.vision_available and not recovery_only:
         try:
-            replenish(bank,client,titles,urls|approved_urls,used,deadline,client.max_requests-client.count,max_new=target)
+            replenish(bank,client,titles,urls|approved_urls,used,deadline,client.max_requests-client.count,max_new=2)
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))

@@ -72,7 +72,16 @@ def run():
     try:reserve=load_reserve(now,tolerant=True)
     except (ValueError,OSError,TypeError,KeyError):
         print("RESERVE QUEUE UNAVAILABLE; daily articles remain eligible",flush=True);reserve=[]
-    queue=editorial_order(combined_queue(daily,reserve), today, now.date())
+    from genzone_news_policy import active as freshness_active, news_queue, reserve_count, reserve_available, reserve_slot_allowed
+    daily=news_queue(daily,reserve,now,ROOT)
+    fresh_slugs={x["slug"] for x in daily}
+    reserve_slugs={x["slug"] for x in reserve}
+    used_reserves=reserve_count(today,fresh_slugs,reserve_slugs)
+    if freshness_active(now.date()):
+        # Category preference cannot move a reserve ahead of current news.
+        queue=editorial_order(daily,today,now.date())+editorial_order(reserve,today,now.date())
+    else:queue=editorial_order(combined_queue(daily,reserve), today, now.date())
+    print("EDITORIAL MIX:",json.dumps({"current_candidates":len(daily),"reserve_candidates":len(reserve),"reserve_already_used":used_reserves,"reserve_allowed_now":reserve_available(now,used_reserves)}),flush=True)
     used={source_key(x) for row in pending for x in row["sources"]}
     # Avoid a full media inventory on empty queues, exhausted slots or already-online reserves.
     archive=None
@@ -80,6 +89,8 @@ def run():
     for item in queue:
         if not slots:break
         if item["slug"] in known or already_online(item["slug"]):continue
+        is_reserve=bool(item.get("reserve") or item["slug"] in reserve_slugs)
+        if is_reserve and not reserve_available(datetime.now(ROME),used_reserves):continue
         doc=json.loads((ROOT/item["manifest"]).read_text())
         keys={source_key(x["commons_title"]) for x in doc["photo_specs"]}
         if keys&used:
@@ -87,6 +98,8 @@ def run():
         try:
             from genzone_image_audit import ensure_editorial_relevance
             ensure_editorial_relevance(doc)
+            from genzone_focus_keyword import prepare_focus_keyword
+            prepare_focus_keyword(doc)
             if doc.get('poll') is not None:
                 from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
@@ -99,7 +112,15 @@ def run():
         while slots and slots[0] is not None and slots[0]<datetime.now(ROME)+timedelta(minutes=3):
             slots.pop(0)
         if not slots:break
-        at=slots[0]
+        if is_reserve:
+            eligible=[(i,x) for i,x in enumerate(slots) if reserve_slot_allowed(x,datetime.now(ROME))]
+            if not eligible:continue
+            slot_index,at=eligible[-1] if freshness_active(now.date()) else eligible[0]
+        else:
+            slot_index,at=0,slots[0]
+            from genzone_news_policy import verified_news
+            if freshness_active(now.date()) and not verified_news(doc,at or datetime.now(ROME)):
+                print("FRESHNESS SKIP: source too old at intended release time",item["slug"],flush=True);continue
         schedule_args=["--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")] if at else []
         try:
             subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320)
@@ -107,13 +128,16 @@ def run():
             if exc.returncode!=21:raise
             # Only the explicitly pre-insert rejection is safe to skip. Never retry an ambiguous write.
             print("::warning title=GENZONE slot::Rejected time; continuing with next approved item",item["slug"],flush=True)
-            slots.pop(0)
+            slots.pop(slot_index)
             continue
-        slots.pop(0);used.update(keys);scheduled+=1
+        slots.pop(slot_index);used.update(keys);scheduled+=1
+        if is_reserve:used_reserves+=1
+        known.add(item["slug"])
     confirmed=request("schedule-inventory",{},secret)
     if confirmed.get("ok") is not True:raise RuntimeError("Final WordPress schedule unconfirmed")
     ordinary=[x for x in confirmed["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}]
     shortfall=max(0,target-len(ordinary))
+    print("EDITORIAL MIX CONFIRMED:",json.dumps({"current_confirmed":sum(x["slug"] in fresh_slugs and x["slug"] not in reserve_slugs for x in ordinary),"reserve_or_unclassified":reserve_count(ordinary,fresh_slugs,reserve_slugs),"target_current":8,"maximum_reserve":2}),flush=True)
     print("ORDINARY EDITION SHORTFALL:",shortfall,flush=True)
     print("ORDINARY EDITION CONFIRMED:",json.dumps({"published":sum(x["status"]=="publish" for x in ordinary),"scheduled":sum(x["status"]=="future" for x in ordinary),"missing":shortfall,"target":target}),flush=True)
     if shortfall:

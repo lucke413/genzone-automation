@@ -40,6 +40,8 @@ def main():
                     if not allowed_primary(category,ev["primary_url"]) or not exact_review(ev["visual_review"]):continue
                     if ev.get("text_review")!={"pass":True,"issues":[]}:continue
                     if len(doc["sources"])!=1 or doc["sources"][0]["url"]!=ev["primary_url"]:continue
+                    from genzone_news_policy import verified_news
+                    if not verified_news(doc,datetime.now(ROME)):continue
                     validate_pilot(doc)
                     entries.setdefault(doc["slug"],doc)
                 except (KeyError,TypeError,ValueError):continue

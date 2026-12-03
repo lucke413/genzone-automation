@@ -117,12 +117,13 @@ class EditorialTests(unittest.TestCase):
         self.assertEqual(category(lead),"Game & Tech")
         self.assertEqual(category({**lead,"source_url":"https://example.com/new-game-release/"}),"Lifestyle")
         self.assertEqual(category({**lead,"category":"People & Gossip"}),"People & Gossip")
-    def test_weekend_fallback_is_official_only_and_never_breaking(self):
+    def test_current_news_cutoff_and_breaking_window(self):
         from genzone_gemini_editorial import candidate_age_ok,primary_rank
         from datetime import datetime,timezone,timedelta
         now=datetime.now(timezone.utc)
         lead={"id":"official","source_title":"New game announcement","category":"Game & Tech","source_url":"https://news.xbox.com/en-us/2026/11/25/new-game/","primary_source_candidate":True,"published_at":(now-timedelta(hours=60)).isoformat()}
-        self.assertTrue(candidate_age_ok(lead,now,"daily",True))
+        self.assertFalse(candidate_age_ok(lead,now,"daily",True))
+        self.assertTrue(candidate_age_ok({**lead,"published_at":(now-timedelta(hours=47)).isoformat()},now,"daily",True))
         self.assertFalse(candidate_age_ok(lead,now,"breaking",True))
         self.assertFalse(candidate_age_ok({**lead,"source_url":"https://example.com/new-game"},now,"daily",True))
         self.assertFalse(candidate_age_ok(lead,now,"daily",False))

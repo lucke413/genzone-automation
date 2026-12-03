@@ -61,7 +61,7 @@
     "reserve_bank": {
       "target_approved_articles": 30,
       "minimum_before_alert": 10,
-      "priority": "current_day_news_first",
+      "priority": "only_after_current_news_attempts_within_existing_request_budget",
       "max_validity_days": 90,
       "requires_same_review_and_two_licensed_photos": true,
       "no_api_at_release": true,
@@ -132,7 +132,7 @@
         "rotation_rounds": 1,
         "checkpoint": "Daily reservation ledger, soft generation deadline and checkpointed approved dossiers; restore latest same-day artifacts.",
         "billing": "never enable billing; no paid tools",
-        "scope": "private drafts; no publication authorization",
+        "scope": "Current news first; only remaining existing time/request budget for evergreen reserve replenishment.",
         "morning_session_ledger_id": 8,
         "soft_generation_seconds": 600,
         "hard_generation_minutes": 14,
@@ -163,7 +163,7 @@
       "ambiguous_write": "stop, do not retry automatically",
       "daily_max": 10,
       "optional_social": "omit when not verified; never block solely for missing optional player",
-      "freshness": "no outdated news passed off as fresh",
+      "freshness": "From 3 December 2026: current primary evidence at most 48 hours old, current news angle independently reviewed; at most 2 explicit evergreen reserves daily, release only in late slots, prefer shortfall over stale news.",
       "candidate_pool": "up to 60 eligible leads; local request budget retained",
       "status": "catchup_implemented_pending_live_validation",
       "schedule_recovery": "Publish at most one per invocation after elapsed slot count; no less than 20 minutes apart, stop after 22:05 and at 10 ordinary daily"
@@ -202,7 +202,17 @@
       "19:30",
       "20:30",
       "21:30"
-    ]
+    ],
+    "current_news_policy": {
+      "effective_date": "2026-12-03",
+      "maximum_source_age_hours": 48,
+      "preferred_source_age_hours": 24,
+      "ordinary_news_target": 8,
+      "maximum_evergreen_per_day": 2,
+      "reserve_earliest_rome": "17:00",
+      "reserve_schedule_earliest_rome": "18:30",
+      "rule": "Prioritize a genuinely current verified development, not an anniversary or archival source republished today. Two explicitly approved evergreen guides maximum; never manufacture news to fill slots. Preserve all editorial and media checks."
+    }
   },
   "media": {
     "image_license_audit_required": true,
