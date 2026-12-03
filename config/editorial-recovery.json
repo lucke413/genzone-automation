@@ -1,5 +1,6 @@
 {
   "edition_date": "2026-12-03",
   "advance_midday": true,
-  "purpose": "Use the normal noon reservation early for reviewed current-news drafts and original graphic fallback; no additional daily AI quota."
+  "advance_repair": true,
+  "purpose": "Recover today's independently reviewed drafts using the improved FreeLLMAPI adapter; one six-request slice of the existing evening allowance, never above 60 reserved requests for the day."
 }
