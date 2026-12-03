@@ -6,6 +6,8 @@ from genzone_image_audit import source_key
 ROOT=Path(__file__).resolve().parents[1]
 BLOCK=re.compile(r"\b(?:logo|logotype|icon|screenshot|screen capture|render|rendering|illustration|drawing|poster|diagram|map|collage|ai.generated|artificial intelligence)\b",re.I)
 ROLE_CONFLICT=re.compile(r"\b(?:footballer|football player|soccer|fußball|fussball|calciator[ei]|karlsruher|politician|politico)\b",re.I)
+ARTEFACT=re.compile(r"\b(?:hydria|amphora|amphore|anfora|vaso|vase|pottery|ceramic[as]?|ceramica|archeolog\w*|archaeolog\w*|antichit[àa]|antiquities|pittore|painter|sculpture|scultura|ancient|a\.c\.|b\.c\.)\b",re.I)
+TV_CONTEXT=re.compile(r"\b(?:televis\w*|tv|television|trasmissione|programma televisivo|tv show|talent show|reality show|dating show|witty\s*tv|mediaset|canale\s*5|maria de filippi|sky uno|xfactor)\b",re.I)
 PROGRAMS={"x factor":"X Factor Italy","amici 26":"Amici di Maria De Filippi","uomini e donne":"Uomini e Donne","grande fratello":"Grande Fratello Italia","gf vip":"Grande Fratello VIP","verissimo":"Verissimo Italia"}
 PRODUCTS=("spotify","puma speedcat","nike air bakin","playstation","nintendo switch","xbox","netflix","nike","adidas","puma","disney")
 def context(doc):
@@ -51,7 +53,11 @@ def metadata_match(row,q,doc):
         specific=next((x for x in PRODUCTS if len(x.split())>1 and has_phrase(doc["title"],x)),None)
         if specific and product!=specific:return False
         return has_phrase(title,product) and has_phrase(desc,product)
-    if program:return has_phrase(title,q) and has_phrase(desc,q) and not re.search(r"\b(?:contestant|concorrente|portrait|ritratto)\b",desc,re.I)
+    if program:
+        # A phrase alone (e.g. "uomini e donne") can describe an artwork.
+        return (has_phrase(title,q) and has_phrase(desc,q)
+                and bool(TV_CONTEXT.search(desc)) and not ARTEFACT.search(title+" "+desc)
+                and not re.search(r"\b(?:contestant|concorrente|portrait|ritratto)\b",desc,re.I))
     if q in person_queries(doc):
         if not has_phrase(title,q) or not has_phrase(desc,q):return False
         # The description must confirm the relevant profession / programme,

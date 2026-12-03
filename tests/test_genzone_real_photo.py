@@ -43,3 +43,9 @@ class RealCoverTests(unittest.TestCase):
         doc={"title":"Amici 26, nuova classifica di canto: cosa recuperare","sections":[]}
         files=list(curated(doc))
         self.assertTrue(any("Marco Vito" in x["title"] and "non i concorrenti attuali" in x["alt"] for x in files))
+
+    def test_program_name_is_not_artwork_subject(self):
+        doc={"title":"Uomini e Donne, Lara e Andrea si confrontano"}
+        self.assertFalse(metadata_match({"commons_title":"File:Pittore di Acheloo, Uomini e donne alla fontana, 530-510 a.C., hydria attica da Vulci -FG.jpg","description":"Uomini e donne alla fontana, hydria attica da Vulci"},"Uomini e Donne",doc))
+        self.assertFalse(metadata_match({"commons_title":"File:Uomini e Donne.jpg","description":"Uomini e Donne in the street"},"Uomini e Donne",doc))
+        self.assertTrue(metadata_match({"commons_title":"File:Uomini e Donne studio.jpg","description":"Uomini e Donne, programma televisivo di Canale 5"},"Uomini e Donne",doc))
