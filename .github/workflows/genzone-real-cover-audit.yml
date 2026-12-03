@@ -1,26 +1,43 @@
-name: GENZONE — verifica fotografie reali (senza AI)
+name: GENZONE — verifica e ripara fotografie reali (senza AI)
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Audit oppure sostituzione delle sole copertine grafiche firmate'
+        type: choice
+        options: [audit, apply]
+        default: audit
   push:
     branches: [main]
     paths:
       - '.github/workflows/genzone-real-cover-audit.yml'
       - 'config/real-photo-bank.json'
       - 'scripts/genzone_real_photo.py'
+      - 'scripts/genzone_repair_original_covers.py'
 permissions:
   contents: read
+concurrency:
+  group: genzone-live-publishing
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Test real cover policy
         run: python3 -m unittest discover -s tests -p 'test_genzone_real_photo.py' -v
-      - name: Audit actual licensed photo availability, no WordPress writes
+      - name: Audit or repair verified licensed photos in place
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
-        run: python3 scripts/genzone_repair_original_covers.py --audit
+          MODE: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Apply real cover repairs after Bridge 1.5.11 installation' && 'apply' || inputs.mode || 'audit' }}
+        run: |
+          if [ "$MODE" = apply ]; then
+            PYTHONPATH=scripts python3 -c 'import os; from genzone_bridge import request; r=request("ping",{},os.environ["GENZONE_BRIDGE_SECRET"].strip()); assert r.get("ok") is True and r.get("real_cover_revision")==1, "Bridge 1.5.11 real-cover support not confirmed"; print("SIGNED REAL COVER BRIDGE: OK")'
+            python3 scripts/genzone_repair_original_covers.py
+          else
+            python3 scripts/genzone_repair_original_covers.py --audit
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
