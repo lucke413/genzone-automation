@@ -10,6 +10,7 @@ from urllib.request import ProxyHandler, build_opener, Request
 
 IMAGE = "ghcr.io/tashfeenahmed/freellmapi@sha256:0228792f7ebe9be9e6d27ea5b51372f5a23b99e0d074e1be54eb163c24dc63bd"
 TEXT_MODEL = "@cf/openai/gpt-oss-120b"
+TEXT_FALLBACK_MODEL = "@cf/openai/gpt-oss-20b"
 VISION_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 VISION_FALLBACK_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
 
@@ -49,14 +50,18 @@ def main(command):
     admin = {"email": "editorial@example.org", "password": secrets.token_urlsafe(40)}
     vision_model = env.get("FREELLMAPI_VISION_MODEL") or VISION_MODEL
     gateway_config = {"admin": admin, "keys": keys}
-    if vision_model == VISION_MODEL:
-        # A fresh gateway has no persisted fallback chain from previous jobs.
-        gateway_config["models"] = [{
-            "platform": "cloudflare", "modelId": model, "enabled": True,
-            "fallbackEnabled": False, "supportsVision": True,
-        } for model in (vision_model,VISION_FALLBACK_MODEL)]
-        # Application counts each explicit alternate request in the same reservation.
-        env["FREELLMAPI_VISION_FALLBACK_MODEL"] = VISION_FALLBACK_MODEL
+    text_model=env.get("FREELLMAPI_TEXT_MODEL") or TEXT_MODEL
+    configured=[]
+    if text_model==TEXT_MODEL:
+        env["FREELLMAPI_TEXT_FALLBACK_MODEL"]=TEXT_FALLBACK_MODEL
+        configured.extend((m,False) for m in (TEXT_MODEL,TEXT_FALLBACK_MODEL))
+    if vision_model==VISION_MODEL:
+        env["FREELLMAPI_VISION_FALLBACK_MODEL"]=VISION_FALLBACK_MODEL
+        configured.extend((m,True) for m in (vision_model,VISION_FALLBACK_MODEL))
+    if configured:
+        # Count explicit failover in the same application reservation. Do not
+        # permit the gateway to run its own fallback chain for these models.
+        gateway_config["models"]=[{"platform":"cloudflare","modelId":m,"enabled":True,"fallbackEnabled":False,"supportsVision":v} for m,v in configured]
     container_env = dict(env, ENCRYPTION_KEY=secrets.token_hex(32),
                          FREEAPI_CONFIG_JSON=json.dumps(gateway_config))
     name = "genzone-editorial-" + secrets.token_hex(8)
@@ -81,7 +86,7 @@ def main(command):
         if not key or not isinstance(key, str):
             raise SystemExit("FreeLLMAPI did not issue a key")
         env.update(FREELLMAPI_BASE_URL=base + "/v1", FREELLMAPI_API_KEY=key)
-        env["FREELLMAPI_TEXT_MODEL"] = env.get("FREELLMAPI_TEXT_MODEL") or TEXT_MODEL
+        env["FREELLMAPI_TEXT_MODEL"] = text_model
         env["FREELLMAPI_VISION_MODEL"] = vision_model
         print("FreeLLMAPI ready on the editorial runner", flush=True)
         return subprocess.run(command, env=env).returncode

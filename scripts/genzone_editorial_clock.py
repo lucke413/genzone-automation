@@ -42,3 +42,14 @@ def budget_for(at,prior,verified_zero_runs=()):
         available=max(0,min(recovery_cap,credit,daily_cap-(spent-credit)))
         if available:return RECOVERY_SESSION,available
     return None,0
+
+def early_repair_budget(at,prior,enabled=False):
+    """A one-off slice of today's existing evening reservation, not extra credit."""
+    at=at.astimezone(ROME)
+    if not enabled or not 6<=at.hour<18:return None,0
+    if at.date().isoformat()<"2026-12-03":return None,0
+    seen={x["session"] for x in prior}
+    if not {8,12}<=seen or 15 in seen or 18 in seen or RECOVERY_SESSION in seen:return None,0
+    # The ordinary budget function validates the entire ledger first.
+    _,available=budget_for(at.replace(hour=18),prior)
+    return (15,min(6,available)) if available>0 else (None,0)

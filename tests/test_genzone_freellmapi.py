@@ -57,3 +57,46 @@ class RouterTests(unittest.TestCase):
             with self.assertRaises(GeminiError):
                 client.generate("review")
         self.assertEqual(client.count, 1)
+
+    def test_strict_complete_fence_and_invalid_json(self):
+        from genzone_freellmapi import parse_answer
+        self.assertEqual(parse_answer("\x60\x60\x60json\n{\"pass\":true,\"issues\":[]}\n\x60\x60\x60"),{"pass":True,"issues":[]})
+        for bad in ('{"pass":true,"pass":false}','{"value":NaN}','prefix {"pass":true}','{"pass":true','[]'):
+            with self.assertRaises(ValueError):parse_answer(bad)
+    def test_text_fallback_for_502_and_json_error(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ,FREELLMAPI_TEXT_FALLBACK_MODEL="text-alt"):
+            for bad in (HTTPError("http://127.0.0.1",502,"upstream",{},None),io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"not JSON"}}]}')):
+                c=RouterClient(3)
+                with patch.object(c.opener,"open",side_effect=[bad,io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{\\"pass\\":true}"}}]}'),io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')]) as send:
+                    self.assertEqual(c.generate("review"),({"pass":True},"text-alt"))
+                    self.assertEqual(c.generate("next"),({},"text-alt"))
+                    self.assertEqual(c.count,3)
+                    self.assertEqual(c.model_counts,{"text":1,"text-alt":2})
+                    self.assertEqual(send.call_count,3)
+    def test_no_retry_on_wrapped_quota_or_payment(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ,FREELLMAPI_TEXT_FALLBACK_MODEL="text-alt"):
+            for message,status in ((b'{"error":{"code":"insufficient_quota"}}',429),(b'{"error":{"message":"billing required"}}',402),(b'{"error":{"message":"invalid API key"}}',403)):
+                c=RouterClient(5)
+                e=HTTPError("http://127.0.0.1",502,"upstream",{},io.BytesIO(message))
+                with patch.object(c.opener,"open",side_effect=e) as send:
+                    for _ in range(2):
+                        with self.assertRaises(GeminiError) as err:c.generate("review")
+                        self.assertEqual(err.exception.status,status)
+                    self.assertEqual(send.call_count,1)
+    def test_vision_reserves_text_request(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ,FREELLMAPI_VISION_FALLBACK_MODEL="vision-alt"):
+            c=RouterClient(2)
+            e=HTTPError("http://127.0.0.1",502,"upstream",{},None)
+            good=io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')
+            with patch.object(c.opener,"open",side_effect=[e,good]) as send:
+                with self.assertRaises(GeminiError):c.generate("review",extra_parts=[{"inlineData":{"mimeType":"image/jpeg","data":"YWJj"}}],reserve_requests=1)
+                self.assertEqual(c.count,1)
+                self.assertEqual(c.generate("text review"),({},"text"))
+                self.assertEqual(send.call_count,2)
+    def test_truncated_response_cannot_be_approved(self):
+        c=RouterClient(1)
+        with patch.object(c.opener,"open",return_value=io.BytesIO(b'{"choices":[{"finish_reason":"length","message":{"content":"{\\"pass\\":true}"}}]}')):
+            with self.assertRaises(GeminiError):c.generate("review")

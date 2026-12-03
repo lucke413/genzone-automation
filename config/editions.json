@@ -143,7 +143,8 @@
           "07:07",
           "13:07",
           "19:07"
-        ]
+        ],
+        "gateway_resilience": "FreeLLMAPI explicit same-account text fallback GPT-OSS-120B to GPT-OSS-20B; strict complete JSON, bounded counted alternate attempts, terminal auth/quota/billing stop; original graphics first for recovered drafts; no increase in 60-call daily reservation."
       },
       "auto_approval": {
         "scope": "Verified first-party entertainment, fashion and service news, talent results and attributable public statements by adults about couples or collaborations. Exclude speculation and private details.",

@@ -54,3 +54,14 @@ class TestCatchup(unittest.TestCase):
         self.assertFalse(verified_zero_report({**report,"api_requests":1},"2026-11-26",24))
         self.assertFalse(verified_zero_report({"date":"2026-11-26","drafts":0},"2026-11-26",24))
         self.assertFalse(verified_zero_report(report,"2026-11-27",24))
+
+    def test_early_repair_reallocates_existing_cap(self):
+        from genzone_editorial_clock import early_repair_budget
+        at=datetime(2026,12,3,11,0,tzinfo=ROME)
+        prior=[{"session":8,"budget":28},{"session":12,"budget":16}]
+        self.assertEqual(early_repair_budget(at,prior,True),(15,6))
+        self.assertEqual(early_repair_budget(at,prior,False),(None,0))
+        prior.append({"session":15,"budget":6})
+        self.assertEqual(early_repair_budget(at,prior,True),(None,0))
+        self.assertEqual(budget_for(at.replace(hour=18),prior),(18,10))
+        self.assertEqual(sum(x["budget"] for x in prior)+10,60)

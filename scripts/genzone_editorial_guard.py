@@ -3,7 +3,7 @@
 import json,os,subprocess,sys
 from datetime import datetime
 from pathlib import Path
-from genzone_editorial_clock import ROME,budget_for,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
+from genzone_editorial_clock import ROME,budget_for,early_repair_budget,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
 from genzone_edition_policy import daily_target
 def verified_zero_report(report,day,budget):
     # Partial checkpoints have no final counters. Require exact final fields.
@@ -93,6 +93,11 @@ def main():
         if recovery.get("edition_date")==day and recovery.get("advance_midday") is True:
             # Consume the normal noon reservation early; the scheduled job sees the same ledger.
             session,budget=budget_for(now.replace(hour=12),reservations,verified_zero_runs)
+    if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push":
+        recovery=json.loads(Path("config/editorial-recovery.json").read_text())
+        if recovery.get("edition_date")==day and recovery.get("advance_repair") is True:
+            session,budget=early_repair_budget(now,reservations,True)
+            if budget:print("EARLY REPAIR SLICE:",budget,"from remaining evening allowance",flush=True)
     if not budget:
         print("NO NEW SESSION DUE:",day,"reserved",sum(x["budget"] for x in reservations),flush=True)
         setout(run="false",budget=0);return

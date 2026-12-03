@@ -743,7 +743,7 @@ def main():
         if time.monotonic()>=news_deadline:
             print("SOFT DEADLINE: preserving approved checkpoint and private drafts",flush=True);break
         if lead["id"] in attempted_ids or canonical_url(lead["source_url"]) in approved_urls:continue
-        if len(approved)>=args.limit or client.count>=client.max_requests:break
+        if len(approved)>=args.limit or client.count>=client.max_requests or not client.text_available:break
         prior=prior_drafts.get(lead["id"]) if primary_only else None
         if not primary_only and lead["id"] in prior_drafts:continue
         if primary_only and not prior and client.max_requests-client.count<3:
@@ -793,7 +793,7 @@ def main():
                 try:
                     from genzone_auto_approval import promote
                     if eligible_category:
-                        release=promote(client,result,lead,evidence,used)
+                        release=promote(client,result,{**lead,"graphic_first":bool(reused)},evidence,used)
                         if release and not any(canonical_url(s["url"]) in approved_urls for s in release["sources"]):
                             approved.append(release)
                             approved_counts[c]=approved_counts.get(c,0)+1
@@ -801,6 +801,8 @@ def main():
                             (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
                             print("AUTO APPROVED:",release["slug"],release["title"],flush=True)
                         else:print("AUTO APPROVAL NOT GRANTED:",lead["id"],flush=True)
+                except GeminiError as exc:
+                    print("AUTO APPROVAL DEFERRED: gateway",exc.status,lead["id"],flush=True)
                 except Exception as exc:
                     print("AUTO APPROVAL BLOCKED:",type(exc).__name__,flush=True)
                 if eligible_category and release is not None:
@@ -811,7 +813,7 @@ def main():
             else:skips.append({"id":lead["id"],"reason":reason if not result else "duplicate_title"})
         except GeminiError as exc:
             skips.append({"id":lead["id"],"reason":"gemini_"+str(exc.status)})
-            if exc.status in (401,403) or client.count>=client.max_requests or len(client.unavailable)==len(client.models):break
+            if exc.status in (401,402,403,429) or client.count>=client.max_requests or not client.text_available:break
         except Exception as exc:
             reason=type(exc).__name__
             if isinstance(exc,ValueError) and str(exc) in {"public access not verified","not an HTML article","insufficient publicly readable article evidence","cross-domain redirect blocked","oversize response","unapproved host"}:
@@ -825,7 +827,7 @@ def main():
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
     (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
-    report={"mode":args.mode,"date":datetime.now(ROME).date().isoformat(),"candidates":len(candidates),"attempted":len(drafts)+len(skips),"drafts":len(drafts),"api_requests":client.count,"model_requests":client.model_counts,"request_budget":request_budget,"tavily_searches":discovery.count if discovery else 0,"skipped":skips,"categories":counts,"published":0,"approved":len(approved),"photo_candidates":sum(len(x["photo_candidates"]) for x in drafts),"social_candidates":sum(len(x["social_candidates"]) for x in drafts)}
+    report={"mode":args.mode,"date":datetime.now(ROME).date().isoformat(),"candidates":len(candidates),"attempted":len(drafts)+len(skips),"drafts":len(drafts),"api_requests":client.count,"model_requests":client.model_counts,"gateway_errors":client.error_counts,"gateway_stopped_status":client.blocked_status,"request_budget":request_budget,"tavily_searches":discovery.count if discovery else 0,"skipped":skips,"categories":counts,"published":0,"approved":len(approved),"photo_candidates":sum(len(x["photo_candidates"]) for x in drafts),"social_candidates":sum(len(x["social_candidates"]) for x in drafts)}
     (out/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     print("GENZONE_GEMINI_EDITORIAL_REPORT:",json.dumps(report,ensure_ascii=False),flush=True)
     if not drafts and not approved:raise SystemExit("No approved daily dossiers; publisher still checks valid reserves")

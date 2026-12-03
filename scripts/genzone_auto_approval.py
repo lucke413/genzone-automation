@@ -94,7 +94,10 @@ def promote(client,draft,lead,evidence,used):
     if not re.fullmatch(r"genzone-[a-z0-9-]{8,70}",slug):return None
     from genzone_media_policy import GRAPHIC,NEWS_PHOTO,NEWS_GRAPHIC,exact_graphic_review
     candidates=[];seen=set()
-    for p in (draft.get("photo_candidates",[])[:5] if getattr(client,"vision_available",True) else []):
+    # Recovered text-reviewed drafts use original graphics first: do not
+    # spend the remaining editorial quota repeating failed photo reviews.
+    graphic_first=(not reserve and (lead.get("graphic_first") is True or client.max_requests-client.count<4))
+    for p in (draft.get("photo_candidates",[])[:5] if getattr(client,"vision_available",True) and not graphic_first else []):
         k=source_key(p["commons_title"])
         if not k or k in seen or k in {source_key(x) or x for x in used}:continue
         spec={x:p[x] for x in ("commons_title","credit","license","license_url")}
@@ -122,12 +125,12 @@ def promote(client,draft,lead,evidence,used):
     if len(candidates)==2 and getattr(client,"vision_available",True) and (reserve or client.max_requests-client.count>=2):
         parts=[{"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(x[2]).decode("ascii")}} for x in candidates]
         try:
-            review,model=client.generate(json.dumps(payload,ensure_ascii=False),max_tokens=1500,system=system,extra_parts=parts,prefer_alternative=False)
+            review,model=client.generate(json.dumps(payload,ensure_ascii=False),max_tokens=1500,system=system,extra_parts=parts,prefer_alternative=False,reserve_requests=0 if reserve else 1)
             photo_ok=exact_review(review) and review.get("evergreen" if reserve else "current_news_angle") is True
             if isinstance(review,dict) and any(review.get(k) is False for k in ("all_facts_supported","original","title_supported","evergreen" if reserve else "current_news_angle")):
                 print("FINAL TEXT REVIEW REJECTED:",slug,flush=True);return None
         except Exception as exc:
-            if getattr(exc,"status",None) in (401,403,429):raise
+            if getattr(exc,"status",None) in (401,402,403,429):raise
             print("VISUAL REVIEW FALLBACK:",slug,type(exc).__name__,flush=True)
     specs=[]
     if photo_ok:
