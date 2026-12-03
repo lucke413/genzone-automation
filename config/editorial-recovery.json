@@ -1,5 +1,5 @@
 {
-  "edition_date": "2026-12-02",
-  "advance_midday": true,
-  "purpose": "Recovery after schedule mismatch and upstream visual 502; use existing noon reservation only, no extra budget."
+  "edition_date": "2026-12-03",
+  "advance_midday": false,
+  "purpose": "Recover only today's unreserved morning session with fresh-news-first policy; preserve normal noon/evening quotas and existing reservation guards."
 }

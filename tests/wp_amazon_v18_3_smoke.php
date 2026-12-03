@@ -144,7 +144,7 @@ $checks=array(
 foreach($checks as $c) {
     $offer=gz183_contextual_suggestions($c[0],$c[1],$c[2],$c[3]);
     yes(count($offer)===$c[4],'expanded context '.$c[0]);
-    foreach($offer as $spec)yes($spec['asin']===''&&preg_match($spec['pattern'],wp_strip_all_tags($c[2])),'no invented ASIN, matching article evidence');
+    foreach($offer as $spec)yes($spec['asin']===''&&preg_match($spec['evidence_pattern'],wp_strip_all_tags($c[2])),'no invented ASIN, matching article evidence');
 }
 $GLOBALS['gz183_options']['gz183_affiliate_active']='yes';
 $GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='lavocdelweb-21';
@@ -153,10 +153,16 @@ $GLOBALS['gz183_post']->post_content='<p>Le sneakers sono il punto di partenza d
 $GLOBALS['gz183_categories']=array('moda');
 $new=gz183_auto_box($GLOBALS['gz183_post']->post_content);
 yes(strpos($new,'class="gz183-context-link"')!==false,'new topic generates text hyperlink');
-yes(strpos($new,'</a> <small class="gz183-affiliate-note">(link affiliato)</small>')!==false,'visible disclosure immediately near contextual anchor');
+yes(strpos($new,'</a> <small class="gz183-affiliate-note gz183-article-note">(link affiliato)</small>')!==false,'visible disclosure immediately near contextual anchor');
 yes(strpos($new,'tag=lavocdelweb-21')!==false,'existing owner tag retained');
 yes(strpos($new,'In qualità di Affiliato Amazon')!==false,'site affiliate statement retained');
 yes(gz183_auto_box($new)===$new,'expanded links remain idempotent');
+$GLOBALS['gz183_post']=new WP_Post('genzone-abcdef02','Game Boy Camera: come si scattava');
+$GLOBALS['gz183_post']->post_content='<p>Il Game Boy era una console portatile.</p>';
+$GLOBALS['gz183_categories']=array('game-tech');
+$related=gz183_auto_box($GLOBALS['gz183_post']->post_content);
+yes(strpos($related,'<p>Il Game Boy era una console portatile.</p>')===0,'related book search does not turn Game Boy hardware into a misleading inline link');
+yes(strpos($related,'gz183-product-reference')!==false && strpos($related,'Guide sul retrogaming')!==false,'related book search clearly labelled at the end');
 $GLOBALS['gz183_post']=new WP_Post('genzone-abcdef04','MasterChef, il nuovo verdetto');
 $GLOBALS['gz183_post']->post_content='<p>La decisione dei giudici cambia la gara.</p>';
 $GLOBALS['gz183_categories']=array('reality-talent');

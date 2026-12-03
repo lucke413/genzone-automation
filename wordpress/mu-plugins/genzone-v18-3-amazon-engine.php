@@ -142,7 +142,17 @@ function gz183_contextual_suggestions($slug,$title,$body,$terms) {
     $out=array();
     foreach($rules as $rule) {
         if(!array_intersect($terms,$rule[0])||!preg_match($rule[1],$topic)||!preg_match($rule[2],$body))continue;
-        $out[]=array('label'=>$rule[3],'query'=>$rule[4],'reason'=>$rule[5],'asin'=>'','pattern'=>$rule[2]);
+        // For related reading/accessories (rather than the object itself),
+        // use the explicit labelled end-of-story recommendation, not a misleading
+        // hyperlink on the object's name.
+        $related=array('kit ricamo sashiko aghi filo','kit patchwork tessuti cotone',
+            'libri modellistica sartoriale taglio sbieco','libri profumi storia profumeria',
+            'accessori cura dischi vinile','accessori chitarra ukulele accordatore',
+            'accessori compatibili PlayStation 5 DualSense','libri storia videogiochi retrogaming Game Boy',
+            'libri storia animazione stop motion','libri guida cianotipia fotografia',
+            'libri tessitura telaio jacquard');
+        $out[]=array('label'=>$rule[3],'query'=>$rule[4],'reason'=>$rule[5],'asin'=>'',
+            'pattern'=>in_array($rule[4],$related,true)?'':$rule[2],'evidence_pattern'=>$rule[2]);
     }
     return $out;
 }
@@ -157,7 +167,9 @@ function gz183_for_post($post) {
     $existing=gz183_suggestions($post->post_name,$post->post_title,$terms);
     $more=gz183_contextual_suggestions($post->post_name,$post->post_title,$post->post_content??'',$terms);
     $result=array();$seen=array();
-    foreach(array_merge($existing,$more) as $spec) {
+    // Increase coverage on other relevant articles, not duplicate equivalent
+    // old/new recommendations about the same product on an already covered post.
+    foreach($existing?:$more as $spec) {
         if(isset($seen[$spec['query']]))continue;
         $result[]=$spec;$seen[$spec['query']]=true;
         if(count($result)>=2)break;
@@ -176,7 +188,7 @@ function gz183_link($spec,$css_class='gz183-buy-link') {
        '" rel="nofollow sponsored noopener noreferrer" target="_blank" aria-label="'.
        esc_attr(($direct?'Visualizza':'Cerca').' '.(string)$spec['label'].' su Amazon').'">'.
        '<span>'.esc_html($spec['label']).'</span><small>'.esc_html($spec['reason']).'</small>'.
-       '<strong>'.($direct?'Vedi su Amazon':'Cerca su Amazon').' ↗</strong><small class="gz183-affiliate-note">Link affiliato</small></a>';
+       '<strong>'.($direct?'Vedi su Amazon':'Cerca su Amazon').' ↗</strong><small class="gz183-affiliate-note'.($css_class==='gz183-buy-link'?' gz183-article-note':'').'">Link affiliato</small></a>';
 }
 /**
  * Match only a product actually mentioned in the paragraph. No keyword stuffing:
@@ -274,7 +286,7 @@ function gz183_auto_box($content) {
                 }
                 if ($overlap) continue;
                 $label=empty($spec['asin'])?'Cerca su Amazon (link affiliato)':'Vedi su Amazon (link affiliato)';
-                $link='<a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a> <small class="gz183-affiliate-note">(link affiliato)</small>';
+                $link='<a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a> <small class="gz183-affiliate-note gz183-article-note">(link affiliato)</small>';
                 $edits[]=array('offset'=>$offset,'length'=>$length,'link'=>$link);
                 break 2;
             }
@@ -287,7 +299,7 @@ function gz183_auto_box($content) {
     if (!$edits) {
         $spec=$specs[0];
         $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
-        if ($url!=='') $reference='<p class="gz183-product-reference">Se vuoi approfondire il tema dell’articolo, puoi confrontare su Amazon <a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank">'.esc_html($spec['label']).'</a> <small class="gz183-affiliate-note">(link affiliato)</small>.</p>';
+        if ($url!=='') $reference='<p class="gz183-product-reference">Se vuoi approfondire il tema dell’articolo, puoi confrontare su Amazon <a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank">'.esc_html($spec['label']).'</a> <small class="gz183-affiliate-note gz183-article-note">(link affiliato)</small>.</p>';
     }
     // A single box before the Bridge poll insertion point (collapsed credits).
     $box=$reference.gz183_article_affiliate_box($specs,false);

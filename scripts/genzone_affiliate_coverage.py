@@ -13,7 +13,7 @@ class Affiliate(HTMLParser):
     def handle_starttag(self,tag,attrs):
         a=dict(attrs);cls=set((a.get("class") or "").split())
         if "gz183-auto-affiliate" in cls and tag=="aside":self.boxes+=1
-        if "gz183-affiliate-note" in cls:self.notes+=1
+        if "gz183-article-note" in cls:self.notes+=1
         if "gz183-disclosure" in cls:self.disclosures+=1
         if tag!="a" or not cls.intersection({"gz183-context-link","gz183-buy-link"}):return
         href=a.get("href") or "";u=urlsplit(href)
