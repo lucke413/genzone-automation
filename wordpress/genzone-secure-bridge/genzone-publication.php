@@ -124,6 +124,10 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     }
     $cover = $p['cover'] ?? null;
     $inside = $p['inside_photo'] ?? null;
+    $graphic=($p['media_mode']??'')==='editorial_graphic';
+    if($graphic) {
+        if($inside!==null||!gzbr_graphic_ready($cover,$p))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
+    } else {
     if (!is_array($cover) || !is_array($inside) ||
         !gzbr_attribution($cover) || !gzbr_attribution($inside)) {
         return new WP_Error('gzbr_credits','Crediti fotografici e licenze mancanti.',array('status'=>400));
@@ -138,6 +142,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
             get_post_meta($id,'_gzbr_commons_license',true) !== $photo['license']) {
             return new WP_Error('gzbr_media_mismatch','Foto non presente tra le immagini Commons approvate.',array('status'=>400));
         }
+    }
     }
     $scheduled = $request->get_route()==='/genzone-bridge/v1/schedule-approved';
     $at = $scheduled ? gzbr_parse_slot($p['schedule_rome']??null) : null;
@@ -199,7 +204,9 @@ function gzbr_publish_approved(WP_REST_Request $request) {
           esc_attr(str_replace('"','',$embed['title'])) . "\"]\n";
     }
     // Avoid a prominent photo-sources section; keep legally required CC BY attribution.
-    $credits = '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">'.
+    $credits = $graphic
+      ? '<details class="gzbr-photo-credits"><summary aria-label="Informazioni sulle immagini">ⓘ</summary><p>Copertina: <span class="gzbr-original-cover-credit">Grafica editoriale originale GENZONE (non fotografia dell’evento)</span></p></details>'
+      : '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">'.
       '<summary aria-label="Autore, origine e licenza delle fotografie" title="Informazioni sulle immagini" style="font-size:1rem;cursor:pointer">ⓘ</summary><p>'.
       'Copertina: '.gzbr_attribution($cover).' · '.
       'Immagine interna: '.gzbr_attribution($inside).'</p></details>';

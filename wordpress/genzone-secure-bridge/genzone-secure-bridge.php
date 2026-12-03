@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE Secure Bridge
  * Description: Collegamento firmato GitHub, fotografie con licenza e post/Reel Instagram o TikTok integrati nel magazine.
- * Version: 1.5.9
+ * Version: 1.5.10
  * Requires PHP: 8.0
  * Text Domain: genzone-secure-bridge
  */
@@ -23,7 +23,7 @@ function gzbr_validate_signature(WP_REST_Request $request) {
         return new WP_Error('gzbr_not_configured', 'Chiave GENZONE Bridge non configurata.', array('status'=>503));
     }
     $body = $request->get_body();
-    $max = $request->get_route() === '/genzone-bridge/v1/upload-commons-photo' ? 5000000 : 150000;
+    $max = in_array($request->get_route(),array('/genzone-bridge/v1/upload-commons-photo','/genzone-bridge/v1/upload-editorial-graphic'),true) ? 5000000 : 150000;
     if (strlen($body) > $max) {
         return new WP_Error('gzbr_too_large', 'Richiesta troppo grande.', array('status'=>413));
     }
@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
@@ -131,6 +131,11 @@ function gzbr_create_draft(WP_REST_Request $request) {
     }
     $cover = $doc['cover'] ?? null;
     $inline = $doc['inside_photo'] ?? null;
+    $graphic = ($doc['media_mode']??'')==='editorial_graphic';
+    if ($graphic) {
+        if ($inline!==null || !gzbr_graphic_ready($cover,$doc))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
+        $cover_url=wp_get_attachment_url($cover['media_id']);
+    } else {
     $cover_url = gzbr_image($cover);
     $inline_url = gzbr_image($inline);
     if (!$cover_url || !$inline_url) {
@@ -145,6 +150,7 @@ function gzbr_create_draft(WP_REST_Request $request) {
     if ($pos !== false) $pos = strpos($html, $needle, $pos + strlen($needle));
     if ($pos !== false) $html = substr_replace($html, $figure, $pos + strlen($needle), 0);
     else $html .= $figure;
+    }
     $provider=gzbr_focus_provider();
     $body=implode(' ',array_column($sections,'text'));
     $keyword=$doc['focus_keyword']??gzbr_focus_derive($title,$body);
@@ -178,8 +184,14 @@ function gzbr_create_draft(WP_REST_Request $request) {
     update_post_meta($post_id,'_gzbr_signed_dossier', '1');
     // Store editorial references separately from mandatory photo attribution.
     gzbr_store_editorial_sources($post_id,$sources);
-    update_post_meta($post_id,'_gzbr_photo_credit', sanitize_text_field($cover['credit']));
-    update_post_meta($post_id,'_gzbr_photo_license', sanitize_text_field($cover['license']));
+    if ($graphic) {
+        update_post_meta($post_id,'_gzbr_media_mode','editorial_graphic');
+        update_post_meta($post_id,'_gzbr_photo_credit','Grafica editoriale originale GENZONE');
+        update_post_meta($post_id,'_gzbr_photo_license','original-editorial-graphic');
+    } else {
+        update_post_meta($post_id,'_gzbr_photo_credit', sanitize_text_field($cover['credit']));
+        update_post_meta($post_id,'_gzbr_photo_license', sanitize_text_field($cover['license']));
+    }
     if (get_post_status($post_id) !== 'draft' || !has_post_thumbnail($post_id)) {
         wp_delete_post($post_id, true);
         return new WP_Error('gzbr_incomplete','Bozza incompleta annullata.',array('status'=>500));
@@ -236,6 +248,7 @@ add_action('admin_menu',static function(){
 require_once plugin_dir_path(__FILE__) . 'genzone-editorial-sources.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-focus-keywords.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-feed-indexing.php';
+require_once plugin_dir_path(__FILE__) . 'genzone-original-graphic.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-publication.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-polls.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-social-embeds.php';

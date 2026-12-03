@@ -48,14 +48,15 @@ function gzbr_ordinary_count($posts) {
     return count(array_filter($posts,static function($post){return get_post_meta($post->ID,'_gzbr_publication_kind',true)!=='breaking';}));
 }
 function gzbr_pending_photo_conflict($cover,$inside) {
-    if (($cover['media_id']??0)===($inside['media_id']??0) || ($cover['source_page']??'')===($inside['source_page']??'')) return true;
+    if(!is_array($cover)||($inside!==null&&!is_array($inside)))return true;
+    if($inside!==null && (($cover['media_id']??0)===($inside['media_id']??0) || (isset($cover['source_page'],$inside['source_page']) && $cover['source_page']===$inside['source_page'])))return true;
     $pending=get_posts(array('post_type'=>'post','post_status'=>'future','posts_per_page'=>501,'suppress_filters'=>true));
     if (count($pending)>500) return true;
     foreach($pending as $post) {
-        foreach(array($cover,$inside) as $p) {
+        foreach(array_filter(array($cover,$inside),'is_array') as $p) {
             $media=(int)$p['media_id'];$url=wp_get_attachment_url($media);
             if ((int)get_post_thumbnail_id($post->ID)===$media || ($url && strpos($post->post_content,$url)!==false) ||
-                strpos($post->post_content,esc_url($p['source_page']))!==false) return true;
+                (!empty($p['source_page']) && strpos($post->post_content,esc_url($p['source_page']))!==false)) return true;
         }
     }
     return false;
