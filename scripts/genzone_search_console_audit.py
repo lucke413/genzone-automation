@@ -113,6 +113,9 @@ def main():
     errors=[{"url":p["url"],"status":p.get("status"),"error":p.get("error")} for p in pages if p.get("status")!=200 or p.get("error")]
     noindex=[{"url":p["url"],"robots":p.get("robots"),"x_robots_tag":p.get("x_robots_tag")} for p in pages if re.search(r"\b(?:noindex|none)\b"," ".join(p.get("robots",[]))+" "+p.get("x_robots_tag",""),re.I)]
     summary={"pages_checked":len(pages),"capped":capped,"literal_or_moda_links":[{"url":p["url"],"wildcard_links":p.get("wildcard_links"),"noncanonical_moda_links":p.get("noncanonical_moda_links")} for p in flagged],"page_errors":errors,"noindex_pages":noindex,"rss_autodiscovery_pages":sum(bool(p.get("rss_autodiscovery")) for p in pages)}
+    summary["feed_noindex_missing"]=[p for p,r in zip(probes,rows) if p in FEEDS and r.get("status")==200 and r.get("feed_xml") and not re.search(r"\b(?:noindex|none)\b",r.get("x_robots_tag",""),re.I)]
+    summary["feed_errors"]=[p for p,r in zip(probes,rows) if p in FEEDS and (r.get("status")!=200 or not r.get("feed_xml"))]
+    summary["wildcard_unexpected_status"]=[p for p,r in zip(probes,rows) if p in WILDCARDS and r.get("status") not in {404,410}]
     print("GSC_LINK_SUMMARY:",json.dumps(summary,ensure_ascii=False),flush=True)
     Path("build").mkdir(exist_ok=True)
     Path("build/genzone-search-console-audit.json").write_text(json.dumps({"probes":dict(zip(probes,rows)),"robots":robot,"sitemap":sitemap,"pages":pages,"summary":summary},ensure_ascii=False,indent=2),encoding="utf-8")
