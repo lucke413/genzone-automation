@@ -1,0 +1,32 @@
+name: GENZONE — verifica link affiliati negli articoli
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/genzone_affiliate_coverage.py'
+      - '.github/workflows/genzone-affiliate-coverage.yml'
+  schedule:
+    - cron: '18 5 * * 2'
+      timezone: Europe/Rome
+permissions:
+  contents: read
+concurrency:
+  group: genzone-affiliate-coverage
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/genzone_affiliate_coverage.py
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('build/genzone-affiliate-coverage.json') != ''
+        with:
+          name: genzone-affiliate-coverage
+          path: build/genzone-affiliate-coverage.json
+          retention-days: 7

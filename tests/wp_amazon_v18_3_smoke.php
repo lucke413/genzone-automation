@@ -26,7 +26,7 @@ function get_post_meta($id,$key,$single){return '';}
 function wp_get_post_terms($id,$tax,$args){return $GLOBALS['gz183_categories'];}
 function is_wp_error($obj){return false;}
 class WP_Post {
-    public $ID=1729,$post_type='post',$post_status='publish',$post_name,$post_title;
+    public $ID=1729,$post_type='post',$post_status='publish',$post_name,$post_title,$post_content='';
     function __construct($slug,$title){$this->post_name=$slug;$this->post_title=$title;}
 }
 function yes($ok,$what){if (!$ok){fwrite(STDERR,"FAILED: ".$what."\n");exit(1);}echo "PASS ".$what."\n";}
@@ -126,4 +126,39 @@ yes(gz183_widget_lookbook('')==='','AlterVista test tag never reaches shopping l
 $GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='lavocdelweb-21';
 $GLOBALS['gz183_options']['gz183_affiliate_active']='no';
 yes(gz183_widget_lookbook('')==='','no shopping link while affiliate option disabled');
+
+// New rules must be grounded in both article topic and body, not just category.
+$checks=array(
+  array('genzone-abcdef01','Le sneakers dello streetwear: come cambia il look','<p>Le sneakers sono il punto di partenza del look.</p>',array('moda'),1),
+  array('genzone-abcdef02','Game Boy Camera: come si scattava','<p>Il Game Boy era una console portatile.</p>',array('game-tech'),1),
+  array('genzone-abcdef03','Il mondo dei manga a Kyoto','<p>Nel museo si possono leggere manga e fumetti.</p>',array('manga-libri'),1),
+  array('genzone-abcdef04','MasterChef, il nuovo verdetto','<p>La decisione dei giudici cambia la gara.</p>',array('reality-talent'),0),
+  array('genzone-abcdef05','MasterChef: la sfida di pasticceria','<p>Una frusta e uno stampo servono per il dolce.</p>',array('reality-talent'),1),
+  array('genzone-abcdef06','Creator: registrare video e podcast','<p>Un treppiede stabilizza lo smartphone e un microfono registra la voce.</p>',array('trend-viral'),2),
+  array('genzone-abcdef07','Gossip: una nuova coppia','<p>La coppia ha confermato la relazione.</p>',array('people-gossip'),0),
+  array('genzone-abcdef08','Moda: le sneakers dopo un incidente','<p>Le sneakers compaiono nel racconto.</p>',array('moda'),0),
+  array('genzone-abcdef09','Beauty: un nuovo trend','<p>La notizia descrive un evento.</p>',array('beauty'),0),
+  array('genzone-abcdef10','Moda: il ritorno del denim','<p>Il look comprende jeans.</p>',array('moda'),1),
+  array('genzone-abcdef11','Manga: incontro con un autore','<p>L’autore parla della sua famiglia.</p>',array('manga-libri'),0)
+);
+foreach($checks as $c) {
+    $offer=gz183_contextual_suggestions($c[0],$c[1],$c[2],$c[3]);
+    yes(count($offer)===$c[4],'expanded context '.$c[0]);
+    foreach($offer as $spec)yes($spec['asin']===''&&preg_match($spec['pattern'],wp_strip_all_tags($c[2])),'no invented ASIN, matching article evidence');
+}
+$GLOBALS['gz183_options']['gz183_affiliate_active']='yes';
+$GLOBALS['gz183_options']['gz16_amazon_affiliate_tag']='lavocdelweb-21';
+$GLOBALS['gz183_post']=new WP_Post('genzone-abcdef01','Le sneakers dello streetwear: come cambia il look');
+$GLOBALS['gz183_post']->post_content='<p>Le sneakers sono il punto di partenza del look.</p>';
+$GLOBALS['gz183_categories']=array('moda');
+$new=gz183_auto_box($GLOBALS['gz183_post']->post_content);
+yes(strpos($new,'class="gz183-context-link"')!==false,'new topic generates text hyperlink');
+yes(strpos($new,'</a> <small class="gz183-affiliate-note">(link affiliato)</small>')!==false,'visible disclosure immediately near contextual anchor');
+yes(strpos($new,'tag=lavocdelweb-21')!==false,'existing owner tag retained');
+yes(strpos($new,'In qualità di Affiliato Amazon')!==false,'site affiliate statement retained');
+yes(gz183_auto_box($new)===$new,'expanded links remain idempotent');
+$GLOBALS['gz183_post']=new WP_Post('genzone-abcdef04','MasterChef, il nuovo verdetto');
+$GLOBALS['gz183_post']->post_content='<p>La decisione dei giudici cambia la gara.</p>';
+$GLOBALS['gz183_categories']=array('reality-talent');
+yes(gz183_auto_box($GLOBALS['gz183_post']->post_content)===$GLOBALS['gz183_post']->post_content,'no forced purchase prompt for verdict');
 echo "GENZONE AMAZON V18.6 SINGLE LOOKBOOK AND TRACKING TESTS ALL PASS\n";

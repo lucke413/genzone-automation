@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.6.2
+ * Version: 18.6.3
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -102,11 +102,67 @@ function gz183_suggestions($slug,$title='',$category_slugs=array()) {
     }
     return array();
 }
+/** Expand coverage only when a specific article topic AND its actual body support the suggestion.
+ * No generated ASINs, third-party price lookup, generic celebrity merchandise or inferred endorsement.
+ * Search links describe a selection, never an asserted exact available item. */
+function gz183_contextual_suggestions($slug,$title,$body,$terms) {
+    $topic=remove_accents(strtolower(wp_strip_all_tags((string)$title).' '.str_replace('-',' ',(string)$slug)));
+    $body=remove_accents(strtolower(html_entity_decode(wp_strip_all_tags((string)$body),ENT_QUOTES|ENT_HTML5,'UTF-8')));
+    if(trim($body)==='' || preg_match('~\b(?:lutt[oi]|morte|morto|morta|decedut\w*|malatti\w*|bullism\w*|cyberbullism\w*|suicid\w*|violent\w*|violenz\w*|abuso|truff\w*|arrest\w*|incident\w*|diagnos\w*|dipendenz\w*|disturb\w*|dimagr\w*|dieta|minoren\w*|infortun\w*|ricover\w*|discriminazion\w*|accus\w*)\b~iu',$topic))return array();
+    // [categories, topic trigger, evidence in article (also a safe inline match),
+    // label, specific Amazon search, editorial explanation].
+    $rules=array(
+      array(array('moda','fashion','moda-beauty'),'~\b(?:sneakers|scarpe da ginnastica|streetwear)\b~iu','~\b(?:sneakers|scarpe da ginnastica)\b~iu','Sneakers','sneakers casual streetwear','Per confrontare modelli nello stile trattato.'),
+      array(array('moda','fashion','moda-beauty'),'~\b(?:bors[ae]|tracoll[ae]|accessori)\b~iu','~\b(?:bors[ae] a tracolla|tracoll[ae]|bors[ae])\b~iu','Borse e tracolle','borse a tracolla moda','Per esplorare gli accessori descritti.'),
+      array(array('moda','fashion','moda-beauty'),'~\b(?:denim|jeans)\b~iu','~\b(?:denim|jeans)\b~iu','Capi in denim','jeans denim moda','Per confrontare tagli e materiali.'),
+      array(array('moda','fashion','moda-beauty'),'~\b(?:giacca|giacche|blazer)\b~iu','~\b(?:giacch[ae]|blazer)\b~iu','Giacche e blazer','blazer giacca moda','Per trovare alternative al capo di cui si parla.'),
+      array(array('moda','fashion','moda-beauty'),'~\b(?:sashiko|boro|ricamo|rammendo)\b~iu','~\b(?:sashiko|rammendo|ricam\w*)\b~iu','Materiali per il ricamo e rammendo','kit ricamo sashiko aghi filo','Per sperimentare la tecnica descritta.'),
+      array(array('moda','fashion','moda-beauty','lifestyle','manga-libri','quiz-curiosita'),'~\b(?:quilt|patchwork)\b~iu','~\b(?:quilt|patchwork)\b~iu','Materiali per il patchwork','kit patchwork tessuti cotone','Per provare a realizzare i motivi illustrati.'),
+      array(array('moda','fashion','moda-beauty'),'~\b(?:sartoria|modellistica|vionnet|taglio sbieco)\b~iu','~\b(?:sbieco|sartoria|modellistica)\b~iu','Manuali di modellistica e sartoria','libri modellistica sartoriale taglio sbieco','Per approfondire la tecnica di costruzione dei capi.'),
+      array(array('beauty','moda-beauty','moda'),'~\b(?:pennell\w*|make up|makeup|trucco)\b~iu','~\b(?:pennell\w* (?:per|da|del) trucco|pennell\w*)\b~iu','Pennelli da trucco','set pennelli trucco','Per confrontare gli strumenti descritti, senza promesse sui risultati.'),
+      array(array('beauty','moda-beauty'),'~\b(?:manicure|nail art|smalt\w*)\b~iu','~\b(?:manicure|nail art|smalt\w*)\b~iu','Accessori per nail art','accessori nail art manicure smalti','Per confrontare materiali e colori della tendenza.'),
+      array(array('beauty','moda-beauty'),'~\b(?:rossett\w*|gloss|labbra)\b~iu','~\b(?:rossett\w*|gloss)\b~iu','Rossetti e gloss','rossetti gloss labbra','Per esplorare le texture e i colori trattati.'),
+      array(array('beauty','moda-beauty','lifestyle'),'~\b(?:profum\w*|fragranze)\b~iu','~\b(?:profum\w*|fragranze)\b~iu','Libri sulla profumeria','libri profumi storia profumeria','Per approfondire la cultura delle fragranze; non è il profumo di una celebrità.'),
+      array(array('musica','trend-viral','people-gossip','cinema-tv'),'~\b(?:vinil\w*|giradischi)\b~iu','~\b(?:vinil\w*|giradischi)\b~iu','Accessori per vinili','accessori cura dischi vinile','Per chi vuole esplorare il formato musicale raccontato.'),
+      array(array('musica','trend-viral','people-gossip','cinema-tv','game-tech'),'~\b(?:cuffi\w*|auricolar\w*|audio)\b~iu','~\b(?:cuffi\w*|auricolar\w*)\b~iu','Cuffie per la musica','cuffie audio ascolto musica','Per confrontare caratteristiche e comfort.'),
+      array(array('musica','reality-talent','lifestyle','trend-viral'),'~\b(?:chitarr\w*|ukulele|strumenti musicali)\b~iu','~\b(?:chitarr\w*|ukulele)\b~iu','Accessori per strumenti a corda','accessori chitarra ukulele accordatore','Per approfondire lo strumento trattato.'),
+      array(array('reality-talent','cinema-tv','lifestyle'),'~\b(?:masterchef|bake off|ricett\w*|pasticcer\w*|cucin\w*)\b~iu','~\b(?:stampi (?:per|da) (?:tort\w*|dolc\w*)|stampo|bilancia da cucina|frusta|spatola)\b~iu','Utensili da cucina e pasticceria','utensili cucina pasticceria stampi fruste','Per chi vuole cimentarsi con la tecnica culinaria raccontata.'),
+      array(array('reality-talent','cinema-tv','musica','lifestyle'),'~\b(?:danza|ballo|coreografi\w*)\b~iu','~\b(?:scarp\w* da ballo|scarp\w* da danza|scarpette da danza)\b~iu','Calzature per danza','scarpe danza ballo','Per confrontare le calzature specifiche, senza attribuirle ai concorrenti.'),
+      array(array('game-tech','gaming','gaming-tech','trend-viral'),'~\b(?:ps5|playstation 5|dualsense)\b~iu','~\b(?:ps5|playstation 5|dualsense)\b~iu','Accessori PlayStation 5','accessori compatibili PlayStation 5 DualSense','Per esplorare accessori per la piattaforma; verifica la compatibilità.'),
+      array(array('game-tech','gaming','gaming-tech','trend-viral'),'~\b(?:game boy|retrogaming|retro gaming)\b~iu','~\b(?:game boy|retrogaming|retro gaming)\b~iu','Guide sul retrogaming','libri storia videogiochi retrogaming Game Boy','Per conoscere meglio la storia del dispositivo, senza prometterne la disponibilità.'),
+      array(array('game-tech','gaming','gaming-tech','trend-viral','lifestyle'),'~\b(?:creator|video|fotografia|fotograf\w*|streaming)\b~iu','~\b(?:treppied\w*|cavallett\w*|ring light)\b~iu','Supporti per riprese e foto','treppiede smartphone supporto video','Per confrontare gli strumenti effettivamente citati.'),
+      array(array('game-tech','gaming','gaming-tech','trend-viral','lifestyle'),'~\b(?:creator|podcast|streaming|video|registrazion\w*)\b~iu','~\b(?:microfon\w*|microfono usb)\b~iu','Microfoni per registrazioni','microfono usb registrazioni podcast','Per esplorare l’attrezzatura menzionata.'),
+      array(array('manga-libri','libri','booktok','lifestyle','quiz-curiosita'),'~\b(?:manga|fumett\w*)\b~iu','~\b(?:manga|fumett\w*)\b~iu','Manga e fumetti in italiano','manga fumetti edizioni italiane','Per esplorare le letture affini al tema, non una specifica edizione non verificata.'),
+      array(array('manga-libri','libri','booktok','lifestyle','quiz-curiosita'),'~\b(?:ex libris|segnalibr\w*|biblioteca personale)\b~iu','~\b(?:ex libris|segnalibr\w*)\b~iu','Ex libris e segnalibri','timbri ex libris segnalibri','Per personalizzare o organizzare la propria biblioteca.'),
+      array(array('manga-libri','libri','booktok','lifestyle','quiz-curiosita','cinema-tv'),'~\b(?:zootropio|animazione|stop motion)\b~iu','~\b(?:zootropio|stop motion)\b~iu','Libri sull’animazione','libri storia animazione stop motion','Per approfondire i principi dell’animazione descritti.'),
+      array(array('manga-libri','libri','booktok','lifestyle','quiz-curiosita','moda'),'~\b(?:cianotipia|cyanotype)\b~iu','~\b(?:cianotipia|cyanotype)\b~iu','Guide sulla cianotipia','libri guida cianotipia fotografia','Per approfondire il procedimento fotografico.'),
+      array(array('lifestyle','manga-libri','quiz-curiosita','moda'),'~\b(?:telaio|tessitura|jacquard)\b~iu','~\b(?:tessitura|telaio|jacquard)\b~iu','Manuali sulla tessitura','libri tessitura telaio jacquard','Per conoscere la tecnica tessile trattata.')
+    );
+    $terms=array_map('sanitize_title',(array)$terms);
+    $out=array();
+    foreach($rules as $rule) {
+        if(!array_intersect($terms,$rule[0])||!preg_match($rule[1],$topic)||!preg_match($rule[2],$body))continue;
+        $out[]=array('label'=>$rule[3],'query'=>$rule[4],'reason'=>$rule[5],'asin'=>'','pattern'=>$rule[2]);
+    }
+    return $out;
+}
+
 function gz183_for_post($post) {
     if (!$post instanceof WP_Post || !in_array($post->post_status,array('publish','future'),true) || $post->post_type!=='post') return array();
     $terms=wp_get_post_terms($post->ID,'category',array('fields'=>'slugs'));
     if (is_wp_error($terms)) $terms=array();
-    return array_slice(gz183_suggestions($post->post_name,$post->post_title,$terms),0,2);
+    // Suppress commercial insertions on sensitive news and personal hardship.
+    $topic=remove_accents(strtolower($post->post_title.' '.str_replace('-',' ',$post->post_name)));
+    if(preg_match('~\b(?:lutt[oi]|morte|morto|morta|decedut\w*|malatti\w*|bullism\w*|cyberbullism\w*|suicid\w*|violent\w*|violenz\w*|abuso|truff\w*|arrest\w*|incident\w*|diagnos\w*|dipendenz\w*|disturb\w*|dimagr\w*|dieta|minoren\w*|infortun\w*|ricover\w*|discriminazion\w*|accus\w*)\b~iu',$topic))return array();
+    $existing=gz183_suggestions($post->post_name,$post->post_title,$terms);
+    $more=gz183_contextual_suggestions($post->post_name,$post->post_title,$post->post_content??'',$terms);
+    $result=array();$seen=array();
+    foreach(array_merge($existing,$more) as $spec) {
+        if(isset($seen[$spec['query']]))continue;
+        $result[]=$spec;$seen[$spec['query']]=true;
+        if(count($result)>=2)break;
+    }
+    return $result;
 }
 function gz183_disclosure() {
     return 'In qualità di Affiliato Amazon, GenZone riceve un guadagno dagli acquisti idonei.';
@@ -120,13 +176,14 @@ function gz183_link($spec,$css_class='gz183-buy-link') {
        '" rel="nofollow sponsored noopener noreferrer" target="_blank" aria-label="'.
        esc_attr(($direct?'Visualizza':'Cerca').' '.(string)$spec['label'].' su Amazon').'">'.
        '<span>'.esc_html($spec['label']).'</span><small>'.esc_html($spec['reason']).'</small>'.
-       '<strong>'.($direct?'Vedi su Amazon':'Cerca su Amazon').' ↗</strong></a>';
+       '<strong>'.($direct?'Vedi su Amazon':'Cerca su Amazon').' ↗</strong><small class="gz183-affiliate-note">Link affiliato</small></a>';
 }
 /**
  * Match only a product actually mentioned in the paragraph. No keyword stuffing:
  * if the article does not identify the product in its body, use the end-of-article box.
  */
 function gz183_product_paragraph_pattern($spec) {
+    if(isset($spec['pattern'])&&is_string($spec['pattern']))return $spec['pattern'];
     $patterns=array(
       'sacchetti rete lavaggio delicato'=>'~\\b(?:sacchett\\w*|lavaggio delicato)\\b~iu',
       'trousse per cosmetici'=>'~\btrousse\b~iu',
@@ -175,8 +232,7 @@ function gz183_article_affiliate_box($specs,$inline=false) {
         'Ecco alcuni articoli pertinenti da cercare su Amazon. Verifica sempre caratteristiche, compatibilità e disponibilità.';
     return '<aside class="'.esc_attr($class).'" aria-label="Suggerimenti d’acquisto Amazon">'.
         '<span class="gz183-kicker">GENZONE / TROVA IL PRODOTTO</span><h2>'.esc_html($title).'</h2>'.
-        '<p>'.esc_html($intro).'</p><div class="gz183-product-links">'.$links.'</div>'.
-        '<p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p></aside>';
+        '<p>'.esc_html($intro).'</p><p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p><div class="gz183-product-links">'.$links.'</div></aside>';
 }
 function gz183_auto_box($content) {
     if (is_admin() || is_feed() || !is_singular('post') || !in_the_loop() ||
@@ -218,7 +274,7 @@ function gz183_auto_box($content) {
                 }
                 if ($overlap) continue;
                 $label=empty($spec['asin'])?'Cerca su Amazon (link affiliato)':'Vedi su Amazon (link affiliato)';
-                $link='<a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a>';
+                $link='<a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a> <small class="gz183-affiliate-note">(link affiliato)</small>';
                 $edits[]=array('offset'=>$offset,'length'=>$length,'link'=>$link);
                 break 2;
             }
@@ -231,7 +287,7 @@ function gz183_auto_box($content) {
     if (!$edits) {
         $spec=$specs[0];
         $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
-        if ($url!=='') $reference='<p class="gz183-product-reference">Per approfondire su Amazon puoi consultare la selezione dedicata a <a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank">'.esc_html($spec['label']).'</a> (link affiliato).</p>';
+        if ($url!=='') $reference='<p class="gz183-product-reference">Se vuoi approfondire il tema dell’articolo, puoi confrontare su Amazon <a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank">'.esc_html($spec['label']).'</a> <small class="gz183-affiliate-note">(link affiliato)</small>.</p>';
     }
     // A single box before the Bridge poll insertion point (collapsed credits).
     $box=$reference.gz183_article_affiliate_box($specs,false);
@@ -285,12 +341,12 @@ function gz183_widget_lookbook($html) {
 add_filter('gz18_lookbook_extra','gz183_widget_lookbook',10,1);
 function gz183_front_assets() {
     if (is_admin() || is_feed()) return;
-    wp_register_style('gz183-amazon',false,array(),'18.6.1');wp_enqueue_style('gz183-amazon');
+    wp_register_style('gz183-amazon',false,array(),'18.6.3');wp_enqueue_style('gz183-amazon');
     $css=<<<'CSS'
 .gz183-auto-affiliate,.gz183-lookbook-shopping{box-sizing:border-box;color:#fff;background:linear-gradient(135deg,#241034,#451560);border:1px solid #a45bc5;border-radius:17px;padding:20px;margin:28px 0}
 .gz183-auto-affiliate h2,.gz183-lookbook-shopping h2{color:#fff!important;margin:8px 0!important;line-height:1.2!important}
 .gz183-auto-affiliate h2{font-size:1.38rem!important}
-.gz183-context-link{color:inherit;text-decoration:underline;text-decoration-color:#9c61bd;text-underline-offset:.18em}.gz183-context-link:hover,.gz183-context-link:focus-visible{color:#9c61bd;text-decoration-thickness:2px}
+.gz183-affiliate-note{font-size:.84em;font-weight:600;white-space:normal;color:inherit}.gz183-buy-link .gz183-affiliate-note,.gz183-look-item .gz183-affiliate-note{color:#f2dfef!important}.gz183-context-link{color:inherit;text-decoration:underline;text-decoration-color:#9c61bd;text-underline-offset:.18em}.gz183-context-link:hover,.gz183-context-link:focus-visible{color:#9c61bd;text-decoration-thickness:2px}
 .gz183-inline-affiliate{margin:12px 0 22px;padding:14px 16px;border-radius:13px}
 .gz183-inline-affiliate h2{font-size:1.06rem!important}
 .gz183-inline-affiliate .gz183-buy-link{min-height:88px}
