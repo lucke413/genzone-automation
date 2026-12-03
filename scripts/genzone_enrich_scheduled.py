@@ -17,7 +17,9 @@ def main():
         item=docs.get(row["slug"])
         if not item:continue
         doc=json.loads((ROOT/item["manifest"]).read_text())
-        embeds=discover(doc)
+        try:embeds=discover(doc)
+        except (OSError,ValueError,RuntimeError,KeyError):
+            print("OPTIONAL VIDEO DEFERRED:",row["slug"],flush=True);continue
         if not embeds:
             print("VIDEO NOT VERIFIED:",row["slug"]);continue
         result=request("repair-social",{"post_id":row["id"],"slug":row["slug"],"social_embeds":embeds},key)

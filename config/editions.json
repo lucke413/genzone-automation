@@ -148,8 +148,8 @@
       "auto_approval": {
         "scope": "Verified first-party entertainment, fashion and service news, talent results and attributable public statements by adults about couples or collaborations. Exclude speculation and private details.",
         "source": "Exact official first-party URL with substantial retrieved evidence and independent text review",
-        "media": "Two distinct licensed Commons photos downloaded and verified by independent multimodal review; no person identification; duplicate guard again at release",
-        "approval_method": "automated_first_party_text_and_visual_review",
+        "media": "Prefer two independently reviewed licensed Commons photos; otherwise independently reviewed current-news text may use one original graphic cover.",
+        "approval_method": "automated_first_party_text_and_visual_review or automated_first_party_text_and_graphic_review",
         "queue": "same-day isolated publisher artifact, never persisted unapproved",
         "status": "implemented_pending_live_validation"
       }
@@ -222,6 +222,7 @@
     "third_party_players_load_after_consent": true,
     "no_reuse_across_posts": true,
     "image_identity_check": "Canonical Commons source across published archive plus URL/byte audit; reject reused cover or inside photo before write",
-    "same_article_distinct_images": true
+    "same_article_distinct_images": true,
+    "fallback_policy": "Prefer two relevant licensed photos. When unavailable use original locally rendered editorial cover, explicitly not a photo; no invented license. Verified news text and SEO gates stay mandatory."
   }
 }
