@@ -1,0 +1,37 @@
+name: GENZONE — correzione copertina rifiutata e verifica pubblica
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/genzone-owner-cover-repair.yml'
+      - 'scripts/genzone_repair_owner_cover.py'
+  schedule:
+    - cron: '12 17 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: genzone-live-publishing
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Correct exactly rejected cover 549 on post 533
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+          WP_USERNAME: ${{ secrets.GENZONE_WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.GENZONE_WP_APP_PASSWORD }}
+        run: python3 scripts/genzone_repair_owner_cover.py
+      - name: Audit every public cover including rejected image
+        if: always()
+        run: python3 scripts/genzone_verify_public_edition.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genzone-public-cover-audit
+          path: build/public-cover-audit.json
+          if-no-files-found: warn
+          retention-days: 7

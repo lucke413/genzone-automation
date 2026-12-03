@@ -18,3 +18,6 @@ if(gzbr_real_cover_target($post)!==false)throw new Exception('Draft outside scop
 $lic=gzbr_photo_licenses();
 if($lic['CC BY-SA 2.0']!=='https://creativecommons.org/licenses/by-sa/2.0/'||$lic['CC0']!=='https://creativecommons.org/publicdomain/zero/1.0/'||isset($lic['CC BY-NC 4.0']))throw new Exception('Invalid license expansion');
 echo "REAL COVER SCOPE AND LICENSE TESTS OK\n";
+
+$post=(object)array('ID'=>533,'post_type'=>'post','post_status'=>'publish','post_name'=>'uomini-donne-lara-andrea-fabio-puntata-2-dicembre');
+if(gzbr_rejected_cover_scope($post,549)!==false)throw new Exception('Rejected-cover repair accepted a mismatching attachment');

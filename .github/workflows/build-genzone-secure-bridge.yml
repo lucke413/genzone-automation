@@ -62,10 +62,10 @@ jobs:
           cp wordpress/genzone-secure-bridge/genzone-real-cover.php build/genzone-secure-bridge/
           python3 scripts/genzone_editorial_source_index.py --output build/genzone-secure-bridge/genzone-editorial-source-index.php
           php -l build/genzone-secure-bridge/genzone-editorial-source-index.php
-          cd build && zip -qr genzone-secure-bridge-v1-5-11.zip genzone-secure-bridge
+          cd build && zip -qr genzone-secure-bridge-v1-5-12.zip genzone-secure-bridge
       - name: Download the WordPress-installable plugin ZIP
         uses: actions/upload-artifact@v4
         with:
           name: GENZONE-SECURE-BRIDGE-WORDPRESS
-          path: build/genzone-secure-bridge-v1-5-11.zip
+          path: build/genzone-secure-bridge-v1-5-12.zip
           retention-days: 30

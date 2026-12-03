@@ -47,6 +47,9 @@ def audit_post(post):
         result["image_url"]=source
         content=post.get("content",{}).get("rendered","")
         result["kind"]="editorial_graphic" if "gzbr-original-cover-credit" in content else "non_graphic"
+        if media_id==549 or ("Pittore_di_Acheloo" in content and "hydria_attica_da_Vulci" in content):
+            result["kind"]="rejected_cover"
+            raise RuntimeError("Copertina rifiutata dal proprietario: vaso archeologico, non Uomini e Donne")
         check_image(source)
         parser=ArticlePage()
         parser.feed(get(post["link"]))
