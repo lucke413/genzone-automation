@@ -1,0 +1,88 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "x-factor-2026-finale-3-dicembre-diretta-elisa-afrojack",
+  "category_slug": "reality-talent",
+  "title": "X Factor 2026, stasera la finale: orario, ospiti e come seguirla",
+  "excerpt": "Il 3 dicembre il talent arriva all'ultimo appuntamento ad Assago. Quattro artisti in gara, Elisa e Afrojack ospiti: la guida per seguire la serata.",
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "È arrivato il giorno che i fan aspettavano. La finale di **X Factor 2026** si svolge giovedì 3 dicembre all’Unipol Forum di Assago. Dopo le due edizioni con l’ultimo appuntamento a Napoli, il talent torna nell’area milanese per incoronare il vincitore. A condurre l’appuntamento conclusivo sarà Giorgia. Le informazioni diffuse da Sky il 2 dicembre confermano anche due ospiti musicali, Elisa e Afrojack."
+    },
+    {
+      "type": "h2",
+      "text": "Dove guardare la finale e a che ora"
+    },
+    {
+      "type": "paragraph",
+      "text": "La partenza della diretta è fissata alle 21. Sky indica la trasmissione su Sky e NOW, con la possibilità di seguirla anche gratuitamente sui canali TV8 e Cielo. Se stai organizzando una serata con gli amici, puoi quindi scegliere il canale in anticipo e prepararti a seguire le esibizioni senza dover dipendere dai ritagli che circoleranno sui social."
+    },
+    {
+      "type": "h2",
+      "text": "Quattro finalisti, quattro giudici"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il tabellone è particolarmente equilibrato: a ogni giudice corrisponde ancora un artista. Giacomo Calò rappresenta la squadra di Francesco Gabbani, Patrizia quella di Irama, Alex Fontana quella di Jake La Furia e i Mad-Dog quella di Paola Iezzi. Il risultato non è ancora deciso: la finale sarà il momento in cui si scoprirà quale percorso avrà conquistato il pubblico."
+    },
+    {
+      "type": "paragraph",
+      "text": "Tra gli ospiti, Elisa porta una proposta musicale molto diversa da quella del DJ e produttore olandese Afrojack. La loro presenza rende interessante la serata anche per chi non segue regolarmente il programma. Non è però una gara tra gli ospiti: il verdetto riguarda i quattro finalisti. Conviene distinguere questi momenti quando si commentano le clip e le esibizioni."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per fare il tifo senza perdere il filo, puoi ripensare al brano con cui ciascun concorrente ti ha convinto di più durante i Live Show e confrontarlo con la performance di questa sera. La proclamazione resta tutta da vedere: non ci sono ancora risultati ufficiali da anticipare."
+    }
+  ],
+  "sources": [
+    {
+      "name": "X Factor — annuncio ufficiale della finale, 2 dicembre",
+      "url": "https://xfactor.sky.it/info/2026/finale-unipol-forum-assago-x-factor-2026"
+    },
+    {
+      "name": "Sky TG24 — anticipazioni della finale, 2 dicembre",
+      "url": "https://tg24.sky.it/spettacolo/tv-show/2026/12/02/finale-x-factor-2026"
+    },
+    {
+      "name": "X Factor — annuncio di Afrojack, 2 dicembre",
+      "url": "https://xfactor.sky.it/info/2026/afrojack-super-ospite-finale-x-factor-2026"
+    }
+  ],
+  "focus_keyword": "X Factor 2026",
+  "photo_specs": [],
+  "media_mode": "editorial_graphic",
+  "social_embeds": [],
+  "poll": {
+    "question": "Per chi fai il tifo nella finale?",
+    "options": [
+      "Giacomo Calò",
+      "Patrizia",
+      "Alex Fontana",
+      "Mad-Dog"
+    ]
+  },
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "approval_method": "editorial_source_review_graphic",
+  "approval_date": "2026-12-03",
+  "news_published_at": "2026-12-02",
+  "approval_evidence": {
+    "reviewer": "ChatGPT — revisione diretta delle fonti editoriali",
+    "reviewed_at": "2026-12-03",
+    "reviewed_source_urls": [
+      "https://xfactor.sky.it/info/2026/finale-unipol-forum-assago-x-factor-2026",
+      "https://tg24.sky.it/spettacolo/tv-show/2026/12/02/finale-x-factor-2026",
+      "https://xfactor.sky.it/info/2026/afrojack-super-ospite-finale-x-factor-2026"
+    ],
+    "evidence_kind": "dated_official_editorial_coverage",
+    "editorial_note": "Fatti e date verificati sulle pagine e sui risultati pubblici delle fonti elencate; testo originale, attribuzioni esplicite, nessuna fotografia esterna con licenza presunta. La copertina è grafica originale dichiarata, non fotografia."
+  }
+}

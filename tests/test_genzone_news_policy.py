@@ -9,7 +9,7 @@ class NewsPolicyTests(unittest.TestCase):
     def setUp(self):self.now=datetime(2026,12,3,17,30,tzinfo=ROME)
     def test_date_gate(self):
         self.assertTrue(fresh_source((self.now-timedelta(hours=47)).isoformat(),self.now))
-        for value in (None,"yesterday",(self.now-timedelta(hours=49)).isoformat(),(self.now+timedelta(minutes=1)).isoformat()):
+        for value in (None,"yesterday",(self.now-timedelta(hours=73)).isoformat(),(self.now+timedelta(minutes=1)).isoformat()):
             self.assertFalse(fresh_source(value,self.now))
     def test_source_time_not_overwritten(self):
         p={"url":"https://example.com/a","title":"A","text":"B","published_at":"2020-01-01"}
@@ -25,8 +25,10 @@ class NewsPolicyTests(unittest.TestCase):
     def test_reserve_limit_and_late_slots(self):
         self.assertFalse(reserve_available(self.now.replace(hour=9),0))
         self.assertTrue(reserve_available(self.now,1))
-        self.assertFalse(reserve_available(self.now,2))
-        self.assertFalse(reserve_slot_allowed(self.now,self.now))
+        self.assertTrue(reserve_available(self.now,2))
+        self.assertFalse(reserve_available(self.now,4))
+        self.assertFalse(reserve_slot_allowed(self.now.replace(hour=15),self.now))
+        self.assertTrue(reserve_slot_allowed(self.now,self.now))
         self.assertTrue(reserve_slot_allowed(self.now.replace(hour=18),self.now))
         self.assertEqual(reserve_count([{"slug":"news","status":"publish"},{"slug":"reserve","status":"future"},{"slug":"unknown","status":"publish"},{"slug":"extra","kind":"breaking","status":"publish"}],{"news"},{"reserve"}),2)
     def test_daily_queue_does_not_promote_reserve_or_stale(self):

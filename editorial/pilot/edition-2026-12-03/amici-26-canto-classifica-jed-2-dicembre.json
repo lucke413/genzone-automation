@@ -1,0 +1,93 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "amici-26-canto-classifica-jed-2-dicembre",
+  "category_slug": "reality-talent",
+  "title": "Amici 26, nuova classifica di canto: cosa recuperare del daytime",
+  "excerpt": "Il quotidiano del 2 dicembre mette al centro la classifica dei cantanti, i Jed e le reazioni degli allievi. Ecco come ritrovare i momenti ufficiali.",
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "La scuola di **Amici 26** torna a far discutere con il daytime del 2 dicembre. Witty TV indica tra i temi della puntata una nuova classifica di canto, le difficoltà dei Jed alle prese con un brano e i momenti dedicati a Benedetta e Nicolò. Il punto interessante, per chi segue il talent, è che le esibizioni e le reazioni nella scuola non si esauriscono nella puntata domenicale."
+    },
+    {
+      "type": "h2",
+      "text": "La nuova classifica di canto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sul sito ufficiale si trova una clip intitolata alla graduatoria complessiva parziale dei cantanti. La parola **parziale** è importante: indica che non si tratta della classifica conclusiva dell’edizione. La scheda dedicata alla reazione di Nicolò spiega che il cantante non ha accolto bene l’ultima posizione. La pagina non riporta invece l’intero ordine dei concorrenti, quindi non avrebbe senso ricostruirlo per supposizione."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se ti interessa soprattutto la musica, Witty propone anche due filmati relativi al brano impegnativo assegnato ai Jed. Durano rispettivamente circa sette e otto minuti e permettono di seguire il tema in più di un passaggio. È meglio partire dal primo filmato, poi aprire quello indicato come seconda parte, invece di giudicare l’assegnazione attraverso un estratto brevissimo."
+    },
+    {
+      "type": "h2",
+      "text": "Come seguire il prossimo confronto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Per chi ha perso il daytime, la puntata integrale del 2 dicembre è il riferimento più completo. Chi vuole soltanto recuperare un momento può utilizzare le singole clip ufficiali. È utile distinguere una reazione a un voto da un eventuale provvedimento della scuola: non sono la stessa cosa e nessuno dei due elementi va trasformato in una previsione di eliminazione."
+    },
+    {
+      "type": "paragraph",
+      "text": "In vista della prossima puntata, gli spettatori possono scegliere un aspetto concreto da osservare, come l’interpretazione musicale o il modo in cui un brano viene affrontato dopo le prove. La classifica è un elemento del racconto televisivo, ma non sostituisce l’ascolto. Per capire come cambierà la situazione dei cantanti servono i prossimi aggiornamenti ufficiali."
+    }
+  ],
+  "sources": [
+    {
+      "name": "Witty TV — quotidiano di Amici del 2 dicembre",
+      "url": "https://www.wittytv.it/amici/mercoledi-2-dicembre-il-quotidiano-di-amici/"
+    },
+    {
+      "name": "Witty TV — classifica complessiva parziale",
+      "url": "https://www.wittytv.it/amici/la-classifica-complessiva-parziale-canto-2-dicembre/"
+    },
+    {
+      "name": "Witty TV — reazione di Nicolò",
+      "url": "https://www.wittytv.it/amici/lo-sfogo-di-nicolo-2-dicembre/"
+    },
+    {
+      "name": "Witty TV — pagina ufficiale Amici",
+      "url": "https://www.wittytv.it/amici/"
+    }
+  ],
+  "focus_keyword": "classifica di canto",
+  "photo_specs": [],
+  "media_mode": "editorial_graphic",
+  "social_embeds": [],
+  "poll": {
+    "question": "Che cosa segui di più nel daytime di Amici?",
+    "options": [
+      "Le prove",
+      "Le classifiche",
+      "I confronti con i professori",
+      "Le esibizioni"
+    ]
+  },
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "approval_method": "editorial_source_review_graphic",
+  "approval_date": "2026-12-03",
+  "news_published_at": "2026-12-02",
+  "approval_evidence": {
+    "reviewer": "ChatGPT — revisione diretta delle fonti editoriali",
+    "reviewed_at": "2026-12-03",
+    "reviewed_source_urls": [
+      "https://www.wittytv.it/amici/mercoledi-2-dicembre-il-quotidiano-di-amici/",
+      "https://www.wittytv.it/amici/la-classifica-complessiva-parziale-canto-2-dicembre/",
+      "https://www.wittytv.it/amici/lo-sfogo-di-nicolo-2-dicembre/",
+      "https://www.wittytv.it/amici/"
+    ],
+    "evidence_kind": "dated_official_editorial_coverage",
+    "editorial_note": "Fatti e date verificati sulle pagine e sui risultati pubblici delle fonti elencate; testo originale, attribuzioni esplicite, nessuna fotografia esterna con licenza presunta. La copertina è grafica originale dichiarata, non fotografia."
+  }
+}

@@ -1,67 +1,43 @@
 {
   "version": 1,
-  "edition_date": "2026-12-01",
-  "description": "Dossier verificati per il 1° dicembre 2026.",
+  "edition_date": "2026-12-03",
+  "description": "Edizione del 3 dicembre: dossier di attualità revisionati direttamente sulle fonti pubbliche e ufficiali, in aggiunta all'articolo già online. Nessuna chiamata FreeLLMAPI necessaria per pubblicarli.",
   "articles": [
     {
-      "manifest": "editorial/pilot/amici-29-novembre-riccardo-lollo-gara-compiti.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/x-factor-2026-finale-3-dicembre-diretta-elisa-afrojack.json",
       "priority": 1
     },
     {
-      "manifest": "editorial/pilot/delphos-fortuny-henriette-quattro-teli.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/ilary-blasi-megan-ria-ok-prezzo-giusto-dicembre.json",
       "priority": 2
     },
     {
-      "manifest": "editorial/pilot/malgioglio-elettra-lamborghini-verissimo-ultime-due-puntate.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/amici-26-canto-classifica-jed-2-dicembre.json",
       "priority": 3
     },
     {
-      "manifest": "editorial/pilot/x-factor-quattro-finalisti-gabbani-tilt-come-sono-passati.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/guendalina-tavassi-proposta-cuore-finale-gfvip.json",
       "priority": 4
     },
     {
-      "manifest": "editorial/pilot/this-is-me-sette-dicembre-ospiti-due-serate.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/puma-speedcat-wedge-og-dicembre-2026-streetwear.json",
       "priority": 5
     },
     {
-      "manifest": "editorial/pilot/diana-charles-spencer-nipoti-giardino-kensington.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/andreas-muller-messaggio-fan-dopo-vittoria-gf.json",
       "priority": 6
     },
     {
-      "manifest": "editorial/pilot/ornella-muti-ballando-due-video-novembre.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/uomini-donne-lara-andrea-fabio-puntata-2-dicembre.json",
       "priority": 7
     },
     {
-      "manifest": "editorial/pilot/burano-merletto-fondo-barrette-rete.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/nike-air-bakin-high-sp-varsity-royal-3-dicembre.json",
       "priority": 8
     },
     {
-      "manifest": "editorial/pilot/pennelli-trucco-lavaggio-asciugatura-bordo.json",
+      "manifest": "editorial/pilot/edition-2026-12-03/uomini-donne-giacomo-martina-bacio-1-dicembre.json",
       "priority": 9
-    },
-    {
-      "manifest": "editorial/pilot/frida-kahlo-diego-rivera-due-indirizzi-messico.json",
-      "priority": 10
-    },
-    {
-      "manifest": "editorial/pilot/zootropio-disco-fessure-animazione-prima-del-cinema.json",
-      "priority": 11
-    },
-    {
-      "manifest": "editorial/pilot/cianotipia-foglie-blu-anna-atkins-leggere-impronta.json",
-      "priority": 12
-    },
-    {
-      "manifest": "editorial/pilot/bake-off-battenberg-mary-berry-prova-tecnica.json",
-      "priority": 13
-    },
-    {
-      "manifest": "editorial/pilot/gwen-stefani-blake-shelton-come-nasce-purple-irises.json",
-      "priority": 14
-    },
-    {
-      "manifest": "editorial/pilot/cynthia-erivo-elphaba-battuta-intervista-voce.json",
-      "priority": 15
     }
   ]
 }

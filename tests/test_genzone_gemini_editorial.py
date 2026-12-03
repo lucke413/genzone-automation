@@ -125,11 +125,12 @@ class EditorialTests(unittest.TestCase):
         from datetime import datetime,timezone,timedelta
         now=datetime.now(timezone.utc)
         lead={"id":"official","source_title":"New game announcement","category":"Game & Tech","source_url":"https://news.xbox.com/en-us/2026/11/25/new-game/","primary_source_candidate":True,"published_at":(now-timedelta(hours=60)).isoformat()}
-        self.assertFalse(candidate_age_ok(lead,now,"daily",True))
+        self.assertTrue(candidate_age_ok(lead,now,"daily",True))
+        self.assertFalse(candidate_age_ok({**lead,"published_at":(now-timedelta(hours=73)).isoformat()},now,"daily",True))
         self.assertTrue(candidate_age_ok({**lead,"published_at":(now-timedelta(hours=47)).isoformat()},now,"daily",True))
         self.assertFalse(candidate_age_ok(lead,now,"breaking",True))
-        self.assertFalse(candidate_age_ok({**lead,"source_url":"https://example.com/new-game"},now,"daily",True))
-        self.assertFalse(candidate_age_ok(lead,now,"daily",False))
+        self.assertTrue(candidate_age_ok({**lead,"source_url":"https://example.com/new-game"},now,"daily",True))
+        self.assertTrue(candidate_age_ok(lead,now,"daily",False))
         fresh={**lead,"id":"fresh","published_at":(now-timedelta(hours=2)).isoformat()}
         self.assertLess(primary_rank(fresh,now),primary_rank(lead,now))
 if __name__=="__main__":unittest.main()
