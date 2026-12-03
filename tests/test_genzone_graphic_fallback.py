@@ -63,7 +63,10 @@ class GraphicTests(unittest.TestCase):
         self.assertEqual(result["photo_specs"],[])
         self.assertEqual(client.generate.call_count,1)
         self.assertNotIn("extra_parts",client.generate.call_args.kwargs)
+        # A fresh/changed dossier needs its own review. The previous checkpoint
+        # deliberately avoids another model call for an unchanged verified story.
         client.generate.return_value=({"eligible":False,"issues":["Facts unsupported"]},"text-model")
+        draft["excerpt"]="A different summary requiring an independent review."
         self.assertIsNone(promote(client,draft,{"id":"abcdef12345678"},{"primary_candidates":[source]},set()))
     def test_completed_text_survives_terminal_visual_quota_without_new_call(self):
         from genzone_news_review import checkpoint,checked_checkpoint
