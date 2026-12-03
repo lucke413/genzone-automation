@@ -14,7 +14,8 @@ def main():
     args=parser.parse_args()
     secret=os.environ.get("GENZONE_BRIDGE_SECRET","").strip()
     ping=request("ping",{},secret)
-    if ping.get("seo_revision")!=1 or ping.get("seo_provider") not in {"yoast","rank_math"}:
+    print("SEO_KEYWORD_BRIDGE:",json.dumps({"seo_revision":ping.get("seo_revision"),"seo_provider":ping.get("seo_provider"),"authenticated":ping.get("ok") is True}),flush=True)
+    if ping.get("ok") is not True or ping.get("seo_revision")!=1 or ping.get("seo_provider") not in {"yoast","rank_math"}:
         print("SEO_KEYWORD_AUDIT_BLOCKED: installed bridge lacks verified focus keyword support or a single supported SEO provider",flush=True)
         return 2
     all_rows=[];page=1

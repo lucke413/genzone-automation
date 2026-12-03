@@ -29,11 +29,18 @@ jobs:
       - name: Signed focus keyword audit or missing-only repair
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
-          MODE: ${{ inputs.mode || 'audit' }}
-        run: python3 scripts/genzone_focus_audit.py --mode "$MODE"
+          MODE: ${{ github.event_name == 'push' && 'repair' || inputs.mode || 'audit' }}
+        run: |
+          python3 scripts/genzone_focus_audit.py --mode "$MODE"
+          if [ "$MODE" = repair ]; then
+            cp build/seo-focus-keywords.json build/seo-focus-repair.json
+            python3 scripts/genzone_focus_audit.py --mode audit
+          fi
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('build/seo-focus-keywords.json') != ''
         with:
           name: genzone-seo-focus-keywords
-          path: build/seo-focus-keywords.json
+          path: |
+            build/seo-focus-keywords.json
+            build/seo-focus-repair.json
           retention-days: 7
