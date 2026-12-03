@@ -51,7 +51,7 @@ jobs:
       - name: Test offline
         timeout-minutes: 3
         if: steps.rome.outputs.run == 'true' && github.event_name != 'schedule'
-        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v
+        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v
       - name: Scouting RSS (solo metadati)
         timeout-minutes: 5
         if: steps.rome.outputs.run == 'true'

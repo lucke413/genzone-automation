@@ -1,5 +1,5 @@
 {
   "edition_date": "2026-12-03",
-  "advance_midday": false,
-  "purpose": "Recover only today's unreserved morning session with fresh-news-first policy; preserve normal noon/evening quotas and existing reservation guards."
+  "advance_midday": true,
+  "purpose": "Use the normal noon reservation early for reviewed current-news drafts and original graphic fallback; no additional daily AI quota."
 }

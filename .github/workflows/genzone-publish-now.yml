@@ -57,7 +57,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Prepare local graphic renderer
-        run: python3 -c 'from PIL import Image,ImageFont' || python3 -m pip install --disable-pip-version-check 'Pillow>=10,<13'
+        run: |
+          python3 -c 'from PIL import Image,ImageFont' || python3 -m pip install --disable-pip-version-check 'Pillow>=10,<13'
+          python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v
       - name: Validate installed bridge scheduling contract (offline)
         run: python3 -m unittest discover -s tests -p 'test_genzone_edition_policy.py' -v
       - name: Validate scheduler and publication gates
