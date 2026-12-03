@@ -8,6 +8,7 @@ on:
       - editorial/pilot/**
       - editorial/archive-approved/**
       - tests/test_genzone_archive_repairs_runtime.php
+      - tests/test_genzone_real_cover_runtime.php
       - tests/test_genzone_editorial_sources_runtime.php
       - config/source_catalog.json
       - tests/test_genzone_social_embeds.py

@@ -28,6 +28,9 @@ on:
       - '.github/workflows/genzone-publish-now.yml'
       - editorial/approved/breaking.json
       - scripts/genzone_native_scheduler.py
+      - config/real-photo-bank.json
+      - scripts/genzone_real_photo.py
+      - scripts/genzone_repair_original_covers.py
   workflow_run:
     workflows: ['GENZONE — Redazione Gemini (collaudo privato)']
     types: [completed]
@@ -96,6 +99,19 @@ jobs:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
         run: |
           python3 scripts/genzone_focus_audit.py --mode repair --daily || echo 'SEO archive audit requires installed Bridge 1.5.8; new releases still have their own strict gate.'
+      - name: Replace existing signed graphic covers with licensed real photographs
+        if: github.event_name != 'workflow_dispatch' || inputs.mode != 'check'
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          import os,subprocess
+          from genzone_bridge import request
+          p=request("ping",{},os.environ["GENZONE_BRIDGE_SECRET"].strip())
+          if p.get("real_cover_revision")==1:
+              subprocess.run(["python3","scripts/genzone_repair_original_covers.py"],check=True,timeout=600)
+          else:print("REAL COVER REPAIR REQUIRES BRIDGE 1.5.11")
+          PY
       - name: Publish eligible approved articles only, or check
         id: publication
         env:

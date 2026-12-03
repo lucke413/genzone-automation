@@ -240,6 +240,21 @@
     "no_reuse_across_posts": true,
     "image_identity_check": "Canonical Commons source across published archive plus URL/byte audit; reject reused cover or inside photo before write",
     "same_article_distinct_images": true,
-    "fallback_policy": "Named-subject queries first, metadata relevance plus independent rights/visual checks. Keep searching if results are unrelated; reviewed real photos before original graphics, even for recovered drafts. Existing two-photo Bridge contract remains; use graphic if two relevant photos cannot be safely approved within existing budget."
+    "fallback_policy": "Named-subject queries first, metadata relevance plus independent rights/visual checks. Keep searching if results are unrelated; reviewed real photos before original graphics, even for recovered drafts. Existing two-photo Bridge contract remains; use graphic if two relevant photos cannot be safely approved within existing budget.",
+    "real_cover_policy": {
+      "automatic_graphic": false,
+      "minimum_real_photos": 1,
+      "second_photo": "optional, distinct and verified",
+      "bank": "config/real-photo-bank.json",
+      "search": [
+        "existing independently reviewed photo",
+        "curated Commons photo bank",
+        "Commons exact subject search",
+        "Openverse discovery restricted to Commons landing pages"
+      ],
+      "rights": "commercial reuse via explicit CC BY, CC BY-SA or CC0; author and license retained",
+      "on_missing": "hold approved dossier and try next approved article; never fake a photograph",
+      "existing_graphics": "repair in place with signed Bridge 1.5.11; preserve post identity, dates and social ledger"
+    }
   }
 }

@@ -1,0 +1,30 @@
+name: GENZONE — verifica fotografie reali (senza AI)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/genzone-real-cover-audit.yml'
+      - 'config/real-photo-bank.json'
+      - 'scripts/genzone_real_photo.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test real cover policy
+        run: python3 -m unittest discover -s tests -p 'test_genzone_real_photo.py' -v
+      - name: Audit actual licensed photo availability, no WordPress writes
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_repair_original_covers.py --audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genzone-real-cover-audit
+          path: build/real-cover-audit.json
+          if-no-files-found: warn
+          retention-days: 7
