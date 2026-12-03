@@ -164,12 +164,16 @@ def validate_pilot(doc):
     if doc.get("media_mode")==GRAPHIC:
         if not approved_graphic(doc):raise ValueError("Original graphic requires independent editorial approval")
     else:
-        if doc.get("media_mode") not in (None,"commons_photos"):raise ValueError("Unknown media mode")
-        if len(doc.get("photo_specs", [])) != 2:
-            raise ValueError("Pilot must have two licensed Commons photos")
+        if doc.get("media_mode") not in (None,"commons_photos","commons_cover"):raise ValueError("Unknown media mode")
+        count=1 if doc.get("media_mode")=="commons_cover" else 2
+        if len(doc.get("photo_specs", [])) != count:
+            raise ValueError("Pilot must have the declared number of licensed Commons photos")
+        if count==1:
+            from genzone_auto_approval import exact_review
+            if not exact_review(doc.get("approval_evidence",{}).get("visual_review"),1):raise ValueError("One-photo dossier requires independent single-photo approval")
         from genzone_image_audit import source_key
         keys=[source_key(x.get("commons_title","")) for x in doc["photo_specs"]]
-        if not all(keys) or len(set(keys))!=2:raise ValueError("Two distinct Commons images required")
+        if not all(keys) or len(set(keys))!=count:raise ValueError("Distinct Commons images required")
     sources = doc.get("sources", [])
     if not sources or any(urlsplit(x.get("url","")).scheme != "https" for x in sources):
         raise ValueError("Invalid primary source URLs")

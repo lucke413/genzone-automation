@@ -50,7 +50,7 @@ def valid_reserve(doc,day=None):
         ev=doc["approval_evidence"];category=next((k for k,v in CATS.items() if v==doc["category_slug"]),None)
         if not allowed_seed(category,ev["primary_url"]) or len(doc["sources"])!=1 or doc["sources"][0]["url"]!=ev["primary_url"]:return False
         if doc["approval_method"]==RESERVE_PHOTO:
-            if not exact_review(ev["visual_review"]) or ev["visual_review"].get("evergreen") is not True:return False
+            if not exact_review(ev["visual_review"],1 if doc.get("media_mode")=="commons_cover" else 2) or ev["visual_review"].get("evergreen") is not True:return False
         elif not approved_graphic(doc):return False
         if ev.get("text_review")!={"pass":True,"issues":[]} or not re.fullmatch(r"[a-f0-9]{64}",ev.get("primary_text_sha256","")):return False
         validate_pilot(doc);ensure_editorial_relevance(doc)
@@ -125,9 +125,8 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                 if len(photos)<2:
                     try:photos.extend(search_photos(t["photo_query"],used|{p["commons_title"] for p in photos}))
                     except (OSError,ValueError,RuntimeError):pass
-                if len(photos)<2:
-                    # Let the draft propose additional subject-specific queries after a real source is available.
-                    print("RESERVE MEDIA DISCOVERY:",t["category"],t["photo_query"],flush=True)
+                if not photos:
+                    print("RESERVE MEDIA HOLD:",t["category"],t["photo_query"],flush=True);continue
                 lead={"id":make_id(key),"source_title":t["title"],"source_name":"Official guide","category":t["category"],"source_url":page["url"],"reserve_guide":True,"reserve_photo_query":t["photo_query"],"reserve_photo_candidates":photos}
                 primary={k:page[k] for k in ("url","title","text")}
                 evidence={"secondary":primary,"primary_candidates":[primary],"corroborating_candidates":[],"social_candidates":[]}
@@ -136,8 +135,8 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                     print("RESERVE GUIDE REJECTED:",lead["id"],reason,flush=True);continue
                 if duplicate(draft["title"],titles):continue
                 # Reserve stock has priority over optional visual calls.
-                doc=promote(client,draft,{**lead,"defer_visual":True},evidence,used)
-                if not doc or not valid_reserve(doc):continue
+                doc=promote(client,draft,lead,evidence,used)
+                if not doc or not doc.get("photo_specs") or not valid_reserve(doc):continue
                 bank.append(doc);titles.append(doc["title"]);urls.add(key)
                 used.update(x["commons_title"] for x in doc["photo_specs"])
                 counts[doc["category_slug"]]+=1;added+=1;save_bank(bank)

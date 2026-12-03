@@ -62,10 +62,11 @@ def allowed_primary(category, url):
     if h=="cameramoda.it":return "/news/" in path and len(path.strip("/").split("/"))>=3
     return len(path.strip("/"))>=12
 FLAGS=("facts_checked","primary_sources_verified","original_text_approved","media_rights_approved","title_checked","editor_approved")
-def exact_review(review):
-    if not isinstance(review,dict):return False
-    keys=("eligible","all_facts_supported","original","title_supported","both_images_relevant","images_distinct","no_person_identification","illustrations_not_event_claims")
-    return all(review.get(k) is True for k in keys) and review.get("issues")==[] and isinstance(review.get("alt"),list) and len(review["alt"])==2 and all(isinstance(a,str) and 12<=len(a)<=135 and not re.search(r"[<>]|https?://",a) for a in review["alt"])
+def exact_review(review,count=2):
+    if not isinstance(review,dict) or count not in (1,2):return False
+    keys=("eligible","all_facts_supported","original","title_supported","no_person_identification","illustrations_not_event_claims")
+    keys+=("image_relevant","real_photograph","source_description_matches") if count==1 else ("both_images_relevant","images_distinct")
+    return all(review.get(k) is True for k in keys) and review.get("issues")==[] and isinstance(review.get("alt"),list) and len(review["alt"])==count and all(isinstance(a,str) and 12<=len(a)<=135 and not re.search(r"[<>]|https?://",a) for a in review["alt"])
 def editorial_poll(draft):
     # Preserve a valid editorial question. If the private draft omitted it,
     # use a neutral reading-feedback poll, never invented facts or personal data.
@@ -136,7 +137,7 @@ def promote(client,draft,lead,evidence,used):
             candidates.append((spec,photo,data));seen.add(k)
         except (ValueError,KeyError,OSError,RuntimeError):continue
         if len(candidates)==2:break
-    if len(candidates)==2:
+    if candidates:
         try:ensure_unused([x[1] for x in candidates],slug)
         except (ValueError,RuntimeError,OSError) as exc:
             print("PHOTO PREFLIGHT FALLBACK:",slug,type(exc).__name__,flush=True)
@@ -146,13 +147,16 @@ def promote(client,draft,lead,evidence,used):
         system+=" Per questa guida pratica evergreen, non un annuncio, autorizza solo informazioni durevoli non sensibili con utilità concreta. Nessuna scadenza, prezzo, promozione o disponibilità temporanea. Aggiungi al JSON evergreen (booleano) true solo se resta utile per almeno 30 giorni."
     if not reserve:
         system+=" Per una notizia attuale verifica che la fonte primaria documenti un fatto nuovo concreto nelle ultime 72 ore. Non basta la data di pubblicazione di un articolo che ripropone un evento passato. Il passato è solo contesto. Aggiungi al JSON current_news_angle (booleano), true soltanto se questa condizione è soddisfatta; altrimenti eligible:false."
-    payload={"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],"primary":primary[0],"photos":[{"title":x[0]["commons_title"],"license":x[0]["license"]} for x in candidates]}
+    if len(candidates)==1:
+        system+=" ATTENZIONE: è allegata UNA sola fotografia; sostituisci both_images_relevant e images_distinct con image_relevant, real_photograph e source_description_matches, tutti booleani. Fornisci un solo elemento in alt. Verifica pertinenza dal titolo e dalla descrizione della fonte fotografica, non dal riconoscimento del volto. Rifiuta omonimie, loghi, immagini generate e foto di un prodotto diverso."
+    descriptions={p["commons_title"]:p.get("description","") for p in draft.get("photo_candidates",[]) if p.get("commons_title")}
+    payload={"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],"primary":primary[0],"photos":[{"title":x[0]["commons_title"],"license":x[0]["license"],"source_description":descriptions.get(x[0]["commons_title"],"")} for x in candidates]}
     review=None;model=None;photo_ok=False
-    if len(candidates)==2 and getattr(client,"vision_available",True) and photo_budget:
+    if candidates and getattr(client,"vision_available",True) and photo_budget:
         parts=[{"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(x[2]).decode("ascii")}} for x in candidates]
         try:
             review,model=client.generate(json.dumps(payload,ensure_ascii=False),max_tokens=1500,system=system,extra_parts=parts,prefer_alternative=False,reserve_requests=0)
-            photo_ok=exact_review(review) and review.get("evergreen" if reserve else "current_news_angle") is True
+            photo_ok=exact_review(review,len(candidates)) and review.get("evergreen" if reserve else "current_news_angle") is True
             if isinstance(review,dict) and any(review.get(k) is False for k in ("all_facts_supported","original","title_supported","evergreen" if reserve else "current_news_angle")):
                 draft["visual_text_rejected"]=True
                 print("FINAL TEXT REVIEW REJECTED:",slug,flush=True);return None
@@ -176,6 +180,7 @@ def promote(client,draft,lead,evidence,used):
         "poll":editorial_poll(draft),"publication_authorized":True,"review":{k:True for k in FLAGS},
         "approval_method":NEWS_PHOTO if photo_ok else NEWS_GRAPHIC,"approval_date":datetime.now(ROME).date().isoformat(),
         "approval_evidence":{"primary_url":primary[0]["url"],"review_model":model,("visual_review" if photo_ok else "editorial_review"):review,"text_review":draft["model_review"]}}
+    if photo_ok and len(specs)==1:doc["media_mode"]="commons_cover"
     if not photo_ok:
         # Keep independent text approval; real cover resolved before release.
         doc["media_mode"]=GRAPHIC

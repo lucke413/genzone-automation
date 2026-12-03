@@ -18,20 +18,26 @@ def subject_anchors(*titles):
 def subject_queries(title,source_title,suggested):
     titles=" ".join((title or "",source_title or ""))
     anchors=subject_anchors(titles)
+    # Named people/models from the actual headline, not an isolated surname.
+    names=list(dict.fromkeys(re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",title or "")))
+    names=[q for q in names if len(tokens(q))>=2 and not any(has_phrase(q,a) for a in anchors)]
     # Search the actual proper name before the campaign name/translated headline.
     if anchors:
         first=anchors[0]
         specific={"spotify":("Spotify","Spotify app","Spotify music streaming"),"amici di maria de filippi":("Amici di Maria De Filippi","Amici talent show"),"grande fratello":("Grande Fratello Italia","Grande Fratello logo"),"uomini e donne":("Uomini e Donne Maria De Filippi",),"x factor":("X Factor Italia","X Factor Italy")}
-        queries=list(specific.get(first,(first,first+" logo")))
+        queries=names+list(specific.get(first,(first,first+" photo")))
         queries.extend(q for q in suggested if any(has_phrase(q,a) for a in anchors))
         return list(dict.fromkeys(queries))[:4]
     # For unnamed entities insist on a meaningful subject word in the headline.
     story=tokens(titles)
-    return list(dict.fromkeys(q for q in suggested if tokens(q)&story))[:4]
+    return list(dict.fromkeys(names+[q for q in suggested if tokens(q)&story]))[:4]
 
 def metadata_relevant(candidate,title,source_title="",query=""):
     text=" ".join(str(candidate.get(k) or "") for k in ("commons_title","description"))
     anchors=subject_anchors(title,source_title)
+    if re.search(r"\b(?:logo|screenshot|rendering|illustration|drawing|poster|diagram|collage)\b",text,re.I):return False
+    if re.search(r"\b(?:footballer|football player|soccer|fußball|fussball|calciator[ei]|karlsruher)\b",text,re.I) and not re.search(r"\b(?:calcio|football|soccer|calciator[ei])\b",title+" "+source_title,re.I):return False
+    if query and len(tokens(query))>=2 and has_phrase(title+" "+source_title,query) and has_phrase(text,query):return True
     if anchors:return any(has_phrase(text,a) for a in anchors)
     story=tokens(title+" "+source_title)
     search=tokens(query)

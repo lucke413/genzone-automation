@@ -47,4 +47,4 @@ def approved_graphic(doc):
 def review_valid(doc):
     if doc.get("approval_method")==NEWS_GRAPHIC:return approved_graphic(doc)
     from genzone_auto_approval import exact_review
-    return exact_review(doc.get("approval_evidence",{}).get("visual_review"))
+    return exact_review(doc.get("approval_evidence",{}).get("visual_review"),1 if doc.get("media_mode")=="commons_cover" else 2)

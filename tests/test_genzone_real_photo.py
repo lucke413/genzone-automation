@@ -23,3 +23,11 @@ class RealCoverTests(unittest.TestCase):
         self.assertFalse(metadata_match({"commons_title":"File:Nike shop.jpg","description":"Nike shop"},"nike",doc))
     def test_bank_explicit_archive_context(self):
         self.assertIn("non del modello Wedge OG",next(curated({"title":"PUMA Speedcat Wedge OG","sections":[]}))["alt"])
+
+    def test_single_photo_review_requires_actual_flags(self):
+        from genzone_auto_approval import exact_review
+        flags=("eligible","all_facts_supported","original","title_supported","no_person_identification","illustrations_not_event_claims","image_relevant","real_photograph","source_description_matches")
+        review={**{k:True for k in flags},"alt":["Fotografia di repertorio pertinente"],"issues":[]}
+        self.assertTrue(exact_review(review,1))
+        self.assertFalse(exact_review(review,2))
+        self.assertFalse(exact_review({**review,"real_photograph":False},1))

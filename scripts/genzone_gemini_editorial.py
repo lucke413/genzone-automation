@@ -624,7 +624,7 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
             try:photos.extend(search_photos(query,used_photos|{x["commons_title"] for x in photos}))
             except (OSError,ValueError,RuntimeError):pass
         photos=photos[:5]
-    else:photos=collect_story_photos(doc,lead,used_photos)
+    else:photos=collect_story_photos(doc,lead,used_photos,lead.get("preflight_photo_candidates",[]))
     # Current-news text is independently reviewed even without photographs.
     # Evergreen replenishment remains on the existing two-photo approval path.
     if release_only and len(photos)<2:
@@ -892,7 +892,19 @@ def main():
                         result["photo_candidates"]=collect_story_photos(result,lead,used,result.get("photo_candidates",[]))
                     print("REVIEWED DRAFT RECOVERED:",lead["id"],flush=True)
                 else:result,reason=None,"prior_source_changed"
-            else:result,reason=make_draft(client,lead,evidence,used,release_only=primary_only)
+            else:
+                if primary_only:
+                    # Search media before paying for the writer. If no candidate
+                    # and no reviewed subject-bank entry exist, try another news lead.
+                    from genzone_real_photo import curated
+                    primary_title=evidence["primary_candidates"][0]["title"]
+                    seed={"title":primary_title,"photo_query":lead["source_title"][:90],"photo_queries":[]}
+                    available=collect_story_photos(seed,lead,used)
+                    if not available and not any(curated({"title":primary_title,"sections":[]})) and not any(curated({"title":lead["source_title"],"sections":[]})):
+                        print("REAL PHOTO FIRST HOLD:",lead["id"],flush=True)
+                        skips.append({"id":lead["id"],"reason":"no_photo_candidate_before_writing"});continue
+                    lead={**lead,"preflight_photo_candidates":available}
+                result,reason=make_draft(client,lead,evidence,used,release_only=primary_only)
             if result and (reused or not duplicate(result["title"],titles)):
                 if not reused:
                     drafts.append(result);titles.append(result["title"]);counts[c]=counts.get(c,0)+1
@@ -903,15 +915,15 @@ def main():
                 try:
                     from genzone_auto_approval import promote
                     if eligible_category:
-                        release=promote(client,result,{**lead,"defer_visual":True},evidence,used)
+                        release=promote(client,result,lead,evidence,used)
                         if release and not any(canonical_url(s["url"]) in approved_urls for s in release["sources"]):
                             approved.append(release)
                             approved_counts[c]=approved_counts.get(c,0)+1
                             approved_urls.update(canonical_url(s["url"]) for s in release["sources"])
                             (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
                             print("AUTO APPROVED:",release["slug"],release["title"],flush=True)
-                            if result.get("photo_candidates") and release.get("media_mode")=="editorial_graphic":
-                                deferred_media.append((result,lead,evidence,release["slug"]))
+                            # Vision was attempted now when possible; never
+                            # repeat a failed optional review in this session.
                         else:print("AUTO APPROVAL NOT GRANTED:",lead["id"],flush=True)
                 except GeminiError as exc:
                     print("AUTO APPROVAL DEFERRED: gateway",exc.status,lead["id"],flush=True)
