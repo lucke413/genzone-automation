@@ -22,19 +22,36 @@ def trusted_run(run,repo):
     return (run.get("head_branch")=="main" and run.get("path")==".github/workflows/genzone-gemini-editorial.yml"
             and run.get("status")=="completed" and (run.get("head_repository") or {}).get("full_name")==repo
             and (run.get("repository") or {}).get("full_name")==repo)
+def evergreen_checkpoint(article,primary,review,model):
+    from genzone_news_review import digest
+    from genzone_media_policy import CORE,exact_evergreen_review
+    if not exact_evergreen_review(review) or review.get("pass") is not True or not isinstance(model,str) or not model:return None
+    return {"digest":digest(article,primary),"review":{k:review[k] for k in (*CORE,"evergreen","issues")},"model":model}
+
+def checked_evergreen_checkpoint(article,primary):
+    from genzone_news_review import digest
+    from genzone_media_policy import exact_evergreen_review
+    cp=article.get("independent_evergreen_review")
+    if not isinstance(cp,dict) or cp.get("digest")!=digest(article,primary):return None
+    if not exact_evergreen_review(cp.get("review")) or not isinstance(cp.get("model"),str) or not cp["model"]:return None
+    return cp
+
 def valid_reserve(doc,day=None):
     from genzone_auto_approval import CATS,exact_review
+    from genzone_media_policy import RESERVE_PHOTO,RESERVE_GRAPHIC,approved_graphic
     from genzone_publish_pilot import validate_pilot
     from genzone_image_audit import ensure_editorial_relevance
     day=day or datetime.now(ROME).date()
     try:
-        if doc.get("approval_method")!="automated_evergreen_text_and_visual_review" or doc.get("publication_kind")=="breaking":return False
+        if doc.get("approval_method") not in {RESERVE_PHOTO,RESERVE_GRAPHIC} or doc.get("publication_kind")=="breaking":return False
         start=date.fromisoformat(doc["reserve_valid_from"]);end=date.fromisoformat(doc["reserve_valid_until"])
         if not start<=day<=end or (end-start).days>30 or doc.get("approval_date")!=start.isoformat():return False
         if not re.fullmatch(r"genzone-[a-z0-9-]{8,70}",doc["slug"]):return False
         ev=doc["approval_evidence"];category=next((k for k,v in CATS.items() if v==doc["category_slug"]),None)
         if not allowed_seed(category,ev["primary_url"]) or len(doc["sources"])!=1 or doc["sources"][0]["url"]!=ev["primary_url"]:return False
-        if not exact_review(ev["visual_review"]) or ev["visual_review"].get("evergreen") is not True:return False
+        if doc["approval_method"]==RESERVE_PHOTO:
+            if not exact_review(ev["visual_review"]) or ev["visual_review"].get("evergreen") is not True:return False
+        elif not approved_graphic(doc):return False
         if ev.get("text_review")!={"pass":True,"issues":[]} or not re.fullmatch(r"[a-f0-9]{64}",ev.get("primary_text_sha256","")):return False
         validate_pilot(doc);ensure_editorial_relevance(doc)
         return True
@@ -92,7 +109,7 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
         while seeds:
             index=min(range(len(seeds)),key=lambda i:(counts[CATS[seeds[i]["category"]]],seeds[i]["category"]=="Game & Tech"))
             t=seeds.pop(index)
-            if len(bank)>=TARGET or added>=max_new or time.monotonic()>=deadline or client.max_requests-client.count<3 or not getattr(client,"vision_available",True):break
+            if len(bank)>=TARGET or added>=max_new or time.monotonic()>=deadline or client.max_requests-client.count<2 or not getattr(client,"text_available",True):break
             url=t["url"];key=canonical_url(url)
             if key in urls or duplicate(t["title"],titles):continue
             try:
@@ -106,7 +123,8 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                     except (OSError,ValueError,RuntimeError):
                         pass
                 if len(photos)<2:
-                    photos.extend(search_photos(t["photo_query"],used|{p["commons_title"] for p in photos}))
+                    try:photos.extend(search_photos(t["photo_query"],used|{p["commons_title"] for p in photos}))
+                    except (OSError,ValueError,RuntimeError):pass
                 if len(photos)<2:
                     # Let the draft propose additional subject-specific queries after a real source is available.
                     print("RESERVE MEDIA DISCOVERY:",t["category"],t["photo_query"],flush=True)
@@ -117,7 +135,8 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                 if not draft:
                     print("RESERVE GUIDE REJECTED:",lead["id"],reason,flush=True);continue
                 if duplicate(draft["title"],titles):continue
-                doc=promote(client,draft,lead,evidence,used)
+                # Reserve stock has priority over optional visual calls.
+                doc=promote(client,draft,{**lead,"defer_visual":True},evidence,used)
                 if not doc or not valid_reserve(doc):continue
                 bank.append(doc);titles.append(doc["title"]);urls.add(key)
                 used.update(x["commons_title"] for x in doc["photo_specs"])

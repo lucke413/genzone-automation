@@ -25,3 +25,19 @@ class ReserveTests(unittest.TestCase):
 
     def test_seed_catalog_can_exceed_reserve_target(self):
         self.assertGreaterEqual(len({t['url'] for t in topics()}),40)
+
+
+    def test_graphic_evergreen_requires_real_independent_review(self):
+        from genzone_reserve_bank import evergreen_checkpoint,checked_evergreen_checkpoint
+        from genzone_media_policy import CORE,RESERVE_GRAPHIC,approved_graphic
+        source={"url":"https://example.com/guide","title":"Guida","text":"Testo della fonte"}
+        article={"title":"Una guida utile per i lettori","excerpt":"Sommario","sections":[{"type":"paragraph","text":"Guida verificata"}]}
+        review={**{k:True for k in CORE},"pass":True,"evergreen":True,"issues":[]}
+        article["independent_evergreen_review"]=evergreen_checkpoint(article,source,review,"verified-model")
+        self.assertIsNotNone(checked_evergreen_checkpoint(article,source))
+        self.assertIsNone(checked_evergreen_checkpoint(article,{**source,"text":"Changed"}))
+        self.assertIsNone(evergreen_checkpoint(article,source,{**review,"evergreen":False},"verified-model"))
+        doc={"approval_method":RESERVE_GRAPHIC,"media_mode":"editorial_graphic","photo_specs":[],"sources":[{"url":source["url"]}],"approval_evidence":{"primary_url":source["url"],"text_review":{"pass":True,"issues":[]},"editorial_review":article["independent_evergreen_review"]["review"]}}
+        self.assertTrue(approved_graphic(doc))
+        doc["approval_evidence"]["editorial_review"]["evergreen"]=False
+        self.assertFalse(approved_graphic(doc))

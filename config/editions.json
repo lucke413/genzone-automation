@@ -61,12 +61,13 @@
     "reserve_bank": {
       "target_approved_articles": 30,
       "minimum_before_alert": 10,
-      "priority": "only_after_current_news_attempts_within_existing_request_budget",
+      "priority": "Replenish useful approved guides from unused session budget before optional photo review; no AI needed at release.",
       "max_validity_days": 90,
-      "requires_same_review_and_two_licensed_photos": true,
+      "requires_same_review_and_two_licensed_photos": false,
       "no_api_at_release": true,
       "source": "editorial/approved/reserve.json",
-      "status": "three_reviewed_dossiers_pending_batch_preflight"
+      "status": "rolling independently reviewed text and media-or-original-graphic fallback",
+      "requires_same_review_and_verified_media_or_original_graphic": true
     }
   },
   "publication": {
