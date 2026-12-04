@@ -83,7 +83,7 @@ def run():
     try:reserve=load_reserve(now,tolerant=True)
     except (ValueError,OSError,TypeError,KeyError):
         print("RESERVE QUEUE UNAVAILABLE; daily articles remain eligible",flush=True);reserve=[]
-    from genzone_news_policy import active as freshness_active, news_queue, reserve_count, reserve_available, reserve_slot_allowed
+    from genzone_news_policy import active as freshness_active, news_queue, reserve_count, reserve_available, reserve_slot_allowed, morning_emergency_reserve
     from genzone_topic_mix import strict_mix,mix_allows,inventory_counts,public_category_lookup,reader_relevant
     mix=inventory_counts(today,daily+reserve,ROOT,public_category_lookup) if strict_mix(now.date()) else {}
     daily=news_queue(daily,reserve,now,ROOT)
@@ -103,7 +103,8 @@ def run():
         if not slots:break
         if item["slug"] in known or already_online(item["slug"]):continue
         is_reserve=bool(item.get("reserve") or item["slug"] in reserve_slugs)
-        if is_reserve and not reserve_available(datetime.now(ROME),used_reserves):continue
+        emergency=morning_emergency_reserve(datetime.now(ROME),used_reserves,len(today)+scheduled,slots[0] is None)
+        if is_reserve and not (reserve_available(datetime.now(ROME),used_reserves) or emergency):continue
         doc=json.loads((ROOT/item["manifest"]).read_text())
         if strict_mix(now.date()) and (not mix_allows(doc.get("category_slug"),mix,now.date()) or not reader_relevant(doc["title"])):
             print("EDITORIAL MIX HOLD:",item["slug"],doc.get("category_slug"),flush=True);continue
@@ -126,11 +127,9 @@ def run():
             slots.pop(0)
         if not slots:break
         if is_reserve:
-            # After noon, if there are no confirmed articles at all and no
-            # current dossier could fill the catch-up slot, release ONE
-            # independently approved evergreen now rather than leaving an
-            # empty site until evening. The daily reserve cap still applies.
-            if not today and scheduled==0 and slots[0] is None and datetime.now(ROME).hour>=12:
+            # First missing morning slot: one independently approved reserve,
+            # only after the current-news queue was exhausted. Never repeat it.
+            if morning_emergency_reserve(datetime.now(ROME),used_reserves,len(today)+scheduled,slots[0] is None):
                 slot_index,at=0,None
                 print("EMPTY EDITION RECOVERY: independently approved reserve",item["slug"],flush=True)
             else:

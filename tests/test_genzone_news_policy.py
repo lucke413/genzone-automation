@@ -40,4 +40,15 @@ class NewsPolicyTests(unittest.TestCase):
             entries=[{"slug":x,"manifest":x+".json"} for x in ("current","reserve","old","undated")]
             self.assertEqual(news_queue(entries,[{"slug":"reserve"}],self.now,root),entries[:1])
 
+
+class MorningEmergencyReserveTests(unittest.TestCase):
+    def test_empty_edition_one_reserve_after_first_slot(self):
+        from genzone_news_policy import morning_emergency_reserve
+        at=datetime(2026,12,5,9,50,tzinfo=ROME)
+        self.assertTrue(morning_emergency_reserve(at,0,0,True))
+        self.assertFalse(morning_emergency_reserve(at.replace(minute=40),0,0,True))
+        self.assertFalse(morning_emergency_reserve(at,1,0,True))
+        self.assertFalse(morning_emergency_reserve(at,0,1,True))
+        self.assertFalse(morning_emergency_reserve(at,0,0,False))
+
 if __name__=="__main__":unittest.main()

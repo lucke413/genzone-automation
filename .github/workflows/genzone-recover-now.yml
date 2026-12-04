@@ -1,6 +1,11 @@
 name: GENZONE - RECUPERA ADESSO
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '50 9 * * *'
+      timezone: Europe/Rome
+    - cron: '5 11,17 * * *'
+      timezone: Europe/Rome
   push:
     branches: [main]
     paths:
@@ -13,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   recover:
-    if: github.ref == 'refs/heads/main' && vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Install and test GENZONE recovery command')
+    if: github.ref == 'refs/heads/main' && vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event.head_commit.message == 'Install and test GENZONE recovery command')
     runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     steps:
@@ -27,5 +32,6 @@ jobs:
       - name: Controlla WordPress e avvia il recupero sicuro
         env:
           GH_TOKEN: ${{ github.token }}
+          GENZONE_AUTOMATIC_RECOVERY: ${{ github.event_name == 'schedule' && '1' || '0' }}
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
         run: python3 scripts/genzone_manual_recovery.py

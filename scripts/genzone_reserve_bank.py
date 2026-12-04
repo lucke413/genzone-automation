@@ -107,7 +107,7 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
         start_index=(datetime.now(ROME).date().toordinal()*7+datetime.now(ROME).hour)%len(seeds)
         seeds=seeds[start_index:]+seeds[:start_index]
         while seeds:
-            index=min(range(len(seeds)),key=lambda i:(counts[CATS[seeds[i]["category"]]],seeds[i]["category"]=="Game & Tech"))
+            index=min(range(len(seeds)),key=lambda i:(not bool(seeds[i].get("commons_titles")),counts[CATS[seeds[i]["category"]]],seeds[i]["category"]=="Game & Tech"))
             t=seeds.pop(index)
             if len(bank)>=TARGET or added>=max_new or time.monotonic()>=deadline or client.max_requests-client.count<2 or not getattr(client,"text_available",True):break
             url=t["url"];key=canonical_url(url)

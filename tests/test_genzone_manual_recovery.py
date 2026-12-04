@@ -38,3 +38,17 @@ class ManualRecoveryTests(unittest.TestCase):
         with patch("genzone_manual_recovery.subprocess.run") as run:
             dispatch(self.repo,PUBLISHER)
             self.assertIn('"mode": "schedule"',run.call_args.kwargs["input"])
+
+    def test_automatic_morning_checks_real_publication(self):
+        from genzone_manual_recovery import choose_automatic_recovery
+        now=self.now.replace(hour=9,minute=50)
+        self.assertEqual(choose_automatic_recovery(now,0,0,10,self.rows,self.repo),(WORKFLOW,None))
+        self.rows[WORKFLOW]=[{**self.active(WORKFLOW),"status":"completed","created_at":now.replace(hour=7).isoformat()}]
+        self.assertEqual(choose_automatic_recovery(now,0,0,10,self.rows,self.repo),(PUBLISHER,None))
+        self.rows[PUBLISHER]=[{**self.active(PUBLISHER),"status":"completed","created_at":now.replace(minute=40).isoformat()}]
+        self.assertEqual(choose_automatic_recovery(now,0,0,10,self.rows,self.repo),(None,None))
+        self.assertEqual(choose_automatic_recovery(now,1,9,10,self.rows,self.repo),(None,None))
+    def test_automatic_does_not_duplicate_active_publisher(self):
+        from genzone_manual_recovery import choose_automatic_recovery
+        self.rows[PUBLISHER]=[self.active(PUBLISHER)]
+        self.assertEqual(choose_automatic_recovery(self.now,0,0,10,self.rows,self.repo),(None,self.rows[PUBLISHER][0]))

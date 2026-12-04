@@ -3,11 +3,11 @@
 import json
 import os
 import subprocess
-from datetime import datetime
+from datetime import datetime,timedelta
 from pathlib import Path
-from genzone_editorial_watchdog import WORKFLOW, PUBLISHER, SOCIAL, ACTIVE, read_pipeline, relevant
+from genzone_editorial_watchdog import WORKFLOW, PUBLISHER, SOCIAL, ACTIVE, read_pipeline, relevant, parse_time
 from genzone_editorial_clock import ROME, OPEN_HOUR, CLOSE_HOUR
-from genzone_edition_policy import daily_target
+from genzone_edition_policy import daily_target,edition_slots
 from genzone_bridge import request
 
 def counts_from_inventory(inv):
@@ -27,6 +27,26 @@ def choose_recovery(now, published, scheduled, target, rows, repo):
     current=active(PUBLISHER)
     if current:return None,current
     return PUBLISHER,None
+
+def choose_automatic_recovery(now,published,scheduled,target,rows,repo):
+    """Bounded morning and pre-session checks; no repeated blind dispatch."""
+    local=now.astimezone(ROME)
+    if not OPEN_HOUR<=local.hour<=CLOSE_HOUR:return None,None
+    ed=relevant(rows[WORKFLOW],WORKFLOW,repo)
+    pub=relevant(rows[PUBLISHER],PUBLISHER,repo)
+    for row in ed+pub:
+        if row.get("status") in ACTIVE:return None,row
+    def recent(items,since):
+        return any(since<=parse_time(r["created_at"])<=now for r in items)
+    midnight=local.replace(hour=0,minute=0,second=0,microsecond=0)
+    if published+scheduled<target:
+        if not recent(ed,midnight):return WORKFLOW,None
+        if local.hour in (11,12,17,18) and not recent(ed,local.replace(minute=0,second=0,microsecond=0)):
+            return WORKFLOW,None
+    due=sum(local.strftime("%H:%M")>=s for s in edition_slots(local.date()))
+    if published<due and not recent(pub,now-timedelta(minutes=30)):
+        return PUBLISHER,None
+    return None,None
 
 def dispatch(repo,workflow):
     payload={"ref":"main"}
@@ -50,17 +70,22 @@ def main():
     published,scheduled=counts_from_inventory(request("schedule-inventory",{},secret))
     target=daily_target(now.date())
     print("MANUAL RECOVERY INVENTORY:",json.dumps({"published":published,"scheduled":scheduled,"target":target,"missing":max(0,target-published-scheduled)}),flush=True)
-    workflow,existing=choose_recovery(now,published,scheduled,target,read_pipeline(repo),repo)
+    automatic=os.environ.get("GENZONE_AUTOMATIC_RECOVERY")=="1"
+    chooser=choose_automatic_recovery if automatic else choose_recovery
+    workflow,existing=chooser(now,published,scheduled,target,read_pipeline(repo),repo)
     if workflow:
         # Re-read before dispatch to avoid competing with scheduled runs.
-        workflow,existing=choose_recovery(datetime.now(ROME),published,scheduled,target,read_pipeline(repo),repo)
+        workflow,existing=chooser(datetime.now(ROME),published,scheduled,target,read_pipeline(repo),repo)
     if workflow:
         dispatch(repo,workflow)
         outcome="Richiesta di recupero inviata; non equivale a pubblicazione confermata."
         print("MANUAL RECOVERY DISPATCHED:",workflow,flush=True)
-    else:
+    elif existing:
         outcome="Recupero gia in esecuzione: nessun duplicato avviato."
         print("MANUAL RECOVERY EXISTING RUN:",existing.get("id"),flush=True)
+    else:
+        outcome="Nessun nuovo recupero utile in questa finestra; nessuna richiesta aggiuntiva."
+        print("AUTOMATIC RECOVERY: no dispatch",flush=True)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with Path(summary).open("a",encoding="utf-8") as out:

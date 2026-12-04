@@ -70,3 +70,10 @@ def reserve_available(now,used):
 def reserve_slot_allowed(at,now):
     if not active(now.astimezone(ROME).date()):return True
     return (at or now).astimezone(ROME).strftime("%H:%M")>=rules()["reserve_schedule_earliest_rome"]
+
+def morning_emergency_reserve(now,used,confirmed,immediate):
+    """One already-approved reserve only when the edition is still empty."""
+    local=now.astimezone(ROME)
+    return (active(local.date()) and used==0 and confirmed==0 and immediate is True
+            and "09:45"<=local.strftime("%H:%M")<="22:05"
+            and rules()["maximum_evergreen_per_day"]>=1)
