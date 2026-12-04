@@ -1,0 +1,35 @@
+import sys,unittest
+from datetime import datetime
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from genzone_manual_recovery import counts_from_inventory,choose_recovery,dispatch
+from genzone_editorial_watchdog import WORKFLOW,PUBLISHER,SOCIAL,ROME
+
+class ManualRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.repo="owner/repo"
+        self.now=datetime(2026,12,4,17,21,tzinfo=ROME)
+        self.rows={WORKFLOW:[],PUBLISHER:[],SOCIAL:[]}
+    def active(self,workflow):
+        return {"id":5,"status":"in_progress","head_branch":"main","path":".github/workflows/"+workflow,"head_repository":{"full_name":self.repo},"created_at":self.now.isoformat()}
+    def test_counts_only_ordinary(self):
+        self.assertEqual(counts_from_inventory({"ok":True,"rows":[{"kind":"ordinary","status":"publish"},{"kind":"ordinary","status":"future"},{"kind":"breaking","status":"publish"},{"kind":"ordinary","status":"draft"}]}),(1,1))
+        with self.assertRaises(RuntimeError):counts_from_inventory({"ok":False,"rows":[]})
+    def test_missing_articles_use_editorial(self):
+        self.assertEqual(choose_recovery(self.now,1,1,10,self.rows,self.repo),(WORKFLOW,None))
+    def test_running_editorial_not_restarted(self):
+        self.rows[WORKFLOW]=[self.active(WORKFLOW)]
+        self.assertEqual(choose_recovery(self.now,1,1,10,self.rows,self.repo),(None,self.rows[WORKFLOW][0]))
+    def test_full_edition_or_night_repair_only(self):
+        self.assertEqual(choose_recovery(self.now,5,5,10,self.rows,self.repo),(PUBLISHER,None))
+        self.assertEqual(choose_recovery(self.now.replace(hour=23),1,1,10,self.rows,self.repo),(PUBLISHER,None))
+    def test_active_publisher_not_restarted(self):
+        self.rows[PUBLISHER]=[self.active(PUBLISHER)]
+        self.assertEqual(choose_recovery(self.now,10,0,10,self.rows,self.repo),(None,self.rows[PUBLISHER][0]))
+    def test_dispatch_only_allowed_workflows(self):
+        with patch("genzone_manual_recovery.subprocess.run") as run:
+            dispatch(self.repo,WORKFLOW)
+            self.assertIn('"recover_now": true',run.call_args.kwargs["input"])
+            with self.assertRaises(ValueError):dispatch(self.repo,"unrelated.yml")
+            self.assertEqual(run.call_count,1)

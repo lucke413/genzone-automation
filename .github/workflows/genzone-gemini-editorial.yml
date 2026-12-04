@@ -18,6 +18,10 @@ on:
         type: choice
         options: [daily, breaking]
         default: daily
+      recover_now:
+        description: 'Recupero manuale entro la quota giornaliera esistente'
+        type: boolean
+        default: false
       private_research:
         description: 'Ricerca privata estesa, senza autorizzare la pubblicazione'
         type: boolean
@@ -40,6 +44,7 @@ jobs:
         timeout-minutes: 3
         env:
           GH_TOKEN: ${{ github.token }}
+          GENZONE_MANUAL_RECOVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_now && inputs.mode == 'daily' && !inputs.private_research && '1' || '0' }}
         run: python3 scripts/genzone_editorial_guard.py
       - uses: actions/upload-artifact@v4
         if: steps.rome.outputs.run == 'true'

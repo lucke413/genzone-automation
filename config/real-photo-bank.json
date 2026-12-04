@@ -94,6 +94,21 @@
           "alt": "Jennifer Lopez durante il Dance Again World Tour a Parigi nel 2012, foto di repertorio"
         }
       ]
+    },
+    {
+      "match": "verissimo",
+      "files": [
+        {
+          "title": "File:Beppe Carletti.jpg",
+          "alt": "Beppe Carletti, fondatore dei Nomadi, in concerto nel 2012 (fotografia di repertorio, non della puntata)",
+          "requires_text": "Beppe Carletti"
+        },
+        {
+          "title": "File:Beppe Carletti 2017.jpg",
+          "alt": "Beppe Carletti, fondatore dei Nomadi, fotografia di repertorio del 2017 (non della puntata)",
+          "requires_text": "Beppe Carletti"
+        }
+      ]
     }
   ]
 }

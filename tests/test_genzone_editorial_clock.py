@@ -78,3 +78,22 @@ class TestCatchup(unittest.TestCase):
         self.assertEqual(advance_evening_budget(at,prior,True),(None,0))
         self.assertEqual(budget_for(at.replace(hour=18),prior),(None,0))
         self.assertEqual(sum(r["budget"] for r in prior),60)
+
+
+class TestManualRecoveryBudget(unittest.TestCase):
+    def test_existing_evening_only_once(self):
+        from genzone_editorial_clock import manual_recovery_budget
+        at=datetime(2026,12,4,17,21,tzinfo=ROME)
+        prior=[{"session":8,"budget":28},{"session":12,"budget":16}]
+        self.assertEqual(manual_recovery_budget(at,prior),(18,16))
+        self.assertEqual(manual_recovery_budget(at.replace(hour=14),prior),(None,0))
+        self.assertEqual(manual_recovery_budget(at,prior+[{"session":18,"budget":16}]),(None,0))
+        self.assertEqual(manual_recovery_budget(at,[*prior,{"session":15,"budget":6}]),(18,10))
+    def test_existing_midday_only_within_one_hour(self):
+        from genzone_editorial_clock import manual_recovery_budget
+        at=datetime(2026,12,4,11,30,tzinfo=ROME)
+        prior=[{"session":8,"budget":28}]
+        self.assertEqual(manual_recovery_budget(at,prior),(12,16))
+        self.assertEqual(manual_recovery_budget(at.replace(hour=10),prior),(None,0))
+        self.assertEqual(manual_recovery_budget(at.replace(hour=12),prior),(12,16))
+        self.assertEqual(manual_recovery_budget(at.replace(hour=22),prior),(None,0))

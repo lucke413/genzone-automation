@@ -3,7 +3,7 @@
 import json,os,subprocess,sys
 from datetime import datetime
 from pathlib import Path
-from genzone_editorial_clock import ROME,budget_for,early_repair_budget,advance_evening_budget,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
+from genzone_editorial_clock import ROME,budget_for,early_repair_budget,advance_evening_budget,manual_recovery_budget,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
 from genzone_edition_policy import daily_target
 def verified_zero_report(report,day,budget):
     # Partial checkpoints have no final counters. Require exact final fields.
@@ -88,6 +88,9 @@ def main():
                 verified_zero_runs.add(d["run"])
                 print("ZERO AI USAGE RECONCILED:",d["run"],"credit",d["budget"],flush=True)
     session,budget=budget_for(now,reservations,verified_zero_runs)
+    if not budget and os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("GENZONE_MANUAL_RECOVERY")=="1":
+        session,budget=manual_recovery_budget(now,reservations,verified_zero_runs)
+        if budget:print("MANUAL RECOVERY: existing session",session,"allowance",budget,flush=True)
     if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push" and now.hour<12:
         recovery=json.loads(Path("config/editorial-recovery.json").read_text())
         if recovery.get("edition_date")==day and recovery.get("advance_midday") is True:

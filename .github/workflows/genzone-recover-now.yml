@@ -1,0 +1,31 @@
+name: GENZONE - RECUPERA ADESSO
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/genzone-recover-now.yml'
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: genzone-manual-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/main' && vars.GENZONE_AUTOMATION_PAUSED != 'true' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Install and test GENZONE recovery command')
+    runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verifica offline del comando e delle quote
+        run: |
+          python3 -m unittest discover -s tests -p test_genzone_manual_recovery.py -v
+          python3 -m unittest discover -s tests -p test_genzone_editorial_clock.py -v
+      - name: Controlla WordPress e avvia il recupero sicuro
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+        run: python3 scripts/genzone_manual_recovery.py

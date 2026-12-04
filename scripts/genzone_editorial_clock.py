@@ -63,3 +63,17 @@ def advance_evening_budget(at,prior,enabled=False):
     if not {8,12}<=seen or 18 in seen or RECOVERY_SESSION in seen:return None,0
     session,budget=budget_for(at.replace(hour=18),prior)
     return (session,budget) if session==18 and budget else (None,0)
+
+
+def manual_recovery_budget(at,prior,verified_zero_runs=()):
+    """Use a due session, or advance only the next session by at most one hour."""
+    at=at.astimezone(ROME)
+    session,budget=budget_for(at,prior,verified_zero_runs)
+    if budget:return session,budget
+    if at.date().isoformat()<"2026-12-03":return None,0
+    if at.hour==11:
+        session,budget=budget_for(at.replace(hour=12),prior,verified_zero_runs)
+        if session==12 and budget:return session,budget
+    if at.hour==17:
+        return advance_evening_budget(at,prior,True)
+    return None,0
