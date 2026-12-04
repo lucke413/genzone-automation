@@ -44,9 +44,11 @@ def main(command):
     if not account or not token:
         raise SystemExit("FreeLLMAPI needs the configured Cloudflare credentials for text and vision")
     keys = [{"platform": "cloudflare", "key": f"{account}:{token}"}]
-    if (env.get("GENZONE_MULTI_AI_FREE_CONFIRMED") == "true"
-            and env.get("GENZONE_GROQ_ENABLED") == "true" and env.get("GROQ_API_KEY")):
+    groq_enabled=(env.get("GENZONE_MULTI_AI_FREE_CONFIRMED") == "true"
+                  and env.get("GENZONE_GROQ_ENABLED") == "true" and bool(env.get("GROQ_API_KEY")))
+    if groq_enabled:
         keys.append({"platform": "groq", "key": env["GROQ_API_KEY"]})
+    print("INDEPENDENT FREE TEXT FALLBACK:", "configured (access not yet verified)" if groq_enabled else "disabled; free account/key confirmation required",flush=True)
     admin = {"email": "editorial@example.org", "password": secrets.token_urlsafe(40)}
     vision_model = env.get("FREELLMAPI_VISION_MODEL") or VISION_MODEL
     gateway_config = {"admin": admin, "keys": keys}
@@ -62,6 +64,8 @@ def main(command):
         # Count explicit failover in the same application reservation. Do not
         # permit the gateway to run its own fallback chain for these models.
         gateway_config["models"]=[{"platform":"cloudflare","modelId":m,"enabled":True,"fallbackEnabled":False,"supportsVision":v} for m,v in configured]
+        if groq_enabled:
+            gateway_config["models"].append({"platform":"groq","modelId":"openai/gpt-oss-120b","enabled":True,"fallbackEnabled":False,"supportsVision":False})
     container_env = dict(env, ENCRYPTION_KEY=secrets.token_hex(32),
                          FREEAPI_CONFIG_JSON=json.dumps(gateway_config))
     name = "genzone-editorial-" + secrets.token_hex(8)

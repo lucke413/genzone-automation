@@ -100,3 +100,31 @@ class RouterTests(unittest.TestCase):
         c=RouterClient(1)
         with patch.object(c.opener,"open",return_value=io.BytesIO(b'{"choices":[{"finish_reason":"length","message":{"content":"{\\"pass\\":true}"}}]}')):
             with self.assertRaises(GeminiError):c.generate("review")
+
+    def test_independent_free_groq_fallback_after_429(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="true",GENZONE_GROQ_ENABLED="true",GROQ_API_KEY="test-only"):
+            c=RouterClient(3)
+            error=HTTPError("http://127.0.0.1",429,"quota",{},io.BytesIO(b""))
+            good=b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}'
+            with patch.object(c.opener,"open",side_effect=[error,io.BytesIO(good),io.BytesIO(good)]) as send:
+                self.assertEqual(c.generate("draft"),({},"groq/openai/gpt-oss-120b"))
+                self.assertEqual(c.generate("review"),({},"groq/openai/gpt-oss-120b"))
+                self.assertFalse(c.vision_available)
+                self.assertEqual(send.call_count,3)
+                self.assertEqual(c.count,3)
+    def test_no_independent_fallback_without_both_flags(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="false",GENZONE_GROQ_ENABLED="true",GROQ_API_KEY="test-only"):
+            c=RouterClient(5)
+            with patch.object(c.opener,"open",side_effect=HTTPError("http://127.0.0.1",429,"quota",{},None)) as send:
+                with self.assertRaises(GeminiError):c.generate("review")
+                self.assertEqual(send.call_count,1)
+    def test_no_independent_fallback_for_billing_or_auth(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="true",GENZONE_GROQ_ENABLED="true",GROQ_API_KEY="test-only"):
+            for status in (401,402,403):
+                c=RouterClient(5)
+                with patch.object(c.opener,"open",side_effect=HTTPError("http://127.0.0.1",status,"stop",{},None)) as send:
+                    with self.assertRaises(GeminiError):c.generate("review")
+                    self.assertEqual(send.call_count,1)
