@@ -33,7 +33,7 @@ def dispatch(repo,workflow):
     if workflow==WORKFLOW:
         payload["inputs"]={"limit":"10","mode":"daily","private_research":False,"recover_now":True}
     elif workflow==PUBLISHER:
-        payload["inputs"]={"mode":"due"}
+        payload["inputs"]={"mode":"schedule"}
     else:raise ValueError("Unexpected workflow")
     # No retry on ambiguous dispatch: existing workflow concurrency and ledgers remain authoritative.
     subprocess.run(["gh","api","--method","POST",

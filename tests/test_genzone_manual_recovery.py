@@ -33,3 +33,8 @@ class ManualRecoveryTests(unittest.TestCase):
             self.assertIn('"recover_now": true',run.call_args.kwargs["input"])
             with self.assertRaises(ValueError):dispatch(self.repo,"unrelated.yml")
             self.assertEqual(run.call_count,1)
+
+    def test_publisher_uses_supported_manual_mode(self):
+        with patch("genzone_manual_recovery.subprocess.run") as run:
+            dispatch(self.repo,PUBLISHER)
+            self.assertIn('"mode": "schedule"',run.call_args.kwargs["input"])
