@@ -77,6 +77,23 @@
           "requires_text": "Amici 26"
         }
       ]
+    },
+    {
+      "match": "jennifer lopez",
+      "files": [
+        {
+          "title": "File:Jennifer Lopez Live during Its my party tour.jpg",
+          "alt": "Jennifer Lopez in concerto nel 2019, foto di repertorio (non del tour 2027)"
+        },
+        {
+          "title": "File:JLO 07 - BERCY - OCTOBRE 2012 (8097628058).jpg",
+          "alt": "Jennifer Lopez al concerto di Parigi Bercy del 2012, fotografia di repertorio"
+        },
+        {
+          "title": "File:JLO 49 - BERCY - OCTOBRE 2012 (8097672592).jpg",
+          "alt": "Jennifer Lopez durante il Dance Again World Tour a Parigi nel 2012, foto di repertorio"
+        }
+      ]
     }
   ]
 }

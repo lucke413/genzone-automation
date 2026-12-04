@@ -31,4 +31,5 @@ jobs:
       - name: Recover missing pipeline triggers and cancel stale editorial runs
         env:
           GH_TOKEN: ${{ github.token }}
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
         run: python3 -u scripts/genzone_editorial_watchdog.py

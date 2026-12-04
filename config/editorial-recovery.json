@@ -1,7 +1,7 @@
 {
-  "edition_date": "2026-12-03",
+  "edition_date": "2026-12-04",
   "advance_midday": true,
   "advance_repair": true,
-  "advance_evening": true,
-  "purpose": "Owner requests immediate restart after source/topic and subject-first photo changes. Advance existing evening reservation once, within 60 daily requests; existing FreeLLMAPI terminal 429/auth/billing stops remain mandatory. No extra quota."
+  "advance_evening": false,
+  "purpose": "Recover today's existing allowance with news text before optional image review. Keep all terminal quota/auth/billing stops and the existing daily reservation ceiling."
 }

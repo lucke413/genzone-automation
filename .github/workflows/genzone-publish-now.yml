@@ -28,6 +28,7 @@ on:
       - '.github/workflows/genzone-publish-now.yml'
       - editorial/approved/breaking.json
       - scripts/genzone_native_scheduler.py
+      - scripts/genzone_publish_pilot.py
       - config/real-photo-bank.json
       - scripts/genzone_real_photo.py
       - scripts/genzone_repair_original_covers.py
@@ -153,12 +154,21 @@ jobs:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
         run: python3 scripts/genzone_breaking.py
 
-      - name: Report an empty edition after enrichment and breaking have run
-        if: always() && steps.publication.outputs.empty_edition == 'true'
-        run: |
-          echo '::error::Nessun articolo ordinario pubblicato o programmato per oggi'
-          exit 1
-
-      - name: Verify latest public permalink and rendered article
+      - name: Verify public permalinks and actual rendered covers
         if: always() && !cancelled() && steps.publication.outcome == 'success'
         run: python3 scripts/genzone_verify_public_edition.py
+
+      - name: Fail explicitly for an empty edition or final quota shortfall
+        if: always() && !cancelled() && steps.publication.outcome == 'success'
+        env:
+          EMPTY_EDITION: ${{ steps.publication.outputs.empty_edition }}
+          ORDINARY_SHORTFALL: ${{ steps.publication.outputs.ordinary_shortfall }}
+        run: |
+          if [ "$EMPTY_EDITION" = true ]; then
+            echo '::error::Edizione vuota dopo le 10:15: nessun articolo ordinario pubblicato o programmato'
+            exit 1
+          fi
+          if [ "$(TZ=Europe/Rome date +%H)" -ge 22 ] && [ -n "$ORDINARY_SHORTFALL" ] && [ "$ORDINARY_SHORTFALL" -gt 0 ]; then
+            echo "::error::Edizione finale incompleta: $ORDINARY_SHORTFALL articoli mancanti"
+            exit 1
+          fi

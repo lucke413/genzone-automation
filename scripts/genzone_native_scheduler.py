@@ -126,9 +126,17 @@ def run():
             slots.pop(0)
         if not slots:break
         if is_reserve:
-            eligible=[(i,x) for i,x in enumerate(slots) if reserve_slot_allowed(x,datetime.now(ROME))]
-            if not eligible:continue
-            slot_index,at=eligible[-1] if freshness_active(now.date()) else eligible[0]
+            # After noon, if there are no confirmed articles at all and no
+            # current dossier could fill the catch-up slot, release ONE
+            # independently approved evergreen now rather than leaving an
+            # empty site until evening. The daily reserve cap still applies.
+            if not today and scheduled==0 and slots[0] is None and datetime.now(ROME).hour>=12:
+                slot_index,at=0,None
+                print("EMPTY EDITION RECOVERY: independently approved reserve",item["slug"],flush=True)
+            else:
+                eligible=[(i,x) for i,x in enumerate(slots) if reserve_slot_allowed(x,datetime.now(ROME))]
+                if not eligible:continue
+                slot_index,at=eligible[-1] if freshness_active(now.date()) else eligible[0]
         else:
             slot_index,at=0,slots[0]
             from genzone_news_policy import verified_news
@@ -167,8 +175,9 @@ def run():
     print("GENZONE NATIVE SCHEDULE:",json.dumps({"new":scheduled,"published":sum(x["status"]=="publish" for x in confirmed["rows"]),"future":sum(x["status"]=="future" for x in confirmed["rows"]),"rows":confirmed["rows"]},ensure_ascii=False),flush=True)
     if any(x["status"]=="future" and not x["cron_registered"] for x in confirmed["rows"]):raise RuntimeError("WordPress future post missing cron event")
     outputs=os.environ.get("GITHUB_OUTPUT")
-    if outputs and not ordinary and now.hour>=12:
+    if outputs:
         with open(outputs,"a",encoding="utf-8") as fh:
-            fh.write("empty_edition=true\n")
+            fh.write(f"ordinary_shortfall={shortfall}\n")
+            if not ordinary and now.strftime("%H:%M")>="10:15":fh.write("empty_edition=true\n")
     return 0
 if __name__=="__main__":sys.exit(run())

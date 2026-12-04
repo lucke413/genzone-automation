@@ -89,6 +89,22 @@ def report_and_recover(repo):
         if (workflow,reason) not in recovery_plan(datetime.now(timezone.utc),repo,read_pipeline(repo)):continue
         gh("--method","POST",f"repos/{repo}/actions/workflows/{workflow}/dispatches","-f","ref=main")
         print("AUTOMATIC RECOVERY DISPATCHED:",workflow,reason,flush=True)
+    # A green workflow alone is not evidence that the site has a full edition.
+    from genzone_bridge import request
+    from genzone_edition_policy import daily_target
+    secret=os.environ.get("GENZONE_BRIDGE_SECRET","").strip()
+    if not secret:raise RuntimeError("Signed publication inventory secret missing")
+    inv=request("schedule-inventory",{},secret)
+    if inv.get("ok") is not True:raise RuntimeError("Publication inventory not confirmed")
+    local=now.astimezone(ROME)
+    ordinary=[x for x in inv["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}]
+    published_count=sum(x["status"]=="publish" for x in ordinary)
+    target=daily_target(local.date())
+    print("WATCHDOG WORDPRESS INVENTORY:",json.dumps({"published":published_count,"scheduled":len(ordinary)-published_count,"target":target,"missing":max(0,target-len(ordinary))}),flush=True)
+    if local.hour>=12 and not ordinary:
+        print("::error::Edizione vuota dopo mezzogiorno, nonostante lo stato dei workflow",flush=True)
+    elif len(ordinary)<target:
+        print(f"::warning::Edizione incompleta: {target-len(ordinary)} articoli non confermati",flush=True)
     path=os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
         with Path(path).open("a",encoding="utf-8") as out:
@@ -96,6 +112,8 @@ def report_and_recover(repo):
             for row in summary:
                 out.write("- "+row["workflow"]+": "+str(row["status"])+"/"+str(row["conclusion"])+"\n")
             out.write("- Recupero richiesto: "+str(len(plan))+"\n")
+            out.write(f"- WordPress: {published_count} pubblicati, {len(ordinary)-published_count} programmati, obiettivo {target}\n")
+    if local.hour>=12 and not ordinary and not plan:raise RuntimeError("Empty edition confirmed by signed WordPress inventory")
 
 def main():
     repo=os.environ["GITHUB_REPOSITORY"]

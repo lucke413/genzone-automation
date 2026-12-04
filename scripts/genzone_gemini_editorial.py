@@ -837,6 +837,11 @@ def main():
     news_deadline=deadline
     overflow_ids=set()
     deferred_media=[]
+    # Hold a small, bounded review allowance until text dossiers are saved.
+    # A quota error in optional vision must not interrupt news writing.
+    total_budget=client.max_requests
+    vision_allowance=min(6,max(2,total_budget//4)) if primary_only and total_budget>=8 else 0
+    client.max_requests=total_budget-vision_allowance
     # Finish previously reviewed current drafts first; no additional generation call.
     if primary_only:
         if strict_mix(day):
@@ -915,15 +920,15 @@ def main():
                 try:
                     from genzone_auto_approval import promote
                     if eligible_category:
-                        release=promote(client,result,lead,evidence,used)
+                        release=promote(client,result,{**lead,"defer_visual":True} if primary_only else lead,evidence,used)
                         if release and not any(canonical_url(s["url"]) in approved_urls for s in release["sources"]):
                             approved.append(release)
                             approved_counts[c]=approved_counts.get(c,0)+1
                             approved_urls.update(canonical_url(s["url"]) for s in release["sources"])
                             (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
                             print("AUTO APPROVED:",release["slug"],release["title"],flush=True)
-                            # Vision was attempted now when possible; never
-                            # repeat a failed optional review in this session.
+                            if primary_only and release.get("media_mode")=="editorial_graphic" and result.get("photo_candidates"):
+                                deferred_media.append((result,lead,evidence,release["slug"]))
                         else:print("AUTO APPROVAL NOT GRANTED:",lead["id"],flush=True)
                 except GeminiError as exc:
                     print("AUTO APPROVAL DEFERRED: gateway",exc.status,lead["id"],flush=True)
@@ -944,9 +949,12 @@ def main():
                 reason=str(exc)
             print("EDITORIAL SKIP:",lead["id"],reason,flush=True)
             skips.append({"id":lead["id"],"reason":reason})
-    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=2 and client.text_available and not recovery_only:
+    client.max_requests=total_budget
+    # Replenish with a bounded share of the remaining budget, leaving room
+    # for news photos. No new quota or paid fallback.
+    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=4 and client.text_available and not recovery_only and len(bank)<15:
         try:
-            replenish(bank,client,titles,urls|approved_urls,used,deadline,client.max_requests-client.count,max_new=3)
+            replenish(bank,client,titles,urls|approved_urls,used,deadline,min(4,max(2,(client.max_requests-client.count)//2)),max_new=1)
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     # Text throughput is now independent of optional, expensive visual calls.
@@ -956,7 +964,7 @@ def main():
         for draft,lead,evidence,slug in deferred_media:
             if time.monotonic()>=deadline or not client.vision_available or client.count>=client.max_requests:break
             try:
-                upgraded=promote(client,draft,lead,evidence,used)
+                upgraded=promote(client,draft,{**lead,"defer_visual":False},evidence,used)
                 if draft.pop("visual_text_rejected",False):
                     approved=[d for d in approved if d["slug"]!=slug]
                     print("EDITORIAL CONFLICT HOLD:",slug,flush=True)
