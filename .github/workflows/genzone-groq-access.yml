@@ -1,0 +1,30 @@
+name: GENZONE - verifica accesso Groq (sola lettura)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/genzone-groq-access.yml'
+      - 'scripts/genzone_groq_access.py'
+permissions:
+  contents: read
+concurrency:
+  group: genzone-groq-access
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
+    runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test offline (no credentials)
+        run: python3 -m unittest discover -s tests -p test_genzone_groq_access.py -v
+      - name: Read model metadata only - never generate
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GENZONE_GROQ_ENABLED: ${{ vars.GENZONE_GROQ_ENABLED }}
+          GENZONE_MULTI_AI_FREE_CONFIRMED: ${{ vars.GENZONE_MULTI_AI_FREE_CONFIRMED }}
+        run: python3 scripts/genzone_groq_access.py

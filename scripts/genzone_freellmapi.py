@@ -183,6 +183,9 @@ class RouterClient:
             value=parse_answer(choice["message"]["content"])
         except HTTPError as exc:
             status=effective_http_status(exc)
+            if self.groq_model and model==self.groq_model and exc.code==403:
+                from genzone_groq_access import error_detail
+                print("GROQ PERMISSION DIAGNOSTIC:",json.dumps(error_detail(exc),sort_keys=True),flush=True)
             print(f"FreeLLMAPI {operation} failed ({model}): HTTP {exc.code}; classified {status}",flush=True)
             raise GeminiError(status,"FreeLLMAPI rejected request") from None
         except (ValueError,IndexError,KeyError,TypeError,AttributeError,URLError,TimeoutError,ConnectionError,OSError) as exc:
