@@ -138,3 +138,20 @@ class RouterTests(unittest.TestCase):
                 with patch.object(c.opener,"open",side_effect=HTTPError("http://127.0.0.1",status,"stop",{},None)) as send:
                     with self.assertRaises(GeminiError):c.generate("review")
                     self.assertEqual(send.call_count,1)
+
+    def test_preferred_groq_uses_same_reserved_budget_and_no_cloudflare_text(self):
+        with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="true",GENZONE_GROQ_ENABLED="true",GENZONE_GROQ_PREFER_TEXT="1",GROQ_API_KEY="independent-test-key"):
+            c=RouterClient(1)
+            with patch.object(c.opener,"open",return_value=io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')) as send:
+                self.assertEqual(c.generate("draft"),({},"groq/openai/gpt-oss-120b"))
+                self.assertEqual(send.call_args.args[0].full_url,"https://api.groq.com/openai/v1/chat/completions")
+                self.assertIs(json.loads(send.call_args.args[0].data)["include_reasoning"],False)
+                with self.assertRaises(GeminiError):c.generate("review")
+                self.assertEqual(send.call_count,1)
+    def test_preferred_groq_stops_on_billing(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="true",GENZONE_GROQ_ENABLED="true",GENZONE_GROQ_PREFER_TEXT="1",GROQ_API_KEY="independent-test-key"):
+            c=RouterClient(3)
+            with patch.object(c.opener,"open",side_effect=HTTPError("https://api.groq.com",402,"billing",{},None)) as send:
+                with self.assertRaises(GeminiError):c.generate("draft")
+                self.assertEqual(send.call_count,1)

@@ -127,5 +127,7 @@ def main():
                 break
     Path("build/reservation.json").write_text(json.dumps({"date":day,"session":session,"budget":budget,"run":current}))
     print("ROME SESSION RECOVERED:",session,"budget",budget,"prior reserved",sum(x["budget"] for x in reservations),flush=True)
-    setout(run="true",budget=budget,day=day,recovery="true" if session==RECOVERY_SESSION else "false")
+    recovery_config=json.loads(Path("config/editorial-recovery.json").read_text())
+    prefer_groq=recovery_config.get("edition_date")==day and recovery_config.get("prefer_groq_text") is True
+    setout(run="true",budget=budget,day=day,recovery="true" if session==RECOVERY_SESSION else "false",prefer_groq="1" if prefer_groq else "0")
 if __name__=="__main__":main()

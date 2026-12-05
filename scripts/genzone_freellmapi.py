@@ -79,6 +79,7 @@ class RouterClient:
         self.groq_key=os.environ.get("GROQ_API_KEY","").strip() if self.groq_model else ""
         self.groq_disabled=False
         self.groq_cap=12
+        self.prefer_groq=os.environ.get("GENZONE_GROQ_PREFER_TEXT")=="1"
         self.opener=build_opener(NoRedirect())
 
     @property
@@ -95,7 +96,7 @@ class RouterClient:
     def _groq_text(self,prompt,max_tokens,system,ceiling):
         if not self.groq_available or self.count>=ceiling:
             raise GeminiError(self.blocked_status or 0,"No independent free text capacity")
-        print("INDEPENDENT TEXT FALLBACK: Groq",flush=True)
+        print("INDEPENDENT TEXT FIRST: Groq" if self.prefer_groq and self.blocked_status is None else "INDEPENDENT TEXT FALLBACK: Groq",flush=True)
         try:return self._generate_model(self.groq_model,prompt,max_tokens,system,None)
         except GeminiError as exc:
             self.groq_disabled=True
@@ -112,6 +113,13 @@ class RouterClient:
             if not extra_parts and self.blocked_status==429 and self.groq_available:
                 return self._groq_text(prompt,max_tokens,system,ceiling)
             raise GeminiError(self.blocked_status,"FreeLLMAPI session stopped after auth/quota/billing failure")
+        if self.prefer_groq and not extra_parts and self.groq_available:
+            try:return self._groq_text(prompt,max_tokens,system,ceiling)
+            except GeminiError as exc:
+                # A separate provider can still serve within the same request
+                # budget; never retry the rejected Groq call or cross auth/billing stops.
+                if exc.status not in TRANSIENT|{429} or self.blocked_status is not None or self.count>=ceiling:raise
+                print("Independent text provider unavailable; eligible Cloudflare models only",flush=True)
         models=self.vision_models if extra_parts else self.text_models
         if prefer_alternative and not extra_parts:models=models[::-1]
         last=None
@@ -156,6 +164,7 @@ class RouterClient:
             payload["model"]="openai/gpt-oss-120b"
             payload["max_completion_tokens"]=payload.pop("max_tokens")
             payload["response_format"]={"type":"json_object"}
+            payload["include_reasoning"]=False
         req=Request(endpoint,data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
         self.count+=1
         self.model_counts[model]=self.model_counts.get(model,0)+1
