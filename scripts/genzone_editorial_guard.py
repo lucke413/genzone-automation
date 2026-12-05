@@ -42,11 +42,15 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=
             run.get("conclusion")!="failure"):return False
         rows=[(aid,r) for aid,r in artifact_rows if r==rid]
         if len(rows)!=1:return False
-        dest=tmp/("zero-proof-"+str(rows[0][0]));dest.mkdir(exist_ok=True)
-        gh("run","download",str(rid),"-n","genzone-drafts-"+day,"-D",str(dest))
-        files=list(dest.rglob("report.json"))
-        if len(files)!=1:return False
-        report=json.loads(files[0].read_text())
+        # A zero-use check and a partial-use check may inspect the same
+        # artifact independently. Use a fresh directory for each extraction.
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory(prefix="usage-proof-",dir=tmp) as folder:
+            dest=Path(folder)
+            gh("run","download",str(rid),"-n","genzone-drafts-"+day,"-D",str(dest))
+            files=list(dest.rglob("report.json"))
+            if len(files)!=1:return False
+            report=json.loads(files[0].read_text())
         if not report_check(report,day,reservation["budget"]):return False
         jobs=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}/jobs?filter=latest&per_page=100"))
         if jobs.get("total_count")!=1:return False

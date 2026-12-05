@@ -119,3 +119,32 @@ class TestManualRecoveryBudget(unittest.TestCase):
         self.assertFalse(verified_single_groq_denial({**report,"gateway_stopped_status":402},"2026-12-05",16))
         self.assertFalse(verified_single_groq_denial({**report,"approved":1},"2026-12-05",16))
         self.assertFalse(verified_single_groq_denial(report,"2026-12-06",16))
+
+    def test_usage_proofs_extract_independently(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from genzone_editorial_guard import completed_zero_usage,verified_single_groq_denial
+        report={"mode":"daily","date":"2026-12-05","request_budget":16,"api_requests":1,
+                "model_requests":{"groq/openai/gpt-oss-120b":1},"gateway_errors":{"403":1},
+                "gateway_stopped_status":403,"drafts":0,"approved":0,"published":0,
+                "attempted":1,"skipped":[{"id":"test","reason":"gemini_403"}]}
+        repo="owner/repo";rid=123;seen=[]
+        def gh(*args):
+            if args[0]=="api" and args[1].endswith("/123"):
+                return json.dumps({"id":rid,"head_branch":"main","head_repository":{"full_name":repo},
+                    "path":".github/workflows/genzone-gemini-editorial.yml","run_attempt":1,"status":"completed","conclusion":"failure"})
+            if args[0]=="api":
+                return json.dumps({"total_count":1,"jobs":[{"id":456,"name":"editorial-pilot","status":"completed","steps":[
+                    {"name":"Gemini genera bozze e valida separatamente dossier ufficiali","conclusion":"failure"},
+                    {"name":"Report actual draft and approval counts","conclusion":"success"}]}]})
+            if args[:2]==("run","download"):
+                dest=Path(args[-1])
+                self.assertNotIn(dest,seen);seen.append(dest)
+                (dest/"report.json").write_text(json.dumps(report))
+                return ""
+            return "GENZONE_GEMINI_EDITORIAL_REPORT: "+json.dumps(report)
+        with TemporaryDirectory() as tmp:
+            args=(gh,repo,{"run":rid,"budget":16},"2026-12-05",[(1,rid)],Path(tmp))
+            self.assertFalse(completed_zero_usage(*args))
+            self.assertTrue(completed_zero_usage(*args,verified_single_groq_denial))
+            self.assertEqual(len(seen),2)

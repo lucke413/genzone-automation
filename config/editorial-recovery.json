@@ -6,5 +6,5 @@
   "prefer_groq_text": true,
   "recover_single_groq_denial_run": 47548359980,
   "confirmed_groq_probe_run": 47561959194,
-  "purpose": "Owner requests publication after successful Groq completion test. Reconcile only the verified unused part of the evening reservation; count the denied request and diagnostic. No increase to the 60-request daily ceiling, no changes to publication gates."
+  "purpose": "Owner requests publication after successful Groq completion test. Reconcile only the verified unused part of the evening reservation; count the denied request and diagnostic. No increase to the 60-request daily ceiling, no changes to publication gates. Use isolated temporary extraction directories for independent usage proofs."
 }
