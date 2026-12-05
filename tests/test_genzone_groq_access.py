@@ -32,7 +32,7 @@ class GroqAccessTests(unittest.TestCase):
     def test_completion_probe_one_request(self):
         opener=MagicMock()
         response=opener.open.return_value.__enter__.return_value
-        response.read.return_value=b'{"choices":[{"finish_reason":"stop","message":{"content":"{\"ok\":true}"}}]}'
+        response.read.return_value=json.dumps({"choices":[{"finish_reason":"stop","message":{"content":json.dumps({"ok":True})}}]}).encode("utf-8")
         response.headers={"Content-Type":"application/json"}
         result=completion_probe("test-secret",opener)
         self.assertTrue(result["expected_json"])

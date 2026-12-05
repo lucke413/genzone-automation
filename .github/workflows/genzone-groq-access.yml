@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/genzone-groq-access.yml'
       - 'scripts/genzone_groq_access.py'
+      - 'tests/test_genzone_groq_access.py'
 permissions:
   contents: read
 concurrency:
