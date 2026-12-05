@@ -1,6 +1,11 @@
-name: GENZONE - verifica accesso Groq (sola lettura)
+name: GENZONE - verifica accesso Groq
 on:
   workflow_dispatch:
+    inputs:
+      test_generation:
+        description: 'Una sola richiesta diagnostica (max 256 token di risposta); nessun articolo'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -22,9 +27,10 @@ jobs:
           persist-credentials: false
       - name: Test offline (no credentials)
         run: python3 -m unittest discover -s tests -p test_genzone_groq_access.py -v
-      - name: Read model metadata only - never generate
+      - name: Read model metadata and optionally test one minimal completion
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GENZONE_GROQ_ENABLED: ${{ vars.GENZONE_GROQ_ENABLED }}
           GENZONE_MULTI_AI_FREE_CONFIRMED: ${{ vars.GENZONE_MULTI_AI_FREE_CONFIRMED }}
+          GENZONE_GROQ_PROBE_GENERATION: ${{ ((github.event_name == 'push' && github.event.head_commit.message == 'Test Groq completion after confirmed Playground access') || (github.event_name == 'workflow_dispatch' && inputs.test_generation)) && '1' || '0' }}
         run: python3 scripts/genzone_groq_access.py

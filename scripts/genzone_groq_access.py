@@ -1,4 +1,4 @@
-"""Read-only Groq access probe. Never print keys, response bodies or arbitrary headers."""
+"""Groq access probe; optional single bounded completion. Never print keys or raw bodies."""
 import json
 import os
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -6,6 +6,7 @@ from urllib.error import HTTPError, URLError
 
 URL="https://api.groq.com/openai/v1/models"
 MODEL="openai/gpt-oss-120b"
+COMPLETION_URL="https://api.groq.com/openai/v1/chat/completions"
 KNOWN_CODES={"model_permission_blocked_org","model_permission_blocked_project",
              "invalid_api_key","permission_denied","insufficient_quota","rate_limit_exceeded",
              "organization_restricted","organization_disabled","project_restricted",
@@ -48,6 +49,42 @@ def probe(key,opener=None):
     except (URLError,TimeoutError,ConnectionError,ValueError,TypeError,AttributeError,OSError):
         return {"http":None,"model_list_readable":False,"generation_tested":False,"code":"transport_or_response_error"}
 
+def response_class(headers):
+    """Report only fixed classifications; no raw network identifiers."""
+    content_type=(headers.get("Content-Type","") or "").lower()
+    return {"response_type":"json" if "json" in content_type else "html" if "html" in content_type else "text" if "text/" in content_type else "other",
+            "cf_challenge":(headers.get("cf-mitigated","") or "").lower()=="challenge",
+            "cf_server":"cloudflare" in (headers.get("Server","") or "").lower()}
+
+def completion_probe(key,opener=None):
+    """Exactly one minimal documented POST, no retries and no editorial data."""
+    opener=opener or build_opener(NoRedirect())
+    payload={"model":MODEL,
+             "messages":[{"role":"user","content":"Reply with exactly this JSON object: {\"ok\":true}"}],
+             "max_completion_tokens":256,"reasoning_effort":"low","stream":False}
+    req=Request(COMPLETION_URL,data=json.dumps(payload).encode("utf-8"),
+                headers={"Authorization":"Bearer "+key,
+                         "Accept":"application/json","Content-Type":"application/json",
+                         "User-Agent":"GENZONE-Groq-Access/1.1"},
+                method="POST")
+    try:
+        with opener.open(req,timeout=30) as r:
+            raw=r.read(100_001)
+            if len(raw)>100_000:raise ValueError("Oversized completion")
+            envelope=json.loads(raw)
+            choice=envelope["choices"][0]
+            text=choice["message"].get("content")
+            try:ok=json.loads(text)=={"ok":True} if isinstance(text,str) else False
+            except (ValueError,TypeError):ok=False
+            return {"http":200,"generation_tested":True,
+                    "completed":choice.get("finish_reason")=="stop",
+                    "expected_json":ok,**response_class(r.headers)}
+    except HTTPError as exc:
+        return {"http":exc.code,"generation_tested":True,"completed":False,
+                **response_class(exc.headers or {}),**error_detail(exc)}
+    except (URLError,TimeoutError,ConnectionError,ValueError,TypeError,AttributeError,KeyError,IndexError,OSError):
+        return {"http":None,"generation_tested":True,"completed":False,"code":"transport_or_response_error"}
+
 def main():
     key=os.environ.get("GROQ_API_KEY","").strip()
     if not key or os.environ.get("GENZONE_GROQ_ENABLED")!="true" or os.environ.get("GENZONE_MULTI_AI_FREE_CONFIRMED")!="true":
@@ -55,7 +92,12 @@ def main():
         return 2
     result=probe(key)
     print("GROQ ACCESS PROBE:",json.dumps(result,sort_keys=True),flush=True)
-    return 0 if result.get("model_list_readable") and result.get("target_listed") else 1
+    if not result.get("model_list_readable") or not result.get("target_listed"):return 1
+    if os.environ.get("GENZONE_GROQ_PROBE_GENERATION")=="1":
+        result=completion_probe(key)
+        print("GROQ COMPLETION PROBE:",json.dumps(result,sort_keys=True),flush=True)
+        return 0 if result.get("completed") and result.get("expected_json") else 1
+    return 0
 
 if __name__=="__main__":
     raise SystemExit(main())
