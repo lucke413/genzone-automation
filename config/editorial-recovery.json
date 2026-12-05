@@ -1,8 +1,10 @@
 {
   "edition_date": "2026-12-05",
-  "advance_midday": true,
+  "advance_midday": false,
   "advance_repair": false,
   "advance_evening": false,
   "prefer_groq_text": true,
-  "purpose": "Owner confirmed free Groq setup. Advance only the existing noon reservation for a real editorial test; same daily request cap, unchanged source, quality and media gates."
+  "recover_single_groq_denial_run": 47548359980,
+  "confirmed_groq_probe_run": 47561959194,
+  "purpose": "Owner requests publication after successful Groq completion test. Reconcile only the verified unused part of the evening reservation; count the denied request and diagnostic. No increase to the 60-request daily ceiling, no changes to publication gates."
 }

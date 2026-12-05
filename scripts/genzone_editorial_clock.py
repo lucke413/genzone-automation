@@ -12,7 +12,7 @@ RESERVATION_LIMITS={**dict(SESSIONS),9:12,15:12,RECOVERY_SESSION:RECOVERY_CAP}
 SESSION_STARTS={8:6,12:12,18:18}
 OPEN_HOUR=6
 CLOSE_HOUR=21
-def budget_for(at,prior,verified_zero_runs=()):
+def budget_for(at,prior,verified_zero_runs=(),verified_unused_credits=None):
     at=at.astimezone(ROME)
     if not OPEN_HOUR<=at.hour<=CLOSE_HOUR:return None,0
     sessions=editorial_sessions(at.date())
@@ -24,6 +24,7 @@ def budget_for(at,prior,verified_zero_runs=()):
     spent=0
     credit=0
     verified=set(verified_zero_runs)
+    partial=dict(verified_unused_credits or {})
     for item in prior:
         session=item["session"];budget=item["budget"]
         if session not in RESERVATION_LIMITS or type(budget) is not int or not 0<budget<=RESERVATION_LIMITS[session]:
@@ -32,6 +33,11 @@ def budget_for(at,prior,verified_zero_runs=()):
         seen.add(session);spent+=budget
         # The caller independently verifies the same-run zero-usage final log.
         if session==18 and item.get("run") in verified:credit+=budget
+        elif session==18 and item.get("run") in partial:
+            amount=partial.pop(item["run"])
+            if type(amount) is not int or not 0<amount<budget:raise ValueError("Invalid verified partial credit")
+            credit+=amount
+    if partial:raise ValueError("Partial credit must belong to the evening reservation")
     if spent-credit>daily_cap or (spent>daily_cap and RECOVERY_SESSION not in seen):
         raise ValueError("Daily budget already exceeded")
     if RECOVERY_SESSION in seen:return None,0

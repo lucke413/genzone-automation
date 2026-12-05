@@ -15,12 +15,28 @@ def verified_zero_report(report,day,budget):
             report["attempted"]>0 and isinstance(report.get("skipped"),list) and
             len(report["skipped"])==report["attempted"])
 
-def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp):
+def verified_single_groq_denial(report,day,budget):
+    # Reclaim only a completed, failed one-call session. The failed request
+    # itself remains counted, as does the later single-request diagnostic.
+    return (isinstance(report,dict) and report.get("mode")=="daily"
+            and report.get("date")==day and report.get("request_budget")==budget
+            and type(report.get("api_requests")) is int and report["api_requests"]==1
+            and report.get("model_requests")=={"groq/openai/gpt-oss-120b":1}
+            and report.get("gateway_errors")=={"403":1}
+            and report.get("gateway_stopped_status")==403
+            and report.get("drafts")==0 and report.get("approved")==0
+            and report.get("published")==0 and report.get("attempted")==1
+            and isinstance(report.get("skipped"),list) and len(report["skipped"])==1
+            and isinstance(report["skipped"][0],dict)
+            and report["skipped"][0].get("reason")=="gemini_403")
+
+def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=verified_zero_report):
     rid=reservation["run"]
     # Reconciliation fails closed on canceled, rerun, incomplete or ambiguous jobs.
     try:
         run=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}"))
         if (run.get("id")!=rid or run.get("head_branch")!="main" or
+            (run.get("head_repository") or {}).get("full_name")!=repo or
             run.get("path")!=".github/workflows/genzone-gemini-editorial.yml" or
             run.get("run_attempt")!=1 or run.get("status")!="completed" or
             run.get("conclusion")!="failure"):return False
@@ -31,7 +47,7 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp):
         files=list(dest.rglob("report.json"))
         if len(files)!=1:return False
         report=json.loads(files[0].read_text())
-        if not verified_zero_report(report,day,reservation["budget"]):return False
+        if not report_check(report,day,reservation["budget"]):return False
         jobs=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}/jobs?filter=latest&per_page=100"))
         if jobs.get("total_count")!=1:return False
         job=jobs["jobs"][0]
@@ -48,6 +64,33 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp):
         return len(final)==1 and final[0]==report
     except Exception as exc:
         print("ZERO USAGE PROOF UNAVAILABLE:",rid,type(exc).__name__,flush=True)
+        return False
+
+def successful_groq_probe(gh,repo,rid,day):
+    """Verify the actual completed one-call diagnostic, not offline mock logs."""
+    if type(rid) is not int:return False
+    try:
+        run=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}"))
+        if (run.get("id")!=rid or run.get("head_branch")!="main"
+            or (run.get("head_repository") or {}).get("full_name")!=repo
+            or run.get("path")!=".github/workflows/genzone-groq-access.yml"
+            or run.get("run_attempt")!=1 or run.get("status")!="completed"
+            or run.get("conclusion")!="success"
+            or datetime.fromisoformat(run["created_at"].replace("Z","+00:00")).astimezone(ROME).date().isoformat()!=day):
+            return False
+        j=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}/jobs?filter=latest&per_page=100"))
+        if j.get("total_count")!=1:return False
+        job=j["jobs"][0]
+        if job.get("name")!="verify" or job.get("conclusion")!="success":return False
+        marker="GROQ COMPLETION PROBE: "
+        reports=[]
+        for line in gh("run","view","--job",str(job["id"]),"--log").splitlines():
+            if marker in line:
+                try:reports.append(json.loads(line.split(marker,1)[1]))
+                except ValueError:pass
+        return len(reports)==1 and reports[0].get("http")==200 and reports[0].get("generation_tested") is True and reports[0].get("completed") is True and reports[0].get("expected_json") is True
+    except Exception as exc:
+        print("GROQ PROBE PROOF UNAVAILABLE:",type(exc).__name__,flush=True)
         return False
 
 def main():
@@ -87,21 +130,34 @@ def main():
             if d["session"]==18 and completed_zero_usage(gh,repo,d,day,candidates,tmp):
                 verified_zero_runs.add(d["run"])
                 print("ZERO AI USAGE RECONCILED:",d["run"],"credit",d["budget"],flush=True)
-    session,budget=budget_for(now,reservations,verified_zero_runs)
+    # Owner-requested, date-scoped recovery following a confirmed successful
+    # access diagnostic. Verify both jobs and the exact final artifact/log.
+    recovery_config=json.loads(Path("config/editorial-recovery.json").read_text())
+    partial={}
+    if now.hour>=18 and recovery_config.get("edition_date")==day:
+        rid=recovery_config.get("recover_single_groq_denial_run")
+        for d in reservations:
+            if (d["session"]==18 and d.get("run")==rid and rid not in verified_zero_runs
+                and d["budget"]>2
+                and successful_groq_probe(gh,repo,recovery_config.get("confirmed_groq_probe_run"),day)
+                and completed_zero_usage(gh,repo,d,day,candidates,tmp,verified_single_groq_denial)):
+                partial[rid]=d["budget"]-2
+                print("GROQ UNUSED RESERVATION RECONCILED:",rid,"credit",partial[rid],"includes failed call and diagnostic cost",flush=True)
+    session,budget=budget_for(now,reservations,verified_zero_runs,partial)
     if not budget and os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("GENZONE_MANUAL_RECOVERY")=="1":
-        session,budget=manual_recovery_budget(now,reservations,verified_zero_runs)
+        if not partial:session,budget=manual_recovery_budget(now,reservations,verified_zero_runs)
         if budget:print("MANUAL RECOVERY: existing session",session,"allowance",budget,flush=True)
     if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push" and now.hour<12:
         recovery=json.loads(Path("config/editorial-recovery.json").read_text())
         if recovery.get("edition_date")==day and recovery.get("advance_midday") is True:
             # Consume the normal noon reservation early; the scheduled job sees the same ledger.
             session,budget=budget_for(now.replace(hour=12),reservations,verified_zero_runs)
-    if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push":
+    if not budget and not partial and os.environ.get("GITHUB_EVENT_NAME")=="push":
         recovery=json.loads(Path("config/editorial-recovery.json").read_text())
         if recovery.get("edition_date")==day and recovery.get("advance_repair") is True:
             session,budget=early_repair_budget(now,reservations,True)
             if budget:print("EARLY REPAIR SLICE:",budget,"from remaining evening allowance",flush=True)
-    if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push":
+    if not budget and not partial and os.environ.get("GITHUB_EVENT_NAME")=="push":
         recovery=json.loads(Path("config/editorial-recovery.json").read_text())
         if recovery.get("edition_date")==day and recovery.get("advance_evening") is True:
             session,budget=advance_evening_budget(now,reservations,True)

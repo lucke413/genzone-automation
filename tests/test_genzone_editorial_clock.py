@@ -97,3 +97,25 @@ class TestManualRecoveryBudget(unittest.TestCase):
         self.assertEqual(manual_recovery_budget(at.replace(hour=10),prior),(None,0))
         self.assertEqual(manual_recovery_budget(at.replace(hour=12),prior),(12,16))
         self.assertEqual(manual_recovery_budget(at.replace(hour=22),prior),(None,0))
+
+    def test_partial_credit_keeps_failed_request_and_probe_counted(self):
+        at=datetime(2026,12,5,20,45,tzinfo=ROME)
+        prior=[{"session":8,"budget":28,"run":1},{"session":12,"budget":16,"run":2},{"session":18,"budget":16,"run":3}]
+        self.assertEqual(budget_for(at,prior),(None,0))
+        self.assertEqual(budget_for(at,prior,verified_unused_credits={3:14}),(20,14))
+        recovered=prior+[{"session":20,"budget":14,"run":4}]
+        self.assertEqual(budget_for(at,recovered,verified_unused_credits={3:14}),(None,0))
+        with self.assertRaises(ValueError):budget_for(at,prior,verified_unused_credits={3:16})
+        with self.assertRaises(ValueError):budget_for(at,prior,verified_unused_credits={2:14})
+        with self.assertRaises(ValueError):budget_for(at,recovered)
+    def test_partial_credit_requires_exact_denial_report(self):
+        from genzone_editorial_guard import verified_single_groq_denial
+        report={"mode":"daily","date":"2026-12-05","request_budget":16,"api_requests":1,
+                "model_requests":{"groq/openai/gpt-oss-120b":1},"gateway_errors":{"403":1},
+                "gateway_stopped_status":403,"drafts":0,"approved":0,"published":0,
+                "attempted":1,"skipped":[{"id":"test","reason":"gemini_403"}]}
+        self.assertTrue(verified_single_groq_denial(report,"2026-12-05",16))
+        self.assertFalse(verified_single_groq_denial({**report,"api_requests":2},"2026-12-05",16))
+        self.assertFalse(verified_single_groq_denial({**report,"gateway_stopped_status":402},"2026-12-05",16))
+        self.assertFalse(verified_single_groq_denial({**report,"approved":1},"2026-12-05",16))
+        self.assertFalse(verified_single_groq_denial(report,"2026-12-06",16))

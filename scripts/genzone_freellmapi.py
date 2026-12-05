@@ -165,7 +165,12 @@ class RouterClient:
             payload["max_completion_tokens"]=payload.pop("max_tokens")
             payload["response_format"]={"type":"json_object"}
             payload["include_reasoning"]=False
-        req=Request(endpoint,data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
+        headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"}
+        if self.groq_model and model==self.groq_model:
+            # Use explicit JSON negotiation and the same identified application
+            # agent as the successfully completed diagnostic.
+            headers.update({"Accept":"application/json","User-Agent":"GENZONE-Groq-Access/1.1"})
+        req=Request(endpoint,data=json.dumps(payload).encode(),headers=headers)
         self.count+=1
         self.model_counts[model]=self.model_counts.get(model,0)+1
         stage="transport"
