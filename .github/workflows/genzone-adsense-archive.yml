@@ -1,11 +1,15 @@
 name: GENZONE — Revisione AdSense archivio completo
 on:
   workflow_dispatch:
-  # Revalidate once when this audit definition changes; no schedule or editorial runs.
+  # Read-only archive audit, weekly and on audit code changes; no AI calls or publication.
   push:
     branches: [main]
     paths:
       - '.github/workflows/genzone-adsense-archive.yml'
+      - 'scripts/genzone_adsense_archive.py'
+  schedule:
+    - cron: '35 5 * * 1'
+      timezone: Europe/Rome
 permissions:
   contents: read
 concurrency:
@@ -15,13 +19,27 @@ jobs:
   audit:
     if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Inventario completo e piano revisioni (sola lettura)
-        run: python3 scripts/genzone_adsense_archive.py
+        run: |
+          python3 -m unittest discover -s tests -p test_genzone_adsense_archive.py -v
+          python3 scripts/genzone_adsense_archive.py
+      - name: Report current archive and review limits
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads(Path("build/genzone-adsense/archive.json").read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write("### Revisione AdSense - inventario pubblico, non esito Google\n")
+              f.write(f"- Articoli censiti: {r['total']}\n")
+              for k,v in r["triage"].items():f.write(f"- {k}: {v}\n")
+              f.write("\nConsultare revision-plan.md per le singole pagine; nessuna modifica WordPress o richiesta AdSense automatica.\n")
+          PY
       - name: Verify the four archive repairs on the public site
         run: |
           python3 - <<'PY'
@@ -73,6 +91,10 @@ jobs:
           dossier=json.load(open("editorial/pilot/cesare-cremonini-amatour-palco-ancona-24-novembre-2026.json"))
           expected=dossier["social_embeds"][0]["url"]
           source_urls={s["url"] for s in dossier["sources"]}
+          rows=json.load(open("build/genzone-adsense/reader-text-and-dossier-diffs.json"))
+          if not any(r["id"]==123 for r in rows):
+              print("LIVE CREMONINI: no longer in public inventory; skip historical probe")
+              raise SystemExit(0)
           _,raw=get(SITE+"/wp-json/wp/v2/posts/123?_fields=id,content,slug,link")
           p=json.loads(raw)
           link=p["link"]

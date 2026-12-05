@@ -30,3 +30,12 @@ class ArchiveTests(unittest.TestCase):
                       post(2,"<p>Come applicare il colore.</p>"+report(""))],{})
         self.assertIn("same_lead_reference:2",rows[0]["flags"])
         self.assertIn("same_lead_reference:1",rows[1]["flags"])
+
+    def test_visible_placeholder_and_formatting_are_triage_only(self):
+        rows=analyse([post(1,"<p>La community GENZONE sta arrivando. **Testo**</p>")],{})
+        self.assertIn("visible_editorial_placeholder",rows[0]["flags"])
+        self.assertIn("visible_raw_formatting",rows[0]["flags"])
+        self.assertEqual(rows[0]["editorial_value"],"requires_human_review")
+    def test_invisible_widget_placeholders_not_body_signals(self):
+        rows=analyse([post(1,'<p>Testo vero.</p><aside>La community GENZONE sta arrivando.</aside>')],{})
+        self.assertNotIn("visible_editorial_placeholder",rows[0]["flags"])

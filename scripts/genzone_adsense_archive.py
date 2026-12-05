@@ -61,7 +61,7 @@ class Body(HTMLParser):
 def pages():
     seen=set()
     for page in range(1,21):
-        _,data=get(SITE+"/wp-json/wp/v2/posts?"+urlencode({"per_page":50,"page":page,"status":"publish","_fields":"id,slug,link,title,content,date,modified,featured_media"}),5_000_000)
+        _,data=get(SITE+"/wp-json/wp/v2/posts?"+urlencode({"per_page":50,"page":page,"status":"publish","_fields":"id,slug,link,title,content,date,modified,featured_media,author,categories"}),5_000_000)
         rows=json.loads(data)
         if not isinstance(rows,list):raise RuntimeError("Invalid WP response")
         for p in rows:
@@ -87,6 +87,15 @@ def analyse(posts,archive):
         if not p.get("featured_media"):
             flags.append("missing_featured_media")
             actions.append("Verificare copertina pertinente e diritti, senza sostituire automaticamente.")
+        # Visible editorial placeholders and raw styling markers are maintenance
+        # signals, not proof that AdSense rejected a specific URL.
+        visible=" ".join(s for _,s in body.blocks)
+        if re.search(r"\b(?:lorem ipsum|contenuto in arrivo|pagina in costruzione|la community genzone sta arrivando|inserire qui)\b",visible,re.I):
+            flags.append("visible_editorial_placeholder")
+            actions.append("Rimuovere il segnaposto dopo avere verificato cosa manca realmente; non aggiungere testo fittizio.")
+        if "**" in visible or "==" in visible:
+            flags.append("visible_raw_formatting")
+            actions.append("Controllare la resa HTML del testo e correggere i marcatori visibili, senza alterare i fatti.")
         entry=archive.get(slug)
         signature=hashlib.sha256("\n".join(k+":"+s for k,s in body.blocks).encode()).hexdigest()
         match=bool(entry and entry["fingerprint"]==signature)
@@ -105,7 +114,7 @@ def analyse(posts,archive):
             w=tokens(paragraph)
             if len(w)>=35:paragraph_index[" ".join(w)].add(slug)
         grams[slug]={tuple(words[i:i+5]) for i in range(len(words)-4)}
-        rows.append({"id":p["id"],"slug":slug,"url":p["link"],"title":clean(re.sub(r"<[^>]*>","",p.get("title",{}).get("rendered",""))),"words":count,"blocks":len(textblocks),"lead_reference":canonical_url(body.refs[0]) if body.refs else None,"editorial_reference_urls":sorted(set(body.refs)),"known_dossier":bool(entry),"exact_rendered_match":match,"dossier_sources":entry["sources"] if match else [],"flags":flags,"actions":actions,"editorial_value":"requires_human_review"})
+        rows.append({"id":p["id"],"slug":slug,"url":p["link"],"title":clean(re.sub(r"<[^>]*>","",p.get("title",{}).get("rendered",""))),"words":count,"blocks":len(textblocks),"published":p.get("date"),"modified":p.get("modified"),"author_id":p.get("author"),"category_ids":p.get("categories",[]),"lead_reference":canonical_url(body.refs[0]) if body.refs else None,"editorial_reference_urls":sorted(set(body.refs)),"known_dossier":bool(entry),"exact_rendered_match":match,"dossier_sources":entry["sources"] if match else [],"flags":flags,"actions":actions,"editorial_value":"requires_human_review"})
     byslug={r["slug"]:r for r in rows}
     duplicates=set()
     for slugs in paragraph_index.values():
@@ -186,7 +195,15 @@ def run():
         try:site[name]=fn()
         except Exception as exc:site[name]={"error":type(exc).__name__}
     counts=Counter(f.split(":")[0] for r in rows for f in r["flags"])
-    report={"checked_at":datetime.now(timezone.utc).isoformat(),"site":SITE,"complete_public_inventory":True,"total":len(rows),"flag_counts":dict(counts),"site_checks":site,"posts":rows,"limitations":"Heuristics, not AdSense approval. No private traffic data, copyright adjudication, live UX/mobile test or human editorial review. No writes."}
+    triage={"articles_with_automatic_flags":sum(bool(r["flags"]) for r in rows),
+            "without_automatic_flags":sum(not r["flags"] for r in rows),
+            "requires_editorial_review":len(rows),
+            "same_primary_source":sum(any(f.startswith("same_lead_reference:") for f in r["flags"]) for r in rows),
+            "substantial_text_similarity":sum(any(f=="repeated_substantial_paragraph" or f.startswith("near_duplicate:") for f in r["flags"]) for r in rows),
+            "visible_maintenance_issues":sum(any(f in {"visible_editorial_placeholder","visible_raw_formatting","missing_featured_media"} for f in r["flags"]) for r in rows)}
+    print("ADSENSE CURRENT TRIAGE:",json.dumps(triage,ensure_ascii=False),flush=True)
+    print("ADSENSE PUBLIC PAGES:",json.dumps(site.get("legal_pages",{}),ensure_ascii=False),flush=True)
+    report={"triage":triage,"checked_at":datetime.now(timezone.utc).isoformat(),"site":SITE,"complete_public_inventory":True,"total":len(rows),"flag_counts":dict(counts),"site_checks":site,"posts":rows,"limitations":"Heuristics, not AdSense approval. No private traffic data, copyright adjudication, live UX/mobile test or human editorial review. No writes."}
     (OUT/"archive.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     md=["# GENZONE – revisione di tutti gli articoli pubblicati",f"Articoli censiti: {len(rows)}","Segnali automatici: non equivalgono a violazioni Google. Tutti gli articoli richiedono verifica qualitativa umana. Nessuna modifica effettuata."]
     for r in sorted(rows,key=lambda x:(-len(x["flags"]),x["slug"])):
