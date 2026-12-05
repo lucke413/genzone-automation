@@ -52,3 +52,17 @@ class ManualRecoveryTests(unittest.TestCase):
         from genzone_manual_recovery import choose_automatic_recovery
         self.rows[PUBLISHER]=[self.active(PUBLISHER)]
         self.assertEqual(choose_automatic_recovery(self.now,0,0,10,self.rows,self.repo),(None,self.rows[PUBLISHER][0]))
+
+    def test_manual_uses_publisher_when_no_unreserved_session(self):
+        self.assertEqual(choose_recovery(self.now,0,0,10,self.rows,self.repo,False),(PUBLISHER,None))
+    def test_manual_never_competes_with_active_publisher(self):
+        self.rows[PUBLISHER]=[self.active(PUBLISHER)]
+        self.assertEqual(choose_recovery(self.now,0,0,10,self.rows,self.repo,True),(None,self.rows[PUBLISHER][0]))
+    def test_automatic_no_blind_editorial_dispatch_after_quota_reserved(self):
+        from genzone_manual_recovery import choose_automatic_recovery
+        now=self.now.replace(hour=9,minute=50)
+        self.assertEqual(choose_automatic_recovery(now,0,0,10,self.rows,self.repo,False),(PUBLISHER,None))
+    def test_ledger_lookup_fails_closed(self):
+        from genzone_manual_recovery import available_editorial_session
+        with patch("genzone_manual_recovery.subprocess.check_output",side_effect=RuntimeError("unavailable")):
+            self.assertFalse(available_editorial_session(self.now,self.repo))

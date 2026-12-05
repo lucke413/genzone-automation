@@ -103,7 +103,7 @@ class RouterTests(unittest.TestCase):
 
     def test_independent_free_groq_fallback_after_429(self):
         from urllib.error import HTTPError
-        with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="true",GENZONE_GROQ_ENABLED="true",GROQ_API_KEY="test-only"):
+        with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="true",GENZONE_GROQ_ENABLED="true",GROQ_API_KEY="independent-test-key"):
             c=RouterClient(3)
             error=HTTPError("http://127.0.0.1",429,"quota",{},io.BytesIO(b""))
             good=b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}'
@@ -113,6 +113,16 @@ class RouterTests(unittest.TestCase):
                 self.assertFalse(c.vision_available)
                 self.assertEqual(send.call_count,3)
                 self.assertEqual(c.count,3)
+                first,second,third=[call.args[0] for call in send.call_args_list]
+                self.assertEqual(first.full_url,"http://127.0.0.1:31415/v1/chat/completions")
+                self.assertEqual(first.get_header("Authorization"),"Bearer test-only")
+                for req in (second,third):
+                    self.assertEqual(req.full_url,"https://api.groq.com/openai/v1/chat/completions")
+                    self.assertEqual(req.get_header("Authorization"),"Bearer independent-test-key")
+                    payload=json.loads(req.data)
+                    self.assertEqual(payload["model"],"openai/gpt-oss-120b")
+                    self.assertEqual(payload["response_format"],{"type":"json_object"})
+                    self.assertIn("max_completion_tokens",payload)
     def test_no_independent_fallback_without_both_flags(self):
         from urllib.error import HTTPError
         with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="false",GENZONE_GROQ_ENABLED="true",GROQ_API_KEY="test-only"):

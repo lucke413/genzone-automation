@@ -75,6 +75,8 @@ class RouterClient:
         # its free account and enabled it. Never try another Cloudflare model
         # after a terminal 429; no fallback for auth or billing errors.
         self.groq_model="groq/openai/gpt-oss-120b" if (os.environ.get("GENZONE_MULTI_AI_FREE_CONFIRMED")=="true" and os.environ.get("GENZONE_GROQ_ENABLED")=="true" and os.environ.get("GROQ_API_KEY")) else None
+        # Direct HTTPS fallback: independent of the job-local gateway.
+        self.groq_key=os.environ.get("GROQ_API_KEY","").strip() if self.groq_model else ""
         self.groq_disabled=False
         self.groq_cap=12
         self.opener=build_opener(NoRedirect())
@@ -146,7 +148,15 @@ class RouterClient:
         # Reduce hidden reasoning before the required final JSON. The 120b
         # model officially supports low/medium/high effort; no larger token budget.
         if model in ("@cf/openai/gpt-oss-120b",self.groq_model):payload["reasoning_effort"]="low"
-        req=Request(self.endpoint,data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+self.key,"Content-Type":"application/json"})
+        endpoint,key=self.endpoint,self.key
+        if self.groq_model and model==self.groq_model:
+            if extra_parts or not self.groq_key:raise GeminiError(0,"Independent text provider unavailable")
+            endpoint="https://api.groq.com/openai/v1/chat/completions"
+            key=self.groq_key
+            payload["model"]="openai/gpt-oss-120b"
+            payload["max_completion_tokens"]=payload.pop("max_tokens")
+            payload["response_format"]={"type":"json_object"}
+        req=Request(endpoint,data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
         self.count+=1
         self.model_counts[model]=self.model_counts.get(model,0)+1
         stage="transport"
