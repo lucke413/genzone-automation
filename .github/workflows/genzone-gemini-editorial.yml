@@ -68,7 +68,8 @@ jobs:
           GENZONE_MULTI_AI_FREE_CONFIRMED: ${{ vars.GENZONE_MULTI_AI_FREE_CONFIRMED }}
           GENZONE_GROQ_ENABLED: ${{ vars.GENZONE_GROQ_ENABLED }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GENZONE_GROQ_PREFER_TEXT: ${{ steps.rome.outputs.prefer_groq || '0' }}
+          # Owner-approved free Groq is the normal text route, not a one-day repair.
+          GENZONE_GROQ_PREFER_TEXT: ${{ vars.GENZONE_GROQ_ENABLED == 'true' && vars.GENZONE_MULTI_AI_FREE_CONFIRMED == 'true' && '1' || steps.rome.outputs.prefer_groq || '0' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}

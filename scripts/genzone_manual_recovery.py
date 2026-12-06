@@ -40,10 +40,11 @@ def choose_automatic_recovery(now,published,scheduled,target,rows,repo,editorial
         if row.get("status") in ACTIVE:return None,row
     def recent(items,since):
         return any(since<=parse_time(r["created_at"])<=now for r in items)
-    midnight=local.replace(hour=0,minute=0,second=0,microsecond=0)
     if editorial_budget_available and published+scheduled<target:
-        if not recent(ed,midnight):return WORKFLOW,None
-        if local.hour in (11,12,17,18) and not recent(ed,local.replace(minute=0,second=0,microsecond=0)):
+        # The reservation ledger, not the mere existence of a green run,
+        # establishes whether a session is still due. A skipped overnight run
+        # must not suppress the morning. Cool down dispatches without a reservation.
+        if not recent(ed,now-timedelta(minutes=30)):
             return WORKFLOW,None
     due=sum(local.strftime("%H:%M")>=s for s in edition_slots(local.date()))
     if published<due and not recent(pub,now-timedelta(minutes=30)):

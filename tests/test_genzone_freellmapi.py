@@ -121,7 +121,9 @@ class RouterTests(unittest.TestCase):
                     self.assertEqual(req.get_header("Authorization"),"Bearer independent-test-key")
                     payload=json.loads(req.data)
                     self.assertEqual(payload["model"],"openai/gpt-oss-120b")
-                    self.assertEqual(payload["response_format"],{"type":"json_object"})
+                    self.assertNotIn("response_format",payload)
+                    self.assertNotIn("include_reasoning",payload)
+                    self.assertEqual(req.get_header("Accept"),"application/json")
                     self.assertIn("max_completion_tokens",payload)
     def test_no_independent_fallback_without_both_flags(self):
         from urllib.error import HTTPError
@@ -145,7 +147,7 @@ class RouterTests(unittest.TestCase):
             with patch.object(c.opener,"open",return_value=io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')) as send:
                 self.assertEqual(c.generate("draft"),({},"groq/openai/gpt-oss-120b"))
                 self.assertEqual(send.call_args.args[0].full_url,"https://api.groq.com/openai/v1/chat/completions")
-                self.assertIs(json.loads(send.call_args.args[0].data)["include_reasoning"],False)
+                self.assertNotIn("include_reasoning",json.loads(send.call_args.args[0].data))
                 with self.assertRaises(GeminiError):c.generate("review")
                 self.assertEqual(send.call_count,1)
     def test_preferred_groq_stops_on_billing(self):
@@ -155,3 +157,13 @@ class RouterTests(unittest.TestCase):
             with patch.object(c.opener,"open",side_effect=HTTPError("https://api.groq.com",402,"billing",{},None)) as send:
                 with self.assertRaises(GeminiError):c.generate("draft")
                 self.assertEqual(send.call_count,1)
+
+    def test_groq_pacing_respects_estimated_token_window(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ,GENZONE_MULTI_AI_FREE_CONFIRMED="true",GENZONE_GROQ_ENABLED="true",GROQ_API_KEY="test-only"):
+            c=RouterClient(3)
+            payload={"messages":[{"role":"user","content":"a"*4500}],"max_completion_tokens":2600}
+            with patch("genzone_freellmapi.time.monotonic",side_effect=[0,0,1,61,61]),patch("genzone_freellmapi.time.sleep") as sleep:
+                c._groq_pace(payload)
+                c._groq_pace(payload)
+                self.assertEqual(sleep.call_count,1)

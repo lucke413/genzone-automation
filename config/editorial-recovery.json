@@ -1,10 +1,8 @@
 {
-  "edition_date": "2026-12-05",
+  "edition_date": "2026-12-06",
   "advance_midday": false,
   "advance_repair": false,
   "advance_evening": false,
   "prefer_groq_text": true,
-  "recover_single_groq_denial_run": 47548359980,
-  "confirmed_groq_probe_run": 47561959194,
-  "purpose": "Owner requests publication after successful Groq completion test. Reconcile only the verified unused part of the evening reservation; count the denied request and diagnostic. No increase to the 60-request daily ceiling, no changes to publication gates. Use isolated temporary extraction directories for independent usage proofs."
+  "purpose": "Owner requests morning publication recovery. Start the existing due Rome session immediately; Groq is preferred on the confirmed free account. Keep the 60-call daily reservation, strict source and original-content gates, and real licensed covers."
 }

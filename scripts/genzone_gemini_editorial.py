@@ -586,7 +586,9 @@ JSON rigoroso: status=draft, title originale 22-125 caratteri, excerpt 30-320 ca
         instruction+="\nIndica la data reale dell’annuncio se nota; non presentare una notizia precedente come annunciata oggi, non dare per confermata la disponibilità in Italia se la fonte riguarda altri Paesi."
         # The release gate accepts exactly one primary source. Do not present a
         # duplicate secondary copy of that source or unrelated corroboration as evidence.
-        facts["sources"]={"primary_candidates":[{"id":k,**p} for k,p in primary.items()]}
+        # The writer needs the retrieved source text, not page/link metadata.
+        # Preserve the full evidence for the independent review and overlap check.
+        facts["sources"]={"primary_candidates":[{"id":k,"url":p["url"],"title":p["title"],"published_at":p.get("published_at"),"text":p["text"][:3500]} for k,p in primary.items()]}
         instruction+="\nPer questo percorso usa esclusivamente una fonte primaria P1 oppure P2 realmente sufficiente, indicando un solo ID. Se non basta, restituisci skip: non inventare fatti."
     if revision:
         facts["draft_to_revise"]=revision

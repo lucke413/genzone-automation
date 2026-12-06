@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -79,6 +80,9 @@ class RouterClient:
         self.groq_key=os.environ.get("GROQ_API_KEY","").strip() if self.groq_model else ""
         self.groq_disabled=False
         self.groq_cap=12
+        # The owner's current free plan: 8k TPM / 200k TPD. Pace the
+        # estimated reserved tokens within this session (no quota increase).
+        self.groq_window=[]
         self.prefer_groq=os.environ.get("GENZONE_GROQ_PREFER_TEXT")=="1"
         self.opener=build_opener(NoRedirect())
 
@@ -92,6 +96,22 @@ class RouterClient:
     @property
     def text_available(self):
         return (self.blocked_status is None and any(m not in self.unavailable for m in self.text_models)) or self.groq_available
+
+    def _groq_pace(self,payload):
+        # Conservative estimate, not the provider's actual tokenizer.
+        # Reserve headroom for messages and the requested completion.
+        estimate=(len(json.dumps(payload["messages"],ensure_ascii=False).encode("utf-8"))+2)//3+payload["max_completion_tokens"]+128
+        if estimate>7800:
+            raise GeminiError(0,"Groq request too large for configured free token window")
+        now=time.monotonic()
+        self.groq_window=[(t,n) for t,n in self.groq_window if now-t<60]
+        while self.groq_window and sum(n for _,n in self.groq_window)+estimate>7800:
+            delay=max(0.0,60.1-(now-self.groq_window[0][0]))
+            print("GROQ FREE TOKEN PACING:",round(delay,1),"seconds",flush=True)
+            time.sleep(delay)
+            now=time.monotonic()
+            self.groq_window=[(t,n) for t,n in self.groq_window if now-t<60]
+        self.groq_window.append((time.monotonic(),estimate))
 
     def _groq_text(self,prompt,max_tokens,system,ceiling):
         if not self.groq_available or self.count>=ceiling:
@@ -163,8 +183,11 @@ class RouterClient:
             key=self.groq_key
             payload["model"]="openai/gpt-oss-120b"
             payload["max_completion_tokens"]=payload.pop("max_tokens")
-            payload["response_format"]={"type":"json_object"}
-            payload["include_reasoning"]=False
+            # Match the successful official API diagnostic: plain completion
+            # envelope, low reasoning, no optional output-format switches.
+            # parse_answer still requires one complete strict JSON object.
+            payload.pop("temperature",None)
+            self._groq_pace(payload)
         headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"}
         if self.groq_model and model==self.groq_model:
             # Use explicit JSON negotiation and the same identified application
@@ -189,8 +212,8 @@ class RouterClient:
         except HTTPError as exc:
             status=effective_http_status(exc)
             if self.groq_model and model==self.groq_model and exc.code==403:
-                from genzone_groq_access import error_detail
-                print("GROQ PERMISSION DIAGNOSTIC:",json.dumps(error_detail(exc),sort_keys=True),flush=True)
+                from genzone_groq_access import error_detail,response_class
+                print("GROQ PERMISSION DIAGNOSTIC:",json.dumps({**response_class(exc.headers or {}),**error_detail(exc)},sort_keys=True),flush=True)
             print(f"FreeLLMAPI {operation} failed ({model}): HTTP {exc.code}; classified {status}",flush=True)
             raise GeminiError(status,"FreeLLMAPI rejected request") from None
         except (ValueError,IndexError,KeyError,TypeError,AttributeError,URLError,TimeoutError,ConnectionError,OSError) as exc:
