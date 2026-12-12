@@ -1,8 +1,8 @@
 {
-  "edition_date": "2026-12-06",
-  "advance_midday": false,
+  "edition_date": "2026-12-12",
+  "advance_midday": true,
   "advance_repair": false,
   "advance_evening": false,
   "prefer_groq_text": true,
-  "purpose": "Owner requests morning publication recovery. Start the existing due Rome session immediately; Groq is preferred on the confirmed free account. Keep the 60-call daily reservation, strict source and original-content gates, and real licensed covers."
+  "purpose": "Recover today's existing editorial session without increasing the daily free request cap; preserve source, rights and real cover gates."
 }
