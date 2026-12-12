@@ -843,7 +843,7 @@ def main():
     # A quota error in optional vision must not interrupt news writing.
     total_budget=client.max_requests
     vision_allowance=min(6,max(2,total_budget//4)) if primary_only and total_budget>=8 else 0
-    reserve_allowance=4 if primary_only and bank is not None and len(bank)<15 and total_budget>=24 and not recovery_only else 0
+    reserve_allowance=min(8,max(4,total_budget//5)) if primary_only and bank is not None and len(bank)<30 and total_budget>=24 else 0
     client.max_requests=total_budget-vision_allowance-reserve_allowance
     print("EDITORIAL ALLOWANCE:",json.dumps({"total":total_budget,"news":client.max_requests,"vision":vision_allowance,"reserve":reserve_allowance}),flush=True)
     # Finish previously reviewed current drafts first; no additional generation call.
@@ -956,9 +956,9 @@ def main():
     client.max_requests=total_budget
     # Replenish with a bounded share of the remaining budget, leaving room
     # for news photos. No new quota or paid fallback.
-    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=4 and client.text_available and not recovery_only and len(bank)<15:
+    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=4 and client.text_available and len(bank)<30:
         try:
-            replenish(bank,client,titles,urls|approved_urls,used,deadline,min(4,max(reserve_allowance,2,(client.max_requests-client.count)//2)),max_new=1)
+            replenish(bank,client,titles,urls|approved_urls,used,deadline,min(8,max(reserve_allowance,2,(client.max_requests-client.count)//2)),max_new=3)
         except Exception as exc:
             print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     # Text throughput is now independent of optional, expensive visual calls.
