@@ -509,6 +509,15 @@ def collect_story_photos(doc,lead,used,initial=()):
             rows=search_photos(query,used|{p["commons_title"] for p in result})
             add(rows,query)
         except (OSError,ValueError,RuntimeError,KeyError) as exc:print("PHOTO SEARCH ERROR:",type(exc).__name__,flush=True)
+    # Independent index fallback: retain the same Commons license and subject gates.
+    if len(result)<2:
+        for query in queries[:4]:
+            if len(result)>=4:break
+            try:
+                rows=licensed_candidates(openverse_commons_pages(query),used|{p["commons_title"] for p in result})
+                add(rows,query)
+            except (OSError,ValueError,RuntimeError,KeyError) as exc:
+                print("OPENVERSE PHOTO SEARCH ERROR:",type(exc).__name__,flush=True)
     print("SUBJECT PHOTO CANDIDATES:",lead.get("id",""),len(result),"queries",len(queries),flush=True)
     return result[:5]
 
