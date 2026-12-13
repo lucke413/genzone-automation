@@ -2,7 +2,7 @@
   "edition_date": "2026-12-13",
   "advance_midday": false,
   "advance_repair": true,
-  "advance_evening": false,
+  "advance_evening": true,
   "prefer_groq_text": true,
-  "purpose": "Resume due Rome editorial session; allow existing bounded repair slice only, retain free quota and all editorial gates."
+  "purpose": "Recover remaining existing Rome editorial allowance with expanded licensed photo discovery; no additional quota."
 }
