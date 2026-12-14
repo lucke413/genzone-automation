@@ -1,8 +1,8 @@
 name: GENZONE — Redazione Gemini (collaudo privato)
 on:
   schedule:
-    - cron: '17 6,9,12,15,18,20 * * *'
-      timezone: Europe/Rome
+    # UTC schedule with Rome-local guard: covers both CET and CEST.
+    - cron: '17 4-20 * * *'
   push:
     branches: [main]
     paths:
