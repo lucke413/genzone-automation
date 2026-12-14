@@ -1,8 +1,8 @@
 {
-  "edition_date": "2026-12-13",
+  "edition_date": "2026-12-14",
   "advance_midday": false,
-  "advance_repair": true,
-  "advance_evening": true,
+  "advance_repair": false,
+  "advance_evening": false,
   "prefer_groq_text": true,
-  "purpose": "Recover remaining existing Rome editorial allowance with expanded licensed photo discovery; no additional quota."
+  "purpose": "Start due editorial session on corrected schedule, existing free quota only."
 }
