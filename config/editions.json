@@ -77,7 +77,7 @@
     "must_have_verified_primary_sources": true,
     "must_have_licensed_media_or_no_media": true,
     "adsense_approval_not_guaranteed": true,
-    "max_articles_per_day": 10,
+    "max_articles_per_day": 15,
     "timezone": "Europe/Rome",
     "daily_limit_scope": "wordpress ordinary edition; signed breaking queue separately capped at 3",
     "require_explicit_transport_enable": true,
@@ -93,12 +93,17 @@
     "daily_slots_rome": [
       "09:30",
       "10:15",
+      "11:00",
       "11:45",
+      "12:30",
       "13:15",
+      "14:00",
       "14:45",
+      "15:30",
       "16:15",
       "17:30",
       "18:30",
+      "19:30",
       "20:30",
       "21:30"
     ],
@@ -108,7 +113,7 @@
     "gemini_pilot": {
       "workflow": ".github/workflows/genzone-gemini-editorial.yml",
       "model": "gemini-3.5-flash-lite",
-      "max_drafts": 10,
+      "max_drafts": 15,
       "breaking_mode": "private pilot only",
       "social": "Exact evidence-linked post candidates only; no automatic embeds before verification",
       "scheduled": true,
@@ -164,12 +169,12 @@
       "daily_queue_invalid": "use independently valid reserves",
       "reserve_queue_invalid": "continue independently valid daily queue",
       "ambiguous_write": "stop, do not retry automatically",
-      "daily_max": 10,
+      "daily_max": 15,
       "optional_social": "omit when not verified; never block solely for missing optional player",
       "freshness": "From 3 December 2026: current primary evidence at most 48 hours old, current news angle independently reviewed; at most 2 explicit evergreen reserves daily, release only in late slots, prefer shortfall over stale news.",
       "candidate_pool": "up to 60 eligible leads; local request budget retained",
       "status": "catchup_implemented_pending_live_validation",
-      "schedule_recovery": "Publish at most one per invocation after elapsed slot count; no less than 20 minutes apart, stop after 22:05 and at 10 ordinary daily"
+      "schedule_recovery": "Publish at most one per invocation after elapsed slot count; no less than 20 minutes apart, stop after 22:05 and at 15 ordinary daily"
     },
     "native_schedule": {
       "status": "revision_2_requires_bridge_1_5_1",
@@ -210,24 +215,24 @@
       "effective_date": "2026-12-03",
       "maximum_source_age_hours": 72,
       "preferred_source_age_hours": 24,
-      "ordinary_news_target": 7,
+      "ordinary_news_target": 11,
       "maximum_evergreen_per_day": 4,
       "reserve_earliest_rome": "12:00",
       "reserve_schedule_earliest_rome": "16:15",
-      "rule": "Prioritize genuine current news, 24 hours preferred; accept documented developments up to 72 hours with accurate dates. Up to four clearly evergreen approved useful guides if current supply falls short; no fake news, no old event presented as new. Flexible topic ceilings, real source and rights gates.",
+      "rule": "Prioritize genuine current news, 24 hours preferred; accept documented developments up to 72 hours with accurate dates. Up to four clearly evergreen approved useful guides if current supply falls short, for a 15-article ordinary edition; no fake news, no old event presented as new. Flexible topic ceilings, real source and rights gates.",
       "category_limits": {
-        "people_gossip": 6,
-        "reality_talent": 6,
-        "moda": 4,
-        "all_other_categories_combined": 3,
-        "game_tech": 1
+        "people_gossip": 8,
+        "reality_talent": 8,
+        "moda": 6,
+        "all_other_categories_combined": 5,
+        "game_tech": 2
       },
-      "category_limits_scope": "Ordinary article target 10; core topic targets 4/3/2/1, flexible ceilings when an approved category is short. Use only supported catch-up slots.",
+      "category_limits_scope": "Ordinary article target 15; core topic targets 6/4/3/2, flexible ceilings when an approved category is short. Use only supported catch-up slots.",
       "category_targets": {
-        "people-gossip": 4,
-        "reality-talent": 3,
-        "moda": 2,
-        "all_other_categories_combined": 1
+        "people-gossip": 6,
+        "reality-talent": 4,
+        "moda": 3,
+        "all_other_categories_combined": 2
       }
     }
   },
