@@ -81,7 +81,7 @@ def available_editorial_session(now,repo):
 def dispatch(repo,workflow):
     payload={"ref":"main"}
     if workflow==WORKFLOW:
-        payload["inputs"]={"limit":"10","mode":"daily","private_research":False,"recover_now":True}
+        payload["inputs"]={"limit":"15","mode":"daily","private_research":False,"recover_now":True}
     elif workflow==PUBLISHER:
         payload["inputs"]={"mode":"schedule"}
     else:raise ValueError("Unexpected workflow")
