@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: 'Bozze private 1-15; edizione ordinaria limitata a 10 dal 2 dicembre'
+        description: 'Bozze private 1-15; edizione ordinaria di 15 articoli'
         type: string
-        default: '10'
+        default: '15'
       mode:
         description: 'Edizione o radar straordinario (solo bozze)'
         type: choice
@@ -73,7 +73,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
-          LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '10' }}
+          LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '15' }}
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
           GENZONE_RECOVERY_ONLY: ${{ steps.rome.outputs.recovery == 'true' && '1' || '0' }}

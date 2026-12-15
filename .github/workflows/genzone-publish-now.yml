@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'schedule = programma tutta la giornata su WordPress; one = un articolo pronto; ready = tutti i pronti (quota ordinaria del giorno; 10 dal 2 dicembre); check = non pubblica; single = un dossier specifico'
+        description: 'schedule = programma tutta la giornata su WordPress; one = un articolo pronto; ready = tutti i pronti (quota ordinaria del giorno: 15 articoli); check = non pubblica; single = un dossier specifico'
         required: true
         default: schedule
         type: choice
