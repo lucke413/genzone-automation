@@ -1,8 +1,8 @@
 {
-  "edition_date": "2026-12-14",
+  "edition_date": "2026-12-16",
   "advance_midday": false,
   "advance_repair": false,
   "advance_evening": false,
   "prefer_groq_text": true,
-  "purpose": "Start due editorial session on corrected schedule, existing free quota only."
+  "purpose": "Start due editorial session for the restored 15-article edition, existing free quota only."
 }
