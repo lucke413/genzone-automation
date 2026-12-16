@@ -3,7 +3,7 @@
 import json,os,subprocess,sys
 from datetime import datetime
 from pathlib import Path
-from genzone_editorial_clock import ROME,budget_for,early_repair_budget,advance_evening_budget,manual_recovery_budget,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
+from genzone_editorial_clock import ROME,budget_for,early_repair_budget,advance_evening_budget,manual_recovery_budget,pull_forward_budget,SESSION_STARTS,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
 from genzone_edition_policy import daily_target
 def verified_zero_report(report,day,budget):
     # Partial checkpoints have no final counters. Require exact final fields.
@@ -156,6 +156,15 @@ def main():
     if not budget and os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("GENZONE_MANUAL_RECOVERY")=="1":
         if not partial:session,budget=manual_recovery_budget(now,reservations,verified_zero_runs)
         if budget:print("MANUAL RECOVERY: existing session",session,"allowance",budget,flush=True)
+    pulled_forward=False
+    if not budget and not partial and os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("GENZONE_PULL_FORWARD_SESSION")=="1":
+        # Owner-authorized anticipation of the next session (e.g. evening
+        # 18:00 pulled to early afternoon). Same session id in the ledger,
+        # so the scheduled run later sees it consumed and does not repeat.
+        session,budget=pull_forward_budget(now,reservations,verified_zero_runs,True)
+        if budget:
+            pulled_forward=True
+            print("SESSION PULLED FORWARD:",session,"allowance",budget,"scheduled",f"{SESSION_STARTS[session]:02d}:00","Rome; no additional quota",flush=True)
     if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push" and now.hour<12:
         recovery=json.loads(Path("config/editorial-recovery.json").read_text())
         if recovery.get("edition_date")==day and recovery.get("advance_midday") is True:
@@ -196,5 +205,5 @@ def main():
     prefer_groq=recovery_config.get("edition_date")==day and recovery_config.get("prefer_groq_text") is True
     # Reconciled unused Groq quota is ordinary editorial capacity; it must
     # retain official-index discovery instead of direct-RSS-only recovery.
-    setout(run="true",budget=budget,day=day,recovery="true" if session==RECOVERY_SESSION and not partial else "false",prefer_groq="1" if prefer_groq else "0")
+    setout(run="true",budget=budget,day=day,pulled_forward="true" if pulled_forward else "false",recovery="true" if session==RECOVERY_SESSION and not partial else "false",prefer_groq="1" if prefer_groq else "0")
 if __name__=="__main__":main()

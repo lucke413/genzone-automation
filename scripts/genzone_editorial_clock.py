@@ -101,3 +101,28 @@ def manual_recovery_budget(at,prior,verified_zero_runs=()):
     if at.hour==17:
         return advance_evening_budget(at,prior,True)
     return None,0
+
+def pull_forward_budget(at,prior,verified_zero_runs=(),enabled=False):
+    """Owner-authorized early start of the next not-yet-due session.
+
+    Explicit manual flag only; scheduled behaviour is unchanged. The
+    reservation keeps the original session id, so when the scheduled
+    hour arrives the ledger already shows that session as consumed and
+    it does not run again. Budget is the session's own allowance,
+    capped by the unchanged daily cap: no extra quota, no double spend.
+    """
+    at=at.astimezone(ROME)
+    if not enabled or not OPEN_HOUR<=at.hour<=CLOSE_HOUR:return None,0
+    # If a session is already due, the normal path owns it: pulling
+    # forward must never skip a due session to reach a later one.
+    _,due=budget_for(at,prior,verified_zero_runs)
+    if due:return None,0
+    for hour,_cap in editorial_sessions(at.date()):
+        start=SESSION_STARTS[hour]
+        if start<=at.hour:continue
+        session,budget=budget_for(at.replace(hour=start),prior,verified_zero_runs)
+        if session==hour and budget:return session,budget
+        # Already consumed (e.g. itself pulled forward earlier): the
+        # next unconsumed session is the one that may be anticipated.
+        continue
+    return None,0
