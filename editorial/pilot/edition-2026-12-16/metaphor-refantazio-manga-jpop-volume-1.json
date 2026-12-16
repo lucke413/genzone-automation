@@ -1,6 +1,6 @@
 {
   "site": "https://genzone.altervista.org",
-  "slug": "metaphor-refantazio-manga-jpop-volume-1",
+  "slug": "metaphor-refantazio-manga-jpop-volume-1-v2",
   "category_slug": "manga-libri",
   "title": "Metaphor ReFantazio diventa manga: il volume 1 J-POP è in fumetteria, storia e prezzo",
   "excerpt": "Metaphor ReFantazio in manga: l'adattamento di Yoichi Amano del JRPG Atlus è uscito il 9 dicembre in Italia, 192 pagine e prezzo di copertina ufficiale.",
@@ -69,7 +69,8 @@
       "title_supported": true,
       "non_sensitive": true,
       "not_misleading": true
-    }
+    },
+    "cover_identity_note": "Slug -v2: identity copertina fresca dopo gzbr_graphic_conflict 409 su media orfani tentativi precedenti; titolo/keyword/testo invariati riparazione3, nessun post esistente sotto slug base."
   },
   "media_mode": "editorial_graphic",
   "photo_specs": [],

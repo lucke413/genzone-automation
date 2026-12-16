@@ -1,6 +1,6 @@
 {
   "site": "https://genzone.altervista.org",
-  "slug": "kubee-lightspeed-creare-videogiochi-ai",
+  "slug": "kubee-lightspeed-creare-videogiochi-ai-v2",
   "category_slug": "game-tech",
   "title": "Kubee ForgeAX, la piattaforma AI per creare e remixare videogiochi",
   "excerpt": "Kubee ForgeAX è il cuore della piattaforma AI di LightSpeed Studios per creare, pubblicare e remixare videogiochi: oltre 100 generi supportati.",
@@ -74,7 +74,8 @@
       "title_supported": true,
       "non_sensitive": true,
       "not_misleading": true
-    }
+    },
+    "cover_identity_note": "Slug -v2: identity copertina fresca dopo gzbr_graphic_conflict 409 su media orfani tentativi precedenti; titolo/keyword/testo invariati riparazione3, nessun post esistente sotto slug base."
   },
   "media_mode": "editorial_graphic",
   "photo_specs": [],
