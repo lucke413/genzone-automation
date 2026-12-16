@@ -45,3 +45,38 @@ def metadata_relevant(candidate,title,source_title="",query=""):
     # Exact title/description tokens, not arbitrary full-text search hits.
     shared=story&tokens(text)
     return bool(shared and (len(shared)>=2 or (search and shared&search)))
+
+# Archive ("repertorio") context terms per editorial area. They only widen
+# the search for an older but fitting licensed photograph of the SAME
+# subject; metadata_relevant() still decides relevance, so a context word
+# alone never makes a generic image acceptable.
+ARCHIVE_CONTEXT={
+ "Musica":("live concert","on stage","concert"),
+ "People & Gossip":("portrait","interview","red carpet"),
+ "Reality & Talent":("television studio","tv show"),
+ "Cinema & TV":("film premiere","red carpet","press conference"),
+ "Moda":("fashion show","runway"),
+ "Beauty":("makeup","beauty"),
+ "Game & Tech":("video game","console","smartphone"),
+ "Manga & Libri":("manga","book cover","comic"),
+ "Trend & Viral":("social media","smartphone"),
+ "Lifestyle":("city life","travel"),
+}
+def archive_queries(title,source_title,suggested,category=""):
+    """Repertory queries: exact subject first, then subject+context.
+
+    No freshness is required of the photograph itself: an old archive
+    image of the same subject is preferred over the editorial graphic.
+    Queries stay anchored to named subjects / suggested subject terms so
+    relevance is never loosened to generic stock."""
+    base=subject_queries(title,source_title,suggested)
+    subjects=[]
+    for q in base:
+        if q not in subjects:subjects.append(q)
+    contexts=ARCHIVE_CONTEXT.get(category,("archive","portrait"))
+    out=list(subjects)
+    for q in subjects[:2]:
+        for ctx in contexts[:2]:
+            cand=(q+" "+ctx).strip()
+            if len(cand)<=100 and cand not in out:out.append(cand)
+    return out[:8]

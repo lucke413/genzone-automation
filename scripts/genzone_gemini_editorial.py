@@ -307,7 +307,7 @@ def search_photos(query,used):
 
 def openverse_commons_pages(query):
     """Use an independent search index; only Commons itself supplies rights and image URLs."""
-    params={"q":query,"source":"wikimedia","license":"by,by-sa","extension":"jpg","page_size":20}
+    params={"q":query,"source":"wikimedia","license":"cc0,by,by-sa","extension":"jpg","page_size":40}
     rows=fetch_json("https://api.openverse.org/v1/images/?"+urlencode(params)).get("results",[])
     ids=[];titles=[]
     for row in rows:
@@ -588,6 +588,23 @@ def collect_story_photos(doc,lead,used,initial=()):
                 add(rows,query)
             except (OSError,ValueError,RuntimeError,KeyError) as exc:
                 print("OPENVERSE PHOTO SEARCH ERROR:",type(exc).__name__,flush=True)
+    # Archive ("repertorio") pass, Luca 16/12/2026: an older licensed
+    # photograph of the same subject is preferred over the editorial
+    # graphic, which stays the last resort. No freshness is required of
+    # the photo; license, attribution, unused and metadata relevance
+    # gates are exactly the same as the first pass.
+    if len(result)<2:
+        from genzone_photo_relevance import archive_queries
+        extra=[q for q in archive_queries(title,source_title,queries,lead.get("category","")) if q not in queries]
+        for query in extra:
+            if len(result)>=4:break
+            try:
+                rows=search_photos(query,used|{p["commons_title"] for p in result})
+                before=len(result);add(rows,query)
+                if len(result)>before:
+                    print("ARCHIVE PHOTO:",lead.get("id",""),"candidates",len(result),"query",query,flush=True)
+            except (OSError,ValueError,RuntimeError,KeyError) as exc:
+                print("ARCHIVE PHOTO SEARCH ERROR:",type(exc).__name__,flush=True)
     print("SUBJECT PHOTO CANDIDATES:",lead.get("id",""),len(result),"queries",len(queries),flush=True)
     return result[:5]
 
@@ -1013,7 +1030,7 @@ def main():
                     # longer hold the story before writing. Photo rights and
                     # relevance gates for real photos are unchanged.
                     if not available:
-                        print("GRAPHIC FALLBACK PATH:",lead["id"],"no licensed photo candidate",flush=True)
+                        print("GRAPHIC LAST RESORT:",lead["id"],"no licensed archive or current photo candidate",flush=True)
                     lead={**lead,"preflight_photo_candidates":available}
                 result,reason=make_draft(client,lead,evidence,used,release_only=primary_only)
             if result and (reused or not duplicate(result["title"],titles)):
@@ -1060,18 +1077,11 @@ def main():
             print("EDITORIAL SKIP:",lead["id"],reason,flush=True)
             skips.append({"id":lead["id"],"reason":reason})
     client.max_requests=total_budget
-    # Replenish with a bounded share of the remaining budget, leaving room
-    # for news photos. No new quota or paid fallback.
-    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=4 and client.text_available and len(bank)<30:
-        try:
-            replenish(bank,client,titles,urls|approved_urls,used,deadline,min(12,max(reserve_allowance,2,(client.max_requests-client.count)//2)),max_new=5 if len(bank)<15 else 3)
-        except Exception as exc:
-            print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
-    # Text throughput is now independent of optional, expensive visual calls.
-    # Before exporting the approved queue, use only leftover quota for relevant
-    # photographs, preserving the approved graphic if vision is unavailable.
+    # Archive/current photo upgrade BEFORE reserve replenishment (Luca
+    # 16/12/2026: graphic at the minimum). Bounded by the vision
+    # allowance already reserved in the session budget; total unchanged.
     if primary_only:
-        for draft,lead,evidence,slug in deferred_media:
+        for draft,lead,evidence,slug in deferred_media[:max(vision_allowance,0)]:
             if time.monotonic()>=deadline or not client.vision_available or client.count>=client.max_requests:break
             try:
                 upgraded=promote(client,draft,{**lead,"defer_visual":False},evidence,used)
@@ -1087,6 +1097,13 @@ def main():
                 print("OPTIONAL MEDIA DEFERRED:",slug,exc.status,flush=True);break
             except (OSError,ValueError,RuntimeError,KeyError) as exc:
                 print("OPTIONAL MEDIA DEFERRED:",slug,type(exc).__name__,flush=True)
+    # Replenish with a bounded share of the remaining budget, leaving room
+    # for news photos. No new quota or paid fallback.
+    if bank is not None and time.monotonic()<deadline and client.max_requests-client.count>=4 and client.text_available and len(bank)<30:
+        try:
+            replenish(bank,client,titles,urls|approved_urls,used,deadline,min(12,max(reserve_allowance,2,(client.max_requests-client.count)//2)),max_new=5 if len(bank)<15 else 3)
+        except Exception as exc:
+            print("RESERVE REPLENISHMENT UNAVAILABLE:",type(exc).__name__,flush=True)
     (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
     (out/"approved.json").write_text(json.dumps(approved,ensure_ascii=False,indent=2))
     report={"mode":args.mode,"date":datetime.now(ROME).date().isoformat(),"candidates":len(candidates),"attempted":len(drafts)+len(skips),"drafts":len(drafts),"api_requests":client.count,"model_requests":client.model_counts,"gateway_errors":client.error_counts,"gateway_stopped_status":client.blocked_status,"request_budget":request_budget,"tavily_searches":discovery.count if discovery else 0,"skipped":skips,"categories":counts,"published":0,"approved":len(approved),"photo_candidates":sum(len(x["photo_candidates"]) for x in drafts),"social_candidates":sum(len(x["social_candidates"]) for x in drafts)}

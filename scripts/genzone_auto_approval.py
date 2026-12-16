@@ -279,6 +279,7 @@ def promote(client,draft,lead,evidence,used):
             print("OPTIONAL VISUAL REVIEW STOPPED:",slug,"status",getattr(exc,"status",0),flush=True)
     specs=[]
     if photo_ok:
+        print("ARCHIVE PHOTO APPROVED:",slug,"specs",len(candidates),flush=True)
         for i,(spec,photo,data) in enumerate(candidates):
             alt=review["alt"][i]
             if "illustrativ" not in alt.casefold():alt+=" (immagine illustrativa)"
@@ -287,6 +288,10 @@ def promote(client,draft,lead,evidence,used):
         if text_cp is None:return None
         review=text_cp["review"];model=text_cp["model"]
         if not (exact_evergreen_review(review) if reserve else exact_graphic_review(review)):return None
+        # Graphic is the LAST RESORT (Luca 16/12/2026): archive/current
+        # licensed photos were searched first; log why none was usable.
+        print("GRAPHIC LAST RESORT:",slug,"photo_candidates",len(draft.get("photo_candidates",[])),
+              "downloaded",len(candidates),"vision_budget",photo_budget,flush=True)
         print("ORIGINAL GRAPHIC APPROVED:",slug,flush=True)
     doc={"site":"https://genzone.altervista.org","slug":slug,"category_slug":CATS[category],"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],
         "sources":[{"name":p["title"],"url":p["url"]} for p in primary],"photo_specs":specs,"social_embeds":[],
