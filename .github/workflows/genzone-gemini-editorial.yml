@@ -22,6 +22,10 @@ on:
         description: 'Recupero manuale entro la quota giornaliera esistente'
         type: boolean
         default: false
+      pull_forward_session:
+        description: 'Anticipa la prossima sessione (es. serale 18:00) entro la quota giornaliera esistente; la sessione anticipata non riparte all orario programmato'
+        type: boolean
+        default: false
       private_research:
         description: 'Ricerca privata estesa, senza autorizzare la pubblicazione'
         type: boolean
@@ -45,6 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GENZONE_MANUAL_RECOVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_now && inputs.mode == 'daily' && !inputs.private_research && '1' || '0' }}
+          GENZONE_PULL_FORWARD_SESSION: ${{ github.event_name == 'workflow_dispatch' && inputs.pull_forward_session && inputs.mode == 'daily' && !inputs.private_research && '1' || '0' }}
         run: python3 scripts/genzone_editorial_guard.py
       - uses: actions/upload-artifact@v4
         if: steps.rome.outputs.run == 'true'
@@ -56,7 +61,7 @@ jobs:
       - name: Test offline
         timeout-minutes: 3
         if: steps.rome.outputs.run == 'true' && github.event_name != 'schedule'
-        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_freellmapi.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_gateway_session.py' -v
+        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_fix9_pull_forward.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_freellmapi.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_gateway_session.py' -v
       - name: Scouting RSS (solo metadati)
         timeout-minutes: 5
         if: steps.rome.outputs.run == 'true'
