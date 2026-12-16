@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.6.3
+ * Version: 18.7.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -112,7 +112,7 @@ function gz183_contextual_suggestions($slug,$title,$body,$terms) {
     // [categories, topic trigger, evidence in article (also a safe inline match),
     // label, specific Amazon search, editorial explanation].
     $rules=array(
-      array(array('moda','fashion','moda-beauty'),'~\b(?:sneakers|scarpe da ginnastica|streetwear)\b~iu','~\b(?:sneakers|scarpe da ginnastica)\b~iu','Sneakers','sneakers casual streetwear','Per confrontare modelli nello stile trattato.'),
+      array(array('moda','fashion','moda-beauty'),'~\b(?:sneakers?|scarpe da ginnastica|streetwear)\b~iu','~\b(?:sneakers?|scarpe da ginnastica)\b~iu','Sneakers','sneakers casual streetwear','Per confrontare modelli nello stile trattato.'),
       array(array('moda','fashion','moda-beauty'),'~\b(?:bors[ae]|tracoll[ae]|accessori)\b~iu','~\b(?:bors[ae] a tracolla|tracoll[ae]|bors[ae])\b~iu','Borse e tracolle','borse a tracolla moda','Per esplorare gli accessori descritti.'),
       array(array('moda','fashion','moda-beauty'),'~\b(?:denim|jeans)\b~iu','~\b(?:denim|jeans)\b~iu','Capi in denim','jeans denim moda','Per confrontare tagli e materiali.'),
       array(array('moda','fashion','moda-beauty'),'~\b(?:giacca|giacche|blazer)\b~iu','~\b(?:giacch[ae]|blazer)\b~iu','Giacche e blazer','blazer giacca moda','Per trovare alternative al capo di cui si parla.'),
@@ -136,7 +136,12 @@ function gz183_contextual_suggestions($slug,$title,$body,$terms) {
       array(array('manga-libri','libri','booktok','lifestyle','quiz-curiosita'),'~\b(?:ex libris|segnalibr\w*|biblioteca personale)\b~iu','~\b(?:ex libris|segnalibr\w*)\b~iu','Ex libris e segnalibri','timbri ex libris segnalibri','Per personalizzare o organizzare la propria biblioteca.'),
       array(array('manga-libri','libri','booktok','lifestyle','quiz-curiosita','cinema-tv'),'~\b(?:zootropio|animazione|stop motion)\b~iu','~\b(?:zootropio|stop motion)\b~iu','Libri sull’animazione','libri storia animazione stop motion','Per approfondire i principi dell’animazione descritti.'),
       array(array('manga-libri','libri','booktok','lifestyle','quiz-curiosita','moda'),'~\b(?:cianotipia|cyanotype)\b~iu','~\b(?:cianotipia|cyanotype)\b~iu','Guide sulla cianotipia','libri guida cianotipia fotografia','Per approfondire il procedimento fotografico.'),
-      array(array('lifestyle','manga-libri','quiz-curiosita','moda'),'~\b(?:telaio|tessitura|jacquard)\b~iu','~\b(?:tessitura|telaio|jacquard)\b~iu','Manuali sulla tessitura','libri tessitura telaio jacquard','Per conoscere la tecnica tessile trattata.')
+      array(array('lifestyle','manga-libri','quiz-curiosita','moda'),'~\b(?:telaio|tessitura|jacquard)\b~iu','~\b(?:tessitura|telaio|jacquard)\b~iu','Manuali sulla tessitura','libri tessitura telaio jacquard','Per conoscere la tecnica tessile trattata.'),
+      // Fix8: specific products actually named in the article body.
+      array(array('game-tech','gaming','gaming-tech','trend-viral','lifestyle'),'~\b(?:iphone|smartphone|galaxy|pixel)\b~iu','~\b(?:iphone|smartphone|galaxy|pixel)\b~iu','Accessori per smartphone','accessori smartphone cover caricatore','Per confrontare accessori per il dispositivo citato; verifica il modello.'),
+      array(array('game-tech','gaming','gaming-tech','trend-viral'),'~\b(?:nintendo switch|switch 2|console)\b~iu','~\b(?:nintendo switch|switch 2|console)\b~iu','Accessori per console','accessori console controller custodia','Per esplorare accessori per la console citata; verifica la compatibilità.'),
+      array(array('musica','people-gossip','cinema-tv','trend-viral'),'~\b(?:album|disco|vinile)\b~iu','~\b(?:vinile|lp)\b~iu','Vinili e dischi','vinili lp musica','Per cercare edizioni in vinile affini al tema.'),
+      array(array('manga-libri','libri','booktok','cinema-tv','people-gossip'),'~\b(?:libro|romanzo|volume)\b~iu','~\b(?:libro|romanzo)\b~iu','Libri e romanzi','libri romanzi bestseller italiani','Per esplorare letture affini; verifica edizione e autore.')
     );
     $terms=array_map('sanitize_title',(array)$terms);
     $out=array();
@@ -164,6 +169,20 @@ function gz183_for_post($post) {
     // Suppress commercial insertions on sensitive news and personal hardship.
     $topic=remove_accents(strtolower($post->post_title.' '.str_replace('-',' ',$post->post_name)));
     if(preg_match('~\b(?:lutt[oi]|morte|morto|morta|decedut\w*|malatti\w*|bullism\w*|cyberbullism\w*|suicid\w*|violent\w*|violenz\w*|abuso|truff\w*|arrest\w*|incident\w*|diagnos\w*|dipendenz\w*|disturb\w*|dimagr\w*|dieta|minoren\w*|infortun\w*|ricover\w*|discriminazion\w*|accus\w*)\b~iu',$topic))return array();
+    // Fix10: specific product named by the article (stored by the Bridge
+    // from the approved dossier). Search link only, never invented ASIN/price;
+    // same disclosure/rel sponsored rendering as every other spec.
+    $named=json_decode((string)get_post_meta($post->ID,'_gzbr_product',true),true);
+    if (is_array($named) && !empty($named['name']) && !empty($named['search_term'])) {
+        $haystack=remove_accents(strtolower($post->post_title.' '.wp_strip_all_tags((string)$post->post_content)));
+        $needle=remove_accents(strtolower((string)$named['name']));
+        if (strpos($haystack,$needle)!==false) {
+            return array(array('label'=>(string)$named['name'],
+                'query'=>substr((string)$named['search_term'],0,130),
+                'reason'=>'Il prodotto specifico citato nell’articolo; verifica modello e caratteristiche.',
+                'asin'=>'','pattern'=>'','evidence_pattern'=>''));
+        }
+    }
     $existing=gz183_suggestions($post->post_name,$post->post_title,$terms);
     $more=gz183_contextual_suggestions($post->post_name,$post->post_title,$post->post_content??'',$terms);
     $result=array();$seen=array();
