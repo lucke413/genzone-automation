@@ -128,17 +128,26 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     }
     $cover = $p['cover'] ?? null;
     $inside = $p['inside_photo'] ?? null;
+    // Fix10: cover + up to 3 inside photos, distinct licensed sources.
+    $inside_list = $p['inside_photos'] ?? ($inside!==null ? array($inside) : array());
+    if (!is_array($inside_list) || count($inside_list)>3)
+        return new WP_Error('gzbr_credits','Foto interne non valide.',array('status'=>400));
     $graphic=($p['media_mode']??'')==='editorial_graphic';
     if($graphic) {
         if(($p['graphic_override']??false)!==true)return new WP_Error('gzbr_graphic_manual','Grafica solo con autorizzazione esplicita.',array('status'=>400));
-        if($inside!==null||!gzbr_graphic_ready($cover,$p))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
+        if(!gzbr_graphic_ready($cover,$p))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
     } else {
     $single=($p['media_mode']??'')==='commons_cover';
-    if (!is_array($cover) || (!$single && !is_array($inside)) || ($inside!==null&&!is_array($inside)) ||
-        !gzbr_attribution($cover) || ($inside!==null&&!gzbr_attribution($inside))) {
+    if (!is_array($cover) || (!$single && !$inside_list) || !gzbr_attribution($cover)) {
         return new WP_Error('gzbr_credits','Crediti fotografici e licenze mancanti.',array('status'=>400));
     }
-    foreach (array_filter(array($cover,$inside),'is_array') as $photo) {
+    }
+    $photo_sources=array();
+    foreach (array_merge($graphic?array():array($cover),$inside_list) as $photo) {
+        if (!is_array($photo) || !gzbr_attribution($photo) ||
+            isset($photo_sources[$photo['source_page']??'']))
+            return new WP_Error('gzbr_credits','Foto interna duplicata o senza licenza.',array('status'=>400));
+        $photo_sources[$photo['source_page']]=true;
         if (!gzbr_commons_source($photo['source_page'] ?? '')) {
             return new WP_Error('gzbr_source','Origine foto non ammessa.',array('status'=>400));
         }
@@ -148,7 +157,6 @@ function gzbr_publish_approved(WP_REST_Request $request) {
             get_post_meta($id,'_gzbr_commons_license',true) !== $photo['license']) {
             return new WP_Error('gzbr_media_mismatch','Foto non presente tra le immagini Commons approvate.',array('status'=>400));
         }
-    }
     }
     $scheduled = $request->get_route()==='/genzone-bridge/v1/schedule-approved';
     $at = $scheduled ? gzbr_parse_slot($p['schedule_rome']??null) : null;
@@ -172,8 +180,10 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         foreach($today as $other)if($other->post_date_gmt===$gmt)
             return new WP_Error('gzbr_slot_taken','Orario già occupato.',array('status'=>409));
     }
-    if (gzbr_pending_photo_conflict($cover,$inside))
-        return new WP_Error('gzbr_photo_reserved','Immagine già riservata in un articolo programmato.',array('status'=>409));
+    foreach (array_slice($inside_list,$graphic?1:0) as $candidate) {
+        if (!$graphic && gzbr_pending_photo_conflict($cover,$candidate))
+            return new WP_Error('gzbr_photo_reserved','Immagine già riservata in un articolo programmato.',array('status'=>409));
+    }
     // Validate requested social blocks BEFORE creating any draft.
     // An incorrect account or unrelated TikTok must not leave a stale post.
     $embeds = gzbr_social_approved($p['social_embeds'] ?? array());
@@ -211,11 +221,12 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     }
     // Avoid a prominent photo-sources section; keep legally required CC BY attribution.
     $credits = $graphic
-      ? '<details class="gzbr-photo-credits"><summary aria-label="Informazioni sulle immagini">ⓘ</summary><p>Copertina: <span class="gzbr-original-cover-credit">Grafica editoriale originale GENZONE (non fotografia dell’evento)</span></p></details>'
+      ? '<details class="gzbr-photo-credits"><summary aria-label="Informazioni sulle immagini">ⓘ</summary><p>Copertina: <span class="gzbr-original-cover-credit">Grafica editoriale originale GENZONE (non fotografia dell’evento)</span> '.
+        implode(' ',array_map(static function($photo){return 'Immagine interna: '.gzbr_attribution($photo).'.';},$inside_list)).'</p></details>'
       : '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">'.
       '<summary aria-label="Autore, origine e licenza delle fotografie" title="Informazioni sulle immagini" style="font-size:1rem;cursor:pointer">ⓘ</summary><p>'.
       'Copertina: '.gzbr_attribution($cover).' · Foto di repertorio, ridimensionata; non necessariamente relativa all’evento. '.
-      ($inside!==null?'Immagine interna: '.gzbr_attribution($inside):'').'</p></details>';
+      implode(' ',array_map(static function($photo){return 'Immagine interna: '.gzbr_attribution($photo).'.';},$inside_list)).'</p></details>';
     $post = get_post($id);
     if (!$post) {
         return new WP_Error('gzbr_post','Articolo non disponibile.',array('status'=>500));
@@ -254,6 +265,8 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         if (is_wp_error($published)) return $published;
         update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
         update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
+        gzbr_store_product_meta($id,$p['product']??null);
+        update_post_meta($id,'_gzbr_inside_photos',wp_json_encode(array_map(static function($photo){return array('media_id'=>(int)$photo['media_id'],'source_page'=>$photo['source_page'],'alt'=>$photo['alt']);},$inside_list)));
         return new WP_REST_Response(array('id'=>$id,'status'=>'future','slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id),'schedule_rome'=>$p['schedule_rome'],'focus_keyword'=>$focus),201);
     }
     if($breaking)update_post_meta($id,'_gzbr_publication_kind','breaking');
@@ -265,8 +278,68 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     }
     update_post_meta($id,'_gzbr_editorial_release','approved-hmac');
     update_post_meta($id,'_gzbr_social_canonical',wp_json_encode($embeds));
+        gzbr_store_product_meta($id,$p['product']??null);
+        update_post_meta($id,'_gzbr_inside_photos',wp_json_encode(array_map(static function($photo){return array('media_id'=>(int)$photo['media_id'],'source_page'=>$photo['source_page'],'alt'=>$photo['alt']);},$inside_list)));
     return new WP_REST_Response(array('id'=>$id,'status'=>'publish',
         'slug'=>get_post_field('post_name',$id),'url'=>get_permalink($id),'focus_keyword'=>$focus),201);
+}
+
+
+/** Fix10: specific named product for the Amazon affiliate box.
+ * Name/brand/model/category only: price, ASIN and URLs are never stored. */
+function gzbr_store_product_meta($id,$product) {
+    if (!is_array($product)) { delete_post_meta($id,'_gzbr_product'); return; }
+    $clean=array();
+    foreach (array('name','brand','model','category','search_term') as $key) {
+        $value=isset($product[$key])&&is_string($product[$key])?trim(sanitize_text_field($product[$key])):'';
+        if ($value!=='' && strlen($value)<=130 && !preg_match('~https?://|[<>€$£]~u',$value)) $clean[$key]=$value;
+    }
+    if (empty($clean['name']) || strlen($clean['name'])<3) { delete_post_meta($id,'_gzbr_product'); return; }
+    if (empty($clean['search_term'])) $clean['search_term']=$clean['name'];
+    update_post_meta($id,'_gzbr_product',wp_slash(wp_json_encode($clean,JSON_UNESCAPED_UNICODE)));
+}
+
+/** Fix10 backfill: add verified inside photos to a signed GENZONE post.
+ * Idempotent via _gzbr_inside_photos meta; media must already be approved
+ * Commons uploads. Dry-run is handled client-side before calling this. */
+function gzbr_repair_inside_photos(WP_REST_Request $request) {
+    $data=$request->get_json_params();
+    $id=is_array($data)?(int)($data['post_id']??0):0;
+    $photos=is_array($data)?($data['inside_photos']??null):null;
+    if ($id<1 || !is_array($photos) || !$photos || count($photos)>3)
+        return new WP_Error('gzbr_repair_bad_request','Dati foto interne non validi.',array('status'=>400));
+    $post=get_post($id);
+    if (!$post || $post->post_type!=='post' ||
+        get_post_meta($id,'_gzbr_editorial_release',true)!=='approved-hmac')
+        return new WP_Error('gzbr_repair_not_managed','Post non pubblicato dal Bridge GENZONE.',array('status'=>403));
+    $existing=json_decode((string)get_post_meta($id,'_gzbr_inside_photos',true),true);
+    if (is_array($existing) && $existing)
+        return new WP_REST_Response(array('id'=>$id,'status'=>'already','inside_photos'=>count($existing)),200);
+    $figures='';
+    foreach ($photos as $photo) {
+        if (!is_array($photo) || !gzbr_attribution($photo) || empty($photo['alt']))
+            return new WP_Error('gzbr_repair_unverified','Foto interna senza licenza o alt.',array('status'=>400));
+        $media_id=$photo['media_id']??0;
+        if (!is_int($media_id) || get_post_meta($media_id,'_gzbr_commons_source',true)!==$photo['source_page'] ||
+            get_post_meta($media_id,'_gzbr_media_verified',true)!=='yes')
+            return new WP_Error('gzbr_repair_unverified','Foto non tra le Commons approvate.',array('status'=>400));
+        $url=wp_get_attachment_url($media_id);
+        if (!$url) return new WP_Error('gzbr_repair_unverified','Media non disponibile.',array('status'=>400));
+        $figures.='<figure class="wp-block-image genzone-licensed-photo gzbr-inside-photo" data-gz-caption="keep">'.
+            '<img src="'.esc_url($url).'" alt="'.esc_attr($photo['alt']).'" loading="lazy">'.
+            '<figcaption>'.esc_html($photo['alt']).' <span class="gzbr-inside-credit">'.gzbr_attribution($photo).'</span></figcaption></figure>';
+    }
+    $html=$post->post_content;
+    if (strpos($html,'gzbr-inside-photo')!==false)
+        return new WP_REST_Response(array('id'=>$id,'status'=>'already','inside_photos'=>0),200);
+    $at=strpos($html,'<details class="gzbr-photo-credits"');
+    $new=$at===false ? $html.$figures : substr_replace($html,$figures,$at,0);
+    update_post_meta($id,'_gzbr_backfill_backup',wp_slash($html));
+    $updated=wp_update_post(array('ID'=>$id,'post_content'=>wp_slash($new)),true);
+    if (is_wp_error($updated)) return $updated;
+    update_post_meta($id,'_gzbr_inside_photos',wp_json_encode(array_map(static function($photo){
+        return array('media_id'=>(int)$photo['media_id'],'source_page'=>$photo['source_page'],'alt'=>$photo['alt']);},$photos)));
+    return new WP_REST_Response(array('id'=>$id,'status'=>'repaired','inside_photos'=>count($photos)),200);
 }
 
 add_action('rest_api_init',static function(){
@@ -277,6 +350,10 @@ add_action('rest_api_init',static function(){
     register_rest_route('genzone-bridge/v1','/publish-approved',array(
         'methods'=>'POST','permission_callback'=>'gzbr_validate_signature',
         'callback'=>'gzbr_publish_approved',
+    ));
+    register_rest_route('genzone-bridge/v1','/repair-inside-photos',array(
+        'methods'=>'POST','permission_callback'=>'gzbr_validate_signature',
+        'callback'=>'gzbr_repair_inside_photos',
     ));
 });
 

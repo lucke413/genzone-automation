@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1,'rejected_cover_revision'=>1));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1,'rejected_cover_revision'=>1,'inside_photos_revision'=>1,'product_revision'=>1,'backfill_revision'=>1));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
@@ -131,28 +131,40 @@ function gzbr_create_draft(WP_REST_Request $request) {
     }
     $cover = $doc['cover'] ?? null;
     $inline = $doc['inside_photo'] ?? null;
+    // Fix10: up to 3 inside photos (cover excluded), each licensed/pertinent.
+    $inside_list = $doc['inside_photos'] ?? ($inline!==null ? array($inline) : array());
+    if (!is_array($inside_list) || count($inside_list)>3)
+        return new WP_Error('gzbr_media','Foto interne non valide.',array('status'=>400));
     $graphic = ($doc['media_mode']??'')==='editorial_graphic';
     if ($graphic) {
-        if ($inline!==null || !gzbr_graphic_ready($cover,$doc))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
+        if (!gzbr_graphic_ready($cover,$doc))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
         $cover_url=wp_get_attachment_url($cover['media_id']);
     } else {
     $single=($doc['media_mode']??'')==='commons_cover';
     $cover_url = gzbr_image($cover);
-    $inline_url = $inline===null && $single ? null : gzbr_image($inline);
-    if (!$cover_url || (!$single && !$inline_url) || ($single && $inline!==null && !$inline_url)) {
-        return new WP_Error('gzbr_media','Sono obbligatorie due foto autorizzate già nella Libreria Media.',array('status'=>400));
+    if (!$cover_url || (!$single && !$inside_list)) {
+        return new WP_Error('gzbr_media','Sono obbligatorie foto autorizzate già nella Libreria Media.',array('status'=>400));
     }
-    // An approved real cover is mandatory. A second distinct photo is optional.
-    if ($inline_url) {
-    $figure = '<figure class="wp-block-image genzone-licensed-photo">' .
-        '<img src="' . esc_url($inline_url) . '" alt="' . esc_attr($inline['alt']) . '" loading="lazy">' .
-        '</figure>';
-    $needle = '</p>';
-    $pos = strpos($html, $needle);
-    if ($pos !== false) $pos = strpos($html, $needle, $pos + strlen($needle));
-    if ($pos !== false) $html = substr_replace($html, $figure, $pos + strlen($needle), 0);
-    else $html .= $figure;
     }
+    // Insert inside figures spread through the article (after p2, p4, p6),
+    // each with caption: alt text + credit/license attribution.
+    $positions=array(2,4,6);
+    foreach (array_values($inside_list) as $i=>$photo) {
+        $url=gzbr_image($photo);
+        if (!$url || !is_array($photo) || empty($photo['alt']))
+            return new WP_Error('gzbr_media','Foto interna non verificata.',array('status'=>400));
+        $caption=esc_html($photo['alt']);
+        if (function_exists('gzbr_attribution') && gzbr_attribution($photo))
+            $caption.=' <span class="gzbr-inside-credit">'.gzbr_attribution($photo).'</span>';
+        $figure='<figure class="wp-block-image genzone-licensed-photo gzbr-inside-photo" data-gz-caption="keep">'.
+            '<img src="'.esc_url($url).'" alt="'.esc_attr($photo['alt']).'" loading="lazy">'.
+            '<figcaption>'.$caption.'</figcaption></figure>';
+        $needle='</p>';$pos=false;$offset=0;$count=0;
+        while ($count<$positions[$i] && ($found=strpos($html,$needle,$offset))!==false) {
+            $pos=$found;$offset=$found+strlen($needle);$count++;
+        }
+        if ($pos!==false) $html=substr_replace($html,$figure,$pos+strlen($needle),0);
+        else $html.=$figure;
     }
     $provider=gzbr_focus_provider();
     $body=implode(' ',array_column($sections,'text'));
