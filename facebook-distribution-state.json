@@ -697,6 +697,12 @@
       "status": "uncertain",
       "updated": "2026-12-16T17:37:25.569426+00:00",
       "attempts": 1
+    },
+    "616": {
+      "url": "https://genzone.altervista.org/alfabeto-universale-sky-arte-dieci-comandamenti/",
+      "status": "pending",
+      "updated": "2026-12-16T17:49:14.491384+00:00",
+      "attempts": 1
     }
   },
   "last_scan": "2026-12-16T00:22:58.695513+01:00"
