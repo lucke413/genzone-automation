@@ -1,114 +1,42 @@
 {
-  "version": 1,
-  "entries": [
+ "entries": [
+  {
+   "files": [
     {
-      "match": "spotify",
-      "files": [
-        {
-          "title": "File:Spotify on smartphone (Unsplash).jpg",
-          "alt": "Spotify su smartphone, fotografia di repertorio del 2017"
-        },
-        {
-          "title": "File:Johan Larsson's Spotify.jpg",
-          "alt": "Spotify su smartphone, fotografia di repertorio del 2010"
-        }
-      ]
-    },
-    {
-      "match": "ilary blasi",
-      "files": [
-        {
-          "title": "File:Ilary blasi (cropped).jpg",
-          "alt": "Ilary Blasi a un evento del 2014, fotografia di repertorio"
-        },
-        {
-          "title": "File:Ilary Blasi 2014 (facecrop).jpg",
-          "alt": "Ritratto di Ilary Blasi del 2014, fotografia di repertorio"
-        }
-      ]
-    },
-    {
-      "match": "x factor",
-      "files": [
-        {
-          "title": "File:X Factor Italy.jpg",
-          "alt": "X Factor a Trento nel 2009, foto di repertorio"
-        },
-        {
-          "title": "File:Giorgia - Concert in Milan 2012.jpg",
-          "alt": "Giorgia in concerto nel 2012, foto di repertorio",
-          "requires_text": "Giorgia"
-        }
-      ]
-    },
-    {
-      "match": "speedcat",
-      "files": [
-        {
-          "title": "File:Puma Speedcat.jpg",
-          "alt": "PUMA Speedcat del 2025, fotografia di repertorio della famiglia, non del modello Wedge OG"
-        }
-      ]
-    },
-    {
-      "match": "amici 26",
-      "files": [
-        {
-          "title": "File:Maria De Filippi a Sanremo 2009.jpg",
-          "alt": "Maria De Filippi, conduttrice di Amici, a Sanremo nel 2009, foto di repertorio"
-        }
-      ]
-    },
-    {
-      "match": "uomini e donne",
-      "files": [
-        {
-          "title": "File:Maria De Filippi a Sanremo 2009.jpg",
-          "alt": "Maria De Filippi, conduttrice del programma, a Sanremo nel 2009, foto di repertorio"
-        }
-      ]
-    },
-    {
-      "match": "classifica di canto",
-      "files": [
-        {
-          "title": "File:Marco Vito ad Amici nel 2019.jpg",
-          "alt": "Marco Vito, direttore d'orchestra di Amici, fotografato nel programma nel 2019 (repertorio, non i concorrenti attuali)",
-          "requires_text": "Amici 26"
-        }
-      ]
-    },
-    {
-      "match": "jennifer lopez",
-      "files": [
-        {
-          "title": "File:Jennifer Lopez Live during Its my party tour.jpg",
-          "alt": "Jennifer Lopez in concerto nel 2019, foto di repertorio (non del tour 2027)"
-        },
-        {
-          "title": "File:JLO 07 - BERCY - OCTOBRE 2012 (8097628058).jpg",
-          "alt": "Jennifer Lopez al concerto di Parigi Bercy del 2012, fotografia di repertorio"
-        },
-        {
-          "title": "File:JLO 49 - BERCY - OCTOBRE 2012 (8097672592).jpg",
-          "alt": "Jennifer Lopez durante il Dance Again World Tour a Parigi nel 2012, foto di repertorio"
-        }
-      ]
-    },
-    {
-      "match": "verissimo",
-      "files": [
-        {
-          "title": "File:Beppe Carletti.jpg",
-          "alt": "Beppe Carletti, fondatore dei Nomadi, in concerto nel 2012 (fotografia di repertorio, non della puntata)",
-          "requires_text": "Beppe Carletti"
-        },
-        {
-          "title": "File:Beppe Carletti 2017.jpg",
-          "alt": "Beppe Carletti, fondatore dei Nomadi, fotografia di repertorio del 2017 (non della puntata)",
-          "requires_text": "Beppe Carletti"
-        }
-      ]
+     "alt": "Ingresso del Teatro Ariston durante il Festival di Sanremo (foto di repertorio)",
+     "title": "File:Ingresso teatro Ariston - Festival di Sanremo 2026 - 27 febbraio - 2.jpg"
     }
-  ]
+   ],
+   "match": "Sanremo"
+  },
+  {
+   "files": [
+    {
+     "alt": "Novak Djokovic in campo al Miami Open 2025 (foto di repertorio)",
+     "title": "File:Novak Djokovic at 2025 Miami Open (cropped).jpg"
+    }
+   ],
+   "match": "Djokovic"
+  },
+  {
+   "files": [
+    {
+     "alt": "Stadio Diego Armando Maradona di Napoli (foto di repertorio)",
+     "requires_text": "Maradona",
+     "title": "File:Stadio Maradona Serie A.jpg"
+    }
+   ],
+   "match": "Napoli"
+  },
+  {
+   "files": [
+    {
+     "alt": "Eros Ramazzotti in concerto a Cluj-Napoca nel 2015 (foto di repertorio)",
+     "title": "File:Eros Ramazzotti (21738687382) (cropped).jpg"
+    }
+   ],
+   "match": "Ramazzotti"
+  }
+ ],
+ "note": "Verified licensed repertory covers (licence/credit re-verified live on Commons by licensed_candidates/commons_file before any use). Match is a title phrase; requires_text must occur in the article."
 }

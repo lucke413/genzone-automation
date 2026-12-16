@@ -196,7 +196,7 @@
       "enabled": true,
       "last_failure": "2026-11-26, post X Factor: server returned gzbr_schedule_failed; do not retry slug until draft reconciled",
       "recovery": "Explicit draft edit_date; exact cron arguments; scoped X Factor recovery; signed overdue release",
-      "compatibility": "Use a subset of the installed Secure Bridge revision 2 Rome slot allowlist; validate before any write."
+      "compatibility": "Use only slots the installed bridge accepts: ping-advertised rome_slots if present, else bridge_installed_slots_rome (15). Desired evening 20-minute slots are used only when advertised."
     },
     "breaking": {
       "max_additional": 3,
@@ -217,21 +217,10 @@
       "15:30",
       "16:15",
       "17:30",
-      "17:50",
-      "18:10",
       "18:30",
-      "18:50",
-      "19:10",
       "19:30",
-      "19:50",
-      "20:10",
       "20:30",
-      "20:50",
-      "21:10",
-      "21:30",
-      "21:50",
-      "22:10",
-      "22:30"
+      "21:30"
     ],
     "current_news_policy": {
       "effective_date": "2026-12-03",
@@ -258,7 +247,25 @@
         "moda": 3,
         "all_other_categories_combined": 2
       }
-    }
+    },
+    "bridge_installed_slots_rome": [
+      "09:30",
+      "10:15",
+      "11:00",
+      "11:45",
+      "12:30",
+      "13:15",
+      "14:00",
+      "14:45",
+      "15:30",
+      "16:15",
+      "17:30",
+      "18:30",
+      "19:30",
+      "20:30",
+      "21:30"
+    ],
+    "bridge_slots_note": "Autonomia 17/12/2026: daily_slots_rome (26, sera ogni 20 min) e' la timetable DESIDERATA fix13; il bridge INSTALLATO su Altervista accetta solo bridge_installed_slots_rome (15, sera ogni ora) e rifiuta gli altri con gzbr_schedule_time HTTP400 prima dell'inserimento (single immediato invece riesce). Lo scheduler usa solo l'intersezione desiderati x accettati; se il ping annuncia rome_slots (bridge aggiornato) usa quelli. Slot desiderati non accettati o shortfall serale: fallback single immediato interno, mai abort edizione."
   },
   "media": {
     "image_license_audit_required": true,

@@ -1,8 +1,8 @@
 {
-  "edition_date": "2026-12-16",
+  "edition_date": "2026-12-17",
   "advance_midday": false,
   "advance_repair": false,
   "advance_evening": false,
   "prefer_groq_text": true,
-  "purpose": "Start due editorial session for the restored 15-article edition, existing free quota only."
+  "purpose": "Autonomy 17 Dec: prefer Groq free quota only; sessions 06/12/18 no manual advance."
 }
