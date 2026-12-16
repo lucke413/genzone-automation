@@ -136,7 +136,10 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                 if duplicate(draft["title"],titles):continue
                 # Reserve stock has priority over optional visual calls.
                 doc=promote(client,draft,lead,evidence,used)
-                if not doc or not doc.get("photo_specs") or not valid_reserve(doc):continue
+                # valid_reserve already enforces either verified photos or an
+                # independently approved original graphic; do not discard a
+                # graphic reserve merely because it has no photo_specs.
+                if not doc or not valid_reserve(doc):continue
                 bank.append(doc);titles.append(doc["title"]);urls.add(key)
                 used.update(x["commons_title"] for x in doc["photo_specs"])
                 counts[doc["category_slug"]]+=1;added+=1;save_bank(bank)

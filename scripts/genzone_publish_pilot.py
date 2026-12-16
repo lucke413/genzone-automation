@@ -224,6 +224,15 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
     if result:
         photo,blob=result
         return "commons_cover",[photo],[blob]
+    # The editorial gate may already have approved this dossier with an
+    # original graphic (independent text review, no photo claim). Prefer a
+    # verified real cover above; only when none exists, publish with that
+    # approved graphic instead of discarding an approved article. Photo
+    # dossiers without graphic approval still fail closed below.
+    from genzone_media_policy import approved_graphic
+    if approved_graphic(doc):
+        print("APPROVED GRAPHIC FALLBACK:",doc["slug"],flush=True)
+        return GRAPHIC,[],[]
     raise RealCoverUnavailable("No pertinent licensed real cover; try another approved dossier")
 
 def main():
