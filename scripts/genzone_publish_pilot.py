@@ -235,8 +235,13 @@ def is_seo_keyword_rejected(exc):
     text=str(exc)
     return "HTTP 400" in text and "gzbr_seo_keyword" in text
 def is_graphic_invalid(exc):
+    # 400 = identity invalid; 409 gzbr_graphic_conflict = a previous
+    # attempt already created a cover under this slug identity with a
+    # different title/sha (orphan media, no post). Both are pre-post
+    # identity rejections: retry with a fresh identity, never abort.
     text=str(exc)
-    return "HTTP 400" in text and any("code="+c in text or c in text for c in GRAPHIC_INVALID_CODES)
+    return ("HTTP 400" in text or "HTTP 409" in text) and any(
+        "code="+c in text or c in text for c in GRAPHIC_INVALID_CODES)
 
 def slugify_title(title):
     import unicodedata
@@ -258,9 +263,18 @@ def upload_graphic(doc,key,bridge=None):
     base=upload_payload(doc)
     title=" ".join(str(doc["title"]).split())
     identities=[]
+    # Fresh-identity variants (-v2/-v3) last: on gzbr_graphic_conflict
+    # (409, orphan cover from a previous attempt under the base slug)
+    # the same pertinent illustration is re-uploaded under a fresh
+    # slug identity; main() then publishes the post under that same
+    # slug so cover meta and article identity stay coherent and no
+    # duplicate post can be created (base slug never reached a post).
     for slug,kind in ((doc["slug"],base["media_kind"]),
                       (doc["slug"],"editorial_graphic"),
-                      (slugify_title(title),"editorial_graphic")):
+                      (slugify_title(title),"editorial_graphic"),
+                      (doc["slug"]+"-v2","editorial_graphic"),
+                      (doc["slug"]+"-v2",base["media_kind"]),
+                      (doc["slug"]+"-v3","editorial_graphic")):
         ident=(slug,kind)
         if slug and ident not in identities:identities.append(ident)
     last=None
@@ -412,6 +426,12 @@ def main():
         " ".join(x.get("text","") for x in doc.get("sections",[])))
     if mode==GRAPHIC:
         media_id,payload=upload_graphic(doc,key)
+        if payload.get("slug") and payload["slug"]!=doc["slug"]:
+            # Cover accepted under a fresh identity after a 409
+            # conflict: publish under that slug (no post exists under
+            # the base slug) so bridge cover/article identity matches.
+            print("GRAPHIC FRESH IDENTITY SLUG:",doc["slug"],"->",payload["slug"],flush=True)
+            article["slug"]=payload["slug"]
         article.update(graphic_override=True,media_mode=GRAPHIC,cover_kind=payload["media_kind"],cover={"media_id":media_id,"media_kind":payload["media_kind"],"sha256":payload["sha256"]},inside_photo=None,inside_photos=[])
         article.pop("cover_image_base64",None);article.pop("cover_prompt",None)
         print("ORIGINAL COVER VERIFIED:",media_id,doc["slug"],flush=True)
