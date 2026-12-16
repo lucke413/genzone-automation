@@ -1,0 +1,100 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "hair-sandwiching-trend-tiktok-lacca-olio",
+  "category_slug": "beauty",
+  "title": "Hair sandwiching, il trend TikTok che combina lacca e olio per una piega morbida e luminosa",
+  "excerpt": "Cos'è la tecnica virale che alterna lacca e olio durante lo styling, perché piace alle beauty community e a chi conviene provarla con cautela.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-03",
+  "sources": [
+    {
+      "name": "Zazoom (riprende Amica)",
+      "url": "https://www.zazoom.it/2026-12-03/hair-sandwiching-scopri-cose-il-trend-capelli-virale-su-tiktok-che-combina-lacca-e-olio-per-una-piega-morbida-luminosa-e-piu-duratura/20007504/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Su TikTok circola il trend dell'hair sandwiching, una tecnica di styling che combina lacca e olio per capelli durante la piega. Il metodo punta a ottenere un risultato morbido e luminoso, che mantenga più a lungo la propria forma senza l'effetto rigido e appiccicoso che molte persone associano alla lacca usata da sola. È l'ennesimo esempio di come le beauty community social trasformino due prodotti comuni in una routine con un nome facile da ricordare e da replicare in video."
+    },
+    {
+      "type": "h2",
+      "text": "Come funziona il principio"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il principio è semplice: combinare lacca e olio, due prodotti che svolgono funzioni differenti ma complementari. La lacca serve alla tenuta e a fissare la forma della piega, l'olio serve a dare luminosità e morbidezza, contrastando l'aspetto secco o crespo. Alternandoli a strati, come in un sandwich, si cerca una tenuta flessibile: i capelli restano in piega, ma conservano movimento e un aspetto naturalmente luminoso, invece della corazza lucida degli styling più pesanti."
+    },
+    {
+      "type": "h2",
+      "text": "A chi può piacere, e le cautele"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il trend intercetta un'esigenza molto comune: far durare la piega fatta a casa, soprattutto con onde morbide e capelli che tendono a perdere forma durante la giornata. Come per ogni tecnica virale, però, quantità e tipo di capello fanno la differenza: troppo olio può appesantire e ungere, troppa lacca può indurire e opacizzare. Chi ha capelli fini o già grassi alla radice dovrebbe partire da dosi minime, applicando i prodotti soprattutto su lunghezze e punte e osservando il risultato prima di ripetere gli strati."
+    },
+    {
+      "type": "paragraph",
+      "text": "Il successo dell'hair sandwiching racconta anche un cambio di gusto: meno styling scolpiti e più finish naturali, luminosi e morbidi. Se la prova a casa convince, il consiglio è annotare dosi e ordine di applicazione che funzionano sul proprio capello, perché la viralità non sostituisce la sperimentazione personale."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nota shopping: tra gli oli styling in commercio c'è il Pantene Pro-V Forever Glow Olio Styling per capelli, in formato da 200ml. Come per ogni prodotto del trend, la dose giusta dipende dal tipo di capello: meglio partire da poche gocce su lunghezze e punte."
+    }
+  ],
+  "photo_query": "Hair sandwiching lacca olio",
+  "social_embeds": [],
+  "social_candidates": [],
+  "product": {
+    "name": "Pantene Pro-V Forever Glow Olio Styling",
+    "brand": "Pantene",
+    "model": "Pro-V Forever Glow",
+    "category": "capelli"
+  },
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://www.zazoom.it/2026-12-03/hair-sandwiching-scopri-cose-il-trend-capelli-virale-su-tiktok-che-combina-lacca-e-olio-per-una-piega-morbida-luminosa-e-piu-duratura/20007504/"
+    ],
+    "editorial_note": "Trend riportato il 3/12 (Zazoom/Amica), singola fonte con attribuzione: edizione manuale revisionata il 16/12, data reale dichiarata. Copertina repertorio licenziata; prodotto nominato in nota shopping.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    },
+    "visual_review": {
+      "relevant": [
+        true
+      ],
+      "alt": [
+        "Capelli lunghi con piega morbida e luminosa (foto di repertorio)"
+      ],
+      "basis": "metadata Commons verificati il 16/12/2026 (titolo, autore, licenza); foto di repertorio dichiarata nell'alt, non foto dell'evento"
+    }
+  },
+  "media_mode": "commons_cover",
+  "photo_specs": [
+    {
+      "commons_title": "File:Hair fashion in Iran 04.jpg",
+      "credit": "Mostafameraji",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "alt": "Capelli lunghi con piega morbida e luminosa (foto di repertorio)",
+      "filename": "piega-capelli-repertorio.jpg"
+    }
+  ],
+  "approval_method": "editorial_source_review_photo",
+  "cover_kind": "original_illustration"
+}

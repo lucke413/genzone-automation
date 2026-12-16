@@ -1,0 +1,111 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "sanremo-77-25-big-paola-chiara-achille-lauro",
+  "category_slug": "musica",
+  "title": "Sanremo 77, i 25 Big sono ufficiali: da Paola & Chiara ad Achille Lauro, ecco i titoli",
+  "excerpt": "Stefano De Martino ha svelato cast e canzoni del Festival 2027: 25 artisti in gara dal 16 al 20 febbraio all'Ariston, con un pareggio che ha allargato la rosa.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-11T22:20:18+01:00",
+  "sources": [
+    {
+      "name": "Rai (Sanremo ufficiale)",
+      "url": "https://www.rai.tv/programmi/sanremo/news/2026/12/Rai-Generic-Articolo-Item-e4084a7f-5043-42ea-8cdd-2edd4d0c24bb.html"
+    },
+    {
+      "name": "Sisal News",
+      "url": "https://www.sisal.it/news/sanremo-77-chi-sono-i-cantanti-in-gara"
+    },
+    {
+      "name": "Team World",
+      "url": "https://www.teamworld.it/spettacolo-tv/festival-di-sanremo/sanremo-2027-canzoni-in-gara/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Il cast di Sanremo 77 è ufficiale. Venerdì 11 dicembre 2026, durante la serata Sarà Sanremo in diretta su Rai 1 dal Teatro dell'Opera del Casinò di Sanremo, Stefano De Martino, affiancato da Mariasole Pollio, ha annunciato i Big in gara e i titoli delle loro canzoni. La 77ª edizione del Festival della Canzone Italiana si svolgerà dal 16 al 20 febbraio 2027 al Teatro Ariston, con De Martino alla conduzione e alla direzione artistica."
+    },
+    {
+      "type": "h2",
+      "text": "Venticinque artisti, non ventiquattro"
+    },
+    {
+      "type": "paragraph",
+      "text": "La sorpresa è nel numero: gli artisti in gara saranno 25. Ai 23 Campioni annunciati si sono aggiunti Primogenito e Santamarea, promossi entrambi dalla categoria Giovani dopo un ex aequo, portando la rosa definitiva a venticinque nomi. È una scelta che allunga inevitabilmente le cinque serate, ma evita di escludere uno dei due vincitori a pari merito e aggiunge due proposte giovani a un cast già molto ricco di ritorni e debutti attesi."
+    },
+    {
+      "type": "h2",
+      "text": "I ritorni che fanno notizia"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tra i titoli già noti ci sono Dov'è l'amore? di Paola & Chiara, che tornano in gara a trent'anni dalla partecipazione nelle Nuove Proposte con Amici come prima, e Finché esistono le stelle di Achille Lauro. In lista figurano anche, tra gli altri, Loredana Bertè con Primafila, Emma con Sempre sempre, Annalisa con Anna ti sei fatta male, Ghali con Utopia, Tananai con Cara killer e The Kolors con Tra di noi. I Jalisse tornano all'Ariston a trent'anni dalla vittoria con Fiumi di parole."
+    },
+    {
+      "type": "paragraph",
+      "text": "Le canzoni saranno presentate al pubblico durante la prima serata del Festival, martedì 16 febbraio 2027: per ora sono ufficiali solo i titoli, mentre i testi integrali non sono ancora stati pubblicati. Il conto alla rovescia, però, è partito davvero, e la discussione su favoriti, ritorni e outsider accompagnerà i prossimi due mesi."
+    }
+  ],
+  "photo_query": "Festival di Sanremo Ariston",
+  "social_embeds": [],
+  "social_candidates": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=7mKMim7c7ko",
+      "title": "Sanremo 77, tutti i nomi: da Salmo ad Achille Lauro, a sorpresa i Big sono 25",
+      "evidence_url": "https://www.rai.tv/programmi/sanremo/news/2026/12/Rai-Generic-Articolo-Item-e4084a7f-5043-42ea-8cdd-2edd4d0c24bb.html",
+      "official_account_verified": false,
+      "story_match_verified": false,
+      "public_post_verified": false
+    }
+  ],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://www.rai.tv/programmi/sanremo/news/2026/12/Rai-Generic-Articolo-Item-e4084a7f-5043-42ea-8cdd-2edd4d0c24bb.html",
+      "https://www.sisal.it/news/sanremo-77-chi-sono-i-cantanti-in-gara",
+      "https://www.teamworld.it/spettacolo-tv/festival-di-sanremo/sanremo-2027-canzoni-in-gara/"
+    ],
+    "editorial_note": "Annuncio ufficiale Rai dell'11/12, Festival futuro: edizione manuale revisionata il 16/12, data fonte reale dichiarata. Copertina repertorio Ariston licenziata.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    },
+    "visual_review": {
+      "relevant": [
+        true
+      ],
+      "alt": [
+        "Ingresso del Teatro Ariston a Sanremo, sede del Festival (foto di repertorio)"
+      ],
+      "basis": "metadata Commons verificati il 16/12/2026 (titolo, autore, licenza); foto di repertorio dichiarata nell'alt, non foto dell'evento"
+    }
+  },
+  "media_mode": "commons_cover",
+  "photo_specs": [
+    {
+      "commons_title": "File:Ingresso teatro Ariston - Festival di Sanremo 2026 - 27 febbraio - 2.jpg",
+      "credit": "Laurentius",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Ingresso del Teatro Ariston a Sanremo, sede del Festival (foto di repertorio)",
+      "filename": "teatro-ariston-sanremo-repertorio.jpg"
+    }
+  ],
+  "approval_method": "editorial_source_review_photo",
+  "cover_kind": "original_illustration"
+}

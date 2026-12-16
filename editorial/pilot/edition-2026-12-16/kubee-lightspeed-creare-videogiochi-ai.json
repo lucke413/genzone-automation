@@ -1,0 +1,84 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "kubee-lightspeed-creare-videogiochi-ai",
+  "category_slug": "game-tech",
+  "title": "Kubee, la piattaforma AI per creare e remixare videogiochi: come funziona ForgeAX",
+  "excerpt": "LightSpeed Studios lancia Kubee sul web globale: oltre 100 generi supportati, istruzioni in linguaggio naturale e giochi modificabili dalla community.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-16T06:11:00+01:00",
+  "sources": [
+    {
+      "name": "Jamma",
+      "url": "https://www.jamma.it/mercato/videogiochi-e-intelligenza-artificiale-lightspeed-studios-lancia-kubee-per-creare-pubblicare-e-modificare-giochi-364538"
+    },
+    {
+      "name": "AlexTech",
+      "url": "https://www.alextech.ai/news/lightspeed-trasforma-kubee-in-una-piattaforma-per-creare-e-remixare-giochi/"
+    },
+    {
+      "name": "PR Newswire / LightSpeed Studios (comunicato ufficiale)",
+      "url": "https://www.prnewswire.com/news-releases/lightspeed-studios-launches-kubee-an-ai-powered-platform-to-build-publish-and-remix-games-302968787.html"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "LightSpeed Studios ha lanciato Kubee, una piattaforma basata sull'intelligenza artificiale che consente di sviluppare, pubblicare, condividere e modificare videogiochi, integrando strumenti di creazione e funzionalità di interazione sociale. Il servizio è disponibile a livello globale dal 10 dicembre 2026 nella versione web per desktop, mentre la distribuzione su dispositivi iOS e Android arriverà successivamente, senza una data o prezzi annunciati finora."
+    },
+    {
+      "type": "h2",
+      "text": "ForgeAX e gli oltre 100 generi"
+    },
+    {
+      "type": "paragraph",
+      "text": "Al centro della piattaforma si trova ForgeAX, il motore di gioco proprietario che supporta oltre 100 generi videoludici, dai giochi di ruolo d'azione alle simulazioni di guida, dalle arene multiplayer alle esperienze narrative interattive. ForgeAX accetta istruzioni in linguaggio naturale, oltre a JavaScript e TypeScript, con l'obiettivo dichiarato di ridurre le barriere tecnologiche ed economiche allo sviluppo, rendendo la creazione accessibile anche a chi non ha competenze avanzate di programmazione."
+    },
+    {
+      "type": "h2",
+      "text": "Remix e community"
+    },
+    {
+      "type": "paragraph",
+      "text": "L'ecosistema comprende Kubee Web, la futura app mobile, il motore ForgeAX e Kubee Plugin, che permette di integrare il processo creativo nelle piattaforme di intelligenza artificiale già utilizzate dagli sviluppatori, attraverso procedure preconfigurate, strumenti da riga di comando e il Model Context Protocol. Gli autori possono attivare il remix, consentendo ad altri utenti di cambiare regole e percorsi narrativi: il gioco pubblicato diventa così la base di nuove versioni create dalla community."
+    },
+    {
+      "type": "paragraph",
+      "text": "Il modello punta a ridurre la separazione tra sviluppatore e giocatore, unendo in un unico ambiente produzione, distribuzione, fruizione e rielaborazione dei contenuti. Tra gli sviluppi annunciati figurano strumenti più ampi per i creator, sistemi di gioco preconfigurati, cataloghi di risorse grafiche più estesi e funzionalità AI specializzate. Kubee entra in un segmento già affollato di strumenti per generare giochi da descrizioni testuali: la sfida sarà dimostrare che i titoli creati siano davvero giocabili e divertenti, non solo demo impressionanti."
+    }
+  ],
+  "photo_query": "Kubee ForgeAX videogiochi AI",
+  "social_embeds": [],
+  "social_candidates": [],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://www.jamma.it/mercato/videogiochi-e-intelligenza-artificiale-lightspeed-studios-lancia-kubee-per-creare-pubblicare-e-modificare-giochi-364538",
+      "https://www.alextech.ai/news/lightspeed-trasforma-kubee-in-una-piattaforma-per-creare-e-remixare-giochi/",
+      "https://www.prnewswire.com/news-releases/lightspeed-studios-launches-kubee-an-ai-powered-platform-to-build-publish-and-remix-games-302968787.html"
+    ],
+    "editorial_note": "Comunicato LightSpeed/PR Newswire del 16/12 aggiunto alle fonti; nessuna foto libera verificata: illustrazione originale inerente, prompt AI registrato.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    }
+  },
+  "media_mode": "editorial_graphic",
+  "photo_specs": [],
+  "approval_method": "editorial_source_review_graphic",
+  "cover_kind": "original_illustration",
+  "cover_prompt": "Illustrazione editoriale dichiarata AI: giovane creator davanti a monitor con editor di livelli videoludici colorati, personaggi fantasy e interfacce di programmazione, stile fotografico, nessun logo reale."
+}

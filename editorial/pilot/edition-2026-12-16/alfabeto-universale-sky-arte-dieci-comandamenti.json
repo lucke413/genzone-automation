@@ -1,0 +1,101 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "alfabeto-universale-sky-arte-dieci-comandamenti",
+  "category_slug": "cinema-tv",
+  "title": "Alfabeto Universale su Sky Arte: i Dieci Comandamenti riletti nel XXI secolo a Natale",
+  "excerpt": "Dal 21 al 25 dicembre, dieci episodi tra arte, fede e domande contemporanee: Dario Argento sul Non uccidere, voci di Prando e Balice.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-11-27",
+  "sources": [
+    {
+      "name": "CinecittàNews",
+      "url": "https://cinecittanews.it/alfabeto-universale-i-dieci-comandamenti-raccontano-il-presente-tra-arte-cinema-e-spiritualita/"
+    },
+    {
+      "name": "MegaModo",
+      "url": "https://www.megamodo.com/alfabeto-universale-dieci-comandamenti-sky-arte-112703/"
+    },
+    {
+      "name": "Il Giornale dell'Arte",
+      "url": "https://www.ilgiornaledellarte.com/Articolo/I-dieci-comandamenti-attraverso-larte-nella-docuserie-natalizia-in-onda-su-Sky-"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Dieci Comandamenti, dieci interrogativi sulla contemporaneità, un viaggio attraverso la bellezza e il patrimonio artistico italiano e vaticano: è Alfabeto Universale, la docuserie in dieci episodi diretta da Claudio Uberti, prodotta da Lucere Film in collaborazione con Cinecittà e Leblon Communication. Andrà in prima visione dal 21 al 25 dicembre su Sky Arte alle 20.15, con due episodi al giorno, e in streaming solo su NOW."
+    },
+    {
+      "type": "h2",
+      "text": "Una rilettura per credenti e non credenti"
+    },
+    {
+      "type": "paragraph",
+      "text": "Presentata a Roma presso la Filmoteca Vaticana, la docuserie propone una rilettura dei Dieci Comandamenti nel XXI secolo, mettendo in dialogo pensiero religioso e laico, filosofia, storia dell'arte, scienza, economia, sport e cinema. L'idea di partenza è leggere le dieci Parole come un alfabeto etico che parla anche a chi non crede: ogni puntata trasforma un comandamento in una domanda di oggi, dall'identità ai nuovi idoli del successo e dei social network, dal rapporto tra lavoro e tempo a quello tra genitori e figli."
+    },
+    {
+      "type": "h2",
+      "text": "Voci, testimonianze e luoghi"
+    },
+    {
+      "type": "paragraph",
+      "text": "A guidare il racconto sono le voci di Francesco Prando e Filly Balice, mentre le interviste, curate da Tommaso Liguori, compongono un mosaico di prospettive differenti. Tra le testimonianze più significative c'è quella di Dario Argento, chiamato a confrontarsi con il comandamento Non uccidere, in un episodio che accompagnerà il pubblico fino al giorno di Natale. Il progetto ha ottenuto il sostegno del cardinale Pietro Parolin, Segretario di Stato Vaticano."
+    },
+    {
+      "type": "paragraph",
+      "text": "La serie è stata girata grazie alla collaborazione della Biblioteca Apostolica Vaticana, dell'Archivio Apostolico Vaticano, della Fabbrica di San Pietro, dei Musei Vaticani e di altre istituzioni, con immagini di luoghi d'arte spesso poco accessibili. In un palinsesto natalizio dominato da varietà e film per famiglie, Alfabeto Universale offre un'alternativa colta e visivamente ricca, capace di far discutere anche fuori dal pubblico abituale di Sky Arte."
+    }
+  ],
+  "photo_query": "Alfabeto Universale Sky Arte",
+  "social_embeds": [],
+  "social_candidates": [],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://cinecittanews.it/alfabeto-universale-i-dieci-comandamenti-raccontano-il-presente-tra-arte-cinema-e-spiritualita/",
+      "https://www.megamodo.com/alfabeto-universale-dieci-comandamenti-sky-arte-112703/",
+      "https://www.ilgiornaledellarte.com/Articolo/I-dieci-comandamenti-attraverso-larte-nella-docuserie-natalizia-in-onda-su-Sky-"
+    ],
+    "editorial_note": "Docuserie in onda 21-25/12, presentazione del 27/11: edizione manuale revisionata il 16/12, data reale dichiarata. Copertina repertorio Musei Vaticani licenziata; categoria cinema-tv (docuserie Sky Arte).",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    },
+    "visual_review": {
+      "relevant": [
+        true
+      ],
+      "alt": [
+        "Salone Sistino dei Musei Vaticani con affreschi (foto di repertorio)"
+      ],
+      "basis": "metadata Commons verificati il 16/12/2026 (titolo, autore, licenza); foto di repertorio dichiarata nell'alt, non foto dell'evento"
+    }
+  },
+  "media_mode": "commons_cover",
+  "photo_specs": [
+    {
+      "commons_title": "File:Vatican-Musée-Intérieur.jpg",
+      "credit": "Jean-Christophe BENOIST",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "alt": "Salone Sistino dei Musei Vaticani con affreschi (foto di repertorio)",
+      "filename": "musei-vaticani-repertorio.jpg"
+    }
+  ],
+  "approval_method": "editorial_source_review_photo",
+  "cover_kind": "original_illustration"
+}

@@ -1,0 +1,74 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "filippo-bisciglia-immagine-coppia-teatro",
+  "category_slug": "people-gossip",
+  "title": "Filippo Bisciglia e l'immagine in coppia: fidanzato o solo teatro? Cosa ha scritto davvero",
+  "excerpt": "Il conduttore di Temptation Island pubblica un fumetto abbracciato a una misteriosa donna e ringrazia un esserino speciale: le sue parole, senza inventare una storia.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-16T12:05:23+01:00",
+  "sources": [
+    {
+      "name": "Gossip.it",
+      "url": "https://www.gossip.it/social/filippo-bisciglia-immagine-coppia-fidanzato/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Filippo Bisciglia ha pubblicato un'immagine in stile cartoon in cui si mostra abbracciato a una misteriosa donna, e il web si è subito chiesto se il conduttore di Temptation Island sia fidanzato. La domanda nasce dal contrasto con quanto lui stesso aveva dichiarato a fine novembre: intervistato da Fanpage, aveva rivelato di essere single, rispondendo alla domanda su una nuova persona nella sua vita con un netto no, non c'è più, sono un uomo libero."
+    },
+    {
+      "type": "h2",
+      "text": "Le parole del post"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sopra all'illustrazione, Bisciglia ha scritto un pensiero personale: dopo la fine della sua storia d'amore durata 17 anni si è sentito tanto solo ed è grazie a lei che ha deciso di mettersi in gioco, un gioco meraviglioso chiamato teatro. Se non ci fossi stata tu, esserino speciale, non avrei mai accettato, aggiunge. Nel post c'è anche il riferimento alla canzone Non ci pensare, scritta con Bush, all'anagrafe Andrea Gallo, che accompagna la sua tournée teatrale Prima della Prima."
+    },
+    {
+      "type": "h2",
+      "text": "Teatro, non un annuncio ufficiale"
+    },
+    {
+      "type": "paragraph",
+      "text": "Chi ci è venuto a vedere a teatro sa che questa è la nostra canzone, spiega ancora Bisciglia, sperando che la ascoltino tutti coloro che hanno bisogno di risentirsi vivi, perché lui grazie a lei ci è riuscito. Il contesto dichiarato dal post è quindi teatrale e professionale, legato allo spettacolo e alla canzone, non un annuncio ufficiale di una nuova relazione. Il conduttore è l'ex di Pamela Camassa, con cui ha vissuto una storia dal 2007 al settembre 2025, secondo quanto riportato."
+    },
+    {
+      "type": "paragraph",
+      "text": "La prudenza, in questi casi, è d'obbligo: un'immagine in coppia e un ringraziamento affettuoso non bastano a confermare un fidanzamento. Finché Bisciglia non lo dirà esplicitamente, la notizia verificabile resta il suo ritorno in gioco a teatro e la gratitudine verso la persona che lo ha spinto ad accettare quella sfida."
+    }
+  ],
+  "photo_query": "Filippo Bisciglia teatro",
+  "social_embeds": [],
+  "social_candidates": [],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://www.gossip.it/social/filippo-bisciglia-immagine-coppia-fidanzato/"
+    ],
+    "editorial_note": "Singola fonte secondaria reputata con attribuzione esplicita nel testo (fix13); nessuna foto libera della persona: illustrazione originale inerente.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    }
+  },
+  "media_mode": "editorial_graphic",
+  "photo_specs": [],
+  "approval_method": "editorial_source_review_graphic",
+  "cover_kind": "original_illustration",
+  "cover_prompt": "Illustrazione editoriale dichiarata AI: conduttore televisivo italiano in silhouette su palco teatrale con sipario rosso e fumetto luminoso alle spalle, nessun volto riconoscibile di persone reali."
+}

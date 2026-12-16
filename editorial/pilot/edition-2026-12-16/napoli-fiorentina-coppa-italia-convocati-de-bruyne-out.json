@@ -1,0 +1,101 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "napoli-fiorentina-coppa-italia-convocati-de-bruyne-out",
+  "category_slug": "lifestyle",
+  "title": "Napoli-Fiorentina stasera in Coppa Italia: Allegri senza De Bruyne e Beukema, i 22 convocati",
+  "excerpt": "Ottavi di finale al Maradona alle 21: sei assenti nel Napoli, Lucca insidia Hojlund, Vanoli punta su Beto e Gnonto. Dove vederla in chiaro.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-16T13:37:32+01:00",
+  "sources": [
+    {
+      "name": "SSC Napoli (ufficiale)",
+      "url": "https://sscnapoli.it/news/i-convocati-per-il-match-di-coppa-italia-contro-la-fiorentina"
+    },
+    {
+      "name": "DAZN",
+      "url": "https://www.dazn.com/it-IT/news/calcio/napoli-fiorentina-coppa-italia-live-diretta-dove-vedere-risultato-formazioni/sggfskv5u5yw1j3du1gbv8j3u"
+    },
+    {
+      "name": "Area Napoli",
+      "url": "https://www.areanapoli.it/coppe/napoli-fiorentina-i-convocati-de-bruyne-e-altri-cinque-out-c-e-pereyra_644074.html"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Stasera, mercoledì 16 dicembre 2026 alle 21, Napoli e Fiorentina si affrontano allo stadio Diego Armando Maradona negli ottavi di finale di Coppa Italia, in una partita da dentro o fuori. La sfida è trasmessa in chiaro su Italia 1. Per Massimiliano Allegri è l'esordio stagionale nella competizione, ma arriva con una lista di assenti pesante che condiziona le scelte di formazione e le rotazioni in vista del successivo impegno di campionato contro l'Atalanta a Bergamo."
+    },
+    {
+      "type": "h2",
+      "text": "Sei assenti e i 22 convocati"
+    },
+    {
+      "type": "paragraph",
+      "text": "Non ci saranno Kevin De Bruyne e Sam Beukema, entrambi infortunati nella partita con il Milan: per De Bruyne si parla di trauma contusivo-distorsivo alla caviglia destra, per Beukema di lesione distrattiva di medio grado del bicipite femorale della coscia destra. Restano fuori anche David Neres, non ancora al top, Alex Meret, Alessandro Buongiorno e Antonio Vergara. I 22 convocati ufficiali includono, tra gli altri, Di Lorenzo, Rrahmani, Spinazzola, Anguissa, Lobotka, McTominay, Politano, Hojlund, Lucca, Lang e il giovane Milton Pereyra, con Milinkovic-Savic in porta."
+    },
+    {
+      "type": "h2",
+      "text": "Le scelte probabili"
+    },
+    {
+      "type": "paragraph",
+      "text": "Secondo le anticipazioni, Allegri valuta diverse rotazioni rispetto all'undici visto contro il Milan: Lorenzo Lucca potrebbe partire dal primo minuto insidiando Rasmus Hojlund, mentre Anguissa e Lobotka sono verso il ritorno dal primo minuto a centrocampo. In difesa Rafa Marin e Badiashile sono tra i candidati a beneficiare del turnover. Nella Fiorentina di Paolo Vanoli, Christensen potrebbe giocare tra i pali, con Fagioli rilanciato a centrocampo e Beto candidato a guidare l'attacco, supportato da Gnonto e uno tra Njie e Atta."
+    },
+    {
+      "type": "paragraph",
+      "text": "Arbitrerà Gianluca Manganiello della sezione di Pinerolo. In palio c'è il passaggio ai quarti, dove il Bologna attende già dopo aver eliminato il Palermo ai rigori: per entrambe, stasera, non è una semplice partita di coppa."
+    }
+  ],
+  "photo_query": "Napoli Fiorentina Coppa Italia",
+  "social_embeds": [],
+  "social_candidates": [],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://sscnapoli.it/news/i-convocati-per-il-match-di-coppa-italia-contro-la-fiorentina",
+      "https://www.dazn.com/it-IT/news/calcio/napoli-fiorentina-coppa-italia-live-diretta-dove-vedere-risultato-formazioni/sggfskv5u5yw1j3du1gbv8j3u",
+      "https://www.areanapoli.it/coppe/napoli-fiorentina-i-convocati-de-bruyne-e-altri-cinque-out-c-e-pereyra_644074.html"
+    ],
+    "editorial_note": "Convocati ufficiali SSC Napoli del 16/12; categoria lifestyle (nessuna categoria sport su WordPress); copertina repertorio Stadio Maradona licenziata.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    },
+    "visual_review": {
+      "relevant": [
+        true
+      ],
+      "alt": [
+        "Stadio Diego Armando Maradona di Napoli durante una partita (foto di repertorio)"
+      ],
+      "basis": "metadata Commons verificati il 16/12/2026 (titolo, autore, licenza); foto di repertorio dichiarata nell'alt, non foto dell'evento"
+    }
+  },
+  "media_mode": "commons_cover",
+  "photo_specs": [
+    {
+      "commons_title": "File:Stadio Maradona Serie A.jpg",
+      "credit": "Gaetano Capaldo",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Stadio Diego Armando Maradona di Napoli durante una partita (foto di repertorio)",
+      "filename": "stadio-maradona-napoli-repertorio.jpg"
+    }
+  ],
+  "approval_method": "editorial_source_review_photo",
+  "cover_kind": "original_illustration"
+}

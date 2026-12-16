@@ -1,0 +1,89 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "masterchef-italia-16-shock-test-17-dicembre",
+  "category_slug": "reality-talent",
+  "title": "MasterChef Italia 16, domani si completa la Masterclass: Golden Pass e Shock Test",
+  "excerpt": "Giovedì 17 dicembre su Sky Uno e NOW gli ultimi grembiuli bianchi: dodici cuochi già dentro, Chiara Pavan vedetta e la prima prova di stagione.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-16T12:00:00+01:00",
+  "sources": [
+    {
+      "name": "Endemol Shine Italy (ufficiale)",
+      "url": "https://endemolshine.it/news/masterchef-italia-nasce-la-nuova-masterclass/"
+    },
+    {
+      "name": "Digital-News",
+      "url": "https://www.digital-news.it/news/sky-italia/55274/masterchef-italia-vola-negli-ascolti-debutto-da-892mila-spettatori-e-share-del-4-6-su-sky-e-now"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "La nuova stagione di MasterChef Italia entra nel vivo. Nella serata di debutto dodici cuochi amatoriali hanno già conquistato l'accesso alla Masterclass, convincendo all'unanimità i tre giudici Bruno Barbieri, Antonino Cannavacciuolo e Giorgio Locatelli. Domani, giovedì 17 dicembre alle 21.15 su Sky Uno e in streaming su NOW, sempre disponibile on demand e su Sky Go, si assegneranno gli ultimi grembiuli bianchi rimasti."
+    },
+    {
+      "type": "h2",
+      "text": "Golden Pass e Shock Test, le novità"
+    },
+    {
+      "type": "paragraph",
+      "text": "La novità di questa sedicesima edizione è il meccanismo di accesso: con tre sì unanimi si entra direttamente in Masterclass, ma chi non li ottiene può ricevere il Golden Pass da uno dei giudici, indipendentemente dal giudizio degli altri due. I Golden Pass aprono le porte allo Shock Test, una prova contro il tempo divisa in più fasi, pensata per testare tecnica, precisione e sangue freddo. Solo dopo aver osservato ogni gesto dei candidati, i giudici potranno completare la classe di quest'anno."
+    },
+    {
+      "type": "h2",
+      "text": "Chiara Pavan vedetta e la prima prova"
+    },
+    {
+      "type": "paragraph",
+      "text": "Anche in questa stagione i candidati sono affiancati dalla chef stellata Chiara Pavan, la vedetta dei giudici tra gli aspiranti: il suo compito è osservare organizzazione e tecniche anti spreco mentre i concorrenti impostano il piatto. Una volta formata la Masterclass, gli episodi di domani porteranno subito alla prima prova della stagione, descritta come una italianissima sfida imprevedibile per tutti. Da venerdì 18 dicembre, tutti i giorni alle 19.40, torna anche MasterChef Magazine su Sky e NOW."
+    },
+    {
+      "type": "paragraph",
+      "text": "Il debutto ha registrato, secondo i dati riportati, 892mila spettatori e uno share del 4,6% su Sky e NOW. La stagione è inoltre replicata in chiaro su TV8 dal 15 dicembre. Il motto scelto dai giudici è la cucina parla: conoscere le basi, anche a livello lessicale, sarà parte del percorso verso il titolo di miglior chef amatoriale d'Italia."
+    }
+  ],
+  "photo_query": "MasterChef Italia Masterclass",
+  "social_embeds": [],
+  "social_candidates": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=MT7AjcftDPc",
+      "title": "Inizia la NUOVA STAGIONE di MasterChef Italia | MasterChef Italia 2026",
+      "evidence_url": "https://endemolshine.it/news/masterchef-italia-nasce-la-nuova-masterclass/",
+      "official_account_verified": false,
+      "story_match_verified": false,
+      "public_post_verified": false
+    }
+  ],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://endemolshine.it/news/masterchef-italia-nasce-la-nuova-masterclass/",
+      "https://www.digital-news.it/news/sky-italia/55274/masterchef-italia-vola-negli-ascolti-debutto-da-892mila-spettatori-e-share-del-4-6-su-sky-e-now"
+    ],
+    "editorial_note": "Comunicato Endemol Shine del 16/12; nessuna foto libera MasterChef verificata: illustrazione originale inerente, prompt AI registrato.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    }
+  },
+  "media_mode": "editorial_graphic",
+  "photo_specs": [],
+  "approval_method": "editorial_source_review_graphic",
+  "cover_kind": "original_illustration",
+  "cover_prompt": "Illustrazione editoriale dichiarata AI: grande cucina televisiva con postazioni in acciaio, grembiule bianco appeso e tre sedie dei giudici vuote, luci da studio, nessun volto riconoscibile."
+}

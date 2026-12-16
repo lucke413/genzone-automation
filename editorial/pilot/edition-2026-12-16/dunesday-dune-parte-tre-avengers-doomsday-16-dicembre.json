@@ -1,0 +1,111 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "dunesday-dune-parte-tre-avengers-doomsday-16-dicembre",
+  "category_slug": "cinema-tv",
+  "title": "Dunesday è arrivato: Dune - Parte tre e Avengers: Doomsday escono oggi insieme in Italia",
+  "excerpt": "Due kolossal nello stesso giorno, mercoledì 16 dicembre: Villeneuve chiude la trilogia di Arrakis, i Russo riportano Robert Downey Jr. nel MCU come Doctor Doom.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-16T14:59:08+01:00",
+  "sources": [
+    {
+      "name": "Il Cinematografo",
+      "url": "https://www.cinematografo.it/riflettori/nuove-uscite/avengers-doomsday-dune-parte-tre-e-tutti-i-film-in-arrivo-dal-16-dicembre-l7wl3efl"
+    },
+    {
+      "name": "CinecittàNews",
+      "url": "https://cinecittanews.it/in-sala-ozpetek-alla-sfida-miliardaria-del-dunesday/"
+    },
+    {
+      "name": "Culturera",
+      "url": "https://www.culturera.com/it/stories/dunesday-natale-al-cinema-italia-dicembre-2026"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Mercoledì 16 dicembre 2026 è il giorno del Dunesday: nelle sale italiane arrivano contemporaneamente Dune - Parte tre e Avengers: Doomsday, due dei titoli più attesi dell'anno. La distribuzione italiana anticipa di due giorni l'uscita statunitense, fissata per venerdì 18 dicembre, e trasforma la settimana prima di Natale in una sfida diretta al box office tra fantascienza epica e cinecomic Marvel."
+    },
+    {
+      "type": "h2",
+      "text": "Dune - Parte tre, la chiusura della trilogia"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dune - Parte tre è diretto da Denis Villeneuve e adatta Messia di Dune di Frank Herbert, sviluppando le conseguenze dell'ascesa di Paul Atreides. Nel cast tornano Timothée Chalamet e Zendaya, con Rebecca Ferguson, Florence Pugh, Josh Brolin e Javier Bardem, e si aggiungono le new entry Robert Pattinson e Anya Taylor-Joy. Il film è indicato con una durata di circa 150 minuti ed è distribuito da Warner Bros. Pictures, anche nel circuito IMAX."
+    },
+    {
+      "type": "h2",
+      "text": "Avengers: Doomsday e il ritorno di Downey Jr."
+    },
+    {
+      "type": "paragraph",
+      "text": "Avengers: Doomsday è diretto da Anthony e Joe Russo e segna il ritorno di Robert Downey Jr. nel Marvel Cinematic Universe, ma in un ruolo diverso da Tony Stark: quello del villain Doctor Doom. Il film riunisce personaggi provenienti da diverse fasi del MCU, dai Fantastici Quattro agli Avengers, con il ritorno di interpreti degli X-Men e l'apparizione di Patrick Stewart segnalata dalle anticipazioni. Anche per Doomsday la durata indicata è di circa 150 minuti."
+    },
+    {
+      "type": "paragraph",
+      "text": "Il confronto è affascinante perché i due film chiedono allo spettatore due esperienze opposte: l'epica lenta e visiva di Arrakis contro l'evento corale Marvel. Chi vuole vederli entrambi dovrà organizzare bene orari e sale, controllando il programma del proprio cinema prima di acquistare il biglietto, perché le date di calendario non garantiscono la permanenza in ogni sala. Domani, giovedì 17 dicembre, arriverà inoltre Nella gioia e nel dolore di Ferzan Özpetek, a completare una settimana cinematografica eccezionalmente affollata per il pubblico italiano delle feste natalizie."
+    }
+  ],
+  "photo_query": "Dunesday Dune Avengers cinema",
+  "social_embeds": [],
+  "social_candidates": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=hqO8w77vMpE",
+      "title": "Trailer Dune - Parte tre (embed citato da CinecittàNews)",
+      "evidence_url": "https://www.cinematografo.it/riflettori/nuove-uscite/avengers-doomsday-dune-parte-tre-e-tutti-i-film-in-arrivo-dal-16-dicembre-l7wl3efl",
+      "official_account_verified": false,
+      "story_match_verified": false,
+      "public_post_verified": false
+    }
+  ],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://www.cinematografo.it/riflettori/nuove-uscite/avengers-doomsday-dune-parte-tre-e-tutti-i-film-in-arrivo-dal-16-dicembre-l7wl3efl",
+      "https://cinecittanews.it/in-sala-ozpetek-alla-sfida-miliardaria-del-dunesday/",
+      "https://www.culturera.com/it/stories/dunesday-natale-al-cinema-italia-dicembre-2026"
+    ],
+    "editorial_note": "Uscita del 16/12 verificata su CinecittàNews; copertina repertorio sala cinema licenziata, alt onesto.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    },
+    "visual_review": {
+      "relevant": [
+        true
+      ],
+      "alt": [
+        "Sala cinematografica con schermo e poltrone (foto di repertorio, non la sala del Dunesday)"
+      ],
+      "basis": "metadata Commons verificati il 16/12/2026 (titolo, autore, licenza); foto di repertorio dichiarata nell'alt, non foto dell'evento"
+    }
+  },
+  "media_mode": "commons_cover",
+  "photo_specs": [
+    {
+      "commons_title": "File:Hoyts Carousel Movie Theatre gobeirne.jpg",
+      "credit": "Greg O'Beirne",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "alt": "Sala cinematografica con schermo e poltrone (foto di repertorio, non la sala del Dunesday)",
+      "filename": "sala-cinema-repertorio.jpg"
+    }
+  ],
+  "approval_method": "editorial_source_review_photo",
+  "cover_kind": "original_illustration"
+}

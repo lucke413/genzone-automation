@@ -1,0 +1,89 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "panariello-sotto-albero-16-dicembre-renato-zero",
+  "category_slug": "cinema-tv",
+  "title": "Panariello sotto l'albero, stasera Renato Zero e la reunion con Conti e Pieraccioni",
+  "excerpt": "Seconda serata natalizia su Canale 5 dal Modigliani Forum di Livorno: ospiti, orari e perché l'incontro con Renato Zero è il momento più atteso.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-16T06:15:05+01:00",
+  "sources": [
+    {
+      "name": "Radio Kiss Kiss",
+      "url": "https://kisskiss.it/spettacolo/panariello-sotto-lalbero-anticipazioni-di-stasera-16-dicembre-renato-zero-carlo-conti-e-leonardo-pieraccioni-tra-gli-ospiti/"
+    },
+    {
+      "name": "Wondernet Magazine",
+      "url": "https://www.wondernetmag.com/2026/12/16/stasera-in-tv-16-dicembre-2026-programmi-film/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Stasera, mercoledì 16 dicembre 2026, Giorgio Panariello torna in prima serata su Canale 5 con il secondo appuntamento di Panariello sotto l'albero. Lo show va in onda alle 21.20 dal Modigliani Forum di Livorno ed è disponibile anche in streaming su Mediaset Infinity. Dopo il debutto del 9 dicembre, la formula resta quella del grande varietà delle feste: monologhi, duetti, incontri musicali e ospiti televisivi riuniti sullo stesso palco, con un taglio pensato per il pubblico familiare del periodo natalizio."
+    },
+    {
+      "type": "h2",
+      "text": "Renato Zero, Mannoia, Tozzi e Sayf sul palco"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il cast musicale annunciato per questa puntata mette insieme generazioni molto diverse. Accanto a Panariello ci saranno Renato Zero, Fiorella Mannoia e Umberto Tozzi, tre interpreti centrali nella storia della canzone italiana, e Sayf, indicato dalle anticipazioni come esponente della nuova generazione musicale. La presenza di Renato Zero è particolarmente attesa perché Panariello lo ha imitato in modo memorabile negli anni: l'incontro tra originale e imitatore promette uno dei passaggi più commentati della serata, tra ironia e omaggio."
+    },
+    {
+      "type": "h2",
+      "text": "La reunion toscana e gli altri ospiti"
+    },
+    {
+      "type": "paragraph",
+      "text": "L'altro asse della puntata è la reunion con Carlo Conti e Leonardo Pieraccioni, compagni storici di Panariello. Le anticipazioni segnalano anche la partecipazione di Elisabetta Canalis e dei comici Corrado Nuzzo ed Edoardo Ferrario. La regia è di Stefano Vicario, la produzione è firmata RTI e FriendsTv. Il ciclo di tre serate natalizie si concluderà mercoledì 23 dicembre, sempre dal Modigliani Forum di Livorno, alla vigilia della vigilia di Natale."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per chi segue la TV generalista, la puntata è un test interessante: Canale 5 punta su volti amatissimi e su una serata-evento, mentre Rai 1 risponde in prima serata con Cenerentola, il live action Disney del 2015 con Lily James e Richard Madden, in onda alle 21.30. Due proposte opposte, varietà dal vivo contro favola cinematografica, che si contenderanno il pubblico delle feste."
+    }
+  ],
+  "photo_query": "Panariello sotto l'albero",
+  "social_embeds": [],
+  "social_candidates": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=LIw261ACmkI",
+      "title": "Panariello sotto l'albero - Mercoledì 16 dicembre, in prima serata su Canale 5",
+      "evidence_url": "https://kisskiss.it/spettacolo/panariello-sotto-lalbero-anticipazioni-di-stasera-16-dicembre-renato-zero-carlo-conti-e-leonardo-pieraccioni-tra-gli-ospiti/",
+      "official_account_verified": false,
+      "story_match_verified": false,
+      "public_post_verified": false
+    }
+  ],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://kisskiss.it/spettacolo/panariello-sotto-lalbero-anticipazioni-di-stasera-16-dicembre-renato-zero-carlo-conti-e-leonardo-pieraccioni-tra-gli-ospiti/",
+      "https://www.wondernetmag.com/2026/12/16/stasera-in-tv-16-dicembre-2026-programmi-film/"
+    ],
+    "editorial_note": "Fonti del 16/12 verificate; nessuna foto libera inerente della persona su Commons: illustrazione originale inerente, prompt AI registrato.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    }
+  },
+  "media_mode": "editorial_graphic",
+  "photo_specs": [],
+  "approval_method": "editorial_source_review_graphic",
+  "cover_kind": "original_illustration",
+  "cover_prompt": "Illustrazione editoriale dichiarata AI: comico italiano su palco teatrale natalizio con albero di Natale, microfono e luci calde, pubblico in sala, nessun volto riconoscibile di persone reali, stile fotografico."
+}

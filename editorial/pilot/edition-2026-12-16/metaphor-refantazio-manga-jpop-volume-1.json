@@ -1,0 +1,84 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "metaphor-refantazio-manga-jpop-volume-1",
+  "category_slug": "manga-libri",
+  "title": "Metaphor: ReFantazio diventa manga: il volume 1 J-POP è in fumetteria, storia e prezzo",
+  "excerpt": "L'adattamento di Yoichi Amano del JRPG Atlus è uscito il 9 dicembre in Italia: 192 pagine, la corsa al trono di Will e il prezzo di copertina ufficiale.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-03T17:02:06+01:00",
+  "sources": [
+    {
+      "name": "J-POP Manga (ufficiale)",
+      "url": "https://j-pop.it/blogs/notizie/j-pop-manga-presenta-metaphor-refantazio-di-yoichi-amano"
+    },
+    {
+      "name": "Go Nagai World",
+      "url": "https://www.gonagaiworld.com/j-pop-manga-presenta-metaphor-refantazio-il-manga-del-pluripremiato-jrpg-di-atlus/"
+    },
+    {
+      "name": "Fumettologica",
+      "url": "https://fumettologica.it/2026/12/radar-fumetti-settimana-9-12-2026/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Il mondo di Metaphor: ReFantazio approda sulla carta. J-POP Manga ha pubblicato il 9 dicembre 2026 il primo volume dell'adattamento manga del videogioco di Atlus, firmato da Yoichi Amano e disponibile in libreria, fumetteria e store online. La trasposizione, tuttora in corso in Giappone sulle pagine di V Jump di Shueisha, permette ad Amano di reinterpretare atmosfere, personaggi e vicende politiche del titolo sviluppato da Studio Zero, gli stessi creatori di Persona."
+    },
+    {
+      "type": "h2",
+      "text": "La storia: un re assassinato e una corsa al trono"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il re è morto e il regno di Euchronia è nel caos. Will, ragazzo della tribù degli Elda, decide di partecipare alla corsa per il trono nel tentativo di salvare il principe ereditario, suo caro amico, dall'incantesimo che lo costringe da anni a letto in uno stato di incoscienza. Per volere del defunto monarca, rimasto senza eredi, la nuova guida del regno dovrà essere eletta dal popolo: ha così inizio una lotta per la successione, tra intrighi politici e discriminazioni, con Will e la fata compagna Gallica impegnati in una missione speciale."
+    },
+    {
+      "type": "h2",
+      "text": "Formato e prezzo ufficiali"
+    },
+    {
+      "type": "paragraph",
+      "text": "Secondo la scheda dell'editore, il primo volume è una serie in corso, in formato 12,4x18 brossurato con sovraccoperta, con 192 pagine in bianco e nero più colore, al prezzo di copertina di 6,90 euro. Il videogioco originale è stato premiato ai The Game Awards per narrativa, direzione artistica e come miglior RPG, e il manga rappresenta una porta d'ingresso diversa per chi non ha ancora giocato il titolo o vuole riviverne la storia in un altro linguaggio."
+    },
+    {
+      "type": "paragraph",
+      "text": "Dicembre, del resto, è un mese ricchissimo per J-POP ed Edizioni BD, tra il ritorno di Tsukasa Hojo con F. Compo e City Hunter Double Edged e novità come Hadez. Per gli appassionati di JRPG, però, Metaphor è probabilmente l'uscita da segnare per prima in lista."
+    }
+  ],
+  "photo_query": "Metaphor ReFantazio manga",
+  "social_embeds": [],
+  "social_candidates": [],
+  "product": null,
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://j-pop.it/blogs/notizie/j-pop-manga-presenta-metaphor-refantazio-di-yoichi-amano",
+      "https://www.gonagaiworld.com/j-pop-manga-presenta-metaphor-refantazio-il-manga-del-pluripremiato-jrpg-di-atlus/",
+      "https://fumettologica.it/2026/12/radar-fumetti-settimana-9-12-2026/"
+    ],
+    "editorial_note": "Presentazione ufficiale J-POP del 3/12, volume in fumetteria dal 9/12: edizione manuale revisionata il 16/12, data reale dichiarata. Illustrazione originale inerente.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    }
+  },
+  "media_mode": "editorial_graphic",
+  "photo_specs": [],
+  "approval_method": "editorial_source_review_graphic",
+  "cover_kind": "original_illustration",
+  "cover_prompt": "Illustrazione editoriale dichiarata AI: scaffale di fumetteria con volume manga fantasy dalla copertina illustrata originale, giovane eroe e piccola fata disegnati in stile anime generico, nessun personaggio protetto da copyright."
+}

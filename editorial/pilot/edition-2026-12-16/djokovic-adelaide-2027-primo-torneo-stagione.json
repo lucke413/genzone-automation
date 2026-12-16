@@ -1,0 +1,110 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "djokovic-adelaide-2027-primo-torneo-stagione",
+  "category_slug": "lifestyle",
+  "title": "Djokovic riparte da Adelaide: ufficiale il primo torneo del 2027 prima degli Australian Open",
+  "excerpt": "Il serbo, numero 12 ATP e 24 volte campione Slam, giocherà l'Adelaide International dall'11 al 16 gennaio: le sue parole e il campo partenti.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-15",
+  "sources": [
+    {
+      "name": "Adelaide International (ufficiale)",
+      "url": "https://www.tennis.com.au/adelaide-international/news/2026/12/novak-djokovic-returns-to-adelaide-international-2027"
+    },
+    {
+      "name": "ATP Tour (ufficiale)",
+      "url": "https://www.atptour.com/en/news/djokovic-returns-to-adelaide-2027"
+    },
+    {
+      "name": "Analisi Tennis",
+      "url": "https://analisitennis.it/news/2026-12-15-djokovic-giochera-ad-adelaide-il-primo-torneo-del-2027"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Novak Djokovic inizierà la stagione 2027 ad Adelaide. Il 15 dicembre 2026 l'Adelaide International ha annunciato ufficialmente la presenza del serbo al torneo in programma al The Drive dall'11 al 16 gennaio 2027, evento combinato WTA 500 e ATP 250 scelto come primo appuntamento dell'anno in preparazione agli Australian Open. Djokovic è due volte campione ad Adelaide e detiene 24 titoli del Grande Slam in singolare."
+    },
+    {
+      "type": "h2",
+      "text": "Le parole di Djokovic"
+    },
+    {
+      "type": "paragraph",
+      "text": "Scelgo Adelaide per iniziare la mia stagione 2027 come torneo ideale di preparazione in vista dell'Australian Open, ha dichiarato Djokovic nel comunicato ufficiale, aggiungendo di non vedere l'ora di tornare in campo al The Drive e di avere ricordi meravigliosi delle partite giocate ad Adelaide, con un supporto dei tifosi sempre speciale. L'ultima apparizione del serbo ad Adelaide risale al 2023, quando batté Sebastian Korda in finale in tre ore e nove minuti, salvando un match point e conquistando il suo 92° titolo a livello di circuito."
+    },
+    {
+      "type": "h2",
+      "text": "Un campo di alto livello"
+    },
+    {
+      "type": "paragraph",
+      "text": "Attualmente numero 12 del ranking ATP, Djokovic è il giocatore con la classifica più alta fra gli iscritti all'ATP 250 di Adelaide. Il field combinato comprende, secondo il comunicato, 13 dei primi 20 del mondo, dieci donne e tre uomini, con tre campioni Slam in singolare: Djokovic, la campionessa in carica del torneo femminile Mirra Andreeva e Jelena Ostapenko. Tra gli uomini annunciati figurano anche Alejandro Davidovich Fokina, Francisco Cerundolo e Karen Khachanov."
+    },
+    {
+      "type": "paragraph",
+      "text": "Secondo l'ATP, Djokovic ha chiuso la stagione 2026 con un bilancio di 21 vittorie e 10 sconfitte. Adelaide sarà quindi molto più di un riscaldamento: è il primo banco di prova per capire a che punto è il serbo nella corsa verso gli Australian Open, dove inseguirà un altro capitolo della sua carriera straordinaria."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nota shopping per chi vuole iniziare a giocare: tra le racchette junior in commercio c'è la HEAD Speed 26 Racchetta da Tennis, pensata per i più giovani che muovono i primi passi in campo. Non è la racchetta di Djokovic: è solo un esempio di attrezzo da principiante, da scegliere in base a età, altezza e consigli di un maestro."
+    }
+  ],
+  "photo_query": "Novak Djokovic Adelaide",
+  "social_embeds": [],
+  "social_candidates": [],
+  "product": {
+    "name": "HEAD Speed 26 Racchetta da Tennis",
+    "brand": "HEAD",
+    "model": "Speed 26",
+    "category": "tennis"
+  },
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (integrazione finale 16/12/2026)",
+    "reviewed_at": "2026-12-16T17:20:00+01:00",
+    "reviewed_source_urls": [
+      "https://www.tennis.com.au/adelaide-international/news/2026/12/novak-djokovic-returns-to-adelaide-international-2027",
+      "https://www.atptour.com/en/news/djokovic-returns-to-adelaide-2027",
+      "https://analisitennis.it/news/2026-12-15-djokovic-giochera-ad-adelaide-il-primo-torneo-del-2027"
+    ],
+    "editorial_note": "Annuncio ufficiale Adelaide/ATP del 15/12; categoria lifestyle (nessuna categoria sport); copertina repertorio Djokovic 2025 licenziata; prodotto nominato in nota shopping senza associazione col campione.",
+    "manual_edition_date": "2026-12-16",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    },
+    "visual_review": {
+      "relevant": [
+        true
+      ],
+      "alt": [
+        "Novak Djokovic in campo al Miami Open 2025 (foto di repertorio)"
+      ],
+      "basis": "metadata Commons verificati il 16/12/2026 (titolo, autore, licenza); foto di repertorio dichiarata nell'alt, non foto dell'evento"
+    }
+  },
+  "media_mode": "commons_cover",
+  "photo_specs": [
+    {
+      "commons_title": "File:Novak Djokovic at 2025 Miami Open (cropped).jpg",
+      "credit": "Vbrunophotog",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Novak Djokovic in campo al Miami Open 2025 (foto di repertorio)",
+      "filename": "novak-djokovic-repertorio.jpg"
+    }
+  ],
+  "approval_method": "editorial_source_review_photo",
+  "cover_kind": "original_illustration"
+}
