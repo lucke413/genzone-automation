@@ -143,7 +143,25 @@ def download_photo(url):
     return data
 
 
-def validate_pilot(doc):
+VISUAL_APPROVAL_ERROR = "Photo dossier requires independent visual approval for every photo"
+
+
+def visual_approved(doc):
+    """True only when every photo in the dossier has exact visual approval."""
+    from genzone_media_policy import GRAPHIC
+    if doc.get("media_mode") == GRAPHIC:
+        return True
+    count = len(doc.get("photo_specs", []))
+    if not 1 <= count <= 4:
+        return False
+    from genzone_auto_approval import exact_review
+    evidence = doc.get("approval_evidence")
+    if not isinstance(evidence, dict):
+        return False
+    return exact_review(evidence.get("visual_review"), count)
+
+
+def validate_pilot(doc, require_visual_approval=True):
     if not isinstance(doc, dict) or doc.get("site") != SITE or doc.get("publication_authorized") is not True:
         raise ValueError("Publication approval and exact site required")
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", doc.get("slug", "")):
@@ -171,9 +189,8 @@ def validate_pilot(doc):
             raise ValueError("Pilot must have 1-4 licensed Commons photos (cover + inside)")
         if (doc.get("media_mode")=="commons_cover") != (count==1):
             raise ValueError("Media mode does not match photo count")
-        from genzone_auto_approval import exact_review
-        if not exact_review(doc.get("approval_evidence",{}).get("visual_review"),count):
-            raise ValueError("Photo dossier requires independent visual approval for every photo")
+        if require_visual_approval and not visual_approved(doc):
+            raise ValueError(VISUAL_APPROVAL_ERROR)
         from genzone_image_audit import source_key
         keys=[source_key(x.get("commons_title","")) for x in doc["photo_specs"]]
         if not all(keys) or len(set(keys))!=count:raise ValueError("Distinct Commons images required")
@@ -206,12 +223,20 @@ class GraphicBridgeRequired(ValueError):
 def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
     from genzone_media_policy import GRAPHIC
     from genzone_image_audit import ensure_editorial_relevance,ensure_unused,source_key
-    validate_pilot(doc)
+    # Legacy photo dossiers may predate per-photo visual approval. Their
+    # specs are never published without that approval: validate everything
+    # else strictly, then fall through to a verified archive/real cover or
+    # the already-approved editorial graphic (last resort), else hold with
+    # RealCoverUnavailable. No license or visual approval is invented.
+    specs_approved = visual_approved(doc)
+    validate_pilot(doc, require_visual_approval=False)
     if doc["slug"]=="amici-26-senza-cri-incontro-allievi-25-novembre":
         raise ValueError("Owner-rejected dossier requires explicit editorial review")
     if force_graphic:return GRAPHIC,[],[]
+    if doc.get("photo_specs") and not specs_approved:
+        print("UNAPPROVED PHOTO SPECS IGNORED:",doc["slug"],flush=True)
     photos=[];blobs=[]
-    if doc.get("photo_specs"):
+    if doc.get("photo_specs") and specs_approved:
         ensure_editorial_relevance(doc)
         for spec in doc["photo_specs"]:
             try:
@@ -252,7 +277,10 @@ def main():
     if not path.is_file() or not path.is_relative_to(allowed) or path.suffix != ".json":
         raise ValueError("Manifest must be a real JSON file inside editorial/pilot/")
     doc = json.loads(path.read_text(encoding="utf8"))
-    validate_pilot(doc)
+    # choose_media validates strictly, except that legacy photo specs
+    # without per-photo visual approval are ignored and replaced by a
+    # verified real/archive cover or the approved graphic last resort.
+    validate_pilot(doc, require_visual_approval=False)
     from genzone_focus_keyword import prepare_focus_keyword
     focus=prepare_focus_keyword(doc)
     print('SEO FOCUS KEYWORD:',focus,flush=True)
