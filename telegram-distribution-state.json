@@ -423,8 +423,9 @@
     },
     "610": {
       "url": "https://genzone.altervista.org/djokovic-adelaide-2027-primo-torneo-stagione/",
-      "status": "pending",
-      "updated": "2026-12-16T19:39:14.676233+00:00"
+      "status": "sent",
+      "updated": "2026-12-16T19:39:16.680161+00:00",
+      "message_id": 73
     }
   }
 }
