@@ -12,12 +12,16 @@ from unittest.mock import patch
 from tempfile import TemporaryDirectory
 
 class SchedulerTests(unittest.TestCase):
-    def test_fifteen_slots_every_day(self):
-        self.assertEqual(len(SLOTS),15)
+    def test_slots_are_placements_cap_stays_fifteen(self):
+        # Single source: config via edition policy; placements may
+        # exceed the 15/day cap (evening catch-up), cap never grows.
+        from genzone_edition_policy import bridge_slots
+        self.assertEqual(SLOTS,bridge_slots())
+        self.assertGreaterEqual(len(SLOTS),15)
         self.assertEqual(MAX_DAILY,15)
-        self.assertEqual(len(set(SLOTS)),15)
+        self.assertEqual(len(set(SLOTS)),len(SLOTS))
         self.assertEqual(SLOTS[0],"09:30")
-        self.assertEqual(SLOTS[-1],"21:30")
+        self.assertEqual(SLOTS[-1],"21:30")  # accepted installed; desired 22:30 only if advertised
 
     def test_dst_rome_clock(self):
         # 08:30 UTC is 09:30 CET; 07:30 UTC is 09:30 CEST.

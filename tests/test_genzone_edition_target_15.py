@@ -2,13 +2,15 @@ import json,sys,unittest
 from datetime import date
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from genzone_edition_policy import daily_target,edition_slots,bridge_slots
+from genzone_edition_policy import daily_target,edition_slots,bridge_slots,schedulable_slots
 ROOT=Path(__file__).resolve().parents[1]
 class TestEditionTarget15(unittest.TestCase):
     def test_fifteen_supported_slots(self):
         self.assertEqual(daily_target(date(2026,12,16)),15)
-        self.assertGreaterEqual(len(edition_slots(date(2026,12,16))),15)  # slots are placements, cap stays 15
-        self.assertTrue(set(edition_slots(date(2026,12,16)))<=set(bridge_slots()))
+        self.assertGreaterEqual(len(edition_slots(date(2026,12,16))),15)  # desired placements, cap stays 15
+        # Only installed-bridge-accepted slots are schedulable until advertised.
+        self.assertEqual(schedulable_slots(date(2026,12,16)),bridge_slots())
+        self.assertEqual(len(bridge_slots()),15)
     def test_limits_agree(self):
         cfg=json.loads((ROOT/"config/editions.json").read_text())["publication"]
         self.assertEqual(cfg["max_articles_per_day"],15)

@@ -39,9 +39,11 @@ class SocialPromotionTests(unittest.TestCase):
             promote_social_candidates([bad], ["https://example.com/x"]), [])
 
     def test_instagram_canonical_and_account_required(self):
+        # Tracking query is stripped; same post, canonical URL.
         self.assertEqual(
             canonical_social("instagram",
-                             "https://instagram.com/reel/ABC123xyz/?utm=1"), "")
+                             "https://instagram.com/reel/ABC123xyz/?utm=1"),
+            "https://www.instagram.com/reel/ABC123xyz/")
         self.assertEqual(
             canonical_social("instagram",
                              "https://www.instagram.com/reel/ABC123xyz/"),

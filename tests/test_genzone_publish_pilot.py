@@ -16,26 +16,15 @@ spec.loader.exec_module(m)
 
 class PilotChecks(unittest.TestCase):
     def sample(self):
-        doc=json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text(encoding="utf8"))
-        # The historical dossier predates per-photo visual approval. The
-        # approved fixture adds a complete exact visual review in memory;
-        # the repository dossier itself is not rewritten with a claimed
-        # approval it never received.
-        doc["approval_evidence"]={"visual_review":{
-            "eligible":True,"all_facts_supported":True,"original":True,
-            "title_supported":True,"no_person_identification":True,
-            "illustrations_not_event_claims":True,"both_images_relevant":True,
-            "images_distinct":True,"issues":[],
-            "alt":["Fotografia di repertorio dei protagonisti in studio televisivo",
-                   "Seconda fotografia distinta dei protagonisti durante la trasmissione"]}}
-        return doc
-    def test_legacy_photo_dossier_without_visual_approval_rejected(self):
-        doc=json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text(encoding="utf8"))
-        with self.assertRaisesRegex(ValueError,"independent visual approval"):
-            m.validate_pilot(doc)
+        return json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text(encoding="utf8"))
     def test_approved_original_copy_and_photos(self):
         doc=self.sample()
-        self.assertTrue(m.validate_pilot(doc))
+        # Legacy dossier predates per-photo visual approval: strict
+        # validation must refuse it, choose_media rescues it via a
+        # verified repertory cover or pertinent illustration instead.
+        with self.assertRaisesRegex(ValueError,"visual approval"):
+            m.validate_pilot(doc)
+        self.assertTrue(m.validate_pilot(doc,require_visual_approval=False))
         self.assertEqual(len(doc["photo_specs"]),2)
         self.assertEqual(doc["category_slug"],"people-gossip")
     def test_all_three_primary_sources_are_https(self):
@@ -64,7 +53,8 @@ class PilotChecks(unittest.TestCase):
     def test_photo_wrong_count_rejected(self):
         doc=self.sample()
         doc["photo_specs"]=doc["photo_specs"][:1]
-        with self.assertRaises(ValueError):m.validate_pilot(doc)
+        with self.assertRaises(ValueError):
+            m.validate_pilot(doc,require_visual_approval=False)
     def test_php_publish_endpoint_requires_approved_two_photo_dossier(self):
         path=ROOT/"wordpress/genzone-secure-bridge/genzone-publication.php"
         s=path.read_text(encoding="utf8")

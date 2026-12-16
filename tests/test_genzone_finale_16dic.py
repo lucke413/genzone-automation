@@ -3,8 +3,8 @@ import json, re, sys, unittest
 from datetime import date, datetime, timedelta
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from genzone_edition_policy import (ROME, bridge_slots, daily_target,
-                                    edition_slots, validate_schedule_rome)
+from genzone_edition_policy import (ROME, bridge_slots, daily_target, schedulable_slots,
+                                    edition_slots, validate_schedule_rome, UnsafeScheduleSlot)
 from genzone_news_policy import verified_news
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +23,10 @@ class FinaleSlots(unittest.TestCase):
     def test_target_stays_15_slots_are_placements(self):
         self.assertEqual(daily_target(date(2026, 12, 16)), 15)
         slots = edition_slots(date(2026, 12, 16))
-        self.assertEqual(slots, bridge_slots())
+        # Desired 26; installed bridge accepts only the legacy 15 until advertised.
+        self.assertEqual(len(slots),26)
+        self.assertEqual(schedulable_slots(date(2026,12,16)),bridge_slots())
+        self.assertEqual(len(bridge_slots()),15)
         evening = [s for s in slots if s >= "17:30"]
         self.assertEqual(evening[0], "17:30")
         self.assertIn("21:10", evening)   # 20 min before taken 21:30
@@ -37,13 +40,18 @@ class FinaleSlots(unittest.TestCase):
         php = (ROOT / "wordpress/genzone-secure-bridge/genzone-scheduling.php").read_text()
         block = re.search(r"function gzbr_rome_slots\(\)\s*\{(.*?)\n\}", php, re.S)
         self.assertIsNotNone(block)
-        self.assertEqual(tuple(re.findall(r"\d\d:\d\d", block.group(1))), bridge_slots())
+        self.assertEqual(tuple(re.findall(r"\d\d:\d\d", block.group(1))), edition_slots(date(2026,12,16)))  # repo PHP = desired, advertised via ping once installed
 
     def test_evening_slots_validate_same_day(self):
         now = datetime(2026, 12, 16, 17, 0, tzinfo=ROME)
-        for slot in ("17:30", "18:10", "21:10", "21:50", "22:30"):
+        for slot in ("17:30", "18:30", "21:30"):
             self.assertEqual(validate_schedule_rome("2026-12-16T%s:00" % slot, now).date(),
                              date(2026, 12, 16))
+        for slot in ("18:10", "21:10", "21:50", "22:30"):  # desired, not installed
+            with self.assertRaises(UnsafeScheduleSlot):
+                validate_schedule_rome("2026-12-16T%s:00" % slot, now)
+            self.assertEqual(validate_schedule_rome("2026-12-16T%s:00" % slot, now,
+                             list(edition_slots(date(2026,12,16)))).date(), date(2026,12,16))
 
 class FinaleFreshness(unittest.TestCase):
     NOW = datetime(2026, 12, 16, 20, 0, tzinfo=ROME)

@@ -52,8 +52,11 @@ class GraphicInvalidTests(unittest.TestCase):
         for name in ("genzone_native_scheduler.py",
                      "genzone_daily_scheduler.py"):
             src = (ROOT / "scripts" / name).read_text()
-            self.assertIn("returncode==24", src, name)
+            # Behaviour, not literal string: 24 graphic_invalid and
+            # 25 seo_keyword both skip-and-continue (tuple form ok).
+            self.assertTrue("returncode==24" in src or "returncode in (24,25)" in src, name)
             self.assertIn("GRAPHIC_INVALID_SKIP", src, name)
+            self.assertIn("SEO_KEYWORD_SKIP", src, name)
 
     def test_masterchef_dossier_coherent(self):
         path = (ROOT / "editorial" / "pilot" / "edition-2026-12-16" /
