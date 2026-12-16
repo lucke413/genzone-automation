@@ -102,7 +102,16 @@ def discover(doc):
     title_words=words(doc["title"])
     candidates=[]
     inspected=set()
-    for source in doc.get("sources",[])[:3]:
+    # Fix10: also inspect the evidence pages where editorial collected
+    # social_candidates, so unverified candidates get re-verified here
+    # from the first-party page instead of being dropped.
+    extra=[{"url":c.get("evidence_url","")} for c in doc.get("social_candidates") or []
+           if isinstance(c,dict) and c.get("evidence_url")]
+    seen_urls=set();sources=[]
+    for source in list(doc.get("sources",[]))+extra:
+        u=source.get("url","")
+        if u and u not in seen_urls:seen_urls.add(u);sources.append(source)
+    for source in sources[:5]:
         url=source.get("url","");h=host(url)
         if h not in official_hosts():continue
         try:page=read_page(url,{h})
@@ -161,4 +170,11 @@ def discover(doc):
             candidates.append((italian_priority(m["title"],author),{"provider":"youtube","url":video,"title":m["title"][:150],
                 "account":author,"evidence_url":page["url"],
                 "official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
-    return [max(candidates,key=lambda x:(x[0],x[1]['provider']=='tiktok'))[1]] if candidates else []
+    # Up to 2 verified embeds, distinct URLs, best first (Bridge allows 3).
+    ranked=sorted(candidates,key=lambda x:(x[0],x[1]['provider']=='tiktok'),reverse=True)
+    out=[];seen=set()
+    for _,embed in ranked:
+        if embed["url"] in seen:continue
+        seen.add(embed["url"]);out.append(embed)
+        if len(out)==2:break
+    return out

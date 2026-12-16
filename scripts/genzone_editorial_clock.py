@@ -122,6 +122,12 @@ def pull_forward_budget(at,prior,verified_zero_runs=(),enabled=False):
         if start<=at.hour:continue
         session,budget=budget_for(at.replace(hour=start),prior,verified_zero_runs)
         if session==hour and budget:return session,budget
+        # Evening session already reserved but verified zero-usage (crash
+        # before any AI call, e.g. offline-test step 16 Dec 2026): its
+        # credit is offered by budget_for as the recovery session. An
+        # explicit pull-forward may spend that credit now; total daily
+        # cap is unchanged and the ledger then blocks the 18:00 repeat.
+        if hour==18 and session==RECOVERY_SESSION and budget:return session,budget
         # Already consumed (e.g. itself pulled forward earlier): the
         # next unconsumed session is the one that may be anticipated.
         continue

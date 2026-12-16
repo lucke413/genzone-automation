@@ -57,7 +57,12 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=
         job=jobs["jobs"][0]
         if job.get("name")!="editorial-pilot" or job.get("status")!="completed":return False
         steps={s["name"]:s.get("conclusion") for s in job.get("steps",[])}
-        if steps.get("Gemini genera bozze e valida separatamente dossier ufficiali")!="failure" or steps.get("Report actual draft and approval counts")!="success":return False
+        gemini=steps.get("Gemini genera bozze e valida separatamente dossier ufficiali")
+        pre_generation_failure=(gemini=="skipped" and
+            (steps.get("Test offline")=="failure" or
+             steps.get("Scouting RSS (solo metadati)")=="failure"))
+        if not (gemini=="failure" or pre_generation_failure):return False
+        if steps.get("Report actual draft and approval counts")!="success":return False
         log=gh("run","view","--job",str(job["id"]),"--log")
         marker="GENZONE_GEMINI_EDITORIAL_REPORT: "
         final=[]
@@ -68,6 +73,38 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=
         return len(final)==1 and final[0]==report
     except Exception as exc:
         print("ZERO USAGE PROOF UNAVAILABLE:",rid,type(exc).__name__,flush=True)
+        return False
+
+def completed_pre_generation_failure(gh,repo,reservation,day):
+    """Prove a reserved run died before the AI step ever ran.
+
+    Run #83 (16 Dec 2026) reserved the pulled-forward evening session,
+    then the offline-test step failed on an import error: the Gemini
+    step was skipped, so no model request could have been made, but no
+    zero-usage report existed for completed_zero_usage to verify.
+    Strict shape: completed failure, attempt 1, same workflow/branch,
+    a pre-AI step failed and the Gemini step was skipped. A run whose
+    Gemini step succeeded or failed after starting is never reclaimed
+    by this path.
+    """
+    rid=reservation["run"]
+    try:
+        run=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}"))
+        if (run.get("id")!=rid or run.get("head_branch")!="main" or
+            (run.get("head_repository") or {}).get("full_name")!=repo or
+            run.get("path")!=".github/workflows/genzone-gemini-editorial.yml" or
+            run.get("run_attempt")!=1 or run.get("status")!="completed" or
+            run.get("conclusion")!="failure"):return False
+        jobs=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}/jobs?filter=latest&per_page=100"))
+        if jobs.get("total_count")!=1:return False
+        job=jobs["jobs"][0]
+        if job.get("name")!="editorial-pilot" or job.get("status")!="completed":return False
+        steps={x["name"]:x.get("conclusion") for x in job.get("steps",[])}
+        if steps.get("Gemini genera bozze e valida separatamente dossier ufficiali")!="skipped":return False
+        return (steps.get("Test offline")=="failure" or
+                steps.get("Scouting RSS (solo metadati)")=="failure")
+    except Exception as exc:
+        print("PRE-GENERATION PROOF UNAVAILABLE:",rid,type(exc).__name__,flush=True)
         return False
 
 def successful_groq_probe(gh,repo,rid,day):
@@ -136,7 +173,7 @@ def main():
     candidates=artifacts("genzone-drafts-"+day)
     verified_zero_runs=set()
     for d in reservations:
-        if completed_zero_usage(gh,repo,d,day,candidates,tmp):
+        if completed_zero_usage(gh,repo,d,day,candidates,tmp) or completed_pre_generation_failure(gh,repo,d,day):
             verified_zero_runs.add(d["run"])
             print("ZERO AI USAGE RECONCILED:",d["run"],"session",d["session"],"credit",d["budget"],flush=True)
     # Owner-requested, date-scoped recovery following a confirmed successful
@@ -164,7 +201,7 @@ def main():
         session,budget=pull_forward_budget(now,reservations,verified_zero_runs,True)
         if budget:
             pulled_forward=True
-            print("SESSION PULLED FORWARD:",session,"allowance",budget,"scheduled",f"{SESSION_STARTS[session]:02d}:00","Rome; no additional quota",flush=True)
+            print("SESSION PULLED FORWARD:",session,"allowance",budget,"scheduled",f"{SESSION_STARTS.get(session,18):02d}:00","Rome; no additional quota",flush=True)
     if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push" and now.hour<12:
         recovery=json.loads(Path("config/editorial-recovery.json").read_text())
         if recovery.get("edition_date")==day and recovery.get("advance_midday") is True:
@@ -205,5 +242,5 @@ def main():
     prefer_groq=recovery_config.get("edition_date")==day and recovery_config.get("prefer_groq_text") is True
     # Reconciled unused Groq quota is ordinary editorial capacity; it must
     # retain official-index discovery instead of direct-RSS-only recovery.
-    setout(run="true",budget=budget,day=day,pulled_forward="true" if pulled_forward else "false",recovery="true" if session==RECOVERY_SESSION and not partial else "false",prefer_groq="1" if prefer_groq else "0")
+    setout(run="true",budget=budget,day=day,pulled_forward="true" if pulled_forward else "false",recovery="true" if session==RECOVERY_SESSION and not partial and not pulled_forward else "false",prefer_groq="1" if prefer_groq else "0")
 if __name__=="__main__":main()

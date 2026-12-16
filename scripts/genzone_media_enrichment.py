@@ -1,0 +1,159 @@
+"""Fix10 media enrichment gates (Luca, 16/12/2026).
+
+Pure, testable helpers shared by editorial approval and the publisher:
+- promote only fully verified social candidates to embeds (never invent
+  URLs, accounts or verification flags);
+- validate the specific product named by the article for the Amazon
+  affiliate box (name/brand/model only: no price, no ASIN, no URL);
+- split licensed photo specs into cover + inside photos (repertorio
+  first, editorial graphic only as last resort elsewhere in the chain).
+"""
+import re
+from urllib.parse import urlsplit
+
+SOCIAL_PATTERNS = {
+    "instagram": ({"instagram.com", "www.instagram.com"},
+                  re.compile(r"^/(p|reel|tv)/[A-Za-z0-9_-]{6,30}/?$")),
+    "tiktok": ({"tiktok.com", "www.tiktok.com"},
+               re.compile(r"^/@[A-Za-z0-9._]{2,45}/video/[0-9]{14,25}/?$")),
+    "youtube": ({"youtube.com", "www.youtube.com"},
+                re.compile(r"^/watch$")),
+}
+MAX_SOCIAL_EMBEDS = 2
+MAX_INSIDE_PHOTOS = 3
+_SENSITIVE = re.compile(
+    r"\b(?:lutt[oi]|morte|morto|morta|malatti\w*|suicid\w*|violenz\w*|"
+    r"abuso|truff\w*|arrest\w*|incident\w*|diagnos\w*|dipendenz\w*|"
+    r"dieta|dimagr\w*|minoren\w*|infortun\w*|ricover\w*)\b", re.I)
+
+
+def canonical_social(provider, url):
+    """Canonical embed URL or '' when provider/host/path do not match."""
+    if provider not in SOCIAL_PATTERNS or not isinstance(url, str):
+        return ""
+    try:
+        u = urlsplit(url)
+    except ValueError:
+        return ""
+    hosts, pattern = SOCIAL_PATTERNS[provider]
+    if (u.scheme != "https" or u.hostname not in hosts or u.username
+            or u.password or u.port not in (None, 443) or u.fragment):
+        return ""
+    if provider == "youtube":
+        from urllib.parse import parse_qs
+        v = parse_qs(u.query).get("v", [""])[0]
+        if u.path != "/watch" or not re.fullmatch(r"[A-Za-z0-9_-]{11}", v):
+            return ""
+        return "https://www.youtube.com/watch?v=" + v
+    if u.query or not pattern.fullmatch(u.path):
+        return ""
+    if provider == "instagram":
+        return "https://www.instagram.com" + u.path.rstrip("/") + "/"
+    return "https://www.tiktok.com" + u.path.rstrip("/")
+
+
+def promote_social_candidates(candidates, approved_source_urls, title=""):
+    """Return embeds only for candidates already fully verified upstream.
+
+    A candidate is promoted iff it carries all three verification flags,
+    an account handle, an evidence URL that is one of the approved
+    dossier sources, and a canonical provider URL. Unverified
+    candidates stay candidates: the publisher discovery re-verifies
+    them from the first-party source pages. Max 2, distinct URLs.
+    """
+    approved = {u for u in (approved_source_urls or []) if isinstance(u, str)}
+    out, seen = [], set()
+    for c in candidates or []:
+        if len(out) >= MAX_SOCIAL_EMBEDS:
+            break
+        if not isinstance(c, dict):
+            continue
+        if not all(c.get(k) is True for k in ("official_account_verified",
+                                              "story_match_verified",
+                                              "public_post_verified")):
+            continue
+        url = canonical_social(c.get("provider"), c.get("url", ""))
+        account = c.get("account") or ""
+        evidence = c.get("evidence_url") or ""
+        if not url or url in seen or evidence not in approved:
+            continue
+        if not re.fullmatch(r"@[A-Za-z0-9._]{2,45}", account):
+            continue
+        if c["provider"] == "tiktok":
+            user = url.split("/video/")[0].rsplit("/@", 1)[-1]
+            if account.casefold() != "@" + user.casefold():
+                continue
+        label = (c.get("title") or "").strip()
+        if not 10 <= len(label) <= 160:
+            label = ((title or "Contenuto ufficiale") +
+                     " — post ufficiale " + account)[:150]
+        if len(label) < 10:
+            continue
+        seen.add(url)
+        out.append({"provider": c["provider"], "url": url, "title": label,
+                    "account": account, "evidence_url": evidence,
+                    "official_account_verified": True,
+                    "story_match_verified": True,
+                    "public_post_verified": True})
+    return out
+
+
+def _norm(text):
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").casefold()).strip()
+
+
+def validate_product(product, title="", body="", source_texts=()):
+    """Specific product named in the article, or None.
+
+    Only name/brand/model/category survive: price, ASIN and URLs are
+    dropped by construction. The product name must actually occur in
+    the title/body or in a retrieved source text; sensitive topics
+    never carry an affiliate box.
+    """
+    if not isinstance(product, dict):
+        return None
+    name = " ".join(str(product.get("name") or "").split())
+    brand = " ".join(str(product.get("brand") or "").split())
+    model = " ".join(str(product.get("model") or "").split())
+    category = " ".join(str(product.get("category") or "").split())
+    if not 3 <= len(name) <= 80 or re.search(r"https?://|[<>€$£]", name):
+        return None
+    if len(brand) > 40 or len(model) > 40 or len(category) > 40:
+        return None
+    if any(re.search(r"https?://|[<>€$£]", x) for x in (brand, model, category)):
+        return None
+    if _SENSITIVE.search(title or "") or _SENSITIVE.search(name):
+        return None
+    haystack = _norm(" ".join([title or "", body or ""] +
+                              [t or "" for t in source_texts]))
+    tokens = [t for t in _norm(name).split() if len(t) > 2]
+    if not tokens or not all(t in haystack.split() for t in tokens):
+        return None
+    out = {"name": name}
+    if brand:
+        out["brand"] = brand
+    if model:
+        out["model"] = model
+    if category:
+        out["category"] = category
+    term = name if _norm(name).startswith(_norm(brand)) and brand else \
+        " ".join(x for x in (brand, model, name) if x)
+    out["search_term"] = " ".join(dict.fromkeys(term.split())).strip()[:130]
+    return out
+
+
+def split_photo_specs(specs):
+    """(cover_spec, inside_specs): first licensed photo is the cover,
+    the next up to 3 distinct ones go inside the article."""
+    seen, clean = set(), []
+    for spec in specs or []:
+        if not isinstance(spec, dict):
+            continue
+        key = (spec.get("commons_title") or "").casefold()
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        clean.append(spec)
+    if not clean:
+        return None, []
+    return clean[0], clean[1:1 + MAX_INSIDE_PHOTOS]

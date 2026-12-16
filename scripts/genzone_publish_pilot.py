@@ -165,12 +165,15 @@ def validate_pilot(doc):
         if not approved_graphic(doc):raise ValueError("Original graphic requires independent editorial approval")
     else:
         if doc.get("media_mode") not in (None,"commons_photos","commons_cover"):raise ValueError("Unknown media mode")
-        count=1 if doc.get("media_mode")=="commons_cover" else 2
-        if len(doc.get("photo_specs", [])) != count:
-            raise ValueError("Pilot must have the declared number of licensed Commons photos")
-        if count==1:
-            from genzone_auto_approval import exact_review
-            if not exact_review(doc.get("approval_evidence",{}).get("visual_review"),1):raise ValueError("One-photo dossier requires independent single-photo approval")
+        # Fix10: cover + up to 3 inside photos, all licensed and distinct.
+        count=len(doc.get("photo_specs", []))
+        if not 1<=count<=4:
+            raise ValueError("Pilot must have 1-4 licensed Commons photos (cover + inside)")
+        if (doc.get("media_mode")=="commons_cover") != (count==1):
+            raise ValueError("Media mode does not match photo count")
+        from genzone_auto_approval import exact_review
+        if not exact_review(doc.get("approval_evidence",{}).get("visual_review"),count):
+            raise ValueError("Photo dossier requires independent visual approval for every photo")
         from genzone_image_audit import source_key
         keys=[source_key(x.get("commons_title","")) for x in doc["photo_specs"]]
         if not all(keys) or len(set(keys))!=count:raise ValueError("Distinct Commons images required")
@@ -218,7 +221,7 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
                 blob=download_photo(photo["image_url"])
                 photos.append(photo);blobs.append(blob)
             except (ValueError,RuntimeError,OSError,KeyError,TypeError):continue
-        if photos:return ("commons_photos" if len(photos)==2 else "commons_cover"),photos,blobs
+        if photos:return ("commons_photos" if len(photos)>=2 else "commons_cover"),photos,blobs
     from genzone_real_photo import resolve
     result=resolve(doc,inventory=inventory,reserved=reserved)
     if result:
@@ -302,16 +305,20 @@ def main():
         data["media_id"] = media_id
         created.append(data)
         print("VERIFIED MEDIA:", media_id, result.get("status"))
-    article = {key: value for key, value in doc.items() if key != "photo_specs"}
+    article = {key: value for key, value in doc.items() if key not in ("photo_specs","social_candidates")}
+    # Fix10: re-validate the named product at the publisher boundary.
+    from genzone_media_enrichment import validate_product
+    article["product"]=validate_product(doc.get("product"),doc.get("title",""),
+        " ".join(x.get("text","") for x in doc.get("sections",[])))
     if mode==GRAPHIC:
         from genzone_graphic_cover import upload_payload
         payload=upload_payload(doc)
         result=bridge_request("upload-editorial-graphic",payload,key)
         media_id=result.get("media_id")
         if type(media_id) is not int or media_id<1 or result.get("sha256")!=payload["sha256"]:raise RuntimeError("Original graphic upload not confirmed")
-        article.update(graphic_override=True,media_mode=GRAPHIC,cover={"media_id":media_id,"media_kind":GRAPHIC,"sha256":payload["sha256"]},inside_photo=None)
+        article.update(graphic_override=True,media_mode=GRAPHIC,cover={"media_id":media_id,"media_kind":GRAPHIC,"sha256":payload["sha256"]},inside_photo=None,inside_photos=[])
         print("ORIGINAL COVER VERIFIED:",media_id,doc["slug"],flush=True)
-    else:article.update(media_mode=mode,cover=created[0],inside_photo=created[1] if len(created)==2 else None)
+    else:article.update(media_mode=mode,cover=created[0],inside_photo=created[1] if len(created)>=2 else None,inside_photos=created[1:4])
     if ping.get("video_revision")==1 and not article.get("social_embeds"):
         from genzone_video_discovery import discover
         try:article["social_embeds"]=discover(doc)
