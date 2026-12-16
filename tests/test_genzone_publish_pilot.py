@@ -16,7 +16,23 @@ spec.loader.exec_module(m)
 
 class PilotChecks(unittest.TestCase):
     def sample(self):
-        return json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text(encoding="utf8"))
+        doc=json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text(encoding="utf8"))
+        # The historical dossier predates per-photo visual approval. The
+        # approved fixture adds a complete exact visual review in memory;
+        # the repository dossier itself is not rewritten with a claimed
+        # approval it never received.
+        doc["approval_evidence"]={"visual_review":{
+            "eligible":True,"all_facts_supported":True,"original":True,
+            "title_supported":True,"no_person_identification":True,
+            "illustrations_not_event_claims":True,"both_images_relevant":True,
+            "images_distinct":True,"issues":[],
+            "alt":["Fotografia di repertorio dei protagonisti in studio televisivo",
+                   "Seconda fotografia distinta dei protagonisti durante la trasmissione"]}}
+        return doc
+    def test_legacy_photo_dossier_without_visual_approval_rejected(self):
+        doc=json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text(encoding="utf8"))
+        with self.assertRaisesRegex(ValueError,"independent visual approval"):
+            m.validate_pilot(doc)
     def test_approved_original_copy_and_photos(self):
         doc=self.sample()
         self.assertTrue(m.validate_pilot(doc))

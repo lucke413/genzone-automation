@@ -17,7 +17,11 @@ class MediaAndMixTests(unittest.TestCase):
         bad={"commons_title":"File:Eight windows wrapped in plastic.jpg"}
         good={"commons_title":"File:Spotify app playing music.jpg"}
         good2={"commons_title":"File:Spotify at festival.jpg"}
-        with patch("genzone_gemini_editorial.search_photos",side_effect=[[bad],[good],[good2],[bad]]) as search:
+        # Fix7 archive pass legitimately searches more queries until 4
+        # candidates; exhausting the scripted rows must yield no photo,
+        # not StopIteration. Relevance gates still filter every row.
+        rows=iter([[bad],[good],[good2],[bad]])
+        with patch("genzone_gemini_editorial.search_photos",side_effect=lambda *a,**k:next(rows,[])) as search:
             found=collect_story_photos({"title":title,"photo_query":"Wrapped","photo_queries":["Spotify Wrapped 2026"]},{"source_title":title},set(),[bad])
         self.assertEqual(found,[good,good2])
         self.assertEqual(search.call_args_list[0].args[0],"Spotify")
