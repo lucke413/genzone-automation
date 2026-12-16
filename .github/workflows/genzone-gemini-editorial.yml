@@ -64,7 +64,7 @@ jobs:
         env:
           PYTHONPATH: scripts
         if: steps.rome.outputs.run == 'true' && github.event_name != 'schedule'
-        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_fix9_pull_forward.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_freellmapi.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_gateway_session.py' -v
+        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_fix9_pull_forward.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_autonomia_budget.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_freellmapi.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_gateway_session.py' -v
       - name: Scouting RSS (solo metadati)
         id: scouting
         timeout-minutes: 5
