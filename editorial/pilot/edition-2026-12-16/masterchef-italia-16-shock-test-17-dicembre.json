@@ -72,7 +72,7 @@
       "https://endemolshine.it/news/masterchef-italia-nasce-la-nuova-masterclass/",
       "https://www.digital-news.it/news/sky-italia/55274/masterchef-italia-vola-negli-ascolti-debutto-da-892mila-spettatori-e-share-del-4-6-su-sky-e-now"
     ],
-    "editorial_note": "Comunicato Endemol Shine del 16/12; nessuna foto libera MasterChef verificata: illustrazione originale inerente, prompt AI registrato.",
+    "editorial_note": "Comunicato Endemol Shine del 16/12; nessuna foto libera MasterChef verificata: illustrazione originale inerente, prompt AI registrato. Copertina: illustrazione pertinente MasterChef (cucina TV, grembiule bianco, sedie giudici), media_kind legacy editorial_graphic per bridge installato; titolo/categoria/slug coerenti.",
     "manual_edition_date": "2026-12-16",
     "editorial_review": {
       "all_facts_supported": true,
@@ -84,6 +84,6 @@
   "media_mode": "editorial_graphic",
   "photo_specs": [],
   "approval_method": "editorial_source_review_graphic",
-  "cover_kind": "original_illustration",
+  "cover_kind": "editorial_graphic",
   "cover_prompt": "Illustrazione editoriale dichiarata AI: grande cucina televisiva con postazioni in acciaio, grembiule bianco appeso e tre sedie dei giudici vuote, luci da studio, nessun volto riconoscibile."
 }
