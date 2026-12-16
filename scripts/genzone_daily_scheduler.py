@@ -326,8 +326,8 @@ def run(mode, max_items=1, manifest=None):
         except subprocess.CalledProcessError as exc:
             if exc.returncode in (22,23):
                 print("GRAPHIC_BRIDGE_REQUIRED: approved article retained",item["slug"],flush=True);continue
-            if exc.returncode==24:
-                print("GRAPHIC_INVALID_SKIP: cover rejected, continuing edition",item["slug"],flush=True);continue
+            if exc.returncode in (24,25):
+                print("CANDIDATE_SKIP: rejected before creation, continuing edition",item["slug"],flush=True);continue
             raise
         if not already_online(item["slug"]):
             raise RuntimeError("Publication was not confirmed by WordPress")

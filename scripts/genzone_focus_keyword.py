@@ -31,32 +31,46 @@ def valid_keyword(keyword,title,body):
     p=words(keyword)
     if not valid_parts(p):return False
     phrase=[norm(w) for w in p]
-    return bool(contains([norm(w) for w in words(title)],phrase) or contains([norm(w) for w in words(body)],phrase))
+    # Installed Altervista bridge is stricter than repo PHP: exact phrase
+    # must occur in BOTH title and body (Panariello OK, Sanremo/MasterChef
+    # title-only phrases rejected gzbr_seo_keyword). Require both always.
+    return bool(contains([norm(w) for w in words(title)],phrase) and contains([norm(w) for w in words(body)],phrase))
 
 def derive_keyword(title,body):
-    t=words(title)
-    b=[norm(w) for w in words(body)]
-    best=None
+    c=keyword_candidates(title,body)
+    return c[0] if c else None
+
+def keyword_candidates(title,body,limit=8):
+    """Ordered safe variants: exact phrase in title AND body, meaningful,
+    no leading/trailing stopword or bare number, 2-4 words preferred."""
+    t=words(title); b=[norm(w) for w in words(body)]; scored=[]
     for i in range(len(t)):
         for n in range(1,6):
             p=t[i:i+n]
             if len(p)!=n or not valid_parts(p):continue
             pp=[norm(w) for w in p]
+            if pp[0] in STOP or pp[-1] in STOP or pp[0].isnumeric() or pp[-1].isnumeric():continue
             count=contains(b,pp)
-            # Fix13: title occurrence suffices (valid_keyword: title OR body).
-            meaningful=sum(w not in STOP for w in pp)
-            score=10*min(meaningful,3)+3*min(count,4)-2*abs(n-3)-2*i
-            if best is None or score>best[0]:best=(score," ".join(p))
-    return best[1] if best else None
+            if not count:continue
+            meaningful=sum(w not in STOP and not w.isnumeric() for w in pp)
+            if meaningful<1:continue
+            score=10*min(meaningful,3)+3*min(count,4)-2*abs(n-3)-2*i-(12 if n==1 else 0)-(5 if any(w.isnumeric() for w in pp) else 0)
+            scored.append((-score,i,n," ".join(p)))
+    out=[]
+    for _,_,_,kw in sorted(scored):
+        if kw.casefold() not in [x.casefold() for x in out]:out.append(kw)
+        if len(out)>=limit:break
+    return out
 
 def prepare_focus_keyword(doc):
     title=doc.get("title",""); body=article_text(doc)
     supplied=doc.get("focus_keyword")
-    if supplied is not None and supplied!="":
-        if not valid_keyword(supplied,title,body):raise ValueError("Invalid editorial SEO focus keyword: not supported by title and body")
-        return supplied.strip()
+    if supplied and valid_keyword(supplied,title,body):
+        doc["focus_keyword"]=supplied.strip();return doc["focus_keyword"]
+    # Reduced controls: an unsupported supplied keyword is replaced with a
+    # verified title+body phrase, never a reason to discard the article.
     candidate=derive_keyword(title,body)
-    if not candidate or not valid_keyword(candidate,title,body):
-        raise ValueError("No verifiable SEO focus keyword: editorial review required")
+    if not candidate:
+        raise ValueError("No verifiable SEO focus keyword in both title and body")
     doc["focus_keyword"]=candidate
     return candidate

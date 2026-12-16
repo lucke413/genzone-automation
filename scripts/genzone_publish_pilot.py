@@ -228,6 +228,12 @@ class GraphicInvalidCover(ValueError):
 GRAPHIC_INVALID_CODES=("genzone_bridge_graphic_invalid","gzbr_graphic_invalid",
     "gzbr_graphic","gzbr_graphic_conflict","graphic_invalid")
 
+class SeoKeywordRejected(ValueError):
+    """All keyword variants rejected gzbr_seo_keyword before post creation.
+    Candidate-level: schedulers skip (exit 25), edition continues."""
+def is_seo_keyword_rejected(exc):
+    text=str(exc)
+    return "HTTP 400" in text and "gzbr_seo_keyword" in text
 def is_graphic_invalid(exc):
     text=str(exc)
     return "HTTP 400" in text and any("code="+c in text or c in text for c in GRAPHIC_INVALID_CODES)
@@ -421,22 +427,36 @@ def main():
     if args.schedule_rome:article["schedule_rome"]=args.schedule_rome
     # No post has been created yet. A slot may have expired during media upload.
     if args.schedule_rome:validate_schedule_rome(args.schedule_rome)
-    try:
-        result = bridge_request(endpoint, article, key)
-    except RuntimeError as exc:
-        # Bridge revision 2 returns this exact rejection BEFORE inserting a post.
-        # Other errors (including elapsed after draft insertion) remain ambiguous and stop.
-        if args.schedule_rome and str(exc)=="GENZONE Bridge HTTP 400, WordPress code=gzbr_schedule_time":
-            raise UnsafeScheduleSlot("WordPress explicitly rejected slot before post creation") from None
-        if mode==GRAPHIC and is_graphic_invalid(exc):
-            # HTTP 400 validation rejection before post insertion:
-            # skip this dossier only, schedulers continue the edition.
-            raise GraphicInvalidCover(str(exc)) from None
-        raise
+    # gzbr_seo_keyword is a pre-insertion HTTP400 validation rejection:
+    # retry safe title+body keyword variants, then omit keyword (bridge
+    # derives its own), never abort the edition for SEO format.
+    from genzone_focus_keyword import keyword_candidates,article_text
+    variants=[]
+    for kw in [focus]+keyword_candidates(doc.get("title",""),article_text(doc)):
+        if kw and kw not in variants:variants.append(kw)
+    result=None;accepted=None;last_seo=None
+    for kw in variants+[None]:
+        attempt=dict(article)
+        if kw is None:attempt.pop("focus_keyword",None)
+        else:attempt["focus_keyword"]=kw
+        try:
+            result=bridge_request(endpoint,attempt,key);accepted=kw;break
+        except RuntimeError as exc:
+            if args.schedule_rome and str(exc)=="GENZONE Bridge HTTP 400, WordPress code=gzbr_schedule_time":
+                raise UnsafeScheduleSlot("WordPress explicitly rejected slot before post creation") from None
+            if mode==GRAPHIC and is_graphic_invalid(exc):
+                raise GraphicInvalidCover(str(exc)) from None
+            if is_seo_keyword_rejected(exc):
+                last_seo=exc;print("SEO KEYWORD REJECTED, retry variant:",doc["slug"],repr(kw),flush=True);continue
+            raise
+    if result is None:
+        raise SeoKeywordRejected(str(last_seo or "gzbr_seo_keyword: all variants rejected"))
+    focus=accepted
     if not isinstance(result, dict) or result.get("status") != ("future" if args.schedule_rome else "publish"):
         raise RuntimeError("WordPress did not confirm publication; examine WordPress admin")
-    if result.get("focus_keyword")!=focus:
+    if focus is not None and result.get("focus_keyword")!=focus:
         raise RuntimeError("WordPress did not confirm the stored SEO keyword; inspect post, do not retry blindly")
+    if focus is None:print("SEO KEYWORD DERIVED BY BRIDGE:",result.get("focus_keyword"),flush=True)
     url = result.get("url", "")
     if not isinstance(url, str) or not url.startswith(SITE + "/"):
         raise RuntimeError("WordPress returned unexpected public permalink")
@@ -460,6 +480,9 @@ if __name__ == "__main__":
     except GraphicInvalidCover as ex:
         print("GRAPHIC_INVALID_SKIP:",str(ex),file=sys.stderr,flush=True)
         sys.exit(24)
+    except SeoKeywordRejected as ex:
+        print("SEO_KEYWORD_SKIP:",str(ex),file=sys.stderr,flush=True)
+        sys.exit(25)
     except UnsafeScheduleSlot as ex:
         print("GENZONE SLOT REJECTED BEFORE POST CREATION:", str(ex), file=sys.stderr, flush=True)
         sys.exit(21)

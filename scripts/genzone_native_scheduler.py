@@ -147,10 +147,10 @@ def run():
         except subprocess.CalledProcessError as exc:
             if exc.returncode in (22,23):
                 print('GRAPHIC_BRIDGE_REQUIRED: approved article retained',item['slug'],flush=True);continue
-            if exc.returncode==24:
+            if exc.returncode in (24,25):
                 # graphic_invalid on ONE dossier: slot stays free,
                 # edition continues with the remaining articles.
-                print('GRAPHIC_INVALID_SKIP: cover rejected, continuing edition',item['slug'],flush=True);continue
+                print('CANDIDATE_SKIP: rejected before creation, continuing edition',item['slug'],flush=True);continue
             if exc.returncode!=21:raise
             # Only the explicitly pre-insert rejection is safe to skip. Never retry an ambiguous write.
             print("::warning title=GENZONE slot::Rejected time; continuing with next approved item",item["slug"],flush=True)
