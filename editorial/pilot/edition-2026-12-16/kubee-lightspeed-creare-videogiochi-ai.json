@@ -2,8 +2,8 @@
   "site": "https://genzone.altervista.org",
   "slug": "kubee-lightspeed-creare-videogiochi-ai",
   "category_slug": "game-tech",
-  "title": "Kubee, la piattaforma AI per creare e remixare videogiochi: come funziona ForgeAX",
-  "excerpt": "LightSpeed Studios lancia Kubee sul web globale: oltre 100 generi supportati, istruzioni in linguaggio naturale e giochi modificabili dalla community.",
+  "title": "Kubee ForgeAX, la piattaforma AI per creare e remixare videogiochi",
+  "excerpt": "Kubee ForgeAX è il cuore della piattaforma AI di LightSpeed Studios per creare, pubblicare e remixare videogiochi: oltre 100 generi supportati.",
   "publication_authorized": true,
   "review": {
     "facts_checked": true,
@@ -25,14 +25,14 @@
       "url": "https://www.alextech.ai/news/lightspeed-trasforma-kubee-in-una-piattaforma-per-creare-e-remixare-giochi/"
     },
     {
-      "name": "PR Newswire / LightSpeed Studios (comunicato ufficiale)",
+      "name": "PR Newswire",
       "url": "https://www.prnewswire.com/news-releases/lightspeed-studios-launches-kubee-an-ai-powered-platform-to-build-publish-and-remix-games-302968787.html"
     }
   ],
   "sections": [
     {
       "type": "paragraph",
-      "text": "LightSpeed Studios ha lanciato Kubee, una piattaforma basata sull'intelligenza artificiale che consente di sviluppare, pubblicare, condividere e modificare videogiochi, integrando strumenti di creazione e funzionalità di interazione sociale. Il servizio è disponibile a livello globale dal 10 dicembre 2026 nella versione web per desktop, mentre la distribuzione su dispositivi iOS e Android arriverà successivamente, senza una data o prezzi annunciati finora."
+      "text": "Kubee ForgeAX è il binomio al centro del lancio di LightSpeed Studios. LightSpeed Studios ha lanciato Kubee, una piattaforma basata sull'intelligenza artificiale che consente di sviluppare, pubblicare, condividere e modificare videogiochi, integrando strumenti di creazione e funzionalità di interazione sociale. Il servizio è disponibile a livello globale dal 10 dicembre 2026 nella versione web per desktop, mentre la distribuzione su dispositivi iOS e Android arriverà successivamente, senza una data o prezzi annunciati finora."
     },
     {
       "type": "h2",
@@ -81,5 +81,5 @@
   "approval_method": "editorial_source_review_graphic",
   "cover_kind": "original_illustration",
   "cover_prompt": "Illustrazione editoriale dichiarata AI: giovane creator davanti a monitor con editor di livelli videoludici colorati, personaggi fantasy e interfacce di programmazione, stile fotografico, nessun logo reale.",
-  "focus_keyword": "Kubee"
+  "focus_keyword": "Kubee ForgeAX"
 }

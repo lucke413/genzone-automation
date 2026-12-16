@@ -2,8 +2,8 @@
   "site": "https://genzone.altervista.org",
   "slug": "metaphor-refantazio-manga-jpop-volume-1",
   "category_slug": "manga-libri",
-  "title": "Metaphor: ReFantazio diventa manga: il volume 1 J-POP è in fumetteria, storia e prezzo",
-  "excerpt": "L'adattamento di Yoichi Amano del JRPG Atlus è uscito il 9 dicembre in Italia: 192 pagine, la corsa al trono di Will e il prezzo di copertina ufficiale.",
+  "title": "Metaphor ReFantazio diventa manga: il volume 1 J-POP è in fumetteria, storia e prezzo",
+  "excerpt": "Metaphor ReFantazio in manga: l'adattamento di Yoichi Amano del JRPG Atlus è uscito il 9 dicembre in Italia, 192 pagine e prezzo di copertina ufficiale.",
   "publication_authorized": true,
   "review": {
     "facts_checked": true,
@@ -17,22 +17,18 @@
   "news_published_at": "2026-12-03T17:02:06+01:00",
   "sources": [
     {
-      "name": "J-POP Manga (ufficiale)",
+      "name": "J-POP Manga",
       "url": "https://j-pop.it/blogs/notizie/j-pop-manga-presenta-metaphor-refantazio-di-yoichi-amano"
     },
     {
       "name": "Go Nagai World",
       "url": "https://www.gonagaiworld.com/j-pop-manga-presenta-metaphor-refantazio-il-manga-del-pluripremiato-jrpg-di-atlus/"
-    },
-    {
-      "name": "Fumettologica",
-      "url": "https://fumettologica.it/2026/12/radar-fumetti-settimana-9-12-2026/"
     }
   ],
   "sections": [
     {
       "type": "paragraph",
-      "text": "Il mondo di Metaphor: ReFantazio approda sulla carta. J-POP Manga ha pubblicato il 9 dicembre 2026 il primo volume dell'adattamento manga del videogioco di Atlus, firmato da Yoichi Amano e disponibile in libreria, fumetteria e store online. La trasposizione, tuttora in corso in Giappone sulle pagine di V Jump di Shueisha, permette ad Amano di reinterpretare atmosfere, personaggi e vicende politiche del titolo sviluppato da Studio Zero, gli stessi creatori di Persona."
+      "text": "Metaphor ReFantazio approda sulla carta in versione manga. J-POP Manga ha pubblicato il 9 dicembre 2026 il primo volume dell'adattamento manga del videogioco di Atlus, firmato da Yoichi Amano e disponibile in libreria, fumetteria e store online. La trasposizione, tuttora in corso in Giappone sulle pagine di V Jump di Shueisha, permette ad Amano di reinterpretare atmosfere, personaggi e vicende politiche del titolo sviluppato da Studio Zero, gli stessi creatori di Persona."
     },
     {
       "type": "h2",
@@ -64,8 +60,7 @@
     "reviewed_at": "2026-12-16T17:20:00+01:00",
     "reviewed_source_urls": [
       "https://j-pop.it/blogs/notizie/j-pop-manga-presenta-metaphor-refantazio-di-yoichi-amano",
-      "https://www.gonagaiworld.com/j-pop-manga-presenta-metaphor-refantazio-il-manga-del-pluripremiato-jrpg-di-atlus/",
-      "https://fumettologica.it/2026/12/radar-fumetti-settimana-9-12-2026/"
+      "https://www.gonagaiworld.com/j-pop-manga-presenta-metaphor-refantazio-il-manga-del-pluripremiato-jrpg-di-atlus/"
     ],
     "editorial_note": "Presentazione ufficiale J-POP del 3/12, volume in fumetteria dal 9/12: edizione manuale revisionata il 16/12, data reale dichiarata. Illustrazione originale inerente.",
     "manual_edition_date": "2026-12-16",
