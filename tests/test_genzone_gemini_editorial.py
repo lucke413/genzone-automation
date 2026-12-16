@@ -35,8 +35,11 @@ class EditorialTests(unittest.TestCase):
     def test_duplicate_title(self):
         self.assertTrue(duplicate("Nuova canzone di artista: arriva venerdì",["Nuova canzone di artista arriva venerdi"]))
     def test_verbatim_overlap_block(self):
+        # Fix13: short quotes/names pass; substantial copying blocks.
         phrase="uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici"
-        self.assertTrue(overlap({"sections":[{"text":phrase}]},{"secondary":{"text":phrase},"primary_candidates":[]}))
+        self.assertFalse(overlap({"sections":[{"text":phrase}]},{"secondary":{"text":phrase},"primary_candidates":[]}))
+        long=" ".join(f"parola{i}" for i in range(40))
+        self.assertTrue(overlap({"sections":[{"text":long}]},{"secondary":{"text":long},"primary_candidates":[]}))
     def test_release_missing_photos_preserves_reviewed_draft(self):
         from unittest.mock import Mock
         lead={"id":"x","source_title":"Nuovo dispositivo di prova","source_name":"test","category":"Game & Tech"}
@@ -82,7 +85,7 @@ class EditorialTests(unittest.TestCase):
         lead={"id":"x","source_title":"Notizia di prova","source_name":"test","category":"Game & Tech"}
         evidence={"secondary":{"url":"https://source.example/story","title":"test","text":"testo"},"primary_candidates":[],"social_candidates":[]}
         client=Mock()
-        self.assertEqual(make_draft(client,lead,evidence,set(),release_only=True),(None,"no_eligible_primary_or_corroboration"))
+        self.assertEqual(make_draft(client,lead,evidence,set(),release_only=True),(None,"no_eligible_source"))
         client.generate.assert_not_called()
     def test_blocked_secondary_recovers_only_public_matching_official_rss(self):
         from genzone_gemini_editorial import evidence_with_primary_recovery

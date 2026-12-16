@@ -71,16 +71,24 @@ class Fix6Tests(unittest.TestCase):
         self.assertEqual([s["role"] for s in result["sources"]],
                          ["secondary_candidate","secondary_candidate"])
         self.assertIn("source_urls",result["independent_news_review"])
-    def test_make_draft_single_secondary_blocked_before_ai(self):
+    def test_make_draft_single_secondary_attributed(self):
+        # Fix13 (Luca 16/12/2026): one reputable secondary, attributed.
         lead={"id":"fix6test2","source_title":"Marco Lume annuncia album Aurora",
               "source_name":"ansa.it","category":"Musica","published_at":FRESH}
         evidence={"secondary":src("ansa.it"),"primary_candidates":[],
                   "corroborating_candidates":[],"social_candidates":[]}
-        client=Mock()
-        result,reason=make_draft(client,lead,evidence,set(),release_only=True)
-        self.assertIsNone(result)
-        self.assertEqual(reason,"no_eligible_primary_or_corroboration")
-        client.generate.assert_not_called()
+        doc={"status":"draft","title":"Marco Lume torna con Aurora: album e tour annunciati",
+             "excerpt":"Secondo ANSA, dodici brani inediti e palazzetti da marzo.",
+             "sections":[{"type":"paragraph","text":" ".join(["parola"]*70)} for _ in range(4)],
+             "photo_query":"Marco Lume","photo_queries":["Marco Lume live"],
+             "primary_evidence_used":["S1"]}
+        review={"pass":True,"all_facts_supported":True,"title_supported":True,
+                "non_sensitive":True,"not_misleading":True,"issues":[]}
+        client=Mock();client.generate.side_effect=[(doc,"model"),(review,"model")]
+        with patch("genzone_gemini_editorial.collect_story_photos",return_value=[]):
+            result,reason=make_draft(client,lead,evidence,set(),release_only=True)
+        self.assertEqual(reason,"ok")
+        self.assertEqual([x["role"] for x in result["sources"]],["secondary_candidate"])
     def test_reserve_priority_allowance(self):
         # Mirror of the allowance formula in main(): 16-request session keeps
         # news majority while reserving 4 requests for evergreen rebuild.

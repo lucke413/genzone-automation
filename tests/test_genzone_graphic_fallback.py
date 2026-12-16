@@ -99,5 +99,7 @@ class GraphicTests(unittest.TestCase):
         doc["independent_news_review"]=checkpoint(doc,source,review,"text")
         self.assertIsNotNone(checked_checkpoint(doc,source))
         self.assertIsNone(checked_checkpoint({**doc,"title":"Titolo modificato non verificato"},source))
-        self.assertIsNone(checkpoint(doc,source,{**review,"current_news_angle":False},"text"))
+        # Fix13: current-angle judgement never discards; truth flags do.
+        self.assertIsNotNone(checkpoint(doc,source,{**review,"current_news_angle":False},"text"))
+        self.assertIsNone(checkpoint(doc,source,{**review,"all_facts_supported":False},"text"))
 if __name__=="__main__":unittest.main()

@@ -14,7 +14,7 @@ class EditionPolicyTests(unittest.TestCase):
         self.assertEqual(daily_request_cap(old),88)
         self.assertEqual(daily_request_cap(new),60)
         self.assertEqual(edition_slots(new)[0],"09:30")
-        self.assertEqual(edition_slots(new)[-1],"21:30")
+        self.assertEqual(edition_slots(new)[-1],"22:30")  # finale: evening catch-up slots
         self.assertEqual(elapsed_slots(datetime(2026,12,1,21,55,tzinfo=ROME)),15)
         self.assertEqual(elapsed_slots(datetime(2026,12,2,21,55,tzinfo=ROME)),15)
         for slot in edition_slots(new):

@@ -30,8 +30,13 @@ class SocialPromotionTests(unittest.TestCase):
         self.assertEqual(promote_social_candidates([bad], [SRC]), [])
 
     def test_evidence_must_be_approved_source(self):
+        # Fix13: first-party/reputable-secondary evidence host counts;
+        # unknown evidence hosts never do.
+        self.assertEqual(len(promote_social_candidates(
+            [VERIFIED], ["https://example.com/x"])), 1)
+        bad = dict(VERIFIED, evidence_url="https://unknown.example/post")
         self.assertEqual(
-            promote_social_candidates([VERIFIED], ["https://example.com/x"]), [])
+            promote_social_candidates([bad], ["https://example.com/x"]), [])
 
     def test_instagram_canonical_and_account_required(self):
         self.assertEqual(

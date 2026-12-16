@@ -26,18 +26,21 @@ class MediaAndMixTests(unittest.TestCase):
         self.assertEqual(found,[good,good2])
         self.assertEqual(search.call_args_list[0].args[0],"Spotify")
     def test_no_trade_articles(self):
-        self.assertFalse(reader_relevant("Spotify Wrapped: nuove metriche per artisti, autori e inserzionisti"))
-        self.assertFalse(reader_relevant("Nuovo rapporto Spotify","https://newsroom.spotify.com/2026-12-02/2026-wrapped-for-artists-creators-authors-advertisers/"))
-        self.assertTrue(reader_relevant("Spotify Wrapped: le canzoni più ascoltate dai fan"))
+        # Fix13: audience taste is ordering only, never a discard gate.
+        from genzone_topic_mix import reader_rank
+        self.assertTrue(reader_relevant("Spotify Wrapped: nuove metriche per artisti, autori e inserzionisti"))
+        self.assertEqual(reader_rank("Spotify Wrapped: nuove metriche per artisti, autori e inserzionisti"),1)
+        self.assertEqual(reader_rank("Spotify Wrapped: le canzoni più ascoltate dai fan"),0)
     def test_core_before_optional_and_hard_cap(self):
         day=date(2026,12,3)
         rows=[{"c":"musica","rank":0},{"c":"moda","rank":9},{"c":"people-gossip","rank":5},{"c":"reality-talent","rank":6},{"c":"game-tech","rank":1}]
         result=ordered_news(rows,day,lambda x:x["c"],lambda x:x["rank"])
         self.assertEqual([x["c"] for x in result[:3]],["people-gossip","reality-talent","moda"])
+        # Fix13: category mix orders, never holds an approved article.
         self.assertTrue(mix_allows("game-tech",{"musica":1},day))
-        self.assertFalse(mix_allows("game-tech",{"game-tech":1},day))
+        self.assertTrue(mix_allows("game-tech",{"game-tech":1},day))
         self.assertTrue(mix_allows("people-gossip",{"people-gossip":4},day))
-        self.assertFalse(mix_allows("people-gossip",{"people-gossip":6},day))
+        self.assertTrue(mix_allows("people-gossip",{"people-gossip":6},day))
         self.assertTrue(mix_allows("reality-talent",{"musica":1,"reality-talent":2},day))
     def test_real_inventory_includes_missing_manifest_public_post(self):
         with tempfile.TemporaryDirectory() as t:
