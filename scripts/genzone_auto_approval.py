@@ -6,6 +6,7 @@ from datetime import datetime,timedelta
 from genzone_editorial_clock import ROME
 from genzone_publish_pilot import commons_file,download_photo,validate_pilot,validate_poll_text
 from genzone_image_audit import ensure_unused,source_key
+from newsroom import canonical_url
 SOURCE_CATEGORIES={
     "blog.it.playstation.com":{"Game & Tech"},"blog.playstation.com":{"Game & Tech"},
     "news.xbox.com":{"Game & Tech"},"nintendo.com":{"Game & Tech"},"nintendo.it":{"Game & Tech"},
@@ -29,6 +30,99 @@ SOURCE_CATEGORIES={
     "loreal.com":{"Beauty","Moda"},"panini.it":{"Manga & Libri"},
     "cameramoda.it":{"Moda"},
 }
+
+# Fix6 (approved by Luca 2026-12-16): wider first-party official hosts.
+# Only publisher/brand/institution domains for the category, never general
+# news sites (those live in SECONDARY_SOURCES and need double corroboration).
+SOURCE_CATEGORIES.update({
+    "livenation.it":{"Musica","People & Gossip"},
+    "rainews.it":{"Cinema & TV","Reality & Talent","Musica","People & Gossip"},
+    "raiplay.it":{"Cinema & TV","Reality & Talent"},
+    "sky.it":{"Cinema & TV","Reality & Talent","Musica"},
+    "endemolshine.it":{"Reality & Talent"},"banijay.it":{"Reality & Talent","Cinema & TV"},
+    "fremantle.it":{"Reality & Talent","Cinema & TV"},
+    "aboutamazon.it":{"Cinema & TV","Game & Tech","Manga & Libri"},
+    "warnerbros.it":{"Cinema & TV"},"universalpictures.it":{"Cinema & TV"},
+    "luckyred.it":{"Cinema & TV"},"visiondistribution.it":{"Cinema & TV"},
+    "01distribution.it":{"Cinema & TV"},
+    "universalmusic.it":{"Musica","People & Gossip"},
+    "warnermusic.it":{"Musica","People & Gossip"},
+    "sonymusic.it":{"Musica","People & Gossip"},
+    "playstation.com":{"Game & Tech"},"xbox.com":{"Game & Tech"},
+    "ea.com":{"Game & Tech"},"ubisoft.com":{"Game & Tech"},
+    "bandainamcoent.eu":{"Game & Tech"},"square-enix-games.com":{"Game & Tech"},
+    "capcom-games.com":{"Game & Tech"},"sega.com":{"Game & Tech"},
+    "riotgames.com":{"Game & Tech","Trend & Viral"},"epicgames.com":{"Game & Tech"},
+    "newsroom.samsung.com":{"Game & Tech","Lifestyle"},
+    "about.meta.com":{"Trend & Viral","Game & Tech"},
+    "blog.twitch.tv":{"Trend & Viral","Game & Tech"},
+    "telegram.org":{"Trend & Viral","Game & Tech"},
+    "blog.whatsapp.com":{"Trend & Viral","Game & Tech"},
+    "starcomics.com":{"Manga & Libri"},"j-pop.it":{"Manga & Libri"},
+    "edizionibd.it":{"Manga & Libri"},"mondadori.it":{"Manga & Libri"},
+    "feltrinellieditore.it":{"Manga & Libri"},"rizzolilibri.it":{"Manga & Libri"},
+    "giunti.it":{"Manga & Libri"},"salani.it":{"Manga & Libri"},
+    "kikocosmetics.com":{"Beauty"},"maccosmetics.it":{"Beauty"},
+    "sephora.it":{"Beauty"},"douglas.it":{"Beauty"},
+    "prada.com":{"Moda"},"gucci.com":{"Moda"},"armani.com":{"Moda"},
+})
+# Fix6: reputable secondary news hosts. A secondary source NEVER approves a
+# story alone: approval needs two independent hosts (see corroborated_pair),
+# both fresh (<=72h), concordant on the key facts, not wire-copy duplicates,
+# never social/anonymous. Primary official evidence stays preferred.
+SECONDARY_SOURCES={
+    "ansa.it","adnkronos.com","agi.it","repubblica.it","corriere.it",
+    "lastampa.it","ilmessaggero.it","ilfattoquotidiano.it","fanpage.it",
+    "open.online","tgcom24.mediaset.it","ilsole24ore.com","gazzetta.it",
+    "tuttosport.com","vanityfair.it","elle.com","vogue.it","glamour.it",
+    "marieclaire.it","gqitalia.it","rollingstone.it","billboard.it",
+    "wired.it","hdblog.it","multiplayer.it","everyeye.it","spaziogames.it",
+    "animeclick.it","badtaste.it","comingsoon.it","mymovies.it",
+    "tvblog.it","davidemaggio.it","biccy.it","cosmopolitan.com",
+}
+_SOCIAL_HOSTS={"instagram.com","tiktok.com","youtube.com","x.com","twitter.com",
+               "facebook.com","threads.net","open.spotify.com"}
+def _tokens(text):
+    stop={"che","cosa","dopo","prima","della","delle","sono","come","quando",
+          "perche","nuovo","nuova","ecco","tutti","tutte","video","oggi",
+          "annuncio","notizia","grande","italia","italiano","italiana"}
+    return {w for w in re.findall(r"[a-z0-9]+",(text or "").casefold())
+            if len(w)>3 and w not in stop}
+def corroborated_pair(category,sources,now=None):
+    """Return the two secondary sources iff they independently corroborate.
+
+    Exactly two retrieved pages, distinct reputable secondary hosts (never
+    social/anonymous, never an official primary host masquerading as
+    secondary), both fresh <=72h, concordant titles/key facts, and texts
+    that are not near-identical wire copy. Anything else returns []."""
+    from genzone_gemini_editorial import host
+    from genzone_news_policy import fresh_source
+    now=now or datetime.now(ROME)
+    if not isinstance(sources,list) or len(sources)!=2:return []
+    hosts=[]
+    for s in sources:
+        if not isinstance(s,dict):return []
+        h=host(s.get("url",""))
+        if not h or h in _SOCIAL_HOSTS or h not in SECONDARY_SOURCES:return []
+        if h in SOURCE_CATEGORIES:return []
+        if not fresh_source(s.get("published_at"),now):return []
+        if len((s.get("text") or ""))<400 or not (s.get("title") or "").strip():return []
+        hosts.append(h)
+    if hosts[0]==hosts[1]:return []
+    a,b=sources
+    if canonical_url(a["url"])==canonical_url(b["url"]):return []
+    ta,tb=_tokens(a["title"]),_tokens(b["title"])
+    if len(ta&tb)<2 or len(ta&tb)/max(1,min(len(ta),len(tb)))<.5:return []
+    # Key facts must overlap in the body too, not only in the headline.
+    ba,bb=_tokens(a["text"]),_tokens(b["text"])
+    if len(ba&bb)<12:return []
+    # Near-identical text = same wire copy, not independent corroboration.
+    grams=lambda t:{tuple(t[i:i+12]) for i in range(len(t)-11)}
+    wa,wb=(a["text"].casefold().split(),b["text"].casefold().split())
+    ga,gb=grams(wa),grams(wb)
+    if ga and gb and len(ga&gb)/max(1,min(len(ga),len(gb)))>.25:return []
+    return list(sources)
+
 ALLOWED=set(SOURCE_CATEGORIES)
 CATS={"Game & Tech":"game-tech","Trend & Viral":"trend-viral","Musica":"musica","Cinema & TV":"cinema-tv","Lifestyle":"lifestyle","People & Gossip":"people-gossip","Reality & Talent":"reality-talent","Moda":"moda","Beauty":"beauty","Manga & Libri":"manga-libri","Quiz & Curiosità":"quiz-curiosita","Amore & Vita":"amore-vita"}
 APPROVAL_CAPS={"Game & Tech":1,"Trend & Viral":3,"Musica":3,"Cinema & TV":3,"Lifestyle":2,"People & Gossip":6,"Reality & Talent":6,"Moda":4,"Beauty":2,"Manga & Libri":2,"Quiz & Curiosità":1,"Amore & Vita":1}
@@ -90,11 +184,23 @@ def promote(client,draft,lead,evidence,used):
     else:source_allowed=allowed_primary
     claimed={s.get("url") for s in draft["sources"] if s.get("role")=="primary_candidate"}
     primary=[p for p in evidence["primary_candidates"] if p["url"] in claimed and source_allowed(category,p["url"])]
-    # Exactly one retrieved primary source must substantiate the entire story.
-    # A secondary lead is only a discovery route, not a basis for approval.
-    if len(primary)!=1:return None
+    # Preferred path: exactly one retrieved primary official source.
+    # Fix6 fallback (Luca, 2026-12-16): no primary, but exactly two claimed
+    # independent secondary sources corroborating the same facts. A single
+    # secondary lead remains only a discovery route, never approval basis.
+    pair=[]
+    if len(primary)!=1:
+        if reserve:return None
+        claimed2={s.get("url") for s in draft["sources"] if s.get("role")=="secondary_candidate"}
+        pool=[evidence.get("secondary")]+list(evidence.get("corroborating_candidates") or [])
+        pair=corroborated_pair(category,[p for p in pool if isinstance(p,dict) and p.get("url") in claimed2])
+        if not pair:
+            print("CORROBORATION REJECTED:",lead.get("id"),flush=True);return None
+        print("SECONDARY CORROBORATION PATH:",lead.get("id"),
+              [host(p["url"]) for p in pair],flush=True)
+        primary=pair
     from genzone_news_policy import fresh_source
-    if not reserve and not fresh_source(primary[0].get("published_at"),datetime.now(ROME)):return None
+    if not reserve and not all(fresh_source(p.get("published_at"),datetime.now(ROME)) for p in primary):return None
     if draft.get("model_review")!={"pass":True,"issues":[]}:return None
     slug="genzone-"+re.sub(r"[^a-z0-9]+","-",lead["id"].lower()).strip("-")
     if not re.fullmatch(r"genzone-[a-z0-9-]{8,70}",slug):return None
@@ -102,20 +208,27 @@ def promote(client,draft,lead,evidence,used):
     candidates=[];seen=set()
     from genzone_photo_relevance import metadata_relevant
     from genzone_topic_mix import reader_relevant
-    if not reserve and (not reader_relevant(draft["title"],primary[0]["url"]) or not reader_relevant(primary[0]["title"],primary[0]["url"])):return None
+    if not reserve and (not reader_relevant(draft["title"],primary[0]["url"]) or not any(reader_relevant(p["title"],p["url"]) for p in primary)):return None
     # Complete the independent editorial gate BEFORE optional vision. A
     # provider outage after this point cannot discard an approved story.
     text_cp=None
     if not reserve:
-        from genzone_news_review import INSTRUCTION,review_payload,checkpoint,checked_checkpoint
-        text_cp=checked_checkpoint(draft,primary[0])
-        if text_cp is None:
-            if client.count>=client.max_requests:return None
-            answer,reviewer=client.generate(json.dumps(review_payload(draft,primary[0]),ensure_ascii=False),max_tokens=1500,system=INSTRUCTION,prefer_alternative=False)
-            text_cp=checkpoint(draft,primary[0],answer,reviewer)
+        from genzone_news_review import INSTRUCTION,INSTRUCTION_SECONDARY,review_payload,checkpoint,checked_checkpoint,review_payload_multi,checkpoint_multi,checked_checkpoint_multi
+        if pair:
+            text_cp=checked_checkpoint_multi(draft,pair)
             if text_cp is None:
-                print("INDEPENDENT EDITORIAL REVIEW REJECTED:",slug,flush=True);return None
-            draft["independent_news_review"]=text_cp
+                if client.count>=client.max_requests:return None
+                answer,reviewer=client.generate(json.dumps(review_payload_multi(draft,pair),ensure_ascii=False),max_tokens=1500,system=INSTRUCTION_SECONDARY,prefer_alternative=False)
+                text_cp=checkpoint_multi(draft,pair,answer,reviewer)
+        else:
+            text_cp=checked_checkpoint(draft,primary[0])
+            if text_cp is None:
+                if client.count>=client.max_requests:return None
+                answer,reviewer=client.generate(json.dumps(review_payload(draft,primary[0]),ensure_ascii=False),max_tokens=1500,system=INSTRUCTION,prefer_alternative=False)
+                text_cp=checkpoint(draft,primary[0],answer,reviewer)
+        if text_cp is None:
+            print("INDEPENDENT EDITORIAL REVIEW REJECTED:",slug,flush=True);return None
+        draft["independent_news_review"]=text_cp
         print("INDEPENDENT TEXT VERIFIED:",slug,flush=True)
     else:
         from genzone_reserve_bank import checked_evergreen_checkpoint
@@ -176,7 +289,7 @@ def promote(client,draft,lead,evidence,used):
         if not (exact_evergreen_review(review) if reserve else exact_graphic_review(review)):return None
         print("ORIGINAL GRAPHIC APPROVED:",slug,flush=True)
     doc={"site":"https://genzone.altervista.org","slug":slug,"category_slug":CATS[category],"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],
-        "sources":[{"name":primary[0]["title"],"url":primary[0]["url"]}],"photo_specs":specs,"social_embeds":[],
+        "sources":[{"name":p["title"],"url":p["url"]} for p in primary],"photo_specs":specs,"social_embeds":[],
         "poll":editorial_poll(draft),"publication_authorized":True,"review":{k:True for k in FLAGS},
         "approval_method":NEWS_PHOTO if photo_ok else NEWS_GRAPHIC,"approval_date":datetime.now(ROME).date().isoformat(),
         "approval_evidence":{"primary_url":primary[0]["url"],"review_model":model,("visual_review" if photo_ok else "editorial_review"):review,"text_review":draft["model_review"]}}
@@ -186,8 +299,12 @@ def promote(client,draft,lead,evidence,used):
         doc["media_mode"]=GRAPHIC
         doc["photo_search_hints"]=[q for q in [draft.get("photo_query")]+list(draft.get("photo_queries") or []) if isinstance(q,str)][:4]
     if not reserve:
-        doc["approval_evidence"].update(primary_published_at=primary[0]["published_at"],current_news_angle=True,
+        doc["approval_evidence"].update(primary_published_at=max(p["published_at"] for p in primary),current_news_angle=True,
             independent_text_sha256=text_cp["digest"],independent_text_model=text_cp["model"],independent_text_review=text_cp["review"])
+        if pair:
+            doc["approval_evidence"].update(evidence_kind="corroborated_secondary",
+                source_urls=[p["url"] for p in pair],
+                corroboration_hosts=[host(p["url"]) for p in pair])
     if reserve:
         from genzone_reserve_bank import source_digest
         day=datetime.now(ROME).date()

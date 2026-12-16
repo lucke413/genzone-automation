@@ -15,6 +15,26 @@ def checkpoint(article,primary,review,model,require_pass=False):
     if not isinstance(model,str) or not model:return None
     # Copy the actual reviewer flags only, no inferred or fabricated approvals.
     return {"digest":digest(article,primary),"review":{k:review[k] for k in (*CORE,"current_news_angle","issues")},"model":model}
+INSTRUCTION_SECONDARY=INSTRUCTION.replace(
+ "esclusivamente sulla fonte primaria ufficiale recuperata",
+ "esclusivamente sulle DUE fonti secondarie indipendenti recuperate: approva solo se entrambe documentano gli stessi fatti chiave (chi, cosa, quando) e ogni fatto dell'articolo risulta da entrambe o è esplicitamente attribuito; se le due fonti divergono, si contraddicono o una sola sostiene il fatto centrale, rispondi pass:false")
+def review_payload_multi(article,sources):
+    return {"article":{k:article[k] for k in ("title","excerpt","sections")},
+            "secondary_sources":[{k:s.get(k) for k in ("url","title","text","published_at")} for s in sources]}
+def digest_multi(article,sources):
+    return hashlib.sha256(json.dumps(review_payload_multi(article,sources),ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
+def checkpoint_multi(article,sources,review,model,require_pass=False):
+    if not exact_graphic_review(review) or (require_pass and review.get("pass") is not True):
+        return None
+    if not isinstance(model,str) or not model:return None
+    return {"digest":digest_multi(article,sources),"review":{k:review[k] for k in (*CORE,"current_news_angle","issues")},"model":model,
+            "source_urls":[s["url"] for s in sources]}
+def checked_checkpoint_multi(article,sources):
+    cp=article.get("independent_news_review")
+    if not isinstance(cp,dict) or cp.get("digest")!=digest_multi(article,sources):return None
+    if cp.get("source_urls")!=[s["url"] for s in sources]:return None
+    if not exact_graphic_review(cp.get("review")) or not isinstance(cp.get("model"),str) or not cp["model"]:return None
+    return cp
 def checked_checkpoint(article,primary):
     cp=article.get("independent_news_review")
     if not isinstance(cp,dict) or cp.get("digest")!=digest(article,primary):return None

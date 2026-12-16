@@ -126,7 +126,10 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                     try:photos.extend(search_photos(t["photo_query"],used|{p["commons_title"] for p in photos}))
                     except (OSError,ValueError,RuntimeError):pass
                 if not photos:
-                    print("RESERVE MEDIA HOLD:",t["category"],t["photo_query"],flush=True);continue
+                    # Fix6: graphic-approved evergreen reserves rebuild the
+                    # bank even without licensed photos (fix4 graphic path);
+                    # real-photo rights/relevance gates unchanged.
+                    print("RESERVE GRAPHIC PATH:",t["category"],t["photo_query"],flush=True)
                 lead={"id":make_id(key),"source_title":t["title"],"source_name":"Official guide","category":t["category"],"source_url":page["url"],"reserve_guide":True,"reserve_photo_query":t["photo_query"],"reserve_photo_candidates":photos}
                 primary={k:page[k] for k in ("url","title","text")}
                 evidence={"secondary":primary,"primary_candidates":[primary],"corroborating_candidates":[],"social_candidates":[]}

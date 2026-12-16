@@ -41,8 +41,12 @@ def approved_graphic(doc):
             and doc.get("media_mode")==GRAPHIC and doc.get("photo_specs")==[]
             and isinstance(ev,dict) and ev.get("text_review")=={"pass":True,"issues":[]}
             and exact_graphic_review(ev.get("editorial_review"))
-            and isinstance(doc.get("sources"),list) and len(doc["sources"])==1
-            and doc["sources"][0].get("url")==ev.get("primary_url"))
+            and isinstance(doc.get("sources"),list) and (
+                (len(doc["sources"])==1 and doc["sources"][0].get("url")==ev.get("primary_url"))
+                or (ev.get("evidence_kind")=="corroborated_secondary"
+                    and len(doc["sources"])==2
+                    and [s.get("url") for s in doc["sources"]]==ev.get("source_urls")
+                    and len(set(ev.get("corroboration_hosts") or []))==2)))
 
 def review_valid(doc):
     if doc.get("approval_method")==NEWS_GRAPHIC:return approved_graphic(doc)
