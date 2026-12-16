@@ -220,6 +220,62 @@ class RealCoverUnavailable(ValueError):
 class GraphicBridgeRequired(ValueError):
     """No writes attempted; original artwork requires the updated bridge."""
 
+class GraphicInvalidCover(ValueError):
+    """Bridge rejected this cover identity before post creation (HTTP 400
+    graphic_invalid). Candidate-level refusal: schedulers must skip this
+    dossier and continue the edition, never abort the other articles."""
+
+GRAPHIC_INVALID_CODES=("genzone_bridge_graphic_invalid","gzbr_graphic_invalid",
+    "gzbr_graphic","gzbr_graphic_conflict","graphic_invalid")
+
+def is_graphic_invalid(exc):
+    text=str(exc)
+    return "HTTP 400" in text and any("code="+c in text or c in text for c in GRAPHIC_INVALID_CODES)
+
+def slugify_title(title):
+    import unicodedata
+    text=unicodedata.normalize("NFKD",title).encode("ascii","ignore").decode()
+    return re.sub(r"[^a-z0-9]+","-",text.casefold()).strip("-")[:145].strip("-")
+
+def upload_graphic(doc,key,bridge=None):
+    """Upload pertinent cover; on graphic_invalid retry identity variants.
+
+    The bridge installed on Altervista is not the repo PHP (it answers
+    code=genzone_bridge_graphic_invalid, absent from the repo): it may
+    only accept the legacy media_kind 'editorial_graphic' and/or a
+    title-derived slug identity. Same pertinent illustration bytes and
+    sha256 in every attempt; only identity metadata changes. Any other
+    error aborts immediately. All variants rejected -> GraphicInvalidCover.
+    """
+    from genzone_graphic_cover import upload_payload
+    send=bridge or bridge_request
+    base=upload_payload(doc)
+    title=" ".join(str(doc["title"]).split())
+    identities=[]
+    for slug,kind in ((doc["slug"],base["media_kind"]),
+                      (doc["slug"],"editorial_graphic"),
+                      (slugify_title(title),"editorial_graphic")):
+        ident=(slug,kind)
+        if slug and ident not in identities:identities.append(ident)
+    last=None
+    for slug,kind in identities:
+        payload=dict(base,slug=slug,title=title,
+                     category_slug=doc["category_slug"],media_kind=kind)
+        try:
+            result=send("upload-editorial-graphic",payload,key)
+        except RuntimeError as exc:
+            if not is_graphic_invalid(exc):raise
+            last=exc
+            print("GRAPHIC_INVALID identity rejected:",slug,kind,flush=True)
+            continue
+        media_id=result.get("media_id") if isinstance(result,dict) else None
+        if type(media_id) is not int or media_id<1 or result.get("sha256")!=payload["sha256"]:
+            raise RuntimeError("Original graphic upload not confirmed")
+        return media_id,payload
+    raise GraphicInvalidCover(
+        "Bridge rejected every cover identity for "+doc["slug"]+
+        " ("+str(last)+"); skip dossier, continue edition")
+
 def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
     from genzone_media_policy import GRAPHIC
     from genzone_image_audit import ensure_editorial_relevance,ensure_unused,source_key
@@ -349,11 +405,7 @@ def main():
     article["product"]=validate_product(doc.get("product"),doc.get("title",""),
         " ".join(x.get("text","") for x in doc.get("sections",[])))
     if mode==GRAPHIC:
-        from genzone_graphic_cover import upload_payload
-        payload=upload_payload(doc)
-        result=bridge_request("upload-editorial-graphic",payload,key)
-        media_id=result.get("media_id")
-        if type(media_id) is not int or media_id<1 or result.get("sha256")!=payload["sha256"]:raise RuntimeError("Original graphic upload not confirmed")
+        media_id,payload=upload_graphic(doc,key)
         article.update(graphic_override=True,media_mode=GRAPHIC,cover_kind=payload["media_kind"],cover={"media_id":media_id,"media_kind":payload["media_kind"],"sha256":payload["sha256"]},inside_photo=None,inside_photos=[])
         article.pop("cover_image_base64",None);article.pop("cover_prompt",None)
         print("ORIGINAL COVER VERIFIED:",media_id,doc["slug"],flush=True)
@@ -376,6 +428,10 @@ def main():
         # Other errors (including elapsed after draft insertion) remain ambiguous and stop.
         if args.schedule_rome and str(exc)=="GENZONE Bridge HTTP 400, WordPress code=gzbr_schedule_time":
             raise UnsafeScheduleSlot("WordPress explicitly rejected slot before post creation") from None
+        if mode==GRAPHIC and is_graphic_invalid(exc):
+            # HTTP 400 validation rejection before post insertion:
+            # skip this dossier only, schedulers continue the edition.
+            raise GraphicInvalidCover(str(exc)) from None
         raise
     if not isinstance(result, dict) or result.get("status") != ("future" if args.schedule_rome else "publish"):
         raise RuntimeError("WordPress did not confirm publication; examine WordPress admin")
@@ -401,6 +457,9 @@ if __name__ == "__main__":
     except GraphicBridgeRequired as ex:
         print("GRAPHIC_BRIDGE_REQUIRED:",str(ex),file=sys.stderr,flush=True)
         sys.exit(22)
+    except GraphicInvalidCover as ex:
+        print("GRAPHIC_INVALID_SKIP:",str(ex),file=sys.stderr,flush=True)
+        sys.exit(24)
     except UnsafeScheduleSlot as ex:
         print("GENZONE SLOT REJECTED BEFORE POST CREATION:", str(ex), file=sys.stderr, flush=True)
         sys.exit(21)
