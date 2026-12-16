@@ -69,7 +69,7 @@ function gzbr_commons_upload(WP_REST_Request $request) {
     }
     $info = @getimagesizefromstring($image);
     if (!is_array($info) || ($info['mime'] ?? '') !== 'image/jpeg' ||
-        ($info[0] ?? 0) < 600 || ($info[1] ?? 0) < 450 ||
+        ($info[0] ?? 0) < 600 || ($info[1] ?? 0) < 300 ||
         ($info[0] ?? 99999) > 4000 || ($info[1] ?? 99999) > 4000) {
         return new WP_Error('gzbr_photo_type','Servono JPG reali, da 600px e dimensioni sicure.',array('status'=>400));
     }
@@ -220,8 +220,12 @@ function gzbr_publish_approved(WP_REST_Request $request) {
           esc_attr(str_replace('"','',$embed['title'])) . "\"]\n";
     }
     // Avoid a prominent photo-sources section; keep legally required CC BY attribution.
+    $cover_kind = in_array($p['cover_kind']??'',array('ai_illustration','original_illustration'),true) ? $p['cover_kind'] : 'original_illustration';
+    $cover_credit = $cover_kind==='ai_illustration'
+      ? 'Immagine generata con intelligenza artificiale (illustrazione, non fotografia dell’evento)'
+      : 'Illustrazione editoriale originale GENZONE (non fotografia dell’evento)';
     $credits = $graphic
-      ? '<details class="gzbr-photo-credits"><summary aria-label="Informazioni sulle immagini">ⓘ</summary><p>Copertina: <span class="gzbr-original-cover-credit">Grafica editoriale originale GENZONE (non fotografia dell’evento)</span> '.
+      ? '<details class="gzbr-photo-credits"><summary aria-label="Informazioni sulle immagini">ⓘ</summary><p>Copertina: <span class="gzbr-original-cover-credit">'.esc_html($cover_credit).'</span> '.
         implode(' ',array_map(static function($photo){return 'Immagine interna: '.gzbr_attribution($photo).'.';},$inside_list)).'</p></details>'
       : '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">'.
       '<summary aria-label="Autore, origine e licenza delle fotografie" title="Informazioni sulle immagini" style="font-size:1rem;cursor:pointer">ⓘ</summary><p>'.

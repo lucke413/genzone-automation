@@ -110,7 +110,7 @@ function gzbr_create_draft(WP_REST_Request $request) {
         }
     }
     $sections = $doc['sections'] ?? null;
-    if (!is_array($sections) || count($sections) < 4 || count($sections) > 60) {
+    if (!is_array($sections) || count($sections) < 3 || count($sections) > 60) {
         return new WP_Error('gzbr_sections','Sezioni insufficienti o eccessive.',array('status'=>400));
     }
     $words = 0;
@@ -126,7 +126,7 @@ function gzbr_create_draft(WP_REST_Request $request) {
         $html .= '<'.$tag.'>'.(function_exists('gzbr_inline_emphasis') ? gzbr_inline_emphasis($section['text']) : esc_html($section['text'])).'</'.$tag.'>';
         if ($tag === 'p') $paragraphs++;
     }
-    if ($words < 260 || $paragraphs < 3) {
+    if ($words < 180 || $paragraphs < 2) {
         return new WP_Error('gzbr_length','Articolo troppo breve.',array('status'=>400));
     }
     $cover = $doc['cover'] ?? null;
@@ -200,9 +200,11 @@ function gzbr_create_draft(WP_REST_Request $request) {
     // Store editorial references separately from mandatory photo attribution.
     gzbr_store_editorial_sources($post_id,$sources);
     if ($graphic) {
+        $kind=in_array($doc['cover_kind']??'',array('ai_illustration','original_illustration'),true)?$doc['cover_kind']:'original_illustration';
         update_post_meta($post_id,'_gzbr_media_mode','editorial_graphic');
-        update_post_meta($post_id,'_gzbr_photo_credit','Grafica editoriale originale GENZONE');
-        update_post_meta($post_id,'_gzbr_photo_license','original-editorial-graphic');
+        update_post_meta($post_id,'_gzbr_cover_kind',$kind);
+        update_post_meta($post_id,'_gzbr_photo_credit',$kind==='ai_illustration'?'Immagine generata con intelligenza artificiale (illustrazione, non fotografia dell’evento)':'Illustrazione editoriale originale GENZONE (non fotografia dell’evento)');
+        update_post_meta($post_id,'_gzbr_photo_license',$kind);
     } else {
         update_post_meta($post_id,'_gzbr_media_mode','commons_cover');
         update_post_meta($post_id,'_gzbr_photo_credit', sanitize_text_field($cover['credit']));

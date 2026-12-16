@@ -1,8 +1,11 @@
 <?php
 /** GENZONE native future scheduling; no general-purpose editing. */
 if (!defined('ABSPATH')) exit;
+// Finale 16/12/2026: evening slots every 20 minutes, mirroring
+// config/editions.json legacy_daily_slots_rome exactly. Daily ordinary
+// cap stays 15 (gzbr_ordinary_count); slots are placements only.
 function gzbr_rome_slots() {
-    return array('09:30','10:15','11:00','11:45','12:30','13:15','14:00','14:45','15:30','16:15','17:30','18:30','19:30','20:30','21:30');
+    return array('09:30','10:15','11:00','11:45','12:30','13:15','14:00','14:45','15:30','16:15','17:30','17:50','18:10','18:30','18:50','19:10','19:30','19:50','20:10','20:30','20:50','21:10','21:30','21:50','22:10','22:30');
 }
 function gzbr_parse_slot($value, $now = null) {
     if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/D',$value)) return false;

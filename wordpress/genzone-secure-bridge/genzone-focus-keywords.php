@@ -27,21 +27,21 @@ function gzbr_focus_occurrences($tokens,$phrase) {
 }
 function gzbr_focus_valid_parts($parts) {
     $p=gzbr_focus_norm($parts);$n=count($p);
-    if($n<2||$n>5||strlen(implode(' ',$parts))<5||strlen(implode(' ',$parts))>100)return false;
-    if(gzbr_focus_stop($p[0])||gzbr_focus_stop($p[$n-1]))return false;
+    // Fix13: SEO format never discards a truthful article.
+    if($n<1||$n>5||strlen(implode(' ',$parts))<3||strlen(implode(' ',$parts))>100)return false;
     $meaningful=count(array_filter($p,static function($w){return !gzbr_focus_stop($w);}));
-    return $meaningful>=2&&preg_match('/\p{L}/u',implode(' ',$p));
+    return $meaningful>=1&&preg_match('/\p{L}/u',implode(' ',$p));
 }
 function gzbr_focus_valid($keyword,$title,$body) {
     if(!is_string($keyword)||trim($keyword)===''||strlen($keyword)>100||preg_match('/[<>,\r\n]/u',$keyword))return false;
     $parts=gzbr_focus_words($keyword);
     if(!gzbr_focus_valid_parts($parts))return false;
     $p=gzbr_focus_norm($parts);
-    return gzbr_focus_occurrences(gzbr_focus_norm(gzbr_focus_words($title)),$p)>0&&gzbr_focus_occurrences(gzbr_focus_norm(gzbr_focus_words($body)),$p)>0;
+    return gzbr_focus_occurrences(gzbr_focus_norm(gzbr_focus_words($title)),$p)>0||gzbr_focus_occurrences(gzbr_focus_norm(gzbr_focus_words($body)),$p)>0;
 }
 function gzbr_focus_derive($title,$body) {
     $t=gzbr_focus_words($title);$b=gzbr_focus_norm(gzbr_focus_words($body));$best=null;$score=null;
-    for($i=0;$i<count($t);$i++)for($n=2;$n<=5;$n++) {
+    for($i=0;$i<count($t);$i++)for($n=1;$n<=5;$n++) {
         $parts=array_slice($t,$i,$n);
         if(count($parts)!==$n||!gzbr_focus_valid_parts($parts))continue;
         $p=gzbr_focus_norm($parts);$occ=gzbr_focus_occurrences($b,$p);if(!$occ)continue;

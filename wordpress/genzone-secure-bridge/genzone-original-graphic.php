@@ -2,10 +2,13 @@
 /** Separate signed ingest for original, locally drawn editorial artwork. */
 if (!defined('ABSPATH')) exit;
 function gzbr_graphic_identity($p) {
-    return is_array($p)&&($p['media_kind']??'')==='editorial_graphic'
+    // Fix13: pertinent declared illustration covers only -- AI-generated
+    // (declared) or original illustration; legacy editorial_graphic is
+    // re-rendered subject-pertinent by the publisher, never anonymous.
+    return is_array($p)&&in_array($p['media_kind']??'',array('editorial_graphic','ai_illustration','original_illustration'),true)
         &&is_string($p['slug']??null)&&strlen($p['slug'])<=145
         &&preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$p['slug'])
-        &&is_string($p['title']??null)&&strlen(trim($p['title']))>=20&&strlen($p['title'])<=145
+        &&is_string($p['title']??null)&&strlen(trim($p['title']))>=15&&strlen($p['title'])<=200
         &&in_array($p['category_slug']??null,array('people-gossip','reality-talent','cinema-tv','musica','moda','beauty','trend-viral','game-tech','manga-libri','lifestyle','quiz-curiosita','amore-vita'),true)
         &&is_string($p['sha256']??null)&&preg_match('/^[0-9a-f]{64}$/D',$p['sha256']);
 }
@@ -38,16 +41,18 @@ function gzbr_upload_graphic(WP_REST_Request $request) {
     $existing=get_posts(array('post_type'=>'attachment','post_status'=>'inherit','posts_per_page'=>2,
         'meta_key'=>'_gzbr_graphic_slug','meta_value'=>$p['slug'],'fields'=>'ids','suppress_filters'=>true));
     if($existing){
-        if(count($existing)!==1||!gzbr_graphic_ready(array('media_id'=>(int)$existing[0],'media_kind'=>'editorial_graphic','sha256'=>$p['sha256']),$p))
+        if(count($existing)!==1||!gzbr_graphic_ready(array('media_id'=>(int)$existing[0],'media_kind'=>$p['media_kind'],'sha256'=>$p['sha256']),$p))
             return new WP_Error('gzbr_graphic_conflict','Grafica precedente non identica; nessuna duplicazione.',array('status'=>409));
         return rest_ensure_response(array('media_id'=>(int)$existing[0],'status'=>'existing','sha256'=>$p['sha256']));
     }
     $filename='gz-cover-'.substr($p['slug'],0,110).'-'.substr($p['sha256'],0,12).'.jpg';
     $file=wp_upload_bits($filename,null,$raw);
     if(!is_array($file)||!empty($file['error'])||empty($file['file']))return new WP_Error('gzbr_graphic_upload','Salvataggio grafica fallito.',array('status'=>500));
-    $alt='Grafica editoriale originale GENZONE - '.sanitize_text_field($p['title']);
+    $is_ai=($p['media_kind']??'')==='ai_illustration';
+    $credit=$is_ai?'Immagine generata con intelligenza artificiale (illustrazione, non fotografia dell’evento)':'Illustrazione editoriale originale GENZONE (non fotografia dell’evento)';
+    $alt=$credit.' - '.sanitize_text_field($p['title']);
     $id=wp_insert_attachment(array('post_mime_type'=>'image/jpeg','post_title'=>sanitize_text_field($p['title']),
-        'post_content'=>'','post_excerpt'=>'Grafica editoriale originale GENZONE; non è una fotografia dell’evento.','post_status'=>'inherit'),$file['file'],0,true);
+        'post_content'=>'','post_excerpt'=>$credit,'post_status'=>'inherit'),$file['file'],0,true);
     if(is_wp_error($id)||!is_int($id)||$id<1){@unlink($file['file']);return new WP_Error('gzbr_graphic_attachment','Allegato non creato.',array('status'=>500));}
     require_once ABSPATH.'wp-admin/includes/image.php';
     $meta=wp_generate_attachment_metadata($id,$file['file']);
@@ -57,8 +62,9 @@ function gzbr_upload_graphic(WP_REST_Request $request) {
     update_post_meta($id,'_gzbr_graphic_category',$p['category_slug']);
     update_post_meta($id,'_gzbr_graphic_sha256',$p['sha256']);
     update_post_meta($id,'_gzbr_media_verified','yes');
+    update_post_meta($id,'_gzbr_cover_kind',$is_ai?'ai_illustration':'original_illustration');
     update_post_meta($id,'_wp_attachment_image_alt',$alt);
-    if(!gzbr_graphic_ready(array('media_id'=>$id,'media_kind'=>'editorial_graphic','sha256'=>$p['sha256']),$p))
+    if(!gzbr_graphic_ready(array('media_id'=>$id,'media_kind'=>$p['media_kind'],'sha256'=>$p['sha256']),$p))
         return new WP_Error('gzbr_graphic_unconfirmed','Metadati grafica non confermati; non pubblicare.',array('status'=>500));
     return new WP_REST_Response(array('media_id'=>$id,'status'=>'created','sha256'=>$p['sha256']),201);
 }
