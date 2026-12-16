@@ -375,8 +375,9 @@
     },
     "601": {
       "url": "https://genzone.altervista.org/masterchef-italia-16-shock-test-17-dicembre/",
-      "status": "pending",
-      "updated": "2026-12-16T17:37:32.639741+00:00"
+      "status": "sent",
+      "updated": "2026-12-16T17:37:34.743724+00:00",
+      "message_id": 65
     }
   }
 }
