@@ -33,18 +33,28 @@ def subject_queries(title,source_title,suggested):
     return list(dict.fromkeys(names+[q for q in suggested if tokens(q)&story]))[:4]
 
 def metadata_relevant(candidate,title,source_title="",query=""):
+    """Fix13 pertinence minimum: the licensed image must name the subject.
+
+    Logos, screenshots, illustrations and posters of the actual subject
+    are pertinent repertory (rights are verified separately); only the
+    homonym guard stays, because a wrong person is a truth problem.
+    One shared subject token in title/description is enough; the visual
+    review and the repertory caption do the rest.
+    """
     text=" ".join(str(candidate.get(k) or "") for k in ("commons_title","description"))
     anchors=subject_anchors(title,source_title)
-    if re.search(r"\b(?:logo|screenshot|rendering|illustration|drawing|poster|diagram|collage)\b",text,re.I):return False
     if re.search(r"\b(?:footballer|football player|soccer|fußball|fussball|calciator[ei]|karlsruher)\b",text,re.I) and not re.search(r"\b(?:calcio|football|soccer|calciator[ei])\b",title+" "+source_title,re.I):return False
-    if query and len(tokens(query))>=2 and has_phrase(title+" "+source_title,query) and has_phrase(text,query):return True
-    if anchors:return any(has_phrase(text,a) for a in anchors)
+    if anchors and any(has_phrase(text,a) for a in anchors):return True
+    # A named person/subject in the headline must be named by the image:
+    # a generic context word ("concert", "stadium") is not pertinence.
+    names=list(dict.fromkeys(re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",(title or "")+" "+(source_title or ""))))
+    if names:
+        return any(has_phrase(text,n) or tokens(n)&tokens(text) for n in names)
+    if query and has_phrase(text,query) and tokens(query)&tokens(title+" "+source_title):return True
     story=tokens(title+" "+source_title)
     search=tokens(query)
-    if not story:return False
-    # Exact title/description tokens, not arbitrary full-text search hits.
-    shared=story&tokens(text)
-    return bool(shared and (len(shared)>=2 or (search and shared&search)))
+    if not story and not search:return False
+    return bool((story|search)&tokens(text))
 
 # Archive ("repertorio") context terms per editorial area. They only widen
 # the search for an older but fitting licensed photograph of the SAME

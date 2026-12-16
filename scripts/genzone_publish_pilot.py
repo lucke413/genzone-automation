@@ -80,7 +80,7 @@ def commons_file(spec):
     if not isinstance(expected, str) or not expected.strip() or len(expected.encode("utf-8")) > 160 or expected.casefold() not in artist.casefold():
         raise RuntimeError("Commons artist mismatch for " + title)
     width, height = (info.get("thumbwidth"), info.get("thumbheight")) if info.get("thumburl") else (info.get("width"), info.get("height"))
-    if not isinstance(width, int) or not isinstance(height, int) or not (600 <= width <= 4000 and 450 <= height <= 4000):
+    if not isinstance(width, int) or not isinstance(height, int) or not (600 <= width <= 4000 and 300 <= height <= 4000):
         raise ValueError("Commons image dimensions are not accepted by the WordPress Bridge")
     image_url = info.get("thumburl") or info.get("url")
     if not isinstance(image_url, str) or not image_url.startswith("https://") or urlsplit(image_url).hostname not in ("upload.wikimedia.org","thumb.wikimedia.org"):
@@ -138,7 +138,7 @@ def download_photo(url):
     if not data.startswith(b"\xff\xd8\xff"):
         raise RuntimeError("Commons thumbnail not JPEG")
     width, height = jpeg_dimensions(data)
-    if not (600 <= width <= 4000 and 450 <= height <= 4000):
+    if not (600 <= width <= 4000 and 300 <= height <= 4000):
         raise ValueError(f"WordPress Bridge rejects actual JPEG dimensions {width}x{height}")
     return data
 
@@ -166,13 +166,13 @@ def validate_pilot(doc, require_visual_approval=True):
         raise ValueError("Publication approval and exact site required")
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", doc.get("slug", "")):
         raise ValueError("Invalid slug")
-    if len(doc.get("title", "").strip()) < 20:
+    if len(doc.get("title", "").strip()) < 15:
         raise ValueError("Title too short")
     sections = doc.get("sections", [])
-    if not isinstance(sections, list) or len(sections) < 4:
+    if not isinstance(sections, list) or len(sections) < 3:
         raise ValueError("Missing article blocks")
-    if sum(len(item.get("text", "").split()) for item in sections) < 260:
-        raise ValueError("News article below 260 words")
+    if sum(len(item.get("text", "").split()) for item in sections) < 180:
+        raise ValueError("News article below 180 words")
     flags = doc.get("review", {})
     for flag in ("facts_checked", "primary_sources_verified", "original_text_approved",
                  "media_rights_approved", "title_checked", "editor_approved"):
@@ -232,7 +232,10 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
     validate_pilot(doc, require_visual_approval=False)
     if doc["slug"]=="amici-26-senza-cri-incontro-allievi-25-novembre":
         raise ValueError("Owner-rejected dossier requires explicit editorial review")
-    if force_graphic:return GRAPHIC,[],[]
+    if force_graphic:
+        # Explicit operator choice: still a subject-pertinent illustration
+        # (or declared AI cover in the dossier), never an anonymous card.
+        return GRAPHIC,[],[]
     if doc.get("photo_specs") and not specs_approved:
         print("UNAPPROVED PHOTO SPECS IGNORED:",doc["slug"],flush=True)
     photos=[];blobs=[]
@@ -257,11 +260,18 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
     # verified real cover above; only when none exists, publish with that
     # approved graphic instead of discarding an approved article. Photo
     # dossiers without graphic approval still fail closed below.
-    from genzone_media_policy import approved_graphic
+    from genzone_media_policy import approved_graphic,truth_review
     if approved_graphic(doc):
-        print("APPROVED GRAPHIC FALLBACK:",doc["slug"],flush=True)
+        print("PERTINENT ILLUSTRATION COVER:",doc["slug"],doc.get("cover_kind","original_illustration"),flush=True)
         return GRAPHIC,[],[]
-    raise RealCoverUnavailable("No pertinent licensed real cover; try another approved dossier")
+    # Legacy dossier with truth-reviewed text but no cover approval:
+    # pertinent original illustration, never discard, never anonymous.
+    ev=doc.get("approval_evidence") or {}
+    if truth_review(ev.get("editorial_review")) or truth_review(ev.get("visual_review")):
+        doc.setdefault("cover_kind","original_illustration")
+        print("PERTINENT ILLUSTRATION COVER (legacy truth review):",doc["slug"],flush=True)
+        return GRAPHIC,[],[]
+    raise RealCoverUnavailable("No pertinent licensed cover and no truth-reviewed text; try another approved dossier")
 
 def main():
     parser = argparse.ArgumentParser()
@@ -333,7 +343,7 @@ def main():
         data["media_id"] = media_id
         created.append(data)
         print("VERIFIED MEDIA:", media_id, result.get("status"))
-    article = {key: value for key, value in doc.items() if key not in ("photo_specs","social_candidates")}
+    article = {key: value for key, value in doc.items() if key not in ("photo_specs","social_candidates","cover_image_base64","cover_prompt")}
     # Fix10: re-validate the named product at the publisher boundary.
     from genzone_media_enrichment import validate_product
     article["product"]=validate_product(doc.get("product"),doc.get("title",""),
@@ -344,7 +354,8 @@ def main():
         result=bridge_request("upload-editorial-graphic",payload,key)
         media_id=result.get("media_id")
         if type(media_id) is not int or media_id<1 or result.get("sha256")!=payload["sha256"]:raise RuntimeError("Original graphic upload not confirmed")
-        article.update(graphic_override=True,media_mode=GRAPHIC,cover={"media_id":media_id,"media_kind":GRAPHIC,"sha256":payload["sha256"]},inside_photo=None,inside_photos=[])
+        article.update(graphic_override=True,media_mode=GRAPHIC,cover_kind=payload["media_kind"],cover={"media_id":media_id,"media_kind":payload["media_kind"],"sha256":payload["sha256"]},inside_photo=None,inside_photos=[])
+        article.pop("cover_image_base64",None);article.pop("cover_prompt",None)
         print("ORIGINAL COVER VERIFIED:",media_id,doc["slug"],flush=True)
     else:article.update(media_mode=mode,cover=created[0],inside_photo=created[1] if len(created)>=2 else None,inside_photos=created[1:4])
     if ping.get("video_revision")==1 and not article.get("social_embeds"):

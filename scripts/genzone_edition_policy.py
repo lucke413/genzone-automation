@@ -1,5 +1,5 @@
 """Date-effective Rome edition policy. Existing December 1 schedule is grandfathered."""
-import json
+import json,re
 from datetime import date,datetime,timedelta
 from zoneinfo import ZoneInfo
 ROME=ZoneInfo('Europe/Rome')
@@ -15,14 +15,20 @@ def effective(day):
     return day >= date.fromisoformat(publication_policy()["ordinary_policy_effective_date"])
 
 def bridge_slots():
-    # Installed Secure Bridge 1.5.2/revision 2 permits precisely these slots.
+    # Secure Bridge allowlist (gzbr_rome_slots) must mirror this list exactly.
+    # Finale 16/12/2026: evening slots every 20 minutes (17:30-22:30) so a
+    # late edition can still schedule the unchanged 15/day cap tonight.
     return tuple(publication_policy()['legacy_daily_slots_rome'])
 
 def edition_slots(day):
     cfg=publication_policy()
     slots=tuple(cfg["daily_slots_rome"] if effective(day) else cfg["legacy_daily_slots_rome"])
     target=cfg["max_articles_per_day"] if effective(day) else 15
-    if type(target) is not int or len(slots)!=target or len(set(slots))!=target or slots!=tuple(sorted(slots)):
+    # The slot timetable may offer more placements than the daily cap
+    # (evening catch-up every 20 minutes); the cap itself never grows.
+    if (type(target) is not int or len(slots)<target or len(set(slots))!=len(slots)
+            or slots!=tuple(sorted(slots))
+            or any(not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d",x) for x in slots)):
         raise ValueError("Invalid daily edition slot configuration")
     if not set(slots).issubset(bridge_slots()):
         raise ValueError("Edition contains slots unsupported by installed WordPress bridge")
@@ -43,7 +49,9 @@ def validate_schedule_rome(value, now=None):
     return at
 
 def daily_target(day):
-    return len(edition_slots(day))
+    # Cap is max_articles_per_day (15), not the number of timetable slots.
+    edition_slots(day)  # validate configuration
+    return publication_policy()["max_articles_per_day"] if effective(day) else 15
 
 def editorial_sessions(day):
     if not effective(day):

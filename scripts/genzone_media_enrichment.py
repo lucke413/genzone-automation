@@ -75,8 +75,20 @@ def promote_social_candidates(candidates, approved_source_urls, title=""):
         url = canonical_social(c.get("provider"), c.get("url", ""))
         account = c.get("account") or ""
         evidence = c.get("evidence_url") or ""
-        if not url or url in seen or evidence not in approved:
+        if not url or url in seen:
             continue
+        if evidence not in approved:
+            # Fix13: evidence on a first-party/reputable-secondary page
+            # also counts; unknown hosts never do.
+            try:
+                from genzone_auto_approval import SOURCE_CATEGORIES, SECONDARY_SOURCES
+                from genzone_gemini_editorial import host as _host
+                if _host(evidence) not in set(SOURCE_CATEGORIES) | SECONDARY_SOURCES:
+                    continue
+            except Exception:
+                continue
+        if c["provider"] == "tiktok" and not account:
+            account = "@" + url.split("/video/")[0].rsplit("/@", 1)[-1]
         if not re.fullmatch(r"@[A-Za-z0-9._]{2,45}", account):
             continue
         if c["provider"] == "tiktok":
@@ -127,7 +139,10 @@ def validate_product(product, title="", body="", source_texts=()):
     haystack = _norm(" ".join([title or "", body or ""] +
                               [t or "" for t in source_texts]))
     tokens = [t for t in _norm(name).split() if len(t) > 2]
-    if not tokens or not all(t in haystack.split() for t in tokens):
+    words = set(haystack.split())
+    # Fix13: product must be named in article/sources; a majority of its
+    # distinctive tokens present is enough (no invented product/price).
+    if not tokens or sum(t in words for t in tokens) * 2 < len(tokens):
         return None
     out = {"name": name}
     if brand:

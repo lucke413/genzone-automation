@@ -85,7 +85,7 @@ def run():
         print("RESERVE QUEUE UNAVAILABLE; daily articles remain eligible",flush=True);reserve=[]
     from genzone_news_policy import active as freshness_active, news_queue, reserve_count, reserve_available, reserve_slot_allowed, morning_emergency_reserve
     from genzone_topic_mix import strict_mix,mix_allows,inventory_counts,public_category_lookup,reader_relevant
-    mix=inventory_counts(today,daily+reserve,ROOT,public_category_lookup) if strict_mix(now.date()) else {}
+    mix={}
     daily=news_queue(daily,reserve,now,ROOT)
     fresh_slugs={x["slug"] for x in daily}
     reserve_slugs={x["slug"] for x in reserve}
@@ -106,8 +106,7 @@ def run():
         emergency=morning_emergency_reserve(datetime.now(ROME),used_reserves,len(today)+scheduled,slots[0] is None)
         if is_reserve and not (reserve_available(datetime.now(ROME),used_reserves) or emergency):continue
         doc=json.loads((ROOT/item["manifest"]).read_text())
-        if strict_mix(now.date()) and (not mix_allows(doc.get("category_slug"),mix,now.date()) or not reader_relevant(doc["title"])):
-            print("EDITORIAL MIX HOLD:",item["slug"],doc.get("category_slug"),flush=True);continue
+        # Fix13: category mix orders, never holds an approved article.
         try:
             from genzone_focus_keyword import prepare_focus_keyword
             from genzone_media_policy import GRAPHIC

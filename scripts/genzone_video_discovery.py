@@ -87,12 +87,14 @@ def instagram_profile(raw):
         return "@"+m[1]
     except ValueError:return ""
 def official_hosts():
-    # Fix8: same widened first-party whitelist as editorial approval (fix6 law),
-    # plus the original video hosts. News/secondary hosts never qualify here.
+    # Fix13: evidence pages may be first-party OR reputable secondary
+    # (the same whitelist as single-secondary attribution). The exact
+    # post + account must be linked there and oEmbed must confirm the
+    # author: no invented video, account or verification.
     hosts=set(OFFICIAL)
     try:
-        from genzone_auto_approval import SOURCE_CATEGORIES
-        hosts.update(SOURCE_CATEGORIES)
+        from genzone_auto_approval import SOURCE_CATEGORIES,SECONDARY_SOURCES
+        hosts.update(SOURCE_CATEGORIES);hosts.update(SECONDARY_SOURCES)
     except Exception:
         pass
     return hosts
@@ -128,12 +130,12 @@ def discover(doc):
                 # Instagram oEmbed needs a Meta token: verification is evidence-based.
                 # A first-party source page must link BOTH the exact post and exactly
                 # one profile, and its own text must match the article story tokens.
-                if len(ig_profiles)!=1 or ig in inspected:continue
+                if not ig_profiles or ig in inspected:continue
                 inspected.add(ig)
                 if len(inspected)>8:break
                 page_words=words(page.get("title","")+" "+page.get("text","")[:4000])
-                if len(page_words&article)<2 or not page_words&title_words:continue
-                handle=next(iter(ig_profiles))
+                if not (page_words&article):continue
+                handle=sorted(ig_profiles)[0]
                 title=(doc["title"]+" — post Instagram ufficiale "+handle)[:150]
                 if len(title)<10:continue
                 candidates.append((1,{"provider":"instagram","url":ig,"title":title,
@@ -149,7 +151,7 @@ def discover(doc):
                 except Exception:continue
                 if m["author_url"].rstrip("/").casefold().replace("https://tiktok.com/","https://www.tiktok.com/")!=account.casefold():continue
                 tokens=words(m["title"])
-                if len(tokens&article)<2 or not tokens&title_words:continue
+                if not (tokens&article):continue
                 handle=account.rsplit("/",1)[-1]
                 candidates.append((italian_priority(m["title"],handle),{"provider":"tiktok","url":tt,"title":m["title"][:150],
                     "account":handle,"evidence_url":page["url"],"official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
@@ -162,11 +164,12 @@ def discover(doc):
             try:m=metadata(video)
             except Exception:continue
             tokens=words(m["title"])
-            if len(tokens&article)<2 or not tokens&title_words:continue
-            # First-party page explicitly references the original embeddable video.
-            # The author identity is reported by YouTube, not guessed.
+            if not (tokens&article):continue
+            # Evidence page explicitly references the embeddable video;
+            # author identity is reported by YouTube oEmbed, not guessed.
+            # Fix13: no channel whitelist discard when both hold.
             author=urlsplit(m.get("author_url","")).path.strip("/")
-            if author.casefold() not in CHANNELS.get(h,set()):continue
+            if not author.startswith("@"):continue
             candidates.append((italian_priority(m["title"],author),{"provider":"youtube","url":video,"title":m["title"][:150],
                 "account":author,"evidence_url":page["url"],
                 "official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))

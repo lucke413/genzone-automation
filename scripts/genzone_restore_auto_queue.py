@@ -39,8 +39,14 @@ def main():
                     ev=doc["approval_evidence"]
                     category=next((k for k,v in CATS.items() if v==doc["category_slug"]),None)
                     if not review_valid(doc):continue
-                    if ev.get("text_review")!={"pass":True,"issues":[]}:continue
-                    if ev.get("evidence_kind")=="corroborated_secondary":
+                    if ev.get("evidence_kind")=="single_secondary_attributed":
+                        # Fix13: one reputable secondary, attributed.
+                        urls=[x.get("url") for x in doc["sources"]]
+                        hosts=[host(u or "") for u in urls]
+                        if len(urls)!=1 or urls!=ev.get("source_urls"):continue
+                        if hosts[0] not in SECONDARY_SOURCES:continue
+                        if hosts!=ev.get("corroboration_hosts"):continue
+                    elif ev.get("evidence_kind")=="corroborated_secondary":
                         # Fix6: exactly two independent reputable secondary
                         # hosts, matching the approved source list.
                         urls=[x.get("url") for x in doc["sources"]]

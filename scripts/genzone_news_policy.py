@@ -23,8 +23,34 @@ def fresh_source(value,now):
     stamp=source_stamp(value)
     return bool(stamp and timedelta(0)<=now-stamp<=timedelta(hours=rules()["maximum_source_age_hours"]))
 
+def manual_edition_current(doc,now):
+    """Finale 16/12/2026 (Luca: drastic control reduction, remaining
+    articles scheduled tonight). A manually reviewed same-day edition
+    dossier is current when: manual_edition_date is today (Rome), the
+    truth review passed, it was reviewed today, and its REAL source
+    date is at most manual_edition_max_source_age_days old (event or
+    trend still live: future festival/series, recent release/trend).
+    Dates are never falsified; automatic dossiers keep the 72h gate."""
+    ev=doc.get("approval_evidence") if isinstance(doc,dict) else None
+    if not isinstance(ev,dict):return False
+    today=now.astimezone(ROME).date()
+    if ev.get("manual_edition_date")!=today.isoformat():return False
+    from genzone_media_policy import truth_review
+    if not truth_review(ev.get("editorial_review")):return False
+    reviewed=source_stamp(ev.get("reviewed_at"))
+    if not reviewed or reviewed.astimezone(ROME).date()!=today:return False
+    stamp=source_stamp(doc.get("news_published_at"))
+    if not stamp:return False
+    max_age=timedelta(days=rules().get("manual_edition_max_source_age_days",30))
+    return timedelta(0)<=now-stamp<=max_age
+
 def verified_news(doc,now):
     if not isinstance(doc,dict) or doc.get("publication_kind")=="breaking":return False
+    if manual_edition_current(doc,now):
+        # Graphic dossiers still need their approved pertinent cover.
+        from genzone_media_policy import MANUAL_GRAPHIC,approved_graphic
+        if doc.get("approval_method")==MANUAL_GRAPHIC and not approved_graphic(doc):return False
+        return True
     from genzone_media_policy import NEWS_PHOTO,NEWS_GRAPHIC,MANUAL_GRAPHIC,approved_graphic
     if doc.get("approval_method")==MANUAL_GRAPHIC:
         ev=doc.get("approval_evidence",{})
@@ -36,11 +62,10 @@ def verified_news(doc,now):
         return fresh_source(doc.get("news_published_at"),now)
     if doc.get("approval_method") in {NEWS_PHOTO,NEWS_GRAPHIC}:
         ev=doc.get("approval_evidence",{})
-        checked=(ev.get("visual_review",{}).get("current_news_angle") is True if doc["approval_method"]==NEWS_PHOTO else approved_graphic(doc))
-        return ev.get("current_news_angle") is True and checked and fresh_source(ev.get("primary_published_at"),now)
-    # A human-reviewed daily dossier needs explicit actual source date and
-    # current angle approval, not merely a newly assigned edition date.
-    return doc.get("review",{}).get("current_news_angle") is True and fresh_source(doc.get("news_published_at"),now)
+        # Fix13: actual source date freshness is the gate; no separate
+        # current-angle judgement discards a fresh truthful article.
+        return fresh_source(ev.get("primary_published_at"),now)
+    return fresh_source(doc.get("news_published_at"),now)
 
 def news_queue(daily,reserve,now,root):
     if not active(now.astimezone(ROME).date()):return daily

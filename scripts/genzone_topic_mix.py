@@ -26,20 +26,24 @@ def strict_mix(day):
     return day>=date(2026,12,3)
 
 def mix_allows(slug,counts,day):
-    if not strict_mix(day):return True
-    # Targets guide discovery and scheduling; flexible ceilings prevent an
-    # otherwise relevant current article from being discarded for a quota gap.
-    flex={"people-gossip":6,"reality-talent":6,"moda":4}
-    if slug in flex:return counts.get(slug,0)<flex[slug]
-    if slug=="game-tech" and counts.get(slug,0)>=1:return False
-    return counts.get(slug,0)<2 and sum(v for k,v in counts.items() if k not in CORE_CAPS)<3
+    # Fix13 (Luca 16/12/2026): category targets guide ORDER only. A
+    # truthful approved article is never discarded for a category quota
+    # while the 15-article edition is incomplete.
+    return True
 
 def reader_relevant(title,source_url=""):
-    """Cheap deterministic exclusion of trade/advertising/investor news."""
+    """Fix13: audience taste never discards an approved article.
+
+    Kept as a ranking hint only (see reader_rank); always True as a gate.
+    """
+    return True
+
+def reader_rank(title,source_url=""):
+    """0 for fan/reader news, 1 for trade/investor news: ordering only."""
     import re
     from newsroom import normalized
     text=normalized(title+" "+source_url.replace("-"," ").replace("_"," "))
-    return not re.search(r"\b(?:advertisers?|advertising|inserzionist[ai]|investors?|investitor[ei]|investor day|earnings|quarterly results|trimestrale|fatturato|financial framework|metriche per artisti|ad tech|b2b|corporate strategy|risultati finanziari|commercial partnership|business to business)\b",text)
+    return 1 if re.search(r"\b(?:advertisers?|advertising|inserzionist[ai]|investors?|investitor[ei]|investor day|earnings|quarterly results|trimestrale|fatturato|financial framework|metriche per artisti|ad tech|b2b|corporate strategy|risultati finanziari|commercial partnership|business to business)\b",text) else 0
 
 def ordered_news(leads,day,category_fn,rank_fn):
     from collections import defaultdict
@@ -54,8 +58,8 @@ def ordered_news(leads,day,category_fn,rank_fn):
             if buckets[c]:result.append(buckets[c].pop(0))
     rotating=next(c for c in edition_topics(day) if c not in CORE_CAPS)
     other=sorted((x for c,rows in buckets.items() if c not in CORE_CAPS for x in rows),key=lambda x:(category_fn(x)!=rotating,rank_fn(x)))
-    # Bound scouting; retain at most 12 optional leads even when many gaming feeds exist.
-    return result+other[:12]
+    # Fix13: no scouting truncation discarding eligible leads.
+    return result+other
 
 def inventory_counts(rows,queue,root,public_lookup=None):
     """Count actual published/future ordinary posts, not just queue position."""

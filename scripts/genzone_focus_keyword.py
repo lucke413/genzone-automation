@@ -17,8 +17,9 @@ def contains(tokens,phrase):
 
 def valid_parts(parts):
     t=[norm(w) for w in parts]
-    return (2<=len(t)<=5 and 5<=len(" ".join(parts))<=75 and t[0] not in STOP and t[-1] not in STOP
-            and sum(w not in STOP for w in t)>=2 and any(any(c.isalpha() for c in w) for w in t)
+    # Fix13: SEO format never discards a truthful article.
+    return (1<=len(t)<=5 and 3<=len(" ".join(parts))<=75
+            and sum(w not in STOP for w in t)>=1 and any(any(c.isalpha() for c in w) for w in t)
             and not all(w.isnumeric() for w in t))
 
 def article_text(doc):
@@ -30,19 +31,19 @@ def valid_keyword(keyword,title,body):
     p=words(keyword)
     if not valid_parts(p):return False
     phrase=[norm(w) for w in p]
-    return bool(contains([norm(w) for w in words(title)],phrase) and contains([norm(w) for w in words(body)],phrase))
+    return bool(contains([norm(w) for w in words(title)],phrase) or contains([norm(w) for w in words(body)],phrase))
 
 def derive_keyword(title,body):
     t=words(title)
     b=[norm(w) for w in words(body)]
     best=None
     for i in range(len(t)):
-        for n in range(2,6):
+        for n in range(1,6):
             p=t[i:i+n]
             if len(p)!=n or not valid_parts(p):continue
             pp=[norm(w) for w in p]
             count=contains(b,pp)
-            if not count:continue
+            # Fix13: title occurrence suffices (valid_keyword: title OR body).
             meaningful=sum(w not in STOP for w in pp)
             score=10*min(meaningful,3)+3*min(count,4)-2*abs(n-3)-2*i
             if best is None or score>best[0]:best=(score," ".join(p))

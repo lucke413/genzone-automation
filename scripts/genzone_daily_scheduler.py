@@ -36,19 +36,25 @@ def due_slot(at=None):
     """GitHub schedule is UTC and may arrive late. Handle CET/CEST, never double-trigger."""
     at = (at or datetime.now(ROME)).astimezone(ROME)
     minutes = at.hour * 60 + at.minute
+    # Latest slot within grace: evening slots are 20 minutes apart,
+    # closer than the 35-minute grace window.
+    due = None
     for s in edition_slots(at.date()):
         h, m = map(int, s.split(":"))
         offset = minutes - (h * 60 + m)
         if 0 <= offset <= SLOT_GRACE_MINUTES:
-            return s
-    return None
+            due = s
+    return due
 
 
 def elapsed_slots(at):
     at=at.astimezone(ROME)
     minute=at.hour*60+at.minute
     if minute>22*60+5:return 0
-    return sum(minute>=int(x[:2])*60+int(x[3:]) for x in edition_slots(at.date()))
+    # Timetable may exceed the cap (evening catch-up slots); pace is
+    # measured against the 15/day target, never against slot count.
+    return min(daily_target(at.date()),
+               sum(minute>=int(x[:2])*60+int(x[3:]) for x in edition_slots(at.date())))
 
 
 def load_queue(tolerant=False):
@@ -268,8 +274,6 @@ def run(mode, max_items=1, manifest=None):
         inv=request("schedule-inventory",{},os.environ["GENZONE_BRIDGE_SECRET"].strip())
         if inv.get("ok") is not True:raise RuntimeError("Reserve quota cannot be confirmed")
         used_reserves=reserve_count(inv["rows"],fresh_slugs,reserve_slugs)
-        if strict_mix(now.date()):
-            mix=inventory_counts([x for x in inv["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"}],queue,ROOT,public_category_lookup)
         count=max(count,sum(x.get("kind")!="breaking" and x.get("status") in {"publish","future"} for x in inv["rows"]))
         limit=min(limit,max(0,target-count))
     published = 0
@@ -290,8 +294,7 @@ def run(mode, max_items=1, manifest=None):
             from genzone_publish_pilot import choose_media
             from genzone_media_policy import GRAPHIC
             doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
-            if strict_mix(now.date()) and (not mix_allows(doc.get("category_slug"),mix,now.date()) or not reader_relevant(doc["title"])):
-                print("EDITORIAL MIX HOLD:",item["slug"],doc.get("category_slug"),flush=True);continue
+            # Fix13: category mix orders, never holds an approved article.
             from genzone_focus_keyword import prepare_focus_keyword
             prepare_focus_keyword(doc)
             if freshness_active(now.date()) and not is_reserve and not verified_news(doc,datetime.now(ROME)):raise ValueError("Current-news source stale")
