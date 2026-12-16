@@ -85,5 +85,6 @@
   "photo_specs": [],
   "approval_method": "editorial_source_review_graphic",
   "cover_kind": "editorial_graphic",
-  "cover_prompt": "Illustrazione editoriale dichiarata AI: grande cucina televisiva con postazioni in acciaio, grembiule bianco appeso e tre sedie dei giudici vuote, luci da studio, nessun volto riconoscibile."
+  "cover_prompt": "Illustrazione editoriale dichiarata AI: grande cucina televisiva con postazioni in acciaio, grembiule bianco appeso e tre sedie dei giudici vuote, luci da studio, nessun volto riconoscibile.",
+  "focus_keyword": "MasterChef Italia"
 }
