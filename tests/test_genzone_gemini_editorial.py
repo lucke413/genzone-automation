@@ -82,7 +82,7 @@ class EditorialTests(unittest.TestCase):
         lead={"id":"x","source_title":"Notizia di prova","source_name":"test","category":"Game & Tech"}
         evidence={"secondary":{"url":"https://source.example/story","title":"test","text":"testo"},"primary_candidates":[],"social_candidates":[]}
         client=Mock()
-        self.assertEqual(make_draft(client,lead,evidence,set(),release_only=True),(None,"no_eligible_primary"))
+        self.assertEqual(make_draft(client,lead,evidence,set(),release_only=True),(None,"no_eligible_primary_or_corroboration"))
         client.generate.assert_not_called()
     def test_blocked_secondary_recovers_only_public_matching_official_rss(self):
         from genzone_gemini_editorial import evidence_with_primary_recovery
