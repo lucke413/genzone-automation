@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1,'rejected_cover_revision'=>1,'inside_photos_revision'=>1,'product_revision'=>1,'backfill_revision'=>1));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'rome_slots'=>function_exists('gzbr_rome_slots')?gzbr_rome_slots():array(),'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1,'rejected_cover_revision'=>1,'inside_photos_revision'=>1,'product_revision'=>1,'backfill_revision'=>1));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
