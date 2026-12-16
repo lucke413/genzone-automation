@@ -59,14 +59,19 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Test offline
+        id: testoffline
         timeout-minutes: 3
+        env:
+          PYTHONPATH: scripts
         if: steps.rome.outputs.run == 'true' && github.event_name != 'schedule'
         run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_fix9_pull_forward.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_freellmapi.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_gateway_session.py' -v
       - name: Scouting RSS (solo metadati)
+        id: scouting
         timeout-minutes: 5
         if: steps.rome.outputs.run == 'true'
         run: python3 scripts/newsroom.py --research-mode --pool-limit 240 --per-category-limit 45 --output build/gemini-rss
       - name: Gemini genera bozze e valida separatamente dossier ufficiali
+        id: gemini
         if: steps.rome.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -87,6 +92,27 @@ jobs:
           GENZONE_PRIVATE_RESEARCH: ${{ inputs.private_research && '1' || '0' }}
         timeout-minutes: 29
         run: python3 scripts/genzone_gateway_session.py python3 -u scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
+      - name: Zero-usage report on pre-generation failure
+        if: always() && steps.rome.outputs.run == 'true' && steps.gemini.outcome == 'skipped' && (steps.testoffline.outcome == 'failure' || steps.scouting.outcome == 'failure')
+        env:
+          GENZONE_DAY: ${{ steps.rome.outputs.day }}
+          GENZONE_BUDGET: ${{ steps.rome.outputs.budget }}
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          # The AI step never ran: leave the exact zero-usage proof the
+          # guard reconciles, so this reservation can be reclaimed
+          # instead of burning the session (run #83, 16 Dec 2026).
+          report={"mode":"daily","date":os.environ["GENZONE_DAY"],
+                  "request_budget":int(os.environ["GENZONE_BUDGET"]),
+                  "api_requests":0,"model_requests":{},"drafts":0,
+                  "published":0,"attempted":1,
+                  "skipped":[{"reason":"pre_generation_failure"}]}
+          out=Path("build/gemini-editorial");out.mkdir(parents=True,exist_ok=True)
+          (out/"report.json").write_text(json.dumps(report))
+          print("GENZONE_GEMINI_EDITORIAL_REPORT: "+json.dumps(report),flush=True)
+          PY
       - uses: actions/upload-artifact@v4
         if: always() && steps.rome.outputs.run == 'true'
         with:
