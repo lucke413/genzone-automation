@@ -5,8 +5,10 @@ unchanged. Anticipating the evening session must spend its own
 allowance once, never extra quota, and the scheduled 18:00 run must
 not repeat it.
 """
-import unittest
+import sys,unittest
 from datetime import datetime
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 
 from genzone_editorial_clock import ROME, budget_for, pull_forward_budget
 
