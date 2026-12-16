@@ -15,18 +15,14 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
-from genzone_edition_policy import edition_slots, daily_target
+from genzone_edition_policy import edition_slots, daily_target, schedulable_slots, bridge_slots
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://genzone.altervista.org"
 QUEUE = ROOT / "editorial" / "approved" / "queue.json"
 RESERVE = ROOT / "editorial" / "approved" / "reserve.json"
 ROME = ZoneInfo("Europe/Rome")
-SLOTS = (
-    "09:30", "10:15", "11:00", "11:45", "12:30",
-    "13:15", "14:00", "14:45", "15:30", "16:15",
-    "17:30", "18:30", "19:30", "20:30", "21:30",
-)
+SLOTS = bridge_slots()  # accepted slots, single source config/policy
 MAX_DAILY = 15
 SLOT_GRACE_MINUTES = 35
 MAX_PREFLIGHT_ATTEMPTS = 5
@@ -39,7 +35,7 @@ def due_slot(at=None):
     # Latest slot within grace: evening slots are 20 minutes apart,
     # closer than the 35-minute grace window.
     due = None
-    for s in edition_slots(at.date()):
+    for s in schedulable_slots(at.date()):
         h, m = map(int, s.split(":"))
         offset = minutes - (h * 60 + m)
         if 0 <= offset <= SLOT_GRACE_MINUTES:
@@ -54,7 +50,7 @@ def elapsed_slots(at):
     # Timetable may exceed the cap (evening catch-up slots); pace is
     # measured against the 15/day target, never against slot count.
     return min(daily_target(at.date()),
-               sum(minute>=int(x[:2])*60+int(x[3:]) for x in edition_slots(at.date())))
+               sum(minute>=int(x[:2])*60+int(x[3:]) for x in schedulable_slots(at.date())))
 
 
 def load_queue(tolerant=False):
@@ -119,7 +115,9 @@ def load_reserve(at=None,tolerant=False):
             begin=date.fromisoformat(item["valid_from"]);end=date.fromisoformat(item["valid_until"])
             if end<begin or (end-begin).days>90:
                 raise ValueError("Reserve validity must be 0..90 days")
-            if not begin<=at<=end:continue
+            if not begin<=at<=end:
+                if tolerant:print("SKIP reserve outside validity:",item.get("manifest"),begin,end,flush=True)
+                continue
             name=item["manifest"]
             if not isinstance(name,str) or not name.startswith("editorial/pilot/") or not name.endswith(".json"):
                 raise ValueError("Invalid reserve manifest path")
@@ -135,7 +133,7 @@ def load_reserve(at=None,tolerant=False):
             out.append({"manifest":name,"slug":doc["slug"],"priority":priority,"reserve":True})
         except (ValueError,TypeError,KeyError,OSError) as exc:
             if not tolerant:raise
-            print("SKIP invalid reserve entry:",type(exc).__name__,flush=True)
+            print("SKIP invalid reserve entry:",item.get("manifest") if isinstance(item,dict) else item,type(exc).__name__,str(exc)[:160],flush=True)
     return sorted(out,key=lambda x:(x["priority"],x["manifest"]))
 
 def combined_queue(daily,reserve):
@@ -198,7 +196,7 @@ def today_count(at):
 def slot_occupied(times, at, slot):
     """Avoid two scheduled releases if adjacent UTC triggers hit one Rome slot."""
     at = at.astimezone(ROME)
-    slots = edition_slots(at.date())
+    slots = schedulable_slots(at.date())
     if slot not in slots:
         return False
     h, m = map(int, slot.split(":"))
@@ -326,8 +324,8 @@ def run(mode, max_items=1, manifest=None):
         except subprocess.CalledProcessError as exc:
             if exc.returncode in (22,23):
                 print("GRAPHIC_BRIDGE_REQUIRED: approved article retained",item["slug"],flush=True);continue
-            if exc.returncode in (24,25):
-                print("CANDIDATE_SKIP: rejected before creation, continuing edition",item["slug"],flush=True);continue
+            if exc.returncode in (21,24,25):
+                print("GRAPHIC_INVALID_SKIP" if exc.returncode==24 else "SEO_KEYWORD_SKIP" if exc.returncode==25 else "SLOT_REJECTED_SKIP",item["slug"],"rejected before creation, continuing edition",flush=True);continue
             raise
         if not already_online(item["slug"]):
             raise RuntimeError("Publication was not confirmed by WordPress")

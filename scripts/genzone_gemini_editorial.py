@@ -291,8 +291,8 @@ def duplicate(title,titles):
 def search_photos(query,used):
     if not isinstance(query,str) or not 3<=len(query)<=100:return []
     params={"action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+query,
-            "gsrnamespace":6,"gsrlimit":40,"prop":"imageinfo","iiprop":"mime|url|extmetadata|size",
-            "iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription","iiurlwidth":600}
+            "gsrnamespace":6,"gsrlimit":50,"prop":"imageinfo","iiprop":"mime|url|extmetadata|size",
+            "iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription","iiurlwidth":960}
     endpoint="https://commons.wikimedia.org/w/api.php?"
     try:
         pages=fetch_json(endpoint+urlencode(params)).get("query",{}).get("pages",{})
@@ -577,8 +577,8 @@ def photo_search_queries(doc,lead):
     queries=doc.get("photo_queries",[])
     if not isinstance(queries,list):queries=[]
     # Only bounded search terms, never external URLs or claimed verification.
-    values=[doc.get("photo_query")]+queries[:2]+[lead.get("reserve_photo_query"),lead.get("source_title","")[:90]]
-    return list(dict.fromkeys(q.strip() for q in values if isinstance(q,str) and 3<=len(q.strip())<=100 and not re.search(r"https?://|[<>]",q)))[:4]
+    values=[doc.get("photo_query")]+queries[:3]+[lead.get("reserve_photo_query"),lead.get("source_title","")[:90]]
+    return list(dict.fromkeys(q.strip() for q in values if isinstance(q,str) and 3<=len(q.strip())<=100 and not re.search(r"https?://|[<>]",q)))[:6]
 
 def collect_story_photos(doc,lead,used,initial=()):
     from genzone_photo_relevance import subject_queries,metadata_relevant,subject_anchors
@@ -596,15 +596,15 @@ def collect_story_photos(doc,lead,used,initial=()):
             seen.add(key);result.append(p)
     add(initial)
     for query in queries:
-        if len(result)>=6:break
+        if len(result)>=8:break
         try:
             rows=search_photos(query,used|{p["commons_title"] for p in result})
             add(rows,query)
         except (OSError,ValueError,RuntimeError,KeyError) as exc:print("PHOTO SEARCH ERROR:",type(exc).__name__,flush=True)
     # Independent index fallback: retain the same Commons license and subject gates.
-    if len(result)<2:
-        for query in queries[:4]:
-            if len(result)>=6:break
+    if len(result)<4:
+        for query in queries[:6]:
+            if len(result)>=8:break
             try:
                 rows=licensed_candidates(openverse_commons_pages(query),used|{p["commons_title"] for p in result})
                 add(rows,query)
@@ -615,11 +615,11 @@ def collect_story_photos(doc,lead,used,initial=()):
     # graphic, which stays the last resort. No freshness is required of
     # the photo; license, attribution, unused and metadata relevance
     # gates are exactly the same as the first pass.
-    if len(result)<4:
+    if len(result)<6:
         from genzone_photo_relevance import archive_queries
         extra=[q for q in archive_queries(title,source_title,queries,lead.get("category","")) if q not in queries]
         for query in extra:
-            if len(result)>=6:break
+            if len(result)>=8:break
             try:
                 rows=search_photos(query,used|{p["commons_title"] for p in result})
                 before=len(result);add(rows,query)
@@ -628,7 +628,7 @@ def collect_story_photos(doc,lead,used,initial=()):
             except (OSError,ValueError,RuntimeError,KeyError) as exc:
                 print("ARCHIVE PHOTO SEARCH ERROR:",type(exc).__name__,flush=True)
     print("SUBJECT PHOTO CANDIDATES:",lead.get("id",""),len(result),"queries",len(queries),flush=True)
-    return result[:5]
+    return result[:8]
 
 INDEX_PAGES=(
     ("Reality & Talent","https://www.wittytv.it/"),

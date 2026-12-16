@@ -69,10 +69,22 @@ def available_editorial_session(now,repo):
                 entries=list(dest.rglob("reservation.json"))
                 if len(entries)!=1:raise ValueError("Ambiguous reservation")
                 d=json.loads(entries[0].read_text())
-                if d.get("date")!=day or d.get("run")!=rid:raise ValueError("Reservation identity mismatch")
+                if d.get("date")!=day:continue  # daily reset: other days never count
+                if d.get("run")!=rid:raise ValueError("Reservation identity mismatch")
                 reservations.append(d)
-        session,budget=manual_recovery_budget(now,reservations)
-        print("RECOVERY EXISTING ALLOWANCE:",json.dumps({"session":session,"budget":budget,"reserved":sum(d["budget"] for d in reservations)}),flush=True)
+        try:
+            session,budget=manual_recovery_budget(now,reservations)
+        except ValueError as exc:
+            # Gross ledger over the cap here usually means a verified
+            # zero-usage reservation plus its retry (16 Dec 2026:
+            # gross 76, credit 16, net 60). This pre-check cannot
+            # verify zero-usage; the editorial guard can and remains
+            # authoritative and fail-closed, so dispatch and let it
+            # reconcile or answer NO NEW SESSION DUE. No quota can be
+            # spent by this pre-check itself.
+            print("RECOVERY LEDGER NEEDS GUARD RECONCILIATION:",exc,flush=True)
+            return True
+        print("RECOVERY EXISTING ALLOWANCE:",json.dumps({"session":session,"budget":budget,"gross_reserved":sum(d["budget"] for d in reservations)}),flush=True)
         return budget>0
     except Exception as exc:
         print("RECOVERY ALLOWANCE UNCONFIRMED:",type(exc).__name__,"; only publisher allowed",flush=True)

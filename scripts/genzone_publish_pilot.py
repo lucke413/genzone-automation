@@ -158,7 +158,14 @@ def visual_approved(doc):
     evidence = doc.get("approval_evidence")
     if not isinstance(evidence, dict):
         return False
-    return exact_review(evidence.get("visual_review"), count)
+    if exact_review(evidence.get("visual_review"), count):
+        return True
+    # Declared exact-metadata verification (no vision claim): every spec
+    # alt must declare repertory/illustrative, count must match specs.
+    return (evidence.get("cover_verification") == "commons_exact_metadata"
+            and all("repertorio" in str(x.get("alt", "")).casefold()
+                    or "illustrativ" in str(x.get("alt", "")).casefold()
+                    for x in doc["photo_specs"]))
 
 
 def validate_pilot(doc, require_visual_approval=True):
@@ -242,6 +249,10 @@ def is_graphic_invalid(exc):
     text=str(exc)
     return ("HTTP 400" in text or "HTTP 409" in text) and any(
         "code="+c in text or c in text for c in GRAPHIC_INVALID_CODES)
+
+def is_schedule_time_rejected(exc):
+    text=str(exc)
+    return "HTTP 400" in text and "schedule_time" in text
 
 def slugify_title(title):
     import unicodedata
@@ -421,9 +432,11 @@ def main():
         print("VERIFIED MEDIA:", media_id, result.get("status"))
     article = {key: value for key, value in doc.items() if key not in ("photo_specs","social_candidates","cover_image_base64","cover_prompt")}
     # Fix10: re-validate the named product at the publisher boundary.
-    from genzone_media_enrichment import validate_product
-    article["product"]=validate_product(doc.get("product"),doc.get("title",""),
+    from genzone_media_enrichment import derive_product
+    article["product"]=derive_product(doc.get("product"),doc.get("title",""),
         " ".join(x.get("text","") for x in doc.get("sections",[])))
+    if article["product"]:
+        print("AMAZON PRODUCT META:",doc["slug"],article["product"]["name"],flush=True)
     if mode==GRAPHIC:
         media_id,payload=upload_graphic(doc,key)
         if payload.get("slug") and payload["slug"]!=doc["slug"]:
@@ -436,13 +449,17 @@ def main():
         article.pop("cover_image_base64",None);article.pop("cover_prompt",None)
         print("ORIGINAL COVER VERIFIED:",media_id,doc["slug"],flush=True)
     else:article.update(media_mode=mode,cover=created[0],inside_photo=created[1] if len(created)>=2 else None,inside_photos=created[1:4])
-    if ping.get("video_revision")==1 and not article.get("social_embeds"):
-        from genzone_video_discovery import discover
-        try:article["social_embeds"]=discover(doc)
-        except (OSError,ValueError,RuntimeError,KeyError):
-            article["social_embeds"]=[]
-            print("OPTIONAL VIDEO DEFERRED:",doc["slug"],flush=True)
-        print("VERIFIED VIDEO COUNT:",len(article["social_embeds"]),flush=True)
+    if ping.get("video_revision")==1:
+        if len(article.get("social_embeds") or [])<2:
+            from genzone_video_discovery import discover
+            try:article["social_embeds"]=discover(doc)
+            except (OSError,ValueError,RuntimeError,KeyError):
+                article["social_embeds"]=article.get("social_embeds") or []
+                print("OPTIONAL VIDEO DEFERRED:",doc["slug"],flush=True)
+        print("VERIFIED VIDEO COUNT:",len(article.get("social_embeds") or []),flush=True)
+    else:
+        print("VIDEO BRIDGE REVISION MISSING:",doc["slug"],
+              ping.get("video_revision"),flush=True)
     endpoint="schedule-approved" if args.schedule_rome else "publish-approved"
     if args.schedule_rome:article["schedule_rome"]=args.schedule_rome
     # No post has been created yet. A slot may have expired during media upload.
@@ -462,7 +479,7 @@ def main():
         try:
             result=bridge_request(endpoint,attempt,key);accepted=kw;break
         except RuntimeError as exc:
-            if args.schedule_rome and str(exc)=="GENZONE Bridge HTTP 400, WordPress code=gzbr_schedule_time":
+            if args.schedule_rome and is_schedule_time_rejected(exc):
                 raise UnsafeScheduleSlot("WordPress explicitly rejected slot before post creation") from None
             if mode==GRAPHIC and is_graphic_invalid(exc):
                 raise GraphicInvalidCover(str(exc)) from None

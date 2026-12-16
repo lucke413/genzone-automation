@@ -282,7 +282,7 @@ def promote(client,draft,lead,evidence,used):
     # Prefer real photos; spend at most the remaining reservation, not an
     # additional request to approve text after a failed visual call.
     photo_budget=client.max_requests-client.count>=1 and lead.get("defer_visual") is not True
-    for p in (draft.get("photo_candidates",[])[:8] if getattr(client,"vision_available",True) and photo_budget else []):
+    for p in draft.get("photo_candidates",[])[:8]:
         if not reserve and not metadata_relevant(p,draft["title"],lead.get("source_title",""),draft.get("photo_query") or ""):continue
         k=source_key(p["commons_title"])
         if not k or k in seen or k in {source_key(x) or x for x in used}:continue
@@ -294,7 +294,7 @@ def promote(client,draft,lead,evidence,used):
             data=download_photo(photo["image_url"])
             candidates.append((spec,photo,data));seen.add(k)
         except (ValueError,KeyError,OSError,RuntimeError):continue
-        if len(candidates)==4:break
+        if len(candidates)==8:break
     if candidates:
         try:ensure_unused([x[1] for x in candidates],slug)
         except (ValueError,RuntimeError,OSError) as exc:
@@ -302,24 +302,49 @@ def promote(client,draft,lead,evidence,used):
             candidates=[]
     system="""Sei il revisore visivo di GENZONE. GUARDA le fotografie allegate nell'ordine (la prima è la copertina, le altre vanno dentro l'articolo). Controlla SOLO la pertinenza: ogni fotografia deve riguardare il soggetto specifico dell'articolo (persona, programma, prodotto, opera o luogo nominato), non un omonimo né un soggetto diverso. Foto di repertorio anche vecchie vanno bene: la didascalia lo dichiara. Non giudicare testo, stile o valore editoriale. Rispondi solo JSON con relevant (lista di booleani, uno per fotografia, stesso ordine) e alt (una descrizione oggettiva in italiano per ciascuna fotografia, stesso ordine, esplicitamente illustrativa)."""
     descriptions={p["commons_title"]:p.get("description","") for p in draft.get("photo_candidates",[]) if p.get("commons_title")}
-    payload={"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],"primary":primary[0],"photos":[{"title":x[0]["commons_title"],"license":x[0]["license"],"source_description":descriptions.get(x[0]["commons_title"],"")} for x in candidates]}
-    review=None;model=None;photo_ok=False;kept=[]
+    review=None;model=None;photo_ok=False;kept=[];vision_attempted=False;metadata_cover=False
+    # Vision in batches of 4: if the first batch is all rejected, the
+    # remaining licensed candidates get their chance (budget permitting)
+    # instead of falling straight to an illustration.
     if candidates and getattr(client,"vision_available",True) and photo_budget:
-        parts=[{"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(x[2]).decode("ascii")}} for x in candidates]
-        try:
-            review,model=client.generate(json.dumps(payload,ensure_ascii=False),max_tokens=1500,system=system,extra_parts=parts,prefer_alternative=False,reserve_requests=0)
-            kept=relevant_photos(review,len(candidates))
-            photo_ok=bool(kept)
-        except Exception as exc:
-            # Vision outage never discards a truthful article: fall through
-            # to the pertinent illustration cover below.
-            print("OPTIONAL VISUAL REVIEW STOPPED:",slug,"status",getattr(exc,"status",0),flush=True)
+        for start in range(0,len(candidates),4):
+            if client.max_requests-client.count<1:break
+            batch=candidates[start:start+4];vision_attempted=True
+            payload={"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],"primary":primary[0],"photos":[{"title":x[0]["commons_title"],"license":x[0]["license"],"source_description":descriptions.get(x[0]["commons_title"],"")} for x in batch]}
+            parts=[{"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(x[2]).decode("ascii")}} for x in batch]
+            try:
+                batch_review,model=client.generate(json.dumps(payload,ensure_ascii=False),max_tokens=1500,system=system,extra_parts=parts,prefer_alternative=False,reserve_requests=0)
+            except Exception as exc:
+                print("OPTIONAL VISUAL REVIEW STOPPED:",slug,"status",getattr(exc,"status",0),flush=True)
+                break
+            batch_kept=relevant_photos(batch_review,len(batch))
+            if batch_kept:
+                review=batch_review;kept=[start+i for i in batch_kept]
+                # Alt list re-indexed to kept positions for specs below.
+                review={**batch_review,"alt":[batch_review["alt"][i] for i in batch_kept]}
+                photo_ok=True;break
+    if not photo_ok and candidates and not vision_attempted:
+        # No vision available/budget: exact Commons metadata is the
+        # declared verification (same method as publisher real-photo),
+        # never dressed up as a visual review.
+        from genzone_photo_relevance import has_phrase
+        subjects=[q for q in [draft.get("photo_query")]+list(draft.get("photo_queries") or []) if isinstance(q,str) and len(q.strip())>=3]
+        exact=[]
+        for i,x in enumerate(candidates):
+            text=x[0]["commons_title"]+" "+descriptions.get(x[0]["commons_title"],"")
+            if any(has_phrase(text,q) for q in subjects):exact.append(i)
+        if exact:
+            kept=exact[:4];metadata_cover=True;photo_ok=True
+            subject=subjects[0] if subjects else draft["title"]
+            review={"relevant":[True]*len(kept),
+                    "alt":["Foto di repertorio: "+subject+" (immagine illustrativa)"]*len(kept)}
+            print("ARCHIVE PHOTO EXACT METADATA:",slug,"specs",len(kept),flush=True)
     specs=[];cover_fields={}
     if photo_ok:
         print("ARCHIVE PHOTO APPROVED:",slug,"specs",len(kept),flush=True)
-        for i in kept:
+        for j,i in enumerate(kept):
             spec=candidates[i][0]
-            alt=review["alt"][i]
+            alt=review["alt"][j]
             if "illustrativ" not in alt.casefold():alt+=" (immagine illustrativa)"
             specs.append({**spec,"alt":alt})
         # Visual review stored for the kept photos only, exact count.
@@ -345,10 +370,10 @@ def promote(client,draft,lead,evidence,used):
     # Fix10: promote only fully verified social candidates; unverified ones
     # travel as social_candidates so publisher discovery can re-verify them
     # from the first-party source pages. Never invent embeds or accounts.
-    from genzone_media_enrichment import promote_social_candidates,validate_product
+    from genzone_media_enrichment import promote_social_candidates,derive_product
     social_embeds=promote_social_candidates(draft.get("social_candidates"),[p["url"] for p in primary],draft["title"])
     if social_embeds:print("SOCIAL EMBEDS PROMOTED:",slug,len(social_embeds),flush=True)
-    product=validate_product(draft.get("product"),draft["title"],
+    product=derive_product(draft.get("product"),draft["title"],
         " ".join(x["text"] for x in draft["sections"]),[p.get("text","") for p in primary])
     if product:print("AMAZON PRODUCT NAMED:",slug,product["name"],flush=True)
     doc={"site":"https://genzone.altervista.org","slug":slug,"category_slug":CATS[category],"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],
@@ -356,7 +381,7 @@ def promote(client,draft,lead,evidence,used):
         "social_candidates":list(draft.get("social_candidates") or [])[:12],"product":product,
         "poll":editorial_poll(draft),"publication_authorized":True,"review":{k:True for k in FLAGS},
         "approval_method":NEWS_PHOTO if photo_ok else NEWS_GRAPHIC,"approval_date":datetime.now(ROME).date().isoformat(),
-        "approval_evidence":{"primary_url":primary[0]["url"],"review_model":model,("visual_review" if photo_ok else "editorial_review"):review,"text_review":draft["model_review"]}}
+        "approval_evidence":{"primary_url":primary[0]["url"],"review_model":(text_cp["model"] if metadata_cover else model),("visual_review" if photo_ok and not metadata_cover else "editorial_review"):(text_cp["review"] if metadata_cover else review),"text_review":draft["model_review"],**({"cover_verification":"commons_exact_metadata"} if metadata_cover else {})}}
     if photo_ok:doc["media_mode"]="commons_cover" if len(specs)==1 else "commons_photos"
     if not photo_ok:
         doc.update(cover_fields)

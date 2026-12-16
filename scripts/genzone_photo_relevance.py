@@ -27,10 +27,10 @@ def subject_queries(title,source_title,suggested):
         specific={"spotify":("Spotify","Spotify app","Spotify music streaming"),"amici di maria de filippi":("Amici di Maria De Filippi","Amici talent show"),"grande fratello":("Grande Fratello Italia","Grande Fratello logo"),"uomini e donne":("Uomini e Donne Maria De Filippi",),"x factor":("X Factor Italia","X Factor Italy")}
         queries=names+list(specific.get(first,(first,first+" photo")))
         queries.extend(q for q in suggested if any(has_phrase(q,a) for a in anchors))
-        return list(dict.fromkeys(queries))[:4]
+        return list(dict.fromkeys(queries))[:6]
     # For unnamed entities insist on a meaningful subject word in the headline.
     story=tokens(titles)
-    return list(dict.fromkeys(names+[q for q in suggested if tokens(q)&story]))[:4]
+    return list(dict.fromkeys(names+[q for q in suggested if tokens(q)&story]))[:6]
 
 def metadata_relevant(candidate,title,source_title="",query=""):
     """Fix13 pertinence minimum: the licensed image must name the subject.
@@ -71,6 +71,18 @@ ARCHIVE_CONTEXT={
  "Manga & Libri":("manga","book cover","comic"),
  "Trend & Viral":("social media","smartphone"),
  "Lifestyle":("city life","travel"),
+ "musica":("live concert","on stage","concert","singer"),
+ "people-gossip":("portrait","interview","red carpet"),
+ "reality-talent":("television studio","tv show","presenter"),
+ "cinema-tv":("film premiere","red carpet","press conference","theatre"),
+ "moda":("fashion show","runway","sneakers"),
+ "beauty":("makeup","beauty","hair"),
+ "game-tech":("video game","console","smartphone","controller"),
+ "manga-libri":("manga","book cover","comic","bookstore"),
+ "trend-viral":("social media","smartphone","portrait"),
+ "lifestyle":("city life","travel","stadium","tennis"),
+ "quiz-curiosita":("portrait","archive"),
+ "amore-vita":("portrait","interview"),
 }
 def archive_queries(title,source_title,suggested,category=""):
     """Repertory queries: exact subject first, then subject+context.
@@ -83,10 +95,13 @@ def archive_queries(title,source_title,suggested,category=""):
     subjects=[]
     for q in base:
         if q not in subjects:subjects.append(q)
-    contexts=ARCHIVE_CONTEXT.get(category,("archive","portrait"))
+    contexts=ARCHIVE_CONTEXT.get(category,("archive","portrait","live"))
     out=list(subjects)
-    for q in subjects[:2]:
-        for ctx in contexts[:2]:
+    # 17/12: wider repertory search (9 anonymous graphics remained):
+    # more subjects x more contexts; metadata_relevant() still gates
+    # every candidate, so breadth never loosens pertinence.
+    for q in subjects[:3]:
+        for ctx in contexts:
             cand=(q+" "+ctx).strip()
             if len(cand)<=100 and cand not in out:out.append(cand)
-    return out[:8]
+    return out[:14]

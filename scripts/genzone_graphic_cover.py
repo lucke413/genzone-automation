@@ -45,7 +45,8 @@ def wrap(draw, title, ft, width):
 
 def subject_of(doc):
     """Actual subject named by the dossier, never a generic label."""
-    for value in [doc.get("photo_query")] + list(doc.get("photo_search_hints") or []) + list(doc.get("photo_queries") or []):
+    product = doc.get("product") if isinstance(doc.get("product"), dict) else {}
+    for value in [doc.get("photo_query")] + list(doc.get("photo_search_hints") or []) + list(doc.get("photo_queries") or []) + [doc.get("focus_keyword"), product.get("name")]:
         if isinstance(value, str) and 3 <= len(value.strip()) <= 60:
             return " ".join(value.split())
     title = " ".join(str(doc.get("title") or "").split())

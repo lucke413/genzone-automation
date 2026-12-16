@@ -56,6 +56,52 @@ def valid_reserve(doc,day=None):
         validate_pilot(doc);ensure_editorial_relevance(doc)
         return True
     except (ValueError,TypeError,KeyError,OSError,AttributeError):return False
+RESERVE_FILE=ROOT/"editorial/approved/reserve.json"
+def audit_reserve_queue(obj,root=ROOT,day=None,used_slugs=()):
+    """Split reserve.json entries into (kept, removed[(manifest,reason)]).
+
+    Autonomia 17/12/2026: the shipped queue held 12/12 unusable entries
+    (11 manifests absent from the repo, 1 dossier without independent
+    visual approval), silently skipped every run. Cleaning is explicit
+    and logged; nothing is approved or resurrected here.
+    """
+    from genzone_publish_pilot import validate_pilot
+    day=day or datetime.now(ROME).date();used=set(used_slugs)
+    kept=[];removed=[];seen=set()
+    articles=obj.get("articles") if isinstance(obj,dict) else None
+    if not isinstance(articles,list):return [],[("reserve.json","malformed_queue")]
+    for item in articles:
+        name=item.get("manifest") if isinstance(item,dict) else None
+        try:
+            if not isinstance(item,dict) or set(item)!={"manifest","priority","valid_from","valid_until","type"} or item["type"]!="evergreen":
+                raise ValueError("malformed_entry")
+            begin=date.fromisoformat(item["valid_from"]);end=date.fromisoformat(item["valid_until"])
+            if end<begin or (end-begin).days>90:raise ValueError("invalid_validity_window")
+            if not begin<=day<=end:raise ValueError("outside_validity")
+            if not isinstance(name,str) or not name.startswith("editorial/pilot/") or not name.endswith(".json"):
+                raise ValueError("invalid_manifest_path")
+            path=(root/name).resolve()
+            if not path.is_relative_to((root/"editorial"/"pilot").resolve()):raise ValueError("manifest_outside_pilot")
+            if not path.is_file():raise ValueError("missing_manifest")
+            doc=json.loads(path.read_text(encoding="utf-8"))
+            validate_pilot(doc)
+            if doc["slug"] in used:raise ValueError("already_used")
+            if doc["slug"] in seen:raise ValueError("duplicate_slug")
+            if type(item["priority"]) is not int or not 0<=item["priority"]<=100:raise ValueError("invalid_priority")
+            seen.add(doc["slug"]);kept.append(item)
+        except (ValueError,TypeError,KeyError,OSError,AttributeError) as exc:
+            removed.append((name or repr(item)[:80],str(exc)[:160] or type(exc).__name__))
+    return kept,removed
+def clean_reserve_queue(path=RESERVE_FILE,root=ROOT,day=None,used_slugs=(),write=True):
+    obj=json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"version":1,"articles":[]}
+    kept,removed=audit_reserve_queue(obj,root=root,day=day,used_slugs=used_slugs)
+    for name,reason in removed:print("RESERVE REMOVED:",name,reason,flush=True)
+    print("RESERVE QUEUE CLEAN:",len(kept),"valid,",len(removed),"removed",flush=True)
+    if write and removed:
+        obj=dict(obj,articles=kept)
+        tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(obj,ensure_ascii=False,indent=2));tmp.replace(path)
+    return kept,removed
+
 def gh(*args):
     return subprocess.check_output(["gh",*args],text=True,timeout=60)
 def load_bank():
@@ -84,7 +130,7 @@ def prune_bank(bank,titles,urls,used):
     for d in bank:
         if not valid_reserve(d):continue
         u=canonical_url(d["sources"][0]["url"])
-        keys={source_key(x["commons_title"]) for x in d["photo_specs"]}
+        keys={source_key(x["commons_title"]) for x in d.get("photo_specs") or [] if x.get("commons_title")}
         if u in source_urls or duplicate(d["title"],known) or keys&seen:continue
         out.append(d);source_urls.add(u);known.append(d["title"]);seen.update(keys)
     return out[:TARGET]
@@ -144,7 +190,7 @@ def replenish(bank,client,titles,urls,used,deadline,budget,max_new=2):
                 # graphic reserve merely because it has no photo_specs.
                 if not doc or not valid_reserve(doc):continue
                 bank.append(doc);titles.append(doc["title"]);urls.add(key)
-                used.update(x["commons_title"] for x in doc["photo_specs"])
+                used.update(x["commons_title"] for x in doc.get("photo_specs") or [] if x.get("commons_title"))
                 counts[doc["category_slug"]]+=1;added+=1;save_bank(bank)
                 print("EVERGREEN APPROVED:",doc["slug"],doc["category_slug"],flush=True)
             except Exception as exc:
@@ -158,8 +204,16 @@ def restore():
     from genzone_daily_scheduler import RESERVE
     titles,urls,used=archives()
     bank=prune_bank(load_bank(),titles,urls,used)
+    # Drop invalid/expired/missing/already-unusable entries before adding
+    # replenished stock, so reserve.json only ever lists usable reserves.
+    kept,_removed=clean_reserve_queue(RESERVE,write=False)
     q=json.loads(RESERVE.read_text()) if RESERVE.is_file() else {"version":1,"articles":[]}
+    q=dict(q,articles=kept)
     existing={x.get("manifest") for x in q["articles"]}
+    existing_slugs=set()
+    for x in kept:
+        try:existing_slugs.add(json.loads((ROOT/x["manifest"]).read_text())["slug"])
+        except (ValueError,OSError,KeyError):pass
     restored=0
     for doc in bank:
         try:
@@ -171,14 +225,22 @@ def restore():
             if path.exists() and json.loads(path.read_text())!=doc:continue
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(json.dumps(doc,ensure_ascii=False,indent=2))
+            if doc["slug"] in existing_slugs:continue
             if rel not in existing:
                 q["articles"].append({"manifest":rel,"priority":60,"valid_from":doc["reserve_valid_from"],"valid_until":doc["reserve_valid_until"],"type":"evergreen"})
                 existing.add(rel)
             restored+=1
         except (ValueError,OSError,RuntimeError,KeyError):continue
-    if restored:RESERVE.write_text(json.dumps(q,ensure_ascii=False,indent=2))
+    if restored or _removed:RESERVE.write_text(json.dumps(q,ensure_ascii=False,indent=2))
     print("AUTO EVERGREEN RESERVES RESTORED:",restored,flush=True)
     minimum=daily_target(datetime.now(ROME).date())
     if restored<minimum:print(f"::warning title=GENZONE reserve::Automatic reserve below {minimum}; no artificial approval",flush=True)
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--restore",action="store_true",required=True);p.parse_args();restore()
+    p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--restore",action="store_true");g.add_argument("--audit",action="store_true");g.add_argument("--clean",action="store_true")
+    a=p.parse_args()
+    if a.restore:restore()
+    else:
+        kept,removed=clean_reserve_queue(write=a.clean)
+        print("RESERVE AUDIT:",json.dumps({"valid":len(kept),"removed":removed},ensure_ascii=False),flush=True)
+        if len(kept)<MINIMUM:print(f"::warning title=GENZONE reserve::Valid reserve stock {len(kept)} below {MINIMUM}; replenish in editorial sessions (target {TARGET})",flush=True)

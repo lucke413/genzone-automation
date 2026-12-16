@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
 """Schedule approved dossiers directly on WordPress if the installed bridge supports it.
-Exit 20 means legacy bridge; no writes attempted. All other failures stop, never fall back after writes.
+Exit 20 means legacy bridge; no writes attempted.
+
+Autonomia 17/12/2026: only bridge-ACCEPTED slots are offered (ping-advertised
+rome_slots, else the installed legacy 15; desired fix13 evening 20-minute
+slots are never sent to a bridge that has not advertised them). An explicit
+pre-insert slot rejection (exit 21, gzbr_schedule_time) is learned, the SAME
+article is retried at the next accepted slot, and if none remains (or the
+evening shortfall cannot fit the accepted slots) it is published immediately
+(single fallback) inside this run. One rejected time never drops an article
+or aborts the edition. Ambiguous writes still stop: no fallback after them.
 """
 import json,os,subprocess,sys
 from datetime import datetime,timedelta
 from genzone_daily_scheduler import ROME,ROOT,QUEUE,load_queue,load_reserve,combined_queue,already_online
-from genzone_edition_policy import edition_slots,daily_target
+from genzone_edition_policy import edition_slots,daily_target,accepted_slots,schedulable_slots,unaccepted_desired_slots
 from genzone_bridge import request
 from genzone_publish_pilot import choose_media
 from genzone_image_audit import ensure_unused,source_key,archive_inventory
@@ -35,6 +44,30 @@ def editorial_order(queue, today, day):
     return selected + remaining
 
 
+def single_fallback_allowed(now,slots_left,placements_left,slot_rejected=False):
+    """Immediate (single) rescue inside the schedule run, never a daytime burst.
+
+    Accepted future slots are always used first. The immediate fallback
+    fires only when none remains: after an explicit slot rejection at any
+    hour, or in the evening rescue window (>=17:30, fix13 intent) when the
+    shortfall cannot fit the accepted slots. Hard stop after 22:30 Rome.
+    """
+    if placements_left<=0 or slots_left>0 or now.strftime("%H:%M")>"22:30":return False
+    return bool(slot_rejected) or now.strftime("%H:%M")>="17:30"
+
+def plan_future_slots(day,planned,taken,times,now,target,today_count,published):
+    """Accepted future slots + at most one immediate catch-up (None)."""
+    slots=[]
+    for slot in planned:
+        at=datetime.fromisoformat(day+"T"+slot+":00").replace(tzinfo=ROME)
+        if slot not in taken and at>=now+timedelta(minutes=3) and all(abs((at-x).total_seconds())>=20*60 for x in times):slots.append(at)
+    elapsed=sum(slot<=now.strftime("%H:%M") for slot in planned)
+    spacing=600 if today_count+len(slots)<target else 1200
+    if now.strftime("%H:%M")<="22:05" and elapsed>published and all(abs((now-x).total_seconds())>=spacing for x in times):
+        slots=[None]+[at for at in slots if (at-now).total_seconds()>=spacing]
+    return slots
+
+
 def run():
     secret=os.environ.get("GENZONE_BRIDGE_SECRET","").strip()
     ping=request("ping",{},secret)
@@ -43,7 +76,14 @@ def run():
     if released.get("ok") is not True:raise RuntimeError("Overdue release check failed")
     print("DUE WORDPRESS POSTS RELEASED:",released.get("published_ids",[]),flush=True)
     now=datetime.now(ROME);day=now.date().isoformat()
-    target=daily_target(now.date()); planned_slots=edition_slots(now.date())
+    target=daily_target(now.date())
+    advertised=ping.get("rome_slots")
+    accepted=accepted_slots(advertised)
+    planned_slots=schedulable_slots(now.date(),advertised)
+    print("BRIDGE SLOTS ACCEPTED:",",".join(accepted),
+          "advertised" if advertised else "assumed installed allowlist (ping has no rome_slots)",flush=True)
+    unaccepted=unaccepted_desired_slots(now.date(),advertised)
+    if unaccepted:print("DESIRED SLOTS NOT ACCEPTED BY BRIDGE (never sent):",",".join(unaccepted),flush=True)
     # X Factor dossier withdrawn by site owner; never retry this draft.
     inv=request("schedule-inventory",{},secret)
     if inv.get("ok") is not True:raise RuntimeError("Schedule inventory not verified")
@@ -52,31 +92,10 @@ def run():
     taken={x["rome"][11:16] for x in today if x["status"]=="future"}
     # Existing posts consume today's allowance. Future slots also respect spacing.
     times=[datetime.fromisoformat(x["rome"]).replace(tzinfo=ROME) for x in today]
-    slots=[]
-    for slot in planned_slots:
-        at=datetime.fromisoformat(day+"T"+slot+":00").replace(tzinfo=ROME)
-        if slot not in taken and at>=now+timedelta(minutes=3) and all(abs((at-t).total_seconds())>=20*60 for t in times):slots.append(at)
     published=sum(row["status"]=="publish" for row in today)
-    elapsed=sum(slot<=now.strftime("%H:%M") for slot in planned_slots)
-    # When the remaining regular slots cannot cover the shortfall, allow
-    # a catch-up between them after ten minutes of separation.
-    spacing = 600 if len(today) + len(slots) < target else 1200
-    if now.strftime("%H:%M") <= "22:05" and elapsed>published and all(abs((now-t).total_seconds())>=spacing for t in times):
-        # Catch up one missed slot immediately; keep subsequent publications spaced.
-        slots=[None]+[at for at in slots if (at-now).total_seconds()>=spacing]
-    # If delayed generation left regular slots unusable, fill from the
-    # already-supported legacy timetable. Never exceed today's 10-post cap.
-    if now.date().isoformat()>="2026-12-03" and len(slots)<max(0,target-len(today)):
-        from genzone_edition_policy import bridge_slots
-        for slot in bridge_slots():
-            at=datetime.fromisoformat(day+"T"+slot+":00").replace(tzinfo=ROME)
-            if slot in taken or at<now+timedelta(minutes=3):continue
-            occupied=times+[s or now for s in slots]
-            if any(abs((at-t).total_seconds())<20*60 for t in occupied):continue
-            slots.append(at)
-        slots.sort(key=lambda x:x or now)
-    slots=slots[:max(0,target-len(today))]
-    print("WORDPRESS TODAY INVENTORY:",len(today),"future slots available",len(slots),flush=True)
+    slots=plan_future_slots(day,planned_slots,taken,times,now,target,len(today),published)
+    placements_left=max(0,target-len(today))
+    print("WORDPRESS TODAY INVENTORY:",len(today),"accepted placements available",len(slots),"placements needed",placements_left,flush=True)
     try:daily=load_queue(tolerant=True) if json.loads(QUEUE.read_text()).get("edition_date")==day else []
     except (ValueError,OSError,TypeError,KeyError):
         print("DAILY QUEUE UNAVAILABLE; independent reserve remains eligible",flush=True);daily=[]
@@ -99,11 +118,12 @@ def run():
     # Avoid a full media inventory on empty queues, exhausted slots or already-online reserves.
     archive=None
     scheduled=0
+    rejected_slots=set()
     for item in queue:
-        if not slots:break
+        if placements_left<=0:break
         if item["slug"] in known or already_online(item["slug"]):continue
         is_reserve=bool(item.get("reserve") or item["slug"] in reserve_slugs)
-        emergency=morning_emergency_reserve(datetime.now(ROME),used_reserves,len(today)+scheduled,slots[0] is None)
+        emergency=morning_emergency_reserve(datetime.now(ROME),used_reserves,len(today)+scheduled,bool(slots) and slots[0] is None)
         if is_reserve and not (reserve_available(datetime.now(ROME),used_reserves) or emergency):continue
         doc=json.loads((ROOT/item["manifest"]).read_text())
         # Fix13: category mix orders, never holds an approved article.
@@ -122,41 +142,59 @@ def run():
                 print("GRAPHIC_BRIDGE_REQUIRED:",item["slug"],"approved article retained; install 1.5.10",flush=True);continue
         except (ValueError,RuntimeError,OSError,KeyError) as exc:
             print("SKIP dossier:",item["slug"],str(exc)[:180],flush=True);continue
-        while slots and slots[0] is not None and slots[0]<datetime.now(ROME)+timedelta(minutes=3):
-            slots.pop(0)
-        if not slots:break
-        if is_reserve:
-            # First missing morning slot: one independently approved reserve,
-            # only after the current-news queue was exhausted. Never repeat it.
-            if morning_emergency_reserve(datetime.now(ROME),used_reserves,len(today)+scheduled,slots[0] is None):
+        # Attempt loop for THIS article: accepted slot -> on explicit
+        # pre-insert rejection learn the time, retry same article at the
+        # next accepted slot -> immediate single fallback. Never drop it
+        # for a rejected time, never abort the edition for one dossier.
+        placed=False;slot_rejected=False
+        for _attempt in range(6):
+            while slots and slots[0] is not None and slots[0]<datetime.now(ROME)+timedelta(minutes=3):
+                slots.pop(0)
+            if is_reserve and morning_emergency_reserve(datetime.now(ROME),used_reserves,len(today)+scheduled,bool(slots) and slots[0] is None):
                 slot_index,at=0,None
                 print("EMPTY EDITION RECOVERY: independently approved reserve",item["slug"],flush=True)
-            else:
-                eligible=[(i,x) for i,x in enumerate(slots) if reserve_slot_allowed(x,datetime.now(ROME))]
-                if not eligible:continue
-                slot_index,at=eligible[-1] if freshness_active(now.date()) else eligible[0]
-        else:
-            slot_index,at=0,slots[0]
-            from genzone_news_policy import verified_news
-            if freshness_active(now.date()) and not verified_news(doc,at or datetime.now(ROME)):
-                print("FRESHNESS SKIP: source too old at intended release time",item["slug"],flush=True);continue
-        schedule_args=["--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")] if at else []
-        # No automatic graphic override.
-        try:
-            subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320)
-        except subprocess.CalledProcessError as exc:
-            if exc.returncode in (22,23):
-                print('GRAPHIC_BRIDGE_REQUIRED: approved article retained',item['slug'],flush=True);continue
-            if exc.returncode in (24,25):
-                # graphic_invalid on ONE dossier: slot stays free,
-                # edition continues with the remaining articles.
-                print('CANDIDATE_SKIP: rejected before creation, continuing edition',item['slug'],flush=True);continue
-            if exc.returncode!=21:raise
-            # Only the explicitly pre-insert rejection is safe to skip. Never retry an ambiguous write.
-            print("::warning title=GENZONE slot::Rejected time; continuing with next approved item",item["slug"],flush=True)
-            slots.pop(slot_index)
-            continue
-        slots.pop(slot_index);used.update(keys);scheduled+=1
+            elif slots:
+                if is_reserve:
+                    eligible=[(i,x) for i,x in enumerate(slots[:max(placements_left,1)]) if reserve_slot_allowed(x,datetime.now(ROME))]
+                    if not eligible:
+                        if single_fallback_allowed(datetime.now(ROME),0,placements_left,slot_rejected) and reserve_slot_allowed(None,datetime.now(ROME)):
+                            slot_index,at=None,None
+                        else:break
+                    else:slot_index,at=eligible[-1] if freshness_active(now.date()) else eligible[0]
+                else:
+                    slot_index,at=0,slots[0]
+            elif single_fallback_allowed(datetime.now(ROME),0,placements_left,slot_rejected) and (not is_reserve or reserve_slot_allowed(None,datetime.now(ROME))):
+                slot_index,at=None,None
+                print("SINGLE FALLBACK: no accepted slot left, publishing immediately",item["slug"],flush=True)
+            else:break
+            if not is_reserve and freshness_active(now.date()):
+                from genzone_news_policy import verified_news
+                if not verified_news(doc,at or datetime.now(ROME)):
+                    print("FRESHNESS SKIP: source too old at intended release time",item["slug"],flush=True);break
+            schedule_args=["--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")] if at else []
+            env=dict(os.environ,GENZONE_BRIDGE_SLOTS=",".join(accepted))
+            try:
+                subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320,env=env)
+            except subprocess.CalledProcessError as exc:
+                if exc.returncode in (22,23):
+                    print('GRAPHIC_BRIDGE_REQUIRED: approved article retained',item['slug'],flush=True);break
+                if exc.returncode in (24,25):
+                    print('GRAPHIC_INVALID_SKIP' if exc.returncode==24 else 'SEO_KEYWORD_SKIP',item['slug'],'rejected before creation, continuing edition',flush=True);break
+                if exc.returncode!=21:raise
+                # Explicit pre-insert rejection only: safe to retry the
+                # same article. Learn the refused time for this run.
+                slot_rejected=True
+                if at is not None:
+                    rejected_slots.add(at.strftime("%H:%M"))
+                    print("SLOT REJECTED BY BRIDGE (learned, same article retried):",at.strftime("%H:%M"),item["slug"],flush=True)
+                    if slot_index is not None and slot_index<len(slots):slots.pop(slot_index)
+                    slots=[s for s in slots if s is None or s.strftime("%H:%M") not in rejected_slots]
+                    continue
+                print("SINGLE FALLBACK REJECTED: continuing edition",item["slug"],flush=True);break
+            if slot_index is not None and slot_index<len(slots):slots.pop(slot_index)
+            placed=True;break
+        if not placed:continue
+        used.update(keys);scheduled+=1;placements_left-=1
         if is_reserve:used_reserves+=1
         mix[doc["category_slug"]]=mix.get(doc["category_slug"],0)+1
         known.add(item["slug"])

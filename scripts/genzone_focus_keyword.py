@@ -70,7 +70,20 @@ def prepare_focus_keyword(doc):
     # Reduced controls: an unsupported supplied keyword is replaced with a
     # verified title+body phrase, never a reason to discard the article.
     candidate=derive_keyword(title,body)
-    if not candidate:
-        raise ValueError("No verifiable SEO focus keyword in both title and body")
-    doc["focus_keyword"]=candidate
-    return candidate
+    if candidate:
+        doc["focus_keyword"]=candidate
+        return candidate
+    # Fix13 law: SEO format never discards a truthful article. Fall back
+    # to the best meaningful title phrase; the publisher retries
+    # title+body variants and finally omits the keyword (exit 25 skip
+    # only if the bridge rejects every variant pre-insertion).
+    t=words(title)
+    for n in (3,2,4,1,5):
+        for i in range(len(t)-n+1):
+            p=t[i:i+n]; pp=[norm(w) for w in p]
+            if valid_parts(p) and pp[0] not in STOP and pp[-1] not in STOP \
+                    and not pp[0].isnumeric() and not pp[-1].isnumeric():
+                doc["focus_keyword"]=" ".join(p)
+                return doc["focus_keyword"]
+    doc.pop("focus_keyword",None)
+    return None

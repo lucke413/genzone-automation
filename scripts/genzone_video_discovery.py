@@ -98,86 +98,176 @@ def official_hosts():
     except Exception:
         pass
     return hosts
+def story_match(video_title, title_words, article_words):
+    """Distinctive overlap: >=2 title tokens, or 1 long title token.
+
+    A single generic word shared with the whole article body (the old
+    gate) promoted unrelated videos; the article TITLE is the story.
+    """
+    tokens = words(video_title or "")
+    shared = tokens & title_words
+    if len(shared) >= 2:
+        return True
+    if any(len(t) >= 6 for t in shared):
+        return True
+    return len(tokens & article_words) >= 3
+
+def _embed(provider, url, title, account, evidence):
+    return {"provider": provider, "url": url, "title": (title or "")[:150],
+            "account": account, "evidence_url": evidence,
+            "official_account_verified": True,
+            "story_match_verified": True, "public_post_verified": True}
+
 def discover(doc):
-    if doc.get("social_embeds"):return doc["social_embeds"]
-    article=words(doc["title"]+" "+doc.get("excerpt","")+" "+" ".join(s["text"] for s in doc["sections"]))
-    title_words=words(doc["title"])
-    candidates=[]
-    inspected=set()
-    # Fix10: also inspect the evidence pages where editorial collected
-    # social_candidates, so unverified candidates get re-verified here
-    # from the first-party page instead of being dropped.
-    extra=[{"url":c.get("evidence_url","")} for c in doc.get("social_candidates") or []
-           if isinstance(c,dict) and c.get("evidence_url")]
-    seen_urls=set();sources=[]
-    for source in list(doc.get("sources",[]))+extra:
-        u=source.get("url","")
-        if u and u not in seen_urls:seen_urls.add(u);sources.append(source)
-    for source in sources[:5]:
-        url=source.get("url","");h=host(url)
-        if h not in official_hosts():continue
-        try:page=read_page(url,{h})
-        except Exception:continue
-        links=page["links"][:200]
-        # A first-party source must link both the exact TikTok and its account.
-        # Official oEmbed independently confirms the canonical author.
-        profiles={x.rstrip("/").casefold().replace("https://tiktok.com/","https://www.tiktok.com/") for x in links}
-        ig_profiles={instagram_profile(x) for x in links}
+    """Up to 2 verified embeds; existing promoted embeds are topped up.
+
+    Verification is never invented: YouTube/TikTok need oEmbed author
+    + title story-match and an evidence page on a first-party/reputable
+    host (the page that linked the candidate, or a dossier source);
+    Instagram (no oEmbed token) needs the evidence page to link BOTH
+    the exact post and a profile coherent with the candidate/story.
+    Direct candidate verification runs even when the re-read evidence
+    page no longer exposes the link in its first 200 links.
+    """
+    from genzone_media_enrichment import promote_social_candidates
+    source_urls = [s.get("url", "") for s in doc.get("sources", []) if isinstance(s, dict)]
+    existing = promote_social_candidates(doc.get("social_embeds"), source_urls,
+                                         doc.get("title", ""))
+    if len(existing) >= 2:
+        return existing[:2]
+    article = words(doc["title"] + " " + doc.get("excerpt", "") + " " +
+                    " ".join(s["text"] for s in doc["sections"]))
+    title_words = words(doc["title"])
+    hosts = official_hosts()
+    candidates = [(9, e) for e in existing]
+    inspected = {e["url"] for e in existing}
+
+    def add(priority, embed):
+        if embed["url"] not in inspected and len(embed["title"]) >= 10:
+            inspected.add(embed["url"])
+            candidates.append((priority, embed))
+
+    def verify_youtube(url, evidence):
+        vid = youtube_id(url)
+        if not vid:
+            return
+        video = "https://www.youtube.com/watch?v=" + vid
+        if video in inspected:
+            return
+        try:
+            m = metadata(video)
+        except Exception:
+            return
+        author = urlsplit(m.get("author_url", "")).path.strip("/")
+        if not author.startswith("@"):
+            return
+        if not story_match(m["title"], title_words, article):
+            return
+        add(italian_priority(m["title"], author),
+            _embed("youtube", video, m["title"], author, evidence))
+
+    def verify_tiktok(url, evidence, linked_profiles=None):
+        tt = tiktok_url(url)
+        if not tt or tt in inspected:
+            return
+        account = tt.split("/video/")[0]
+        if linked_profiles is not None and \
+                account.casefold() not in linked_profiles:
+            return
+        try:
+            m = tiktok_metadata(tt)
+        except Exception:
+            return
+        if m["author_url"].rstrip("/").casefold().replace(
+                "https://tiktok.com/", "https://www.tiktok.com/") != account.casefold():
+            return
+        if not story_match(m["title"], title_words, article):
+            return
+        handle = account.rsplit("/", 1)[-1]
+        add(italian_priority(m["title"], handle),
+            _embed("tiktok", tt, m["title"], handle, evidence))
+
+    # 1) Direct verification of editorial candidates (evidence host gate).
+    direct = []
+    for c in doc.get("social_candidates") or []:
+        if not isinstance(c, dict):
+            continue
+        evidence = c.get("evidence_url", "")
+        if host(evidence) not in hosts:
+            continue
+        direct.append(c)
+        if c.get("provider") == "youtube":
+            verify_youtube(c.get("url", ""), evidence)
+        elif c.get("provider") == "tiktok":
+            verify_tiktok(c.get("url", ""), evidence)
+    # 2) Evidence/source pages: exact post + profile linked there.
+    extra = [{"url": c.get("evidence_url", "")} for c in direct]
+    seen_urls, sources = set(), []
+    for source in list(doc.get("sources", [])) + extra:
+        u = source.get("url", "") if isinstance(source, dict) else ""
+        if u and u not in seen_urls:
+            seen_urls.add(u)
+            sources.append(source)
+    cand_account = {}
+    for c in direct:
+        ig = instagram_url(c.get("url", ""))
+        if ig and c.get("account"):
+            cand_account[ig] = c["account"].casefold()
+    for source in sources[:8]:
+        url = source.get("url", "")
+        h = host(url)
+        if h not in hosts:
+            continue
+        try:
+            page = read_page(url, {h})
+        except Exception:
+            continue
+        links = page["links"][:200]
+        profiles = {x.rstrip("/").casefold().replace(
+            "https://tiktok.com/", "https://www.tiktok.com/") for x in links}
+        ig_profiles = {instagram_profile(x) for x in links}
         ig_profiles.discard("")
-        for raw in links[:100]:
-            ig=instagram_url(raw)
+        page_words = words(page.get("title", "") + " " + page.get("text", "")[:4000])
+        for raw in links:
+            ig = instagram_url(raw)
             if ig:
-                # Instagram oEmbed needs a Meta token: verification is evidence-based.
-                # A first-party source page must link BOTH the exact post and exactly
-                # one profile, and its own text must match the article story tokens.
-                if not ig_profiles or ig in inspected:continue
-                inspected.add(ig)
-                if len(inspected)>8:break
-                page_words=words(page.get("title","")+" "+page.get("text","")[:4000])
-                if not (page_words&article):continue
-                handle=sorted(ig_profiles)[0]
-                title=(doc["title"]+" — post Instagram ufficiale "+handle)[:150]
-                if len(title)<10:continue
-                candidates.append((1,{"provider":"instagram","url":ig,"title":title,
-                    "account":handle,"evidence_url":page["url"],"official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
+                if ig in inspected or not ig_profiles:
+                    continue
+                if not story_match(page.get("title", ""), title_words, article) \
+                        and not (page_words & title_words):
+                    continue
+                # Coherent profile only: the candidate's declared
+                # account if linked, else a profile whose handle names
+                # the story, else the single linked profile. Never an
+                # arbitrary alphabetical pick among many profiles.
+                wanted = cand_account.get(ig)
+                handle = next((p for p in ig_profiles
+                               if wanted and p.casefold() == wanted), None)
+                if handle is None:
+                    handle = next((p for p in sorted(ig_profiles)
+                                   if words(p[1:].replace(".", " ").replace("_", " "))
+                                   & title_words), None)
+                if handle is None and len(ig_profiles) == 1:
+                    handle = next(iter(ig_profiles))
+                if handle is None:
+                    continue
+                add(1, _embed("instagram", ig,
+                              doc["title"] + " — post Instagram ufficiale " + handle,
+                              handle, page["url"]))
                 continue
-            tt=tiktok_url(raw)
-            if tt:
-                account=tt.split("/video/")[0]
-                if account.casefold() not in profiles or tt in inspected:continue
-                inspected.add(tt)
-                if len(inspected)>8:break
-                try:m=tiktok_metadata(tt)
-                except Exception:continue
-                if m["author_url"].rstrip("/").casefold().replace("https://tiktok.com/","https://www.tiktok.com/")!=account.casefold():continue
-                tokens=words(m["title"])
-                if not (tokens&article):continue
-                handle=account.rsplit("/",1)[-1]
-                candidates.append((italian_priority(m["title"],handle),{"provider":"tiktok","url":tt,"title":m["title"][:150],
-                    "account":handle,"evidence_url":page["url"],"official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
+            if tiktok_url(raw):
+                verify_tiktok(raw, page["url"], linked_profiles=profiles)
                 continue
-            vid=youtube_id(raw)
-            if not vid or vid in inspected:continue
-            inspected.add(vid)
-            if len(inspected)>8:break
-            video="https://www.youtube.com/watch?v="+vid
-            try:m=metadata(video)
-            except Exception:continue
-            tokens=words(m["title"])
-            if not (tokens&article):continue
-            # Evidence page explicitly references the embeddable video;
-            # author identity is reported by YouTube oEmbed, not guessed.
-            # Fix13: no channel whitelist discard when both hold.
-            author=urlsplit(m.get("author_url","")).path.strip("/")
-            if not author.startswith("@"):continue
-            candidates.append((italian_priority(m["title"],author),{"provider":"youtube","url":video,"title":m["title"][:150],
-                "account":author,"evidence_url":page["url"],
-                "official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
-    # Up to 2 verified embeds, distinct URLs, best first (Bridge allows 3).
-    ranked=sorted(candidates,key=lambda x:(x[0],x[1]['provider']=='tiktok'),reverse=True)
-    out=[];seen=set()
-    for _,embed in ranked:
-        if embed["url"] in seen:continue
-        seen.add(embed["url"]);out.append(embed)
-        if len(out)==2:break
+            if youtube_id(raw):
+                verify_youtube(raw, page["url"])
+    ranked = sorted(candidates, key=lambda x: (x[0], x[1]["provider"] == "tiktok"),
+                    reverse=True)
+    out, seen = [], set()
+    for _, embed in ranked:
+        if embed["url"] in seen:
+            continue
+        seen.add(embed["url"])
+        out.append(embed)
+        if len(out) == 2:
+            break
     return out

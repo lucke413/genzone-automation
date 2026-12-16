@@ -3,7 +3,7 @@
 import json,os,subprocess,sys
 from datetime import datetime
 from pathlib import Path
-from genzone_editorial_clock import ROME,budget_for,early_repair_budget,advance_evening_budget,manual_recovery_budget,pull_forward_budget,SESSION_STARTS,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
+from genzone_editorial_clock import ROME,budget_for,early_repair_budget,advance_evening_budget,manual_recovery_budget,pull_forward_budget,ledger_summary,no_session_reason,SESSION_STARTS,OPEN_HOUR,CLOSE_HOUR,RECOVERY_SESSION
 from genzone_edition_policy import daily_target
 def verified_zero_report(report,day,budget):
     # Partial checkpoints have no final counters. Require exact final fields.
@@ -58,11 +58,12 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=
         if job.get("name")!="editorial-pilot" or job.get("status")!="completed":return False
         steps={s["name"]:s.get("conclusion") for s in job.get("steps",[])}
         gemini=steps.get("Gemini genera bozze e valida separatamente dossier ufficiali")
-        pre_generation_failure=(gemini=="skipped" and
-            (steps.get("Test offline")=="failure" or
-             steps.get("Scouting RSS (solo metadati)")=="failure"))
-        if not (gemini=="failure" or pre_generation_failure):return False
-        if steps.get("Report actual draft and approval counts")!="success":return False
+        # The exact zero-usage report in the artifact plus the identical
+        # final log marker below are the proof. The summary step
+        # ("Report actual...") is not evidence and its failure must not
+        # burn a provably zero-usage session; a Gemini step that
+        # succeeded is never reclaimed.
+        if gemini not in ("failure","skipped"):return False
         log=gh("run","view","--job",str(job["id"]),"--log")
         marker="GENZONE_GEMINI_EDITORIAL_REPORT: "
         final=[]
@@ -134,6 +135,43 @@ def successful_groq_probe(gh,repo,rid,day):
         print("GROQ PROBE PROOF UNAVAILABLE:",type(exc).__name__,flush=True)
         return False
 
+def decide_session(now,reservations,verified_zero_runs=(),partial=None,event_name="schedule",
+                   manual_recovery=False,pull_forward=False,push_flags=None):
+    """Pure session decision, shared by main() and tests.
+
+    Scheduled runs need no manual flag: a due session, a verified
+    zero-usage retry and the 18:00 recovery all start automatically.
+    Manual recovery / pull-forward only apply to workflow_dispatch;
+    push advances only with the date-scoped recovery config flags.
+    Returns (session,budget,pulled_forward). Raises ValueError on an
+    invalid/over-cap ledger: the caller fails closed, spends nothing.
+    """
+    partial=partial or {};push_flags=push_flags or {}
+    session,budget=budget_for(now,reservations,verified_zero_runs,partial)
+    if not budget and event_name=="workflow_dispatch" and manual_recovery and not partial:
+        session,budget=manual_recovery_budget(now,reservations,verified_zero_runs)
+        if budget:print("MANUAL RECOVERY: existing session",session,"allowance",budget,flush=True)
+    pulled_forward=False
+    if not budget and not partial and event_name=="workflow_dispatch" and pull_forward:
+        # Owner-authorized anticipation of the next session (e.g. evening
+        # 18:00 pulled to early afternoon). Same session id and today's
+        # date in the ledger, so the scheduled run later sees it
+        # consumed, does not repeat it, and tomorrow is untouched.
+        session,budget=pull_forward_budget(now,reservations,verified_zero_runs,True)
+        if budget:
+            pulled_forward=True
+            print("SESSION PULLED FORWARD:",session,"allowance",budget,"scheduled",f"{SESSION_STARTS.get(session,18):02d}:00","Rome; no additional quota",flush=True)
+    if not budget and event_name=="push" and now.hour<12 and push_flags.get("advance_midday") is True:
+        # Consume the normal noon reservation early; the scheduled job sees the same ledger.
+        session,budget=budget_for(now.replace(hour=12),reservations,verified_zero_runs)
+    if not budget and not partial and event_name=="push" and push_flags.get("advance_repair") is True:
+        session,budget=early_repair_budget(now,reservations,True)
+        if budget:print("EARLY REPAIR SLICE:",budget,"from remaining evening allowance",flush=True)
+    if not budget and not partial and event_name=="push" and push_flags.get("advance_evening") is True:
+        session,budget=advance_evening_budget(now,reservations,True)
+        if budget:print("OWNER ADVANCED EXISTING EVENING SESSION:",budget,"no additional quota",flush=True)
+    return session,budget,pulled_forward
+
 def main():
     now=datetime.now(ROME);day=now.date().isoformat()
     output=Path(os.environ["GITHUB_OUTPUT"])
@@ -161,7 +199,11 @@ def main():
         dest=tmp/str(aid);dest.mkdir(exist_ok=True)
         gh("run","download",str(rid),"-n","genzone-budget-"+day,"-D",str(dest))
         d=json.loads((dest/"reservation.json").read_text())
-        if d["date"]!=day or d.get("run")!=rid:raise ValueError("Wrong reservation identity")
+        if d.get("date")!=day:
+            # Daily reset: another day's reservation never counts
+            # against today, whatever artifact it arrived in.
+            print("LEDGER ENTRY IGNORED other-day:",rid,d.get("date"),"today",day,flush=True);continue
+        if d.get("run")!=rid:raise ValueError("Wrong reservation identity")
         reservations.append(d)
     # A completed job with matching full artifact AND final log earns a
     # credit, whatever the session: a pre-generation crash (e.g. WordPress
@@ -189,37 +231,40 @@ def main():
                 and completed_zero_usage(gh,repo,d,day,candidates,tmp,verified_single_groq_denial)):
                 partial[rid]=d["budget"]-2
                 print("GROQ UNUSED RESERVATION RECONCILED:",rid,"credit",partial[rid],"includes failed call and diagnostic cost",flush=True)
-    session,budget=budget_for(now,reservations,verified_zero_runs,partial)
-    if not budget and os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("GENZONE_MANUAL_RECOVERY")=="1":
-        if not partial:session,budget=manual_recovery_budget(now,reservations,verified_zero_runs)
-        if budget:print("MANUAL RECOVERY: existing session",session,"allowance",budget,flush=True)
-    pulled_forward=False
-    if not budget and not partial and os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("GENZONE_PULL_FORWARD_SESSION")=="1":
-        # Owner-authorized anticipation of the next session (e.g. evening
-        # 18:00 pulled to early afternoon). Same session id in the ledger,
-        # so the scheduled run later sees it consumed and does not repeat.
-        session,budget=pull_forward_budget(now,reservations,verified_zero_runs,True)
-        if budget:
-            pulled_forward=True
-            print("SESSION PULLED FORWARD:",session,"allowance",budget,"scheduled",f"{SESSION_STARTS.get(session,18):02d}:00","Rome; no additional quota",flush=True)
-    if not budget and os.environ.get("GITHUB_EVENT_NAME")=="push" and now.hour<12:
-        recovery=json.loads(Path("config/editorial-recovery.json").read_text())
-        if recovery.get("edition_date")==day and recovery.get("advance_midday") is True:
-            # Consume the normal noon reservation early; the scheduled job sees the same ledger.
-            session,budget=budget_for(now.replace(hour=12),reservations,verified_zero_runs)
-    if not budget and not partial and os.environ.get("GITHUB_EVENT_NAME")=="push":
-        recovery=json.loads(Path("config/editorial-recovery.json").read_text())
-        if recovery.get("edition_date")==day and recovery.get("advance_repair") is True:
-            session,budget=early_repair_budget(now,reservations,True)
-            if budget:print("EARLY REPAIR SLICE:",budget,"from remaining evening allowance",flush=True)
-    if not budget and not partial and os.environ.get("GITHUB_EVENT_NAME")=="push":
-        recovery=json.loads(Path("config/editorial-recovery.json").read_text())
-        if recovery.get("edition_date")==day and recovery.get("advance_evening") is True:
-            session,budget=advance_evening_budget(now,reservations,True)
-            if budget:print("OWNER ADVANCED EXISTING EVENING SESSION:",budget,"no additional quota",flush=True)
-    if not budget:
-        print("NO NEW SESSION DUE:",day,"reserved",sum(x["budget"] for x in reservations),flush=True)
+    push_flags=recovery_config if recovery_config.get("edition_date")==day else {}
+    try:
+        session,budget,pulled_forward=decide_session(
+            now,reservations,verified_zero_runs,partial,
+            event_name=os.environ.get("GITHUB_EVENT_NAME","schedule"),
+            manual_recovery=os.environ.get("GENZONE_MANUAL_RECOVERY")=="1",
+            pull_forward=os.environ.get("GENZONE_PULL_FORWARD_SESSION")=="1",
+            push_flags=push_flags)
+        summary=ledger_summary(now,reservations,verified_zero_runs,partial)
+    except ValueError as exc:
+        # Invalid/duplicate/over-cap ledger (e.g. gross over the cap
+        # without a verified zero-usage credit): spend nothing, but
+        # exit as a clean no-op with an unambiguous log instead of a
+        # traceback that repeats identically every hour all day.
+        print("::error title=GENZONE budget ledger::",exc,"; no session started, no quota spent",flush=True)
+        print("NO NEW SESSION DUE:",day,"reason invalid_ledger",exc,flush=True)
         setout(run="false",budget=0);return
+    if not budget:
+        # Gross can exceed the cap when a verified zero-usage
+        # reservation and its retry are both in the ledger
+        # (16 Dec 2026: gross 76, credit 16, net 60). Log all three
+        # figures plus the reason, never gross alone as "reserved".
+        print("NO NEW SESSION DUE:",day,
+              "reason",no_session_reason(now,reservations,verified_zero_runs,partial),
+              "gross_reserved",summary["gross_reserved"],
+              "verified_credit",summary["verified_credit"],
+              "net_reserved",summary["net_reserved"],
+              "daily_cap",summary["daily_cap"],
+              "sessions_consumed",summary["sessions_consumed"],flush=True)
+        setout(run="false",budget=0);return
+    if summary["verified_credit"] and (session==RECOVERY_SESSION or
+            any(d["session"]==session and d["run"] in verified_zero_runs for d in reservations)):
+        print("AUTO ZERO-USAGE RECLAIM: session",session,"budget",budget,
+              "verified_credit",summary["verified_credit"],flush=True)
     # Restore most recent successful checkpoint (even if the previous job failed).
     out=Path("build/gemini-editorial");out.mkdir(parents=True,exist_ok=True)
     for aid,rid in sorted(candidates,reverse=True):
@@ -236,9 +281,15 @@ def main():
                 if r.get("approved",0)>=daily_target(now.date()):
                     print("DAILY APPROVED TARGET REACHED; remaining session can replenish reserve",flush=True)
                 break
-    Path("build/reservation.json").write_text(json.dumps({"date":day,"session":session,"budget":budget,"run":current}))
-    print("ROME SESSION RECOVERED:",session,"budget",budget,"prior reserved",sum(x["budget"] for x in reservations),flush=True)
-    recovery_config=json.loads(Path("config/editorial-recovery.json").read_text())
+    Path("build/reservation.json").write_text(json.dumps(
+        {"date":day,"session":session,"budget":budget,"run":current,
+         "reserved_at":now.isoformat(),"pulled_forward":bool(pulled_forward),
+         "scheduled_start_rome":SESSION_STARTS.get(session)}))
+    print("ROME SESSION RECOVERED:",session,"budget",budget,
+          "prior gross_reserved",summary["gross_reserved"],
+          "verified_credit",summary["verified_credit"],
+          "prior net_reserved",summary["net_reserved"],
+          "daily_cap",summary["daily_cap"],flush=True)
     prefer_groq=recovery_config.get("edition_date")==day and recovery_config.get("prefer_groq_text") is True
     # Reconciled unused Groq quota is ordinary editorial capacity; it must
     # retain official-index discovery instead of direct-RSS-only recovery.

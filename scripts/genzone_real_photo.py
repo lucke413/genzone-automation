@@ -1,22 +1,39 @@
-"""Conservative real photo discovery; no AI request, no invented visual verification."""
+"""Pertinent licensed repertory cover discovery (publisher boundary).
+
+Luca law 16/12/2026: repertory first, declared illustration last
+resort, never anonymous. Wider search (dossier hints, named people in
+every category, archive variants); every candidate still needs an
+admitted licence+credit, the exact subject phrase in Commons
+metadata, metadata_relevant() pertinence and the homonym guard.
+Logos/illustrations/posters OF THE SUBJECT are pertinent repertory;
+screenshots/renders/AI files stay blocked. No EXIF requirement and
+no visual claim: verification method is commons_exact_metadata.
+"""
 import json,re
 from pathlib import Path
-from genzone_photo_relevance import has_phrase,tokens
+from genzone_photo_relevance import has_phrase,tokens,metadata_relevant,archive_queries
 from genzone_image_audit import source_key
 ROOT=Path(__file__).resolve().parents[1]
-BLOCK=re.compile(r"\b(?:logo|logotype|icon|screenshot|screen capture|render|rendering|illustration|drawing|poster|diagram|map|collage|ai.generated|artificial intelligence)\b",re.I)
+BLOCK=re.compile(r"\b(?:screenshot|screen capture|render|rendering|diagram|map|collage|ai.generated|artificial intelligence)\b",re.I)
 ROLE_CONFLICT=re.compile(r"\b(?:footballer|football player|soccer|fußball|fussball|calciator[ei]|karlsruher|politician|politico)\b",re.I)
 ARTEFACT=re.compile(r"\b(?:hydria|amphora|amphore|anfora|vaso|vase|pottery|ceramic[as]?|ceramica|archeolog\w*|archaeolog\w*|antichit[àa]|antiquities|pittore|painter|sculpture|scultura|ancient|a\.c\.|b\.c\.)\b",re.I)
 TV_CONTEXT=re.compile(r"\b(?:televis\w*|tv|television|trasmissione|programma televisivo|tv show|talent show|reality show|dating show|witty\s*tv|mediaset|canale\s*5|maria de filippi|sky uno|xfactor)\b",re.I)
-PROGRAMS={"x factor":"X Factor Italy","amici 26":"Amici di Maria De Filippi","uomini e donne":"Uomini e Donne","grande fratello":"Grande Fratello Italia","gf vip":"Grande Fratello VIP","verissimo":"Verissimo Italia"}
+PROGRAMS={"x factor":"X Factor Italy","amici 26":"Amici di Maria De Filippi","uomini e donne":"Uomini e Donne","grande fratello":"Grande Fratello Italia","gf vip":"Grande Fratello VIP","verissimo":"Verissimo Italia","masterchef":"MasterChef Italia","sanremo":"Festival di Sanremo"}
 PRODUCTS=("spotify","puma speedcat","nike air bakin","playstation","nintendo switch","xbox","netflix","nike","adidas","puma","disney")
 def context(doc):
     return doc["title"]+" "+" ".join(s.get("text","") for s in doc.get("sections",[]))
 def curated(doc):
+    # A missing/malformed bank must never abort media preflight
+    # (before 17/12 it raised out of resolve()).
+    try:
+        entries=json.loads((ROOT/"config/real-photo-bank.json").read_text())["entries"]
+    except (OSError,ValueError,KeyError,TypeError):
+        return
     txt=context(doc)
-    for entry in json.loads((ROOT/"config/real-photo-bank.json").read_text())["entries"]:
-        if not has_phrase(doc["title"],entry["match"]):continue
-        for row in entry["files"]:
+    for entry in entries if isinstance(entries,list) else []:
+        if not isinstance(entry,dict) or not has_phrase(doc["title"],entry.get("match","")):continue
+        for row in entry.get("files",[]):
+            if not isinstance(row,dict) or not row.get("title") or not row.get("alt"):continue
             if row.get("requires_text") and not has_phrase(txt,row["requires_text"]):continue
             yield row
 # Names require both exact identification in Commons metadata and matching
@@ -30,41 +47,37 @@ PERSON_ROLES=tuple(re.compile(x,re.I) for x in (
     r"\b(?:creator|youtuber|streamer|tiktoker|content creator)\b",
 ))
 def person_queries(doc):
-    if doc.get("category_slug") not in {"people-gossip","reality-talent","cinema-tv","musica","trend-viral"}:
-        return []
+    # Every category: sport/lifestyle stories are where repertory exists.
     title=doc["title"]
     names=re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",title)
     excluded=tuple(PROGRAMS)+tuple(PROGRAMS.values())+PRODUCTS
     return list(dict.fromkeys(n for n in names if len(tokens(n))>=2 and not any(has_phrase(n,x) or has_phrase(x,n) for x in excluded)))[:4]
 def search_terms(doc):
-    title=doc["title"];out=person_queries(doc)
+    title=doc["title"];out=[]
+    for value in [doc.get("photo_query")]+list(doc.get("photo_search_hints") or [])+list(doc.get("photo_queries") or []):
+        if isinstance(value,str) and 3<=len(value.strip())<=80 and not re.search(r"https?://|[<>]",value):
+            out.append(" ".join(value.split()))
+    out+=person_queries(doc)
     for phrase in PRODUCTS:
         if has_phrase(title,phrase):out.append(phrase)
     for phrase,q in PROGRAMS.items():
         if has_phrase(title,phrase):out.append(q)
-    return list(dict.fromkeys(out))[:8]
+    if doc.get("focus_keyword"):out.append(str(doc["focus_keyword"]))
+    base=list(dict.fromkeys(out))[:6]
+    widened=archive_queries(title,"",base,doc.get("category_slug",""))
+    return list(dict.fromkeys(base+widened))[:14]
 def metadata_match(row,q,doc):
     title=row.get("commons_title","")
     desc=row.get("description","")
-    if not desc or BLOCK.search(title+" "+desc) or ROLE_CONFLICT.search(title+" "+desc):return False
-    product=next((x for x in PRODUCTS if x==q and has_phrase(doc["title"],x)),None)
+    if not desc or BLOCK.search(title+" "+desc):return False
+    if ROLE_CONFLICT.search(title+" "+desc) and not ROLE_CONFLICT.search(context(doc)):return False
     program=next((x for x,v in PROGRAMS.items() if q==v and has_phrase(doc["title"],x)),None)
-    if product:
-        specific=next((x for x in PRODUCTS if len(x.split())>1 and has_phrase(doc["title"],x)),None)
-        if specific and product!=specific:return False
-        return has_phrase(title,product) and has_phrase(desc,product)
     if program:
-        # A phrase alone (e.g. "uomini e donne") can describe an artwork.
-        return (has_phrase(title,q) and has_phrase(desc,q)
-                and bool(TV_CONTEXT.search(desc)) and not ARTEFACT.search(title+" "+desc)
-                and not re.search(r"\b(?:contestant|concorrente|portrait|ritratto)\b",desc,re.I))
-    if q in person_queries(doc):
-        if not has_phrase(title,q) or not has_phrase(desc,q):return False
-        # The description must confirm the relevant profession / programme,
-        # not merely repeat a person's name. Keep the camera and license checks.
-        text=context(doc)
-        return any(role.search(text) and role.search(desc) for role in PERSON_ROLES)
-    return False
+        return (has_phrase(title+" "+desc,q)
+                and bool(TV_CONTEXT.search(desc) or has_phrase(title,q))
+                and not ARTEFACT.search(title+" "+desc))
+    if not has_phrase(title+" "+desc,q):return False
+    return metadata_relevant(row,doc["title"],"",q)
 def camera_metadata(title):
     # For autonomous search results, require camera EXIF on the original.
     from genzone_publish_pilot import fetch_json
@@ -87,7 +100,6 @@ def resolve(doc,inventory=None,reserved=(),audit=None):
         if not key or key in tried or key in used:return None
         tried.add(key)
         try:
-            if method!="curated_source_description" and not camera_metadata(row["commons_title"]):return None
             spec={k:row[k] for k in ("commons_title","credit","license","license_url")}
             spec.update(alt=alt,filename=doc["slug"][:110]+"-real-cover.jpg")
             photo=commons_file(spec);ensure_unused([photo],doc["slug"],inv)
@@ -113,13 +125,13 @@ def resolve(doc,inventory=None,reserved=(),audit=None):
             except (ValueError,OSError,RuntimeError,KeyError):continue
             for row in rows:
                 if not metadata_match(row,q,doc):continue
-                result=attempt(row,"Foto di repertorio: "+q,"exact_commons_metadata")
+                result=attempt(row,"Foto di repertorio: "+q,"commons_exact_metadata")
                 if result:return result
         try:rows=licensed_candidates(openverse_commons_pages(q),used|tried)
         except (ValueError,OSError,RuntimeError,KeyError):continue
         for row in rows:
             if not metadata_match(row,q,doc):continue
-            result=attempt(row,"Foto di repertorio: "+q,"exact_commons_metadata")
+            result=attempt(row,"Foto di repertorio: "+q,"commons_exact_metadata")
             if result:return result
     print("NO REAL COVER:",doc["slug"],"checked",len(tried),"qualified file identities",flush=True)
     return None

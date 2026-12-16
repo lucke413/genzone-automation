@@ -42,10 +42,17 @@ def canonical_social(provider, url):
     if provider == "youtube":
         from urllib.parse import parse_qs
         v = parse_qs(u.query).get("v", [""])[0]
-        if u.path != "/watch" or not re.fullmatch(r"[A-Za-z0-9_-]{11}", v):
+        if u.path != "/watch":
+            # Embed/shorts forms of the SAME video canonicalize to watch;
+            # the ID is copied, never invented.
+            m = re.fullmatch(r"/(?:embed|shorts)/([A-Za-z0-9_-]{11})/?", u.path)
+            v = m[1] if m else ""
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", v):
             return ""
         return "https://www.youtube.com/watch?v=" + v
-    if u.query or not pattern.fullmatch(u.path):
+    # Tracking query strings (igsh, utm_*, _t) do not change the post:
+    # strip them and keep only the canonical path.
+    if not pattern.fullmatch(u.path):
         return ""
     if provider == "instagram":
         return "https://www.instagram.com" + u.path.rstrip("/") + "/"
@@ -172,3 +179,82 @@ def split_photo_specs(specs):
     if not clean:
         return None, []
     return clean[0], clean[1:1 + MAX_INSIDE_PHOTOS]
+
+
+# --- Automatic Amazon product derivation (17/12) ---------------------------
+# Only products EXPLICITLY named in the article text are derived: a
+# "Nota shopping" naming, a known brand + model, or a quoted work with
+# its type (album/libro/manga/videogioco). The result still passes
+# validate_product(); price/ASIN/URL are never produced.
+_BRANDS = {
+    "Nike": "sneakers", "Adidas": "sneakers", "Puma": "sneakers",
+    "New Balance": "sneakers", "Nintendo": "videogiochi",
+    "PlayStation": "videogiochi", "Xbox": "videogiochi",
+    "Apple": "tech", "Samsung": "tech", "Sony": "tech",
+    "LEGO": "giochi", "Pantene": "capelli", "HEAD": "sport",
+    "Wilson": "sport", "Babolat": "sport", "Dyson": "casa",
+    "Kindle": "libri", "Pokemon": "giochi",
+}
+_MODEL_STOP = {"per", "con", "che", "del", "della", "dei", "in", "a",
+               "e", "il", "la", "lo", "le", "un", "una", "su", "da",
+               "torna", "tornano", "arriva", "arrivano", "esce",
+               "lancia", "presenta", "annuncia", "vince", "contro"}
+
+def _clean_name(name):
+    return " ".join(str(name or "").strip(" .,;:!?()[]").split())
+
+def derive_product(product, title="", body="", source_texts=()):
+    """Validated explicit product, or one derived from explicit text."""
+    out = validate_product(product, title, body, source_texts)
+    # The WordPress engine renders the box only when the product name
+    # occurs verbatim in title/body; a source-only name would store
+    # meta that never renders, so fall through to text derivation.
+    if out and _norm(out["name"]) in _norm(" ".join([title or "", body or ""])):
+        return out
+    text = " ".join([title or "", body or ""])
+    if _SENSITIVE.search(title or ""):
+        return None
+    # 1) "Nota shopping ... c'e il/la/lo <Nome> ..." explicit naming.
+    m = re.search(r"Nota shopping[^.]{0,120}?c['\u2019]\u00e8\s+(?:il|la|lo|le|gli)\s+"
+                  r"([A-Z\u00c0-\u00de][^.,;]{2,70}?)(?=\s+(?:per|pensat|in formato|da \d)|[.,;]|$)",
+                  text)
+    if m:
+        name = _clean_name(m[1])
+        brand = next((b for b in _BRANDS
+                      if name.casefold().startswith(b.casefold())), "")
+        out = validate_product({"name": name, "brand": brand,
+                                "category": _BRANDS.get(brand, "")},
+                               title, body, source_texts)
+        if out:
+            return out
+    # 2) Known brand + model tokens named in title/body.
+    for brand, category in _BRANDS.items():
+        m = re.search(r"\b" + re.escape(brand) +
+                      r"\s+((?:[A-Z\u00c0-\u00de0-9][\w\u00c0-\u00ff'\u2019.-]*\s*){1,4})", text)
+        if not m:
+            continue
+        model_words = []
+        for w in m[1].split():
+            if w.casefold().strip(".,;:") in _MODEL_STOP:
+                break
+            model_words.append(w.strip(".,;:!?()"))
+        model = _clean_name(" ".join(model_words[:4]))
+        if len(model) < 2 or not any(c.isalnum() for c in model):
+            continue
+        out = validate_product(
+            {"name": brand + " " + model, "brand": brand,
+             "model": model, "category": category},
+            title, body, source_texts)
+        if out:
+            return out
+    # 3) Quoted work with explicit type: album/libro/manga/videogioco.
+    m = re.search(r"\b(album|libro|romanzo|manga|fumetto|videogioco|gioco)"
+                  r"\b[^\u00ab\"\u201c]{0,40}[\u00ab\"\u201c]([^\u00bb\"\u201d]{3,60})[\u00bb\"\u201d]",
+                  text, re.I)
+    if m:
+        out = validate_product({"name": _clean_name(m[2]),
+                                "category": m[1].casefold()},
+                               title, body, source_texts)
+        if out:
+            return out
+    return None
