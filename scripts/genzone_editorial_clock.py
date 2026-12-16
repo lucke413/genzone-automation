@@ -25,25 +25,43 @@ def budget_for(at,prior,verified_zero_runs=(),verified_unused_credits=None):
     credit=0
     verified=set(verified_zero_runs)
     partial=dict(verified_unused_credits or {})
+    entries={}
     for item in prior:
         session=item["session"];budget=item["budget"]
         if session not in RESERVATION_LIMITS or type(budget) is not int or not 0<budget<=RESERVATION_LIMITS[session]:
             raise ValueError("Invalid reservation ledger")
-        if session in seen:raise ValueError("Duplicate session reservation")
-        seen.add(session);spent+=budget
+        # A session may be reserved again only when every earlier reservation
+        # of that same session is a verified zero-usage run (pre-generation
+        # crash): the retry spends the credited allowance, never new budget.
+        if any(prev.get("run") not in verified for prev in entries.get(session,[])):
+            raise ValueError("Duplicate session reservation")
+        entries.setdefault(session,[]).append(item)
+        # Evening zero-usage keeps the existing recovery-session path instead
+        # of re-offering session 18 itself.
+        if item.get("run") not in verified or session==18:seen.add(session)
+        spent+=budget
+    for item in prior:
+        session=item["session"];budget=item["budget"]
         # The caller independently verifies the same-run zero-usage final log.
-        if session==18 and item.get("run") in verified:credit+=budget
+        # Credit is spendable while no later session has been reserved yet, or
+        # once the same session was actually retried; an old crashed session
+        # cannot be reclaimed after later sessions already spent the day.
+        if item.get("run") in verified and (
+                len(entries[session])>1 or
+                not any(other>session and other!=RECOVERY_SESSION for other in entries)):
+            credit+=budget
         elif session==18 and item.get("run") in partial:
             amount=partial.pop(item["run"])
             if type(amount) is not int or not 0<amount<budget:raise ValueError("Invalid verified partial credit")
             credit+=amount
     if partial:raise ValueError("Partial credit must belong to the evening reservation")
-    if spent-credit>daily_cap or (spent>daily_cap and RECOVERY_SESSION not in seen):
+    if spent-credit>daily_cap:
         raise ValueError("Daily budget already exceeded")
     if RECOVERY_SESSION in seen:return None,0
     for hour,cap in sessions:
         if SESSION_STARTS[hour]<=at.hour and hour not in seen:
-            return hour,max(0,min(cap,daily_cap-spent))
+            available=min(cap,daily_cap-(spent-credit))
+            if available>0:return hour,available
     if at.hour>=18 and credit and set(dict(sessions))<=seen:
         available=max(0,min(recovery_cap,credit,daily_cap-(spent-credit)))
         if available:return RECOVERY_SESSION,available

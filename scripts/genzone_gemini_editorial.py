@@ -201,6 +201,22 @@ def primary_rank(lead,now):
     return (dt is None or now-dt>timedelta(hours=24),
             not allowed_primary(category(lead),lead["source_url"]),-lead.get("score",0),lead["id"])
 
+class ArchiveUnavailable(RuntimeError):
+    """WordPress archive unreadable after retries; no AI request was spent."""
+
+def _public_posts_retry(params,attempts=3):
+    # A transient WordPress read timeout must not kill the whole session
+    # (16 Dec 2026 run #80 crashed here and burned the noon reservation).
+    last=None
+    for attempt in range(attempts):
+        try:return public_posts(params)
+        except Exception as exc:
+            if getattr(exc,"code",0)==400:raise
+            last=exc
+            print("WORDPRESS ARCHIVE READ RETRY:",attempt+1,"of",attempts,type(exc).__name__,flush=True)
+            if attempt+1<attempts:time.sleep(2 if attempt==0 else 6)
+    raise ArchiveUnavailable("WordPress archive unavailable after retries: "+type(last).__name__)
+
 def archives():
     titles=[];urls=set();photos=set()
     paths=list((ROOT/"editorial/pilot").rglob("*.json"))+list((ROOT/"editorial/archive-approved").rglob("*.json"))
@@ -211,11 +227,20 @@ def archives():
             urls.update(canonical_url(s["url"]) for s in doc.get("sources",[]) if s.get("url"))
             photos.update(x["commons_title"] for x in doc.get("photo_specs",[]) if x.get("commons_title"))
         except (ValueError,KeyError,TypeError):continue
-    # Fail closed on unavailable WordPress archive (read-only).
+    # Fail closed on unavailable WordPress archive (read-only): generating
+    # without the published archive risks duplicate stories, so after the
+    # retries above the session stops BEFORE any AI request and writes a
+    # zero-usage report the guard can reconcile to reclaim the reservation.
     from genzone_adsense_archive import Body
     page = 1
     while True:
-        try:posts=public_posts({"per_page":20,"page":page,"orderby":"id","order":"asc","_fields":"id,title,content"})
+        try:posts=_public_posts_retry({"per_page":20,"page":page,"orderby":"id","order":"asc","_fields":"id,title,content"})
+        except ArchiveUnavailable:
+            if page>1:
+                # Partial archive already read; later pages are the oldest
+                # posts. Proceeding would weaken dedup, so stay fail-closed.
+                raise
+            raise
         except Exception as exc:
             if page>1 and getattr(exc,"code",0)==400:break
             raise
@@ -227,9 +252,27 @@ def archives():
                 urls.add(canonical_url(body.refs[0]))
         if len(posts)<20:break
         page += 1
-    from genzone_image_audit import archive_inventory
-    photos.update(archive_inventory()["used"])
+    try:
+        from genzone_image_audit import archive_inventory
+        photos.update(archive_inventory()["used"])
+    except Exception as exc:
+        # Photo inventory only widens the used-photo set; local pilot/archive
+        # and same-day approved photos are already excluded above.
+        print("PHOTO ARCHIVE INVENTORY UNAVAILABLE:",type(exc).__name__,flush=True)
     return titles,urls,photos
+
+def write_zero_usage_report(output,mode,request_budget,reason):
+    """Final report proving zero AI usage, in the exact shape the guard's
+    verified_zero_report accepts. Existing checkpoint drafts/approved files
+    in output are preserved untouched."""
+    output=Path(output);output.mkdir(parents=True,exist_ok=True)
+    report={"mode":mode,"date":datetime.now(ROME).date().isoformat(),
+            "request_budget":request_budget,"api_requests":0,"model_requests":{},
+            "drafts":0,"approved":0,"published":0,"attempted":1,
+            "skipped":[{"id":"pre_generation","reason":reason}]}
+    (output/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    print("GENZONE_GEMINI_EDITORIAL_REPORT:",json.dumps(report,ensure_ascii=False),flush=True)
+    return report
 
 def duplicate(title,titles):
     n=normalized(title)
@@ -735,7 +778,12 @@ def main():
     private_research=os.environ.get("GENZONE_PRIVATE_RESEARCH")=="1"
     primary_only=args.mode=="daily" and not private_research and (args.source_audit or os.environ.get("GENZONE_PRIMARY_ONLY")=="1")
     if primary_only:os.environ["GENZONE_API_TIMEOUT"]="35"
-    pool=json.loads(args.input.read_text());titles,urls,used=archives()
+    pool=json.loads(args.input.read_text())
+    try:titles,urls,used=archives()
+    except ArchiveUnavailable as exc:
+        budget=min(40,max(1,int(os.environ.get("GENZONE_REQUEST_BUDGET","24"))))
+        write_zero_usage_report(args.output,args.mode,budget,"wordpress_archive_unavailable")
+        raise SystemExit("WordPress archive unavailable before generation; zero AI requests spent, reservation reclaimable: "+str(exc))
     now=datetime.now(timezone.utc)
     from genzone_edition_policy import daily_target
     target=daily_target(now.astimezone(ROME).date())
@@ -890,9 +938,11 @@ def main():
                 discovery=discovery if eligible_category else None,excluded_urls=urls|approved_urls)
             print("EVIDENCE",lead["id"],"primary",len(evidence["primary_candidates"]),"corroborating",len(evidence["corroborating_candidates"]),"social",len(evidence["social_candidates"]),flush=True)
             if category(lead) in {"People & Gossip","Reality & Talent"} and not evidence["primary_candidates"] and not evidence["corroborating_candidates"] and not evidence["social_candidates"]:
+                print("EDITORIAL SKIP:",lead["id"],"insufficient_external_evidence_before_ai",flush=True)
                 skips.append({"id":lead["id"],"reason":"insufficient_external_evidence_before_ai"})
                 continue
             if eligible_category and not any(allowed_primary(c,p["url"]) and canonical_url(p["url"]) not in (urls|approved_urls) for p in evidence["primary_candidates"]) and (primary_only or len(drafts)>=30 or counts.get(c,0)>=CAPS.get(c,1)):
+                print("EDITORIAL SKIP:",lead["id"],"private_quota_and_no_eligible_primary",flush=True)
                 skips.append({"id":lead["id"],"reason":"private_quota_and_no_eligible_primary"});continue
             if primary_only:
                 from genzone_news_policy import fresh_source
@@ -900,6 +950,7 @@ def main():
                 if strict_mix(day):
                     evidence["primary_candidates"]=[p for p in evidence["primary_candidates"] if reader_relevant(p["title"],p["url"])]
                 if not evidence["primary_candidates"]:
+                    print("EDITORIAL SKIP:",lead["id"],"no_verified_current_primary_before_ai",flush=True)
                     skips.append({"id":lead["id"],"reason":"no_verified_current_primary_before_ai"});continue
             reused=False
             if prior and prior.get("model_review")=={"pass":True,"issues":[]}:
@@ -952,7 +1003,11 @@ def main():
                 (out/"drafts.json").write_text(json.dumps(drafts,ensure_ascii=False,indent=2))
                 (out/"report.json").write_text(json.dumps({"date":datetime.now(ROME).date().isoformat(),"drafts":len(drafts),"published":0,"approved":len(approved)}))
                 print("DRAFT",lead["id"],c,"photo candidates",len(result["photo_candidates"]),"social candidates",len(result["social_candidates"]),flush=True)
-            else:skips.append({"id":lead["id"],"reason":reason if not result else "duplicate_title"})
+            else:
+                # A generated text that did not become a draft must say why
+                # in the log, not only in the final report JSON.
+                print("GENERATED NOT DRAFT:",lead["id"],reason if not result else "duplicate_title",flush=True)
+                skips.append({"id":lead["id"],"reason":reason if not result else "duplicate_title"})
         except GeminiError as exc:
             skips.append({"id":lead["id"],"reason":"gemini_"+str(exc.status)})
             if exc.status in (401,402,403,429) or client.count>=client.max_requests or not client.text_available:break

@@ -126,14 +126,19 @@ def main():
         d=json.loads((dest/"reservation.json").read_text())
         if d["date"]!=day or d.get("run")!=rid:raise ValueError("Wrong reservation identity")
         reservations.append(d)
-    # A completed evening job with matching full artifact AND final log earns a credit.
+    # A completed job with matching full artifact AND final log earns a
+    # credit, whatever the session: a pre-generation crash (e.g. WordPress
+    # archive timeout, 16 Dec 2026 noon run) must not burn the reservation.
+    # completed_zero_usage stays strict: completed failure, attempt 1, exact
+    # zero-usage report in artifact and identical final log marker.
+    # budget_for decides whether the credit is still spendable (no reclaim
+    # once a later session has already been reserved without a retry).
     candidates=artifacts("genzone-drafts-"+day)
     verified_zero_runs=set()
-    if now.hour>=18:
-        for d in reservations:
-            if d["session"]==18 and completed_zero_usage(gh,repo,d,day,candidates,tmp):
-                verified_zero_runs.add(d["run"])
-                print("ZERO AI USAGE RECONCILED:",d["run"],"credit",d["budget"],flush=True)
+    for d in reservations:
+        if completed_zero_usage(gh,repo,d,day,candidates,tmp):
+            verified_zero_runs.add(d["run"])
+            print("ZERO AI USAGE RECONCILED:",d["run"],"session",d["session"],"credit",d["budget"],flush=True)
     # Owner-requested, date-scoped recovery following a confirmed successful
     # access diagnostic. Verify both jobs and the exact final artifact/log.
     recovery_config=json.loads(Path("config/editorial-recovery.json").read_text())
