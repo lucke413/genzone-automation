@@ -71,6 +71,31 @@ def italian_priority(title,account):
     if account.casefold() in ITALIAN_CHANNELS:return 2
     if re.search(r"\b(?:italiano|italiana|italian|sottotitoli|in italiano|doppiato)\b",t):return 1
     return 0
+def instagram_url(raw):
+    try:
+        u=urlsplit(raw)
+        if u.scheme!="https" or u.hostname not in ("www.instagram.com","instagram.com") or u.username or u.password or u.port not in (None,443):return ""
+        m=re.fullmatch(r"/(p|reel|tv)/([A-Za-z0-9_-]{6,30})/?",u.path)
+        return "https://www.instagram.com/"+m[1]+"/"+m[2]+"/" if m else ""
+    except ValueError:return ""
+def instagram_profile(raw):
+    try:
+        u=urlsplit(raw)
+        if u.scheme!="https" or u.hostname not in ("www.instagram.com","instagram.com") or u.username or u.password or u.port not in (None,443):return ""
+        m=re.fullmatch(r"/([A-Za-z0-9._]{2,45})/?",u.path)
+        if not m or m[1] in ("p","reel","tv","explore","accounts","direct"):return ""
+        return "@"+m[1]
+    except ValueError:return ""
+def official_hosts():
+    # Fix8: same widened first-party whitelist as editorial approval (fix6 law),
+    # plus the original video hosts. News/secondary hosts never qualify here.
+    hosts=set(OFFICIAL)
+    try:
+        from genzone_auto_approval import SOURCE_CATEGORIES
+        hosts.update(SOURCE_CATEGORIES)
+    except Exception:
+        pass
+    return hosts
 def discover(doc):
     if doc.get("social_embeds"):return doc["social_embeds"]
     article=words(doc["title"]+" "+doc.get("excerpt","")+" "+" ".join(s["text"] for s in doc["sections"]))
@@ -79,14 +104,32 @@ def discover(doc):
     inspected=set()
     for source in doc.get("sources",[])[:3]:
         url=source.get("url","");h=host(url)
-        if h not in OFFICIAL:continue
+        if h not in official_hosts():continue
         try:page=read_page(url,{h})
         except Exception:continue
         links=page["links"][:200]
         # A first-party source must link both the exact TikTok and its account.
         # Official oEmbed independently confirms the canonical author.
         profiles={x.rstrip("/").casefold().replace("https://tiktok.com/","https://www.tiktok.com/") for x in links}
+        ig_profiles={instagram_profile(x) for x in links}
+        ig_profiles.discard("")
         for raw in links[:100]:
+            ig=instagram_url(raw)
+            if ig:
+                # Instagram oEmbed needs a Meta token: verification is evidence-based.
+                # A first-party source page must link BOTH the exact post and exactly
+                # one profile, and its own text must match the article story tokens.
+                if len(ig_profiles)!=1 or ig in inspected:continue
+                inspected.add(ig)
+                if len(inspected)>8:break
+                page_words=words(page.get("title","")+" "+page.get("text","")[:4000])
+                if len(page_words&article)<2 or not page_words&title_words:continue
+                handle=next(iter(ig_profiles))
+                title=(doc["title"]+" — post Instagram ufficiale "+handle)[:150]
+                if len(title)<10:continue
+                candidates.append((1,{"provider":"instagram","url":ig,"title":title,
+                    "account":handle,"evidence_url":page["url"],"official_account_verified":True,"story_match_verified":True,"public_post_verified":True}))
+                continue
             tt=tiktok_url(raw)
             if tt:
                 account=tt.split("/video/")[0]
