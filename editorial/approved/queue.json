@@ -1,43 +1,55 @@
 {
   "version": 1,
-  "edition_date": "2026-12-03",
-  "description": "Edizione del 3 dicembre: dossier di attualità revisionati direttamente sulle fonti pubbliche e ufficiali, in aggiunta all'articolo già online. Nessuna chiamata FreeLLMAPI necessaria per pubblicarli.",
+  "edition_date": "2026-12-16",
+  "description": "Edizione manuale finale 16/12/2026: 12 articoli rimanenti revisionati sulle fonti, da programmare entro stasera (2 pubblicati + 1 programmato 21:30 gia' online).",
   "articles": [
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/x-factor-2026-finale-3-dicembre-diretta-elisa-afrojack.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/panariello-sotto-albero-16-dicembre-renato-zero.json",
       "priority": 1
     },
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/ilary-blasi-megan-ria-ok-prezzo-giusto-dicembre.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/sanremo-77-25-big-paola-chiara-achille-lauro.json",
       "priority": 2
     },
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/amici-26-canto-classifica-jed-2-dicembre.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/dunesday-dune-parte-tre-avengers-doomsday-16-dicembre.json",
       "priority": 3
     },
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/guendalina-tavassi-proposta-cuore-finale-gfvip.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/masterchef-italia-16-shock-test-17-dicembre.json",
       "priority": 4
     },
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/puma-speedcat-wedge-og-dicembre-2026-streetwear.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/filippo-bisciglia-immagine-coppia-teatro.json",
       "priority": 5
     },
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/andreas-muller-messaggio-fan-dopo-vittoria-gf.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/napoli-fiorentina-coppa-italia-convocati-de-bruyne-out.json",
       "priority": 6
     },
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/uomini-donne-lara-andrea-fabio-puntata-2-dicembre.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/djokovic-adelaide-2027-primo-torneo-stagione.json",
       "priority": 7
     },
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/nike-air-bakin-high-sp-varsity-royal-3-dicembre.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/kubee-lightspeed-creare-videogiochi-ai.json",
       "priority": 8
     },
     {
-      "manifest": "editorial/pilot/edition-2026-12-03/uomini-donne-giacomo-martina-bacio-1-dicembre.json",
+      "manifest": "editorial/pilot/edition-2026-12-16/metaphor-refantazio-manga-jpop-volume-1.json",
       "priority": 9
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-12-16/hair-sandwiching-trend-tiktok-lacca-olio.json",
+      "priority": 10
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-12-16/k-beauty-tiktok-skincare-italia-dati.json",
+      "priority": 11
+    },
+    {
+      "manifest": "editorial/pilot/edition-2026-12-16/alfabeto-universale-sky-arte-dieci-comandamenti.json",
+      "priority": 12
     }
   ]
 }
