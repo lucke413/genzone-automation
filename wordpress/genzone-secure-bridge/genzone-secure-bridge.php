@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'rome_slots'=>function_exists('gzbr_rome_slots')?gzbr_rome_slots():array(),'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1,'rejected_cover_revision'=>1,'inside_photos_revision'=>1,'product_revision'=>1,'backfill_revision'=>1,'inside_illustrations_revision'=>1,'cover_illustration_revision'=>1,'graphic_cover_inside_photos_revision'=>1));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'rome_slots'=>function_exists('gzbr_rome_slots')?gzbr_rome_slots():array(),'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1,'rejected_cover_revision'=>1,'inside_photos_revision'=>1,'product_revision'=>1,'backfill_revision'=>1,'inside_illustrations_revision'=>1,'cover_illustration_revision'=>1,'graphic_cover_inside_photos_revision'=>1,'dedupe_revision'=>1));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
@@ -213,6 +213,12 @@ function gzbr_create_draft(WP_REST_Request $request) {
     if ($existing || $trashed) {
         return new WP_Error('gzbr_duplicate','Slug già presente, nessuna modifica.',array('status'=>409));
     }
+    // Dedupe definitivo: titolo normalizzato/tema/slug-base contro
+    // pubblicati+programmati oggi e ultimi 7 giorni, prima di creare.
+    if (function_exists('gzbr_dedupe_guard')) {
+        $dedupe = gzbr_dedupe_guard($doc);
+        if (is_wp_error($dedupe)) return $dedupe;
+    }
     $author = (int) get_option('gzbr_author_id', 0);
     if (!$author || !user_can($author, 'edit_posts')) {
         return new WP_Error('gzbr_author','Autore amministratore non configurato.',array('status'=>503));
@@ -307,6 +313,7 @@ require_once plugin_dir_path(__FILE__) . 'genzone-social-embeds.php';
 require_once plugin_dir_path(__FILE__) . 'genzone-photo-repair.php';
 
 require_once plugin_dir_path(__FILE__) . 'genzone-scheduling.php';
+require_once plugin_dir_path(__FILE__) . 'genzone-dedupe.php';
 
 require_once plugin_dir_path(__FILE__) . 'genzone-archive-repairs.php';
 

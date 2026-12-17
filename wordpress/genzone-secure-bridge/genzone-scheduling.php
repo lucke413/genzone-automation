@@ -69,7 +69,7 @@ function gzbr_scheduling_inventory(WP_REST_Request $request) {
     $zone=new DateTimeZone('Europe/Rome');
     foreach(gzbr_today_scheduling_posts() as $post) {
         $stamp=new DateTimeImmutable($post->post_date_gmt,new DateTimeZone('UTC'));
-        $rows[]=array('id'=>(int)$post->ID,'slug'=>$post->post_name,'status'=>$post->post_status,'kind'=>get_post_meta($post->ID,'_gzbr_publication_kind',true)==='breaking'?'breaking':'ordinary',
+        $rows[]=array('id'=>(int)$post->ID,'slug'=>$post->post_name,'title'=>$post->post_title,'status'=>$post->post_status,'kind'=>get_post_meta($post->ID,'_gzbr_publication_kind',true)==='breaking'?'breaking':'ordinary',
             'rome'=>$stamp->setTimezone($zone)->format('Y-m-d\TH:i:s'),
             'cron_registered'=>($post->post_status==='future' ? (bool)wp_next_scheduled('publish_future_post',array($post->ID)):null));
     }
@@ -80,7 +80,7 @@ function gzbr_scheduling_inventory(WP_REST_Request $request) {
         $sources=array();
         preg_match_all('~https://commons\.wikimedia\.org/wiki/File:[^"<>\s]+~',$post->post_content,$m);
         foreach($m[0] as $src)if(gzbr_commons_source(html_entity_decode($src)))$sources[]=html_entity_decode($src);
-        $reserved[]=array('slug'=>$post->post_name,'sources'=>array_values(array_unique($sources)));
+        $reserved[]=array('id'=>(int)$post->ID,'slug'=>$post->post_name,'title'=>$post->post_title,'status'=>'future','sources'=>array_values(array_unique($sources)));
     }
     return rest_ensure_response(array('ok'=>true,'rows'=>$rows,'pending'=>$reserved));
 }
