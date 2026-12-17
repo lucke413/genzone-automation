@@ -4,23 +4,23 @@
   "description": "Chiusura 15 unici 5 dossier",
   "articles": [
     {
-      "manifest": "dominik-paris-vince-discesa-val-gardena-casse-terzo.json",
+      "manifest": "editorial/pilot/manual/2026-12-17/dominik-paris-vince-discesa-val-gardena-casse-terzo.json",
       "priority": 1
     },
     {
-      "manifest": "il-volo-christmas-nights-roma-palazzo-sport-17-dicembre.json",
+      "manifest": "editorial/pilot/manual/2026-12-17/il-volo-christmas-nights-roma-palazzo-sport-17-dicembre.json",
       "priority": 2
     },
     {
-      "manifest": "ahsoka-2-disney-plus-20-gennaio-2027-due-episodi.json",
+      "manifest": "editorial/pilot/manual/2026-12-17/ahsoka-2-disney-plus-20-gennaio-2027-due-episodi.json",
       "priority": 3
     },
     {
-      "manifest": "olimpia-milano-besiktas-84-77-wright-mvp-eurolega.json",
+      "manifest": "editorial/pilot/manual/2026-12-17/olimpia-milano-besiktas-84-77-wright-mvp-eurolega.json",
       "priority": 4
     },
     {
-      "manifest": "emily-in-paris-6-stagione-finale-netflix-24-dicembre.json",
+      "manifest": "editorial/pilot/manual/2026-12-17/emily-in-paris-6-stagione-finale-netflix-24-dicembre.json",
       "priority": 5
     }
   ]
