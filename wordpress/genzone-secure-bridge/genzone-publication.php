@@ -130,8 +130,13 @@ function gzbr_publish_approved(WP_REST_Request $request) {
     $inside = $p['inside_photo'] ?? null;
     // Fix10: cover + up to 3 inside photos, distinct licensed sources.
     $inside_list = $p['inside_photos'] ?? ($inside!==null ? array($inside) : array());
-    if (!is_array($inside_list) || count($inside_list)>3)
-        return new WP_Error('gzbr_credits','Foto interne non valide.',array('status'=>400));
+    $inside_ill = $p['inside_illustrations'] ?? array();
+    // Luca 17/12: every article carries 2-3 distinct contextual inside
+    // images (licensed first, declared pertinent illustration fallback).
+    if (!is_array($inside_list) || !is_array($inside_ill) ||
+        count($inside_list)+count($inside_ill)<2 ||
+        count($inside_list)+count($inside_ill)>3)
+        return new WP_Error('gzbr_inside_count','Servono 2-3 immagini interne contestuali distinte.',array('status'=>400));
     $graphic=($p['media_mode']??'')==='editorial_graphic';
     if($graphic) {
         if(($p['graphic_override']??false)!==true)return new WP_Error('gzbr_graphic_manual','Grafica solo con autorizzazione esplicita.',array('status'=>400));
@@ -226,11 +231,11 @@ function gzbr_publish_approved(WP_REST_Request $request) {
       : 'Illustrazione editoriale originale GENZONE (non fotografia dell’evento)';
     $credits = $graphic
       ? '<details class="gzbr-photo-credits"><summary aria-label="Informazioni sulle immagini">ⓘ</summary><p>Copertina: <span class="gzbr-original-cover-credit">'.esc_html($cover_credit).'</span> '.
-        implode(' ',array_map(static function($photo){return 'Immagine interna: '.gzbr_attribution($photo).'.';},$inside_list)).'</p></details>'
+        implode(' ',array_map(static function($photo){return 'Immagine interna: '.gzbr_attribution($photo).'.';},$inside_list)).' '.implode(' ',array_map(static function($ill){return 'Illustrazione interna: '.esc_html($ill['credit']??'Illustrazione editoriale originale GENZONE').'.';},$inside_ill)).'</p></details>'
       : '<details class="gzbr-photo-credits" style="margin:1.5rem 0;font-size:.8rem;opacity:.8">'.
       '<summary aria-label="Autore, origine e licenza delle fotografie" title="Informazioni sulle immagini" style="font-size:1rem;cursor:pointer">ⓘ</summary><p>'.
       'Copertina: '.gzbr_attribution($cover).' · Foto di repertorio, ridimensionata; non necessariamente relativa all’evento. '.
-      implode(' ',array_map(static function($photo){return 'Immagine interna: '.gzbr_attribution($photo).'.';},$inside_list)).'</p></details>';
+      implode(' ',array_map(static function($photo){return 'Immagine interna: '.gzbr_attribution($photo).'.';},$inside_list)).' '.implode(' ',array_map(static function($ill){return 'Illustrazione interna: '.esc_html($ill['credit']??'Illustrazione editoriale originale GENZONE').'.';},$inside_ill)).'</p></details>';
     $post = get_post($id);
     if (!$post) {
         return new WP_Error('gzbr_post','Articolo non disponibile.',array('status'=>500));
@@ -307,24 +312,40 @@ function gzbr_store_product_meta($id,$product) {
  * Idempotent via _gzbr_inside_photos meta; media must already be approved
  * Commons uploads. Dry-run is handled client-side before calling this. */
 function gzbr_repair_inside_photos(WP_REST_Request $request) {
+    // Top-up repair (17/12): adds only missing distinct inside images
+    // (licensed Commons and/or declared pertinent illustrations) until
+    // the post carries 2-3; idempotent by media_id/source, backup once.
     $data=$request->get_json_params();
     $id=is_array($data)?(int)($data['post_id']??0):0;
-    $photos=is_array($data)?($data['inside_photos']??null):null;
-    if ($id<1 || !is_array($photos) || !$photos || count($photos)>3)
+    $photos=is_array($data)?($data['inside_photos']??array()):array();
+    $ills=is_array($data)?($data['inside_illustrations']??array()):array();
+    if ($id<1 || !is_array($photos) || !is_array($ills) ||
+        (!$photos && !$ills) || count($photos)+count($ills)>3)
         return new WP_Error('gzbr_repair_bad_request','Dati foto interne non validi.',array('status'=>400));
     $post=get_post($id);
     if (!$post || $post->post_type!=='post' ||
         get_post_meta($id,'_gzbr_editorial_release',true)!=='approved-hmac')
         return new WP_Error('gzbr_repair_not_managed','Post non pubblicato dal Bridge GENZONE.',array('status'=>403));
     $existing=json_decode((string)get_post_meta($id,'_gzbr_inside_photos',true),true);
-    if (is_array($existing) && $existing)
-        return new WP_REST_Response(array('id'=>$id,'status'=>'already','inside_photos'=>count($existing)),200);
-    $figures='';
+    if (!is_array($existing)) $existing=array();
+    $have_ids=array();$have_sources=array();
+    foreach ($existing as $row) {
+        if (isset($row['media_id'])) $have_ids[(int)$row['media_id']]=true;
+        if (!empty($row['source_page'])) $have_sources[$row['source_page']]=true;
+    }
+    $in_content=substr_count($post->post_content,'gzbr-inside-photo');
+    $total=max(count($existing),$in_content);
+    if ($total>=3)
+        return new WP_REST_Response(array('id'=>$id,'status'=>'already','inside_photos'=>$total),200);
+    $figures='';$added=array();
     foreach ($photos as $photo) {
+        if ($total+count($added)>=3) break;
         if (!is_array($photo) || !gzbr_attribution($photo) || empty($photo['alt']))
             return new WP_Error('gzbr_repair_unverified','Foto interna senza licenza o alt.',array('status'=>400));
         $media_id=$photo['media_id']??0;
-        if (!is_int($media_id) || get_post_meta($media_id,'_gzbr_commons_source',true)!==$photo['source_page'] ||
+        if (!is_int($media_id) || isset($have_ids[$media_id]) ||
+            isset($have_sources[$photo['source_page']??''])) continue;
+        if (get_post_meta($media_id,'_gzbr_commons_source',true)!==$photo['source_page'] ||
             get_post_meta($media_id,'_gzbr_media_verified',true)!=='yes')
             return new WP_Error('gzbr_repair_unverified','Foto non tra le Commons approvate.',array('status'=>400));
         $url=wp_get_attachment_url($media_id);
@@ -332,18 +353,90 @@ function gzbr_repair_inside_photos(WP_REST_Request $request) {
         $figures.='<figure class="wp-block-image genzone-licensed-photo gzbr-inside-photo" data-gz-caption="keep">'.
             '<img src="'.esc_url($url).'" alt="'.esc_attr($photo['alt']).'" loading="lazy">'.
             '<figcaption>'.esc_html($photo['alt']).' <span class="gzbr-inside-credit">'.gzbr_attribution($photo).'</span></figcaption></figure>';
+        $added[]=array('media_id'=>$media_id,'source_page'=>$photo['source_page'],'alt'=>$photo['alt']);
+        $have_ids[$media_id]=true;$have_sources[$photo['source_page']]=true;
     }
+    foreach ($ills as $ill) {
+        if ($total+count($added)>=3) break;
+        if (!is_array($ill) || !is_int($ill['media_id']??null) ||
+            empty($ill['alt']) || empty($ill['caption']) || empty($ill['credit']) ||
+            !is_string($ill['slug']??null) ||
+            !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*-inside-[1-3]$/D',$ill['slug']))
+            return new WP_Error('gzbr_repair_unverified','Illustrazione interna non valida.',array('status'=>400));
+        $media_id=$ill['media_id'];
+        if (isset($have_ids[$media_id])) continue;
+        if (get_post_meta($media_id,'_gzbr_graphic_slug',true)!==$ill['slug'] ||
+            get_post_meta($media_id,'_gzbr_graphic_title',true)!==sanitize_text_field($post->post_title) ||
+            get_post_meta($media_id,'_gzbr_graphic_sha256',true)!==($ill['sha256']??'') ||
+            get_post_meta($media_id,'_gzbr_media_verified',true)!=='yes' ||
+            get_post_meta($media_id,'_gzbr_commons_source',true)!=='')
+            return new WP_Error('gzbr_repair_unverified','Illustrazione interna non verificata.',array('status'=>400));
+        $url=wp_get_attachment_url($media_id);
+        if (!$url) return new WP_Error('gzbr_repair_unverified','Media non disponibile.',array('status'=>400));
+        $figures.='<figure class="wp-block-image gzbr-inside-photo gzbr-inside-illustration" data-gz-caption="keep">'.
+            '<img src="'.esc_url($url).'" alt="'.esc_attr($ill['alt']).'" loading="lazy">'.
+            '<figcaption>'.esc_html($ill['caption']).' <span class="gzbr-inside-credit">'.
+            esc_html($ill['credit']).'</span></figcaption></figure>';
+        $added[]=array('media_id'=>$media_id,'source_page'=>'','alt'=>$ill['alt']);
+        $have_ids[$media_id]=true;
+    }
+    if (!$added)
+        return new WP_REST_Response(array('id'=>$id,'status'=>'already','inside_photos'=>$total),200);
     $html=$post->post_content;
-    if (strpos($html,'gzbr-inside-photo')!==false)
-        return new WP_REST_Response(array('id'=>$id,'status'=>'already','inside_photos'=>0),200);
     $at=strpos($html,'<details class="gzbr-photo-credits"');
     $new=$at===false ? $html.$figures : substr_replace($html,$figures,$at,0);
-    update_post_meta($id,'_gzbr_backfill_backup',wp_slash($html));
-    $updated=wp_update_post(array('ID'=>$id,'post_content'=>wp_slash($new)),true);
+    if (!get_post_meta($id,'_gzbr_backfill_backup',true))
+        update_post_meta($id,'_gzbr_backfill_backup',wp_slash($html));
+    $updated=wp_update_post(array('ID'=>$id,'post_content'=>wp_slash($new),
+        'post_date'=>$post->post_date,'post_date_gmt'=>$post->post_date_gmt,
+        'edit_date'=>true),true);
     if (is_wp_error($updated)) return $updated;
-    update_post_meta($id,'_gzbr_inside_photos',wp_json_encode(array_map(static function($photo){
-        return array('media_id'=>(int)$photo['media_id'],'source_page'=>$photo['source_page'],'alt'=>$photo['alt']);},$photos)));
-    return new WP_REST_Response(array('id'=>$id,'status'=>'repaired','inside_photos'=>count($photos)),200);
+    update_post_meta($id,'_gzbr_inside_photos',wp_json_encode(array_merge($existing,$added)));
+    return new WP_REST_Response(array('id'=>$id,'status'=>'repaired',
+        'inside_photos'=>$total+count($added),'added'=>count($added)),200);
+}
+
+/** Replace an anonymous/graphic cover with a declared pertinent original
+ * illustration (subject+title on the image) when no licensed repertory
+ * exists. Managed posts only; backup once; dates/status preserved. */
+function gzbr_repair_cover_illustration(WP_REST_Request $request) {
+    $p=$request->get_json_params();
+    if (!is_array($p) || !is_int($p['post_id']??null) ||
+        !is_int($p['media_id']??null) || !is_string($p['slug']??null) ||
+        !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$p['slug']) ||
+        !is_string($p['sha256']??null) || !preg_match('/^[0-9a-f]{64}$/D',$p['sha256']))
+        return new WP_Error('gzbr_cover_input','Dati copertina non validi.',array('status'=>400));
+    $post=get_post($p['post_id']);
+    if (!$post || $post->post_type!=='post' || $post->post_name!==$p['slug'] ||
+        !in_array($post->post_status,array('publish','future'),true) ||
+        get_post_meta($post->ID,'_gzbr_editorial_release',true)!=='approved-hmac')
+        return new WP_Error('gzbr_cover_scope','Post non gestito dal Bridge GENZONE.',array('status'=>403));
+    $id=(int)$post->ID;$media=$p['media_id'];$old=(int)get_post_thumbnail_id($id);
+    if ($old===$media)
+        return new WP_REST_Response(array('ok'=>true,'id'=>$id,'status'=>'already','media_id'=>$media),200);
+    $graphic_slug=get_post_meta($media,'_gzbr_graphic_slug',true);
+    if (!in_array($graphic_slug,array($p['slug'],$p['slug'].'-cover',$p['slug'].'-cover-v2'),true) ||
+        get_post_meta($media,'_gzbr_graphic_title',true)!==sanitize_text_field($post->post_title) ||
+        get_post_meta($media,'_gzbr_graphic_sha256',true)!==$p['sha256'] ||
+        get_post_meta($media,'_gzbr_media_verified',true)!=='yes' ||
+        get_post_meta($media,'_gzbr_commons_source',true)!=='' ||
+        get_post_mime_type($media)!=='image/jpeg')
+        return new WP_Error('gzbr_cover_unverified','Illustrazione copertina non verificata.',array('status'=>400));
+    if (($p['mode']??'apply')==='check')
+        return rest_ensure_response(array('ok'=>true,'id'=>$id,'old_media_id'=>$old));
+    if (!get_post_meta($id,'_gzbr_cover_illustration_backup',true))
+        update_post_meta($id,'_gzbr_cover_illustration_backup',
+            array('thumbnail'=>$old,'content'=>$post->post_content));
+    set_post_thumbnail($id,$media);
+    if ((int)get_post_thumbnail_id($id)!==$media)
+        return new WP_Error('gzbr_cover_thumbnail','Copertina non salvata.',array('status'=>500));
+    update_post_meta($id,'_gzbr_media_mode','editorial_graphic');
+    update_post_meta($id,'_gzbr_cover_kind','original_illustration');
+    update_post_meta($id,'_gzbr_photo_credit','Illustrazione editoriale originale GENZONE (non fotografia dell’evento)');
+    update_post_meta($id,'_gzbr_photo_license','original_illustration');
+    clean_post_cache($id);
+    return new WP_REST_Response(array('ok'=>true,'id'=>$id,'status'=>'repaired',
+        'media_id'=>$media,'old_media_id'=>$old,'new_url'=>wp_get_attachment_url($media)),200);
 }
 
 add_action('rest_api_init',static function(){
@@ -358,6 +451,10 @@ add_action('rest_api_init',static function(){
     register_rest_route('genzone-bridge/v1','/repair-inside-photos',array(
         'methods'=>'POST','permission_callback'=>'gzbr_validate_signature',
         'callback'=>'gzbr_repair_inside_photos',
+    ));
+    register_rest_route('genzone-bridge/v1','/repair-cover-illustration',array(
+        'methods'=>'POST','permission_callback'=>'gzbr_validate_signature',
+        'callback'=>'gzbr_repair_cover_illustration',
     ));
 });
 

@@ -69,7 +69,7 @@ function gzbr_image($info) {
 }
 
 function gzbr_ping(WP_REST_Request $request) {
-    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'rome_slots'=>function_exists('gzbr_rome_slots')?gzbr_rome_slots():array(),'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1,'rejected_cover_revision'=>1,'inside_photos_revision'=>1,'product_revision'=>1,'backfill_revision'=>1));
+    return rest_ensure_response(array('ok'=>true,'mode'=>'signed-read-only','site'=>home_url('/'),'native_scheduling'=>true,'schedule_revision'=>2,'rome_slots'=>function_exists('gzbr_rome_slots')?gzbr_rome_slots():array(),'video_revision'=>1,'breaking_revision'=>1,'poll_revision'=>2,'seo_revision'=>1,'seo_provider'=>gzbr_focus_provider()['name']??null,'graphic_revision'=>1,'real_cover_revision'=>1,'rejected_cover_revision'=>1,'inside_photos_revision'=>1,'product_revision'=>1,'backfill_revision'=>1,'inside_illustrations_revision'=>1,'cover_illustration_revision'=>1));
 }
 
 function gzbr_create_draft(WP_REST_Request $request) {
@@ -133,7 +133,11 @@ function gzbr_create_draft(WP_REST_Request $request) {
     $inline = $doc['inside_photo'] ?? null;
     // Fix10: up to 3 inside photos (cover excluded), each licensed/pertinent.
     $inside_list = $doc['inside_photos'] ?? ($inline!==null ? array($inline) : array());
-    if (!is_array($inside_list) || count($inside_list)>3)
+    // Luca 17/12: 2-3 distinct contextual inside images; licensed photos
+    // first, declared pertinent illustrations as fallback. Never anonymous.
+    $inside_ill = $doc['inside_illustrations'] ?? array();
+    if (!is_array($inside_list) || !is_array($inside_ill) ||
+        count($inside_list)+count($inside_ill)>3)
         return new WP_Error('gzbr_media','Foto interne non valide.',array('status'=>400));
     $graphic = ($doc['media_mode']??'')==='editorial_graphic';
     if ($graphic) {
@@ -161,6 +165,35 @@ function gzbr_create_draft(WP_REST_Request $request) {
             '<figcaption>'.$caption.'</figcaption></figure>';
         $needle='</p>';$pos=false;$offset=0;$count=0;
         while ($count<$positions[$i] && ($found=strpos($html,$needle,$offset))!==false) {
+            $pos=$found;$offset=$found+strlen($needle);$count++;
+        }
+        if ($pos!==false) $html=substr_replace($html,$figure,$pos+strlen($needle),0);
+        else $html.=$figure;
+    }
+    $ill_positions=array(3,5,7);$ill_ids=array();
+    foreach (array_values($inside_ill) as $i=>$ill) {
+        if (!is_array($ill) || !is_int($ill['media_id']??null) ||
+            isset($ill_ids[$ill['media_id']]) ||
+            !is_string($ill['slug']??null) ||
+            !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*-inside-[1-3]$/D',$ill['slug']) ||
+            empty($ill['alt']) || empty($ill['caption']) || empty($ill['credit']) ||
+            strlen($ill['alt'])>400 || strlen($ill['caption'])>400 ||
+            get_post_meta($ill['media_id'],'_gzbr_graphic_slug',true)!==$ill['slug'] ||
+            get_post_meta($ill['media_id'],'_gzbr_graphic_title',true)!==sanitize_text_field($doc['title']??'') ||
+            get_post_meta($ill['media_id'],'_gzbr_graphic_sha256',true)!==($ill['sha256']??'') ||
+            get_post_meta($ill['media_id'],'_gzbr_media_verified',true)!=='yes' ||
+            get_post_meta($ill['media_id'],'_gzbr_commons_source',true)!=='')
+            return new WP_Error('gzbr_media','Illustrazione interna non verificata.',array('status'=>400));
+        $ill_ids[$ill['media_id']]=true;
+        $url=wp_get_attachment_url($ill['media_id']);
+        if (!$url || wp_parse_url($url,PHP_URL_HOST)!==GZBR_HOST)
+            return new WP_Error('gzbr_media','Illustrazione interna non disponibile.',array('status'=>400));
+        $figure='<figure class="wp-block-image gzbr-inside-photo gzbr-inside-illustration" data-gz-caption="keep">'.
+            '<img src="'.esc_url($url).'" alt="'.esc_attr($ill['alt']).'" loading="lazy">'.
+            '<figcaption>'.esc_html($ill['caption']).' <span class="gzbr-inside-credit">'.
+            esc_html($ill['credit']).'</span></figcaption></figure>';
+        $needle='</p>';$pos=false;$offset=0;$count=0;
+        while ($count<$ill_positions[$i] && ($found=strpos($html,$needle,$offset))!==false) {
             $pos=$found;$offset=$found+strlen($needle);$count++;
         }
         if ($pos!==false) $html=substr_replace($html,$figure,$pos+strlen($needle),0);
