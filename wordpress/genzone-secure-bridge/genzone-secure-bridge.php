@@ -121,13 +121,13 @@ function gzbr_create_draft(WP_REST_Request $request) {
             !is_string($section['text'] ?? null) || trim($section['text']) === '') {
             return new WP_Error('gzbr_sections','Blocco non valido.',array('status'=>400));
         }
-        $words += str_word_count($section['text']);
+        $words += preg_match_all("/[\\p{L}\\p{N}]+(?:['\u{2019}-][\\p{L}\\p{N}]+)*/u", $section['text']);
         $tag = $section['type'] === 'paragraph' ? 'p' : $section['type'];
         $html .= '<'.$tag.'>'.(function_exists('gzbr_inline_emphasis') ? gzbr_inline_emphasis($section['text']) : esc_html($section['text'])).'</'.$tag.'>';
         if ($tag === 'p') $paragraphs++;
     }
     if ($words < 180 || $paragraphs < 2) {
-        return new WP_Error('gzbr_length','Articolo troppo breve.',array('status'=>400));
+        return new WP_Error('gzbr_length','Articolo troppo breve.',array('status'=>400,'words'=>$words,'paragraphs'=>$paragraphs,'expected_words'=>180,'expected_paragraphs'=>2));
     }
     $cover = $doc['cover'] ?? null;
     $inline = $doc['inside_photo'] ?? null;
