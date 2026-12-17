@@ -9,14 +9,17 @@ Pure, testable helpers shared by editorial approval and the publisher:
   first, editorial graphic only as last resort elsewhere in the chain).
 """
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 SOCIAL_PATTERNS = {
     "instagram": ({"instagram.com", "www.instagram.com"},
-                  re.compile(r"^/(p|reel|tv)/[A-Za-z0-9_-]{6,30}/?$")),
+                  re.compile(r"^/(p|reels?|tv)/[A-Za-z0-9_-]{6,30}/?$")),
     "tiktok": ({"tiktok.com", "www.tiktok.com"},
                re.compile(r"^/@[A-Za-z0-9._]{2,45}/video/[0-9]{14,25}/?$")),
-    "youtube": ({"youtube.com", "www.youtube.com"},
+    "youtube": ({"youtube.com", "www.youtube.com", "m.youtube.com",
+                 "music.youtube.com", "youtu.be",
+                 "youtube-nocookie.com", "www.youtube-nocookie.com"},
                 re.compile(r"^/watch$")),
 }
 MAX_SOCIAL_EMBEDS = 2
@@ -42,7 +45,9 @@ def canonical_social(provider, url):
     if provider == "youtube":
         from urllib.parse import parse_qs
         v = parse_qs(u.query).get("v", [""])[0]
-        if u.path != "/watch":
+        if u.hostname == "youtu.be":
+            v = u.path.strip("/")
+        elif u.path != "/watch":
             # Embed/shorts forms of the SAME video canonicalize to watch;
             # the ID is copied, never invented.
             m = re.fullmatch(r"/(?:embed|shorts)/([A-Za-z0-9_-]{11})/?", u.path)
@@ -55,7 +60,8 @@ def canonical_social(provider, url):
     if not pattern.fullmatch(u.path):
         return ""
     if provider == "instagram":
-        return "https://www.instagram.com" + u.path.rstrip("/") + "/"
+        return "https://www.instagram.com" + \
+            u.path.rstrip("/").replace("/reels/", "/reel/") + "/"
     return "https://www.tiktok.com" + u.path.rstrip("/")
 
 
@@ -118,7 +124,67 @@ def promote_social_candidates(candidates, approved_source_urls, title=""):
 
 
 def _norm(text):
-    return re.sub(r"[^a-z0-9]+", " ", (text or "").casefold()).strip()
+    text = unicodedata.normalize("NFKD", text or "")
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+
+
+# Categories that are works: the search term MUST carry creator/author
+# (brand) + work name + category, never the bare work title. A bare
+# one-word title is a mangled query (live case 17/12: album "Amateur"
+# by Cesare Cremonini rendered as Amazon search k=Amateur).
+_WORK_CATEGORIES = {"album", "libro", "romanzo", "manga", "fumetto",
+                    "videogioco", "gioco", "film", "serie"}
+_GENERIC_TOKENS = {"amateur", "live", "tour", "album", "libro", "romanzo",
+                   "manga", "fumetto", "gioco", "videogioco", "film",
+                   "bestseller", "nuovo", "nuova", "edizione", "speciale",
+                   "forever", "official", "ufficiale", "collection"}
+
+
+def _specific_search_term(name, brand, model, category):
+    """Specific Amazon search term, or '' when it would be mangled.
+
+    Rules (definitive, 18/12):
+    - at least two tokens, never the bare product name alone when the
+      name is a single token;
+    - a work (album/libro/...) always carries its category, and a
+      one-token work title also requires its creator/author (brand):
+      "Cesare Cremonini Amateur album" yes, "Amateur"/"Amateur album" no;
+    - tokens are copied verbatim from name/brand/model/category as
+      cited in the article, deduplicated case-insensitively, and the
+      130-char cap never cuts a token in half.
+    """
+    parts = []
+    name_tokens = _norm(name).split()
+    if not name_tokens:
+        return ""
+    cat = _norm(category)
+    is_work = cat in _WORK_CATEGORIES
+    if is_work and len(name_tokens) == 1 and not brand:
+        return ""
+    if len(name_tokens) == 1 and name_tokens[0] in _GENERIC_TOKENS \
+            and not brand:
+        return ""
+    for chunk in (brand, model, name):
+        for tok in str(chunk or "").split():
+            if _norm(tok) and _norm(tok) not in [_norm(x) for x in parts]:
+                parts.append(tok.strip(" .,;:!?()[]"))
+    if is_work and cat not in [_norm(x) for x in parts]:
+        parts.append(cat)
+    elif category and not is_work and len(parts) < 2:
+        parts.append(category.split()[0])
+    if len(parts) < 2:
+        return ""
+    term = ""
+    for tok in parts:
+        cand = (term + " " + tok).strip()
+        if len(cand) > 130:
+            break
+        term = cand
+    # The full cited name must survive the cap, in order.
+    if _norm(name) not in _norm(term):
+        return ""
+    return term
 
 
 def validate_product(product, title="", body="", source_texts=()):
@@ -158,9 +224,20 @@ def validate_product(product, title="", body="", source_texts=()):
         out["model"] = model
     if category:
         out["category"] = category
-    term = name if _norm(name).startswith(_norm(brand)) and brand else \
-        " ".join(x for x in (brand, model, name) if x)
-    out["search_term"] = " ".join(dict.fromkeys(term.split())).strip()[:130]
+    # If the cited name already starts with the brand, do not repeat it;
+    # the category qualifier for works is added either way.
+    if brand and _norm(name).startswith(_norm(brand)):
+        # Brand/model already inside the cited name: name alone (plus
+        # the work category) is the specific term, in cited order.
+        term = _specific_search_term(name, brand, "", category) \
+            if _norm(category) in _WORK_CATEGORIES else \
+            _specific_search_term(name, "", "", category)
+    else:
+        term = _specific_search_term(name, brand, model, category)
+    if not term:
+        # No specific box is better than a mangled/generic query.
+        return None
+    out["search_term"] = term
     return out
 
 
@@ -203,13 +280,57 @@ _MODEL_STOP = {"per", "con", "che", "del", "della", "dei", "in", "a",
 def _clean_name(name):
     return " ".join(str(name or "").strip(" .,;:!?()[]").split())
 
+_NAME_TOKEN = r"[A-Z\u00c0-\u00de][a-z\u00e0-\u00ff]+(?:['\u2019-][A-Z\u00c0-\u00de]?[a-z\u00e0-\u00ff]+)?"
+_CREATOR_STOP = {"il", "la", "lo", "le", "gli", "un", "una", "the", "di",
+                 "del", "della", "album", "libro", "romanzo", "manga",
+                 "nuovo", "nuova", "tour", "live"}
+
+
+def _creator_for_work(title, body, quote_span):
+    """Creator/author explicitly tied to a quoted work, or ''.
+
+    Only verbatim proper names from the article are used, in order:
+    1. "album/libro ... di <Nome Cognome>" right after the quote;
+    2. "<Nome Cognome>" subject of the sentence containing the quote;
+    3. title subject "<Nome Cognome> <verbo> ..." when that name also
+       occurs in the body (live case: title "Cesare Cremonini svela
+       le date del tour...", body quotes the album "Amateur").
+    Never a name invented from the work title itself.
+    """
+    start, end = quote_span
+    after = body[end:end + 90]
+    m = re.match(r"[^.]{0,40}?\bdi\s+(" + _NAME_TOKEN +
+                 r"(?:\s+" + _NAME_TOKEN + r"){0,2})", after)
+    if m and m[1].split()[0].casefold() not in _CREATOR_STOP:
+        return _clean_name(m[1])
+    sent_start = max(body.rfind(".", 0, start), body.rfind("!", 0, start),
+                     body.rfind("?", 0, start)) + 1
+    sentence = body[sent_start:start]
+    names = re.findall(_NAME_TOKEN + r"(?:\s+" + _NAME_TOKEN + r"){1,2}",
+                       sentence)
+    names = [n for n in names
+             if n.split()[0].casefold() not in _CREATOR_STOP]
+    if names:
+        return _clean_name(names[0])
+    m = re.match(r"\s*(" + _NAME_TOKEN + r"(?:\s+" + _NAME_TOKEN +
+                 r"){1,2})\s+[a-z\u00e0-\u00ff]", title or "")
+    if m:
+        cand = _clean_name(m[1])
+        if cand.split()[0].casefold() not in _CREATOR_STOP and \
+                _norm(cand.split()[-1]) in _norm(body).split():
+            return cand
+    return ""
+
+
 def derive_product(product, title="", body="", source_texts=()):
     """Validated explicit product, or one derived from explicit text."""
     out = validate_product(product, title, body, source_texts)
-    # The WordPress engine renders the box only when the product name
-    # occurs verbatim in title/body; a source-only name would store
-    # meta that never renders, so fall through to text derivation.
-    if out and _norm(out["name"]) in _norm(" ".join([title or "", body or ""])):
+    # The cited product must occur in the article BODY. A name found
+    # only in the title (or only in a source) is exactly how mangled
+    # title-derived queries are born, so fall through to derivation
+    # from explicit body text instead of storing meta that renders a
+    # wrong search.
+    if out and _norm(out["name"]) in _norm(body or ""):
         return out
     text = " ".join([title or "", body or ""])
     if _SENSITIVE.search(title or ""):
@@ -227,17 +348,24 @@ def derive_product(product, title="", body="", source_texts=()):
                                title, body, source_texts)
         if out:
             return out
-    # 2) Known brand + model tokens named in title/body.
+    # 2) Known brand + model tokens named in title/body. Brand match is
+    # case-insensitive; a model token must carry an uppercase letter or
+    # a digit (iPhone, AirPods, S25, 17) so following prose verbs and
+    # lowercase words never become a fake model.
     for brand, category in _BRANDS.items():
         m = re.search(r"\b" + re.escape(brand) +
-                      r"\s+((?:[A-Z\u00c0-\u00de0-9][\w\u00c0-\u00ff'\u2019.-]*\s*){1,4})", text)
+                      r"\s+((?:[A-Za-z\u00c0-\u00ff0-9][\w\u00c0-\u00ff'\u2019.-]*\s*){1,4})",
+                      text, re.I)
         if not m:
             continue
         model_words = []
         for w in m[1].split():
-            if w.casefold().strip(".,;:") in _MODEL_STOP:
+            w = w.strip(".,;:!?()")
+            if w.casefold() in _MODEL_STOP:
                 break
-            model_words.append(w.strip(".,;:!?()"))
+            if not any(c.isupper() or c.isdigit() for c in w):
+                break
+            model_words.append(w)
         model = _clean_name(" ".join(model_words[:4]))
         if len(model) < 2 or not any(c.isalnum() for c in model):
             continue
@@ -247,14 +375,27 @@ def derive_product(product, title="", body="", source_texts=()):
             title, body, source_texts)
         if out:
             return out
-    # 3) Quoted work with explicit type: album/libro/manga/videogioco.
-    m = re.search(r"\b(album|libro|romanzo|manga|fumetto|videogioco|gioco)"
-                  r"\b[^\u00ab\"\u201c]{0,40}[\u00ab\"\u201c]([^\u00bb\"\u201d]{3,60})[\u00bb\"\u201d]",
-                  text, re.I)
-    if m:
-        out = validate_product({"name": _clean_name(m[2]),
-                                "category": m[1].casefold()},
-                               title, body, source_texts)
-        if out:
-            return out
+    # 3) Quoted work with explicit type, quoted in the BODY only
+    # (never a title quote: the tour "Amatour" is not a product).
+    # Both orders: album "Amateur" / "Una Storia Importante", il nuovo
+    # album. The creator/author is attached as brand so the search
+    # term is specific; a one-token work without creator is rejected
+    # by validate_product instead of becoming a mangled query.
+    body_text = body or ""
+    patterns = [
+        r"\b(album|libro|romanzo|manga|fumetto|videogioco|gioco)"
+        r"\b[^\u00ab\"\u201c]{0,40}[\u00ab\"\u201c]([^\u00bb\"\u201d]{3,60})[\u00bb\"\u201d]",
+        r"[\u00ab\"\u201c]([^\u00bb\"\u201d]{3,60})[\u00bb\"\u201d]"
+        r"[^.]{0,40}?\b(album|libro|romanzo|manga|fumetto|videogioco)\b",
+    ]
+    for idx, pat in enumerate(patterns):
+        for m in re.finditer(pat, body_text, re.I):
+            category = (m[1] if idx == 0 else m[2]).casefold()
+            name = _clean_name(m[2] if idx == 0 else m[1])
+            creator = _creator_for_work(title, body_text, m.span())
+            out = validate_product({"name": name, "brand": creator,
+                                    "category": category},
+                                   title, body, source_texts)
+            if out:
+                return out
     return None
