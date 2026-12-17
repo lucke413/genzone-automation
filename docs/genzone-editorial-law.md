@@ -94,3 +94,28 @@ Il verbatim blocca solo la copia sostanziale (≥3 blocchi distinti da
 - Una sessione caduta a zero consumo non brucia il budget: recupero
   solo con prova zero-consumo, mai doppia spesa oltre le 60 richieste.
 - Ogni scarto editoriale deve avere un motivo esplicito nel log.
+
+## Allargamento 17 dicembre 2026 (decisione di Luca, ore 11:30)
+
+Luca ha ordinato di allargare ancora le ricerche e diminuire ancora le
+restrizioni, perché gli articoli devono uscire subito. Regole vigenti:
+
+- **Notizie prima**: visione foto e ricostruzione riserve usano solo il
+  budget avanzato dopo le notizie del giorno; mai sottrarre richieste
+  all'edizione di oggi. Budget totale invariato: 60/giorno.
+- Ricerche su **tutte le categorie**, più candidati, più fonti
+  secondarie reputate italiane; una sola secondaria reputata con
+  attribuzione esplicita basta, primaria preferita.
+- Freschezza fonti fino a **168 ore** con data reale sempre accurata:
+  mai presentare una notizia precedente come annunciata oggi.
+- Mix categorie e tetti: solo ordinamento, mai scarto mentre
+  l'edizione da 15 è incompleta.
+- Formato ampio (120–1200 parole); scarti solo per verità, copia
+  sostanziale, tema duplicato già pubblicato o licenza media.
+- Dedupe per tema prima di spendere richieste AI: niente riproposte
+  di articoli già usciti (es. stesso tour già pubblicato ieri).
+- Riserve evergreen utilizzabili dalle 06:00 per riempire i buchi.
+- Restano fermi: niente fatti/link/video/prezzi/tag inventati,
+  copertine inerenti (repertorio licenziato, illustrazione dichiarata
+  ultima ratio, mai grafica anonima), disclosure Amazon, sicurezza
+  su minori/suicidio/fonti anonime.
