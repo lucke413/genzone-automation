@@ -52,10 +52,7 @@ def single_fallback_allowed(now,slots_left,placements_left,slot_rejected=False):
     shortfall cannot fit the accepted slots. Hard stop after 22:30 Rome.
     """
     if placements_left<=0 or slots_left>0 or now.strftime("%H:%M")>"22:30":return False
-    # 17/12 publisher #247: only 3 of 11 candidates attempted because
-    # legacy Bridge slots ran out. Luca: try EVERY approved candidate.
-    # No accepted slot left -> publish immediately, any hour <=22:30.
-    return True
+    return bool(slot_rejected) or now.strftime("%H:%M")>="17:30"
 
 def plan_future_slots(day,planned,taken,times,now,target,today_count,published):
     """Accepted future slots + at most one immediate catch-up (None)."""
@@ -116,6 +113,14 @@ def run():
         queue=editorial_order(daily,today,now.date())+editorial_order(reserve,today,now.date())
     else:queue=editorial_order(combined_queue(daily,reserve), today, now.date())
     print("EDITORIAL MIX:",json.dumps({"current_candidates":len(daily),"reserve_candidates":len(reserve),"reserve_already_used":used_reserves,"reserve_allowed_now":reserve_available(now,used_reserves)}),flush=True)
+    # Dedupe definitivo prima della programmazione: slug/titolo
+    # normalizzato/tema contro pubblicati+programmati oggi e ultimi
+    # 7 giorni (bridge dedupe_revision=1; fallback inventory+REST
+    # pubblico col bridge attuale). Un duplicato salta solo quel
+    # candidato, l'edizione continua.
+    from genzone_dedupe import load_dedupe_rows,dedupe_skip
+    dedupe_rows,dedupe_source=load_dedupe_rows(secret,ping,inv,request)
+    print("DEDUPE INDEX:",len(dedupe_rows),"rows source="+dedupe_source,flush=True)
     used={source_key(x) for row in pending for x in row["sources"]}
     # Avoid a full media inventory on empty queues, exhausted slots or already-online reserves.
     archive=None
@@ -152,12 +157,12 @@ def run():
                 print("MEDIA BRIDGE REQUIRED:",item["slug"],flush=True);continue
         except (ValueError,RuntimeError,OSError,KeyError) as exc:
             print("SKIP dossier:",item["slug"],str(exc)[:180],flush=True);continue
+        if dedupe_skip(doc,dedupe_rows):continue
         # Attempt loop for THIS article: accepted slot -> on explicit
         # pre-insert rejection learn the time, retry same article at the
         # next accepted slot -> immediate single fallback. Never drop it
         # for a rejected time, never abort the edition for one dossier.
         placed=False;slot_rejected=False
-        print("CANDIDATE_ATTEMPT:",item["slug"],"placements_left",placements_left,"slots_left",len(slots),flush=True)
         for _attempt in range(6):
             while slots and slots[0] is not None and slots[0]<datetime.now(ROME)+timedelta(minutes=3):
                 slots.pop(0)
@@ -236,6 +241,7 @@ def run():
                 keys=set()
             break
         if not placed:continue
+        dedupe_rows.append({"slug":item["slug"],"title":doc.get("title"),"focus_keyword":doc.get("focus_keyword"),"status":"future"})
         used.update(keys);scheduled+=1;placements_left-=1
         if is_reserve:used_reserves+=1
         mix[doc["category_slug"]]=mix.get(doc["category_slug"],0)+1

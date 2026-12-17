@@ -276,6 +276,21 @@ def run(mode, max_items=1, manifest=None):
         limit=min(limit,max(0,target-count))
     published = 0
     preflight_failures=0
+    # Dedupe definitivo prima della pubblicazione/programmazione:
+    # slug/titolo normalizzato/tema contro pubblicati+programmati
+    # oggi e ultimi 7 giorni. Duplicato = salta solo quel candidato.
+    from genzone_dedupe import load_dedupe_rows,dedupe_skip
+    _secret=os.environ.get("GENZONE_BRIDGE_SECRET","").strip()
+    _ping=_inv=None
+    try:
+        from genzone_bridge import request as _bridge_request
+        _ping=_bridge_request("ping",{},_secret)
+        _inv=_bridge_request("schedule-inventory",{},_secret)
+    except Exception as exc:
+        print("DEDUPE_DEGRADED inventory unavailable:",str(exc)[:160],flush=True)
+        from genzone_bridge import request as _bridge_request
+    dedupe_rows,dedupe_source=load_dedupe_rows(_secret,_ping,_inv,_bridge_request)
+    print("DEDUPE INDEX:",len(dedupe_rows),"rows source="+dedupe_source,flush=True)
     from genzone_media_budget import Deadline,EDITION_BUDGET_S,article_slice
     edition_deadline=Deadline(EDITION_BUDGET_S(),"edition")
     reserved_sources=set()
@@ -307,6 +322,7 @@ def run(mode, max_items=1, manifest=None):
             if doc.get('poll') is not None:
                 from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
+            if dedupe_skip(doc,dedupe_rows):continue
         except (ValueError,TypeError,KeyError,OSError,RuntimeError) as exc:
             preflight_failures+=1
             print("SKIP candidate: read-only media preflight failed",item["slug"],str(exc)[:240],flush=True)
@@ -354,6 +370,7 @@ def run(mode, max_items=1, manifest=None):
             reserved_sources.update(json.loads(open(result_file).read()).get("source_keys") or [])
         except (OSError,ValueError,TypeError):
             pass
+        dedupe_rows.append({"slug":item["slug"],"title":doc.get("title"),"focus_keyword":doc.get("focus_keyword"),"status":"publish"})
         published += 1
         if is_reserve:used_reserves+=1
         mix[doc["category_slug"]]=mix.get(doc["category_slug"],0)+1

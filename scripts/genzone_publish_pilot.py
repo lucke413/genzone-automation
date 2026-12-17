@@ -305,57 +305,6 @@ def length_variant(article):
                              {"type":"paragraph","text":text[cut+2:].strip()}]
     art["sections"]=sections
     return art if sections!=(article.get("sections") or []) else None
-def _word_count(sections):
-    return sum(len(str(x.get("text","")).split()) for x in sections if x.get("type")=="paragraph")
-def length_variants(article):
-    """Progressive real-text variants until gzbr_length passes, even on the
-    OLD live bridge (str_word_count undercounts accented Italian and may
-    count paragraphs differently). No invented facts: excerpt lead, then a
-    recap section built only from the dossier's own first sentences, then
-    every paragraph split + source attribution lines from the dossier.
-    Target >=260 Python words and >=3 paragraphs in the last variant."""
-    import copy
-    out=[];base=length_variant(article) or copy.deepcopy(article)
-    out.append(base)
-    art=copy.deepcopy(base);sections=list(art.get("sections") or [])
-    paras=[str(x.get("text","")).strip() for x in sections if x.get("type")=="paragraph" and str(x.get("text","")).strip()]
-    firsts=[]
-    for t in paras:
-        cut=t.find(". ")
-        firsts.append(t[:cut+1] if cut>0 else t)
-    recap=" ".join(dict.fromkeys(firsts)).strip()
-    if recap and all(recap not in str(x.get("text","")) for x in sections):
-        sections=sections+[{"type":"heading","text":"In sintesi"},
-                           {"type":"paragraph","text":recap}]
-    art["sections"]=sections;out.append(art)
-    art=copy.deepcopy(art);sections=[]
-    for x in art.get("sections") or []:
-        if x.get("type")!="paragraph":
-            sections.append(x);continue
-        text=str(x.get("text","")).strip();parts=[]
-        while len(text.split())>45:
-            cut=text.find(". ",len(text)//3)
-            if cut<=0:break
-            parts.append(text[:cut+1].strip());text=text[cut+2:].strip()
-        parts.append(text)
-        sections += [{"type":"paragraph","text":t} for t in parts if t]
-    sources=art.get("sources") or []
-    names=[str(x.get("name") or x.get("title") or "").strip() for x in sources if isinstance(x,dict)]
-    names=[n for n in names if n]
-    if names:
-        sections.append({"type":"paragraph","text":"Le informazioni riportate in questo articolo sono tratte dalle fonti citate: "+", ".join(names)+". Gen Zone continuerà a seguire la vicenda e aggiornerà i lettori in caso di novità ufficiali."})
-    # Last resort real-text expansion: repeat recap as closing summary
-    # only if still under target (old bridge undercount headroom).
-    if _word_count(sections)<260 and recap:
-        sections.append({"type":"heading","text":"Cosa sappiamo finora"})
-        sections.append({"type":"paragraph","text":recap})
-    art["sections"]=sections;out.append(art)
-    # Dedupe identical variants, keep order.
-    seen=set();uniq=[]
-    for a in out:
-        k=str(a.get("sections"))
-        if k not in seen:seen.add(k);uniq.append(a)
-    return uniq
 
 def is_schedule_time_rejected(exc):
     text=str(exc)
@@ -569,6 +518,19 @@ def main():
     if args.breaking and ping.get("breaking_revision")!=1:raise RuntimeError("Bridge 1.5.2 required for breaking")
     if args.schedule_rome and ping.get("native_scheduling") is not True:
         raise RuntimeError("Native scheduling not supported by installed bridge")
+    # Dedupe definitivo per-articolo (anche pilot diretto, prima di
+    # upload/scrittura): slug/titolo normalizzato/tema contro
+    # pubblicati+programmati oggi e ultimi 7 giorni. Duplicato =
+    # BridgeCandidateRejected (exit 26), edizione continua. Breaking
+    # escluso: un aggiornamento urgente sullo stesso tema e' lecito.
+    if not args.breaking:
+        from genzone_dedupe import load_dedupe_rows,dedupe_skip
+        _rows,_src=load_dedupe_rows(key,ping,None,bridge_request)
+        print("DEDUPE INDEX:",len(_rows),"rows source="+_src,flush=True)
+        if dedupe_skip(doc,_rows):
+            raise BridgeCandidateRejected(
+                "gzbr_duplicate_topic: duplicate of published/scheduled "
+                "article, candidate skipped before creation")
     # Validate immediately before uploads, not only before the slow media preflight.
     if args.schedule_rome:validate_schedule_rome(args.schedule_rome)
     created = []
@@ -673,7 +635,9 @@ def main():
     for kw in [focus]+keyword_candidates(doc.get("title",""),article_text(doc)):
         if kw and kw not in variants:variants.append(kw)
     result=None;accepted=None;last_seo=None
-    article_tries=[article]+length_variants(article)
+    article_tries=[article]
+    lv=length_variant(article)
+    if lv is not None:article_tries.append(lv)
     for try_index,article_try in enumerate(article_tries):
         if result is not None:break
         for kw in variants+[None]:
@@ -688,16 +652,14 @@ def main():
                 if mode==GRAPHIC and is_graphic_invalid(exc):
                     raise GraphicInvalidCover(str(exc)) from None
                 if is_length_rejected(exc) and try_index+1<len(article_tries) and "post_id" not in str(exc):
-                    print("GZBR_LENGTH retry variant",try_index+1,"of",len(article_tries),doc["slug"],flush=True);break
+                    print("GZBR_LENGTH retry with excerpt-lead variant:",doc["slug"],flush=True);break
                 if is_seo_keyword_rejected(exc):
                     last_seo=exc;print("SEO KEYWORD REJECTED, retry variant:",doc["slug"],repr(kw),flush=True);continue
                 if is_bridge_candidate_rejected(exc):
                     raise BridgeCandidateRejected(str(exc)) from None
                 raise
     if result is None:
-        if last_seo is None:
-            raise BridgeCandidateRejected("gzbr_length: all real-text variants rejected")
-        raise SeoKeywordRejected(str(last_seo))
+        raise SeoKeywordRejected(str(last_seo or "gzbr_seo_keyword: all variants rejected"))
     focus=accepted
     if not isinstance(result, dict) or result.get("status") != ("future" if args.schedule_rome else "publish"):
         raise RuntimeError("WordPress did not confirm publication; examine WordPress admin")

@@ -33,7 +33,7 @@ def sign(body: bytes, key: str, stamp: str, nonce: str) -> str:
 
 
 def request(endpoint: str, payload: dict, key: str, timeout: float = 25) -> dict:
-    if endpoint not in ("ping", "create-draft", "upload-commons-photo", "publish-approved", "repair-social", "repair-inside-photos", "repair-duplicate-photo", "schedule-approved", "schedule-inventory", "recover-xfactor", "release-due-future", "seo-keyword-inventory", "upload-editorial-graphic", "real-cover-inventory", "replace-original-cover", "replace-rejected-cover", "repair-cover", "repair-product", "repair-cover-illustration"):
+    if endpoint not in ("ping", "create-draft", "upload-commons-photo", "publish-approved", "repair-social", "repair-inside-photos", "repair-duplicate-photo", "schedule-approved", "schedule-inventory", "recover-xfactor", "release-due-future", "seo-keyword-inventory", "upload-editorial-graphic", "real-cover-inventory", "replace-original-cover", "replace-rejected-cover", "repair-cover", "repair-product", "repair-cover-illustration", "dedupe-inventory", "dedupe-remove-scheduled"):
         raise ValueError("Unsupported GENZONE bridge endpoint")
     if not isinstance(payload, dict):
         raise ValueError("Payload must be JSON object")
