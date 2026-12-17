@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.7.0
+ * Version: 18.8.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -162,6 +162,54 @@ function gz183_contextual_suggestions($slug,$title,$body,$terms) {
     return $out;
 }
 
+function gz183_norm_text($text) {
+    $text=remove_accents(strtolower(html_entity_decode((string)$text,ENT_QUOTES|ENT_HTML5,'UTF-8')));
+    $text=preg_replace('~[^a-z0-9]+~u',' ',$text);
+    return ' '.trim(preg_replace('~\s+~',' ',$text)).' ';
+}
+function gz183_name_in_text($name,$text) {
+    $needle=trim(gz183_norm_text($name));
+    if ($needle==='' || strlen($needle)<3) return false;
+    return strpos(gz183_norm_text($text),' '.$needle.' ')!==false;
+}
+
+/**
+ * Definitive specific-product gate (18/12). The stored meta is trusted
+ * only when it renders a SPECIFIC search for the product cited in the
+ * article body. Live failure this kills: album "Amateur" by Cesare
+ * Cremonini stored as name=Amateur/search_term=Amateur, rendered as
+ * Amazon k=Amateur (bare ambiguous word, no creator, no category).
+ * Rules: name occurs in the BODY (never title-only, so no query is
+ * ever derived from a mangled title); search_term contains every name
+ * token in order, has >=2 tokens, and a one-token name needs >=3
+ * tokens (creator + name + category). No URL/price/ASIN in the term.
+ * Invalid meta returns no spec at all: a generic contextual box must
+ * never mask a cited product whose specific box failed.
+ */
+function gz183_specific_spec($named,$title,$body) {
+    if (!is_array($named) || empty($named['name']) || empty($named['search_term']) ||
+        !is_string($named['name']) || !is_string($named['search_term'])) return null;
+    $name=trim(preg_replace('~\s+~',' ',$named['name']));
+    $term=trim(preg_replace('~\s+~',' ',$named['search_term']));
+    if (strlen($name)<3 || strlen($name)>80 || strlen($term)>130 ||
+        preg_match('~https?://|[<>\x{20AC}$\x{00A3}]~u',$name.$term)) return null;
+    $name_tokens=array_values(array_filter(explode(' ',trim(gz183_norm_text($name)))));
+    $term_tokens=array_values(array_filter(explode(' ',trim(gz183_norm_text($term)))));
+    if (!$name_tokens || count($term_tokens)<2) return null;
+    if (count($name_tokens)===1 && count($term_tokens)<3) return null;
+    // Every cited-name token must survive in the term, in order.
+    if (strpos(' '.implode(' ',$term_tokens).' ',
+               ' '.implode(' ',$name_tokens).' ')===false) return null;
+    $generic=array('amateur','live','tour','album','libro','romanzo','manga',
+        'fumetto','gioco','videogioco','film','bestseller','nuovo','nuova',
+        'edizione','speciale','forever','official','ufficiale','collection');
+    $distinctive=array_diff($term_tokens,$generic);
+    if (count($distinctive)<2 && !(count($term_tokens)>=3 && $distinctive)) return null;
+    if (!gz183_name_in_text($name,wp_strip_all_tags((string)$body))) return null;
+    return array('label'=>$name,'query'=>$term,
+        'reason'=>'Il prodotto specifico citato nell’articolo; verifica modello e caratteristiche.',
+        'asin'=>'','pattern'=>'','evidence_pattern'=>'','specific'=>true);
+}
 function gz183_for_post($post) {
     if (!$post instanceof WP_Post || !in_array($post->post_status,array('publish','future'),true) || $post->post_type!=='post') return array();
     $terms=wp_get_post_terms($post->ID,'category',array('fields'=>'slugs'));
@@ -173,15 +221,12 @@ function gz183_for_post($post) {
     // from the approved dossier). Search link only, never invented ASIN/price;
     // same disclosure/rel sponsored rendering as every other spec.
     $named=json_decode((string)get_post_meta($post->ID,'_gzbr_product',true),true);
-    if (is_array($named) && !empty($named['name']) && !empty($named['search_term'])) {
-        $haystack=remove_accents(strtolower($post->post_title.' '.wp_strip_all_tags((string)$post->post_content)));
-        $needle=remove_accents(strtolower((string)$named['name']));
-        if (strpos($haystack,$needle)!==false) {
-            return array(array('label'=>(string)$named['name'],
-                'query'=>substr((string)$named['search_term'],0,130),
-                'reason'=>'Il prodotto specifico citato nell’articolo; verifica modello e caratteristiche.',
-                'asin'=>'','pattern'=>'','evidence_pattern'=>''));
-        }
+    if (is_array($named) && (!empty($named['name']) || !empty($named['search_term']))) {
+        $spec=gz183_specific_spec($named,$post->post_title,(string)$post->post_content);
+        // Cited product present: specific box or NO box. Never fall
+        // through to a generic contextual/sidebar-style suggestion
+        // that would mask the failed specific query in audits.
+        return $spec ? array($spec) : array();
     }
     $existing=gz183_suggestions($post->post_name,$post->post_title,$terms);
     $more=gz183_contextual_suggestions($post->post_name,$post->post_title,$post->post_content??'',$terms);
@@ -258,10 +303,11 @@ function gz183_article_affiliate_box($specs,$inline=false) {
     foreach ($specs as $spec) $links.=gz183_link($spec);
     if ($links==='') return '';
     $class='gz183-auto-affiliate'.($inline?' gz183-inline-affiliate':'');
+    $specific=false;foreach ($specs as $spec) if (!empty($spec['specific'])) $specific=true;
     $title=$inline?'Il prodotto di cui parliamo':'Ti piace quello che hai letto?';
     $intro=$inline?'Scopri una proposta pertinente su Amazon. Controlla sempre le caratteristiche.':
         'Ecco alcuni articoli pertinenti da cercare su Amazon. Verifica sempre caratteristiche, compatibilità e disponibilità.';
-    return '<aside class="'.esc_attr($class).'" aria-label="Suggerimenti d’acquisto Amazon">'.
+    return '<aside class="'.esc_attr($class).'" data-gz183-box="'.($specific?'specific':'contextual').'" aria-label="Suggerimenti d’acquisto Amazon">'.
         '<span class="gz183-kicker">GENZONE / TROVA IL PRODOTTO</span><h2>'.esc_html($title).'</h2>'.
         '<p>'.esc_html($intro).'</p><p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p><div class="gz183-product-links">'.$links.'</div></aside>';
 }
@@ -330,10 +376,10 @@ function gz183_auto_box($content) {
 }
 add_filter('the_content','gz183_auto_box',18);
 function gz183_widget_lookbook($html) {
-    // This particular GENZONE site must never publish another affiliate's tag.
-    // The normal Amazon settings remain the only place where the owner saves it.
-    // If the option is wrong, suppress all shopping links rather than substitute.
-    if (gz183_tag()!=='lavocdelweb-21') return '';
+    // The affiliate tag lives ONLY in the WordPress option saved by the
+    // owner (never hardcoded in source, never printed). Inactive or
+    // invalid option = no shopping links at all, no substitution.
+    if (gz183_tag()==='') return '';
 
     $sets=array(
       'Streetwear'=>array(
@@ -456,7 +502,7 @@ function gz183_settings_page() {
     wp_nonce_field('gz183_affiliate_save','gz183_affiliate_nonce');
     echo '<input type="hidden" name="action" value="gz183_affiliate_save">'.
       '<p><label for="gz183_tag">Tracking ID Amazon.it o URL affiliato creato da AlterVista</label></p>'.
-      '<p><input class="large-text" type="text" id="gz183_tag" name="gz183_tag" value="'.esc_attr($tag).'" placeholder="esempio-21 oppure https://www.amazon.it/dp/...?...&amp;tag=esempio-21"></p>'.
+      '<p><input class="large-text" type="text" id="gz183_tag" name="gz183_tag" value="" autocomplete="off" placeholder="'.($tag!==''?'Tracking ID già salvato: lascia vuoto per mantenerlo':'esempio-21 oppure URL affiliato creato da AlterVista').'"></p>'.
       '<p><label><input type="checkbox" name="gz183_active" value="yes"'.checked($on,true,false).'> Attiva collegamenti automatici contestuali sugli articoli idonei e sul lookbook</label></p>';
     submit_button('Salva configurazione Amazon');
     echo '</form><h2>Anteprima degli articoli idonei già pubblicati</h2><p>Nessun articolo viene modificato nel database. I box sono mostrati dinamicamente solo dopo l’attivazione e con prodotti pertinenti.</p>';
@@ -478,6 +524,8 @@ function gz183_save_settings() {
     $raw=isset($_POST['gz183_tag']) && is_string($_POST['gz183_tag']) ?
         wp_unslash($_POST['gz183_tag']):'';
     $tag=gz183_extract_tag($raw);
+    if ($tag==='' && trim($raw)==='')
+        $tag=gz183_extract_tag(get_option('gz16_amazon_affiliate_tag',''));
     $want=isset($_POST['gz183_active']) && $_POST['gz183_active']==='yes';
     if ($tag!=='') {
         update_option('gz16_amazon_affiliate_tag',$tag,false);
