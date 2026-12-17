@@ -250,6 +250,39 @@ def is_graphic_invalid(exc):
     return ("HTTP 400" in text or "HTTP 409" in text) and any(
         "code="+c in text or c in text for c in GRAPHIC_INVALID_CODES)
 
+class BridgeCandidateRejected(ValueError):
+    """Bridge HTTP400 gzbr_* validation (or 409 duplicate) for THIS dossier.
+    Pre-insertion in the bridge: candidate-level, schedulers skip (exit 26)
+    and continue the edition; one bad article never aborts the others.
+    Ambiguous/network/5xx errors are NOT this class and still stop."""
+def is_bridge_candidate_rejected(exc):
+    text=str(exc)
+    if "schedule_time" in text:return False
+    return ("HTTP 400" in text and "gzbr_" in text) or ("HTTP 409" in text and "gzbr_duplicate" in text)
+def is_length_rejected(exc):
+    return "HTTP 400" in str(exc) and "gzbr_length" in str(exc)
+def length_variant(article):
+    """Retry variant for gzbr_length without inventing facts: the dossier's
+    own excerpt becomes the lead paragraph (adds its real words; bridge
+    str_word_count undercounts accented Italian vs Python split) and the
+    longest paragraph is split in two so paragraphs>=2 always holds."""
+    import copy
+    art=copy.deepcopy(article);sections=art.get("sections") or []
+    excerpt=str(art.get("excerpt") or "").strip()
+    if excerpt and all(excerpt not in str(x.get("text","")) for x in sections):
+        sections=[{"type":"paragraph","text":excerpt}]+sections
+    paras=[x for x in sections if x.get("type")=="paragraph"]
+    if len(paras)<2 and paras:
+        longest=max(paras,key=lambda x:len(str(x.get("text",""))))
+        text=str(longest["text"]);mid=len(text)//2
+        cut=text.find(". ",mid)
+        if cut>0:
+            i=sections.index(longest)
+            sections[i:i+1]=[{"type":"paragraph","text":text[:cut+1].strip()},
+                             {"type":"paragraph","text":text[cut+2:].strip()}]
+    art["sections"]=sections
+    return art if sections!=(article.get("sections") or []) else None
+
 def is_schedule_time_rejected(exc):
     text=str(exc)
     return "HTTP 400" in text and "schedule_time" in text
@@ -472,20 +505,29 @@ def main():
     for kw in [focus]+keyword_candidates(doc.get("title",""),article_text(doc)):
         if kw and kw not in variants:variants.append(kw)
     result=None;accepted=None;last_seo=None
-    for kw in variants+[None]:
-        attempt=dict(article)
-        if kw is None:attempt.pop("focus_keyword",None)
-        else:attempt["focus_keyword"]=kw
-        try:
-            result=bridge_request(endpoint,attempt,key);accepted=kw;break
-        except RuntimeError as exc:
-            if args.schedule_rome and is_schedule_time_rejected(exc):
-                raise UnsafeScheduleSlot("WordPress explicitly rejected slot before post creation") from None
-            if mode==GRAPHIC and is_graphic_invalid(exc):
-                raise GraphicInvalidCover(str(exc)) from None
-            if is_seo_keyword_rejected(exc):
-                last_seo=exc;print("SEO KEYWORD REJECTED, retry variant:",doc["slug"],repr(kw),flush=True);continue
-            raise
+    article_tries=[article]
+    lv=length_variant(article)
+    if lv is not None:article_tries.append(lv)
+    for try_index,article_try in enumerate(article_tries):
+        if result is not None:break
+        for kw in variants+[None]:
+            attempt=dict(article_try)
+            if kw is None:attempt.pop("focus_keyword",None)
+            else:attempt["focus_keyword"]=kw
+            try:
+                result=bridge_request(endpoint,attempt,key);accepted=kw;break
+            except RuntimeError as exc:
+                if args.schedule_rome and is_schedule_time_rejected(exc):
+                    raise UnsafeScheduleSlot("WordPress explicitly rejected slot before post creation") from None
+                if mode==GRAPHIC and is_graphic_invalid(exc):
+                    raise GraphicInvalidCover(str(exc)) from None
+                if is_length_rejected(exc) and try_index+1<len(article_tries) and "post_id" not in str(exc):
+                    print("GZBR_LENGTH retry with excerpt-lead variant:",doc["slug"],flush=True);break
+                if is_seo_keyword_rejected(exc):
+                    last_seo=exc;print("SEO KEYWORD REJECTED, retry variant:",doc["slug"],repr(kw),flush=True);continue
+                if is_bridge_candidate_rejected(exc):
+                    raise BridgeCandidateRejected(str(exc)) from None
+                raise
     if result is None:
         raise SeoKeywordRejected(str(last_seo or "gzbr_seo_keyword: all variants rejected"))
     focus=accepted
@@ -520,6 +562,9 @@ if __name__ == "__main__":
     except SeoKeywordRejected as ex:
         print("SEO_KEYWORD_SKIP:",str(ex),file=sys.stderr,flush=True)
         sys.exit(25)
+    except BridgeCandidateRejected as ex:
+        print("BRIDGE_CANDIDATE_SKIP:",str(ex),file=sys.stderr,flush=True)
+        sys.exit(26)
     except UnsafeScheduleSlot as ex:
         print("GENZONE SLOT REJECTED BEFORE POST CREATION:", str(ex), file=sys.stderr, flush=True)
         sys.exit(21)

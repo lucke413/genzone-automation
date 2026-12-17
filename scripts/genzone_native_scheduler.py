@@ -178,8 +178,8 @@ def run():
             except subprocess.CalledProcessError as exc:
                 if exc.returncode in (22,23):
                     print('GRAPHIC_BRIDGE_REQUIRED: approved article retained',item['slug'],flush=True);break
-                if exc.returncode in (24,25):
-                    print('GRAPHIC_INVALID_SKIP' if exc.returncode==24 else 'SEO_KEYWORD_SKIP',item['slug'],'rejected before creation, continuing edition',flush=True);break
+                if exc.returncode in (24,25,26):
+                    print({24:'GRAPHIC_INVALID_SKIP',25:'SEO_KEYWORD_SKIP',26:'BRIDGE_CANDIDATE_SKIP'}[exc.returncode],item['slug'],'rejected before creation, continuing edition',flush=True);break
                 if exc.returncode!=21:raise
                 # Explicit pre-insert rejection only: safe to retry the
                 # same article. Learn the refused time for this run.
