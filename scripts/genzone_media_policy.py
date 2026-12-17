@@ -86,6 +86,17 @@ def approved_graphic(doc):
 
 def review_valid(doc):
     if doc.get("approval_method")==NEWS_GRAPHIC:return approved_graphic(doc)
+    ev=doc.get("approval_evidence",{})
+    # Commons exact-metadata cover (17/12/2026): auto-approval stores the
+    # text review under editorial_review and marks cover_verification,
+    # with no visual_review key. That dossier was approved in editorial
+    # but silently dropped by restore_auto_queue. Accept it when specs
+    # carry licence/credit and the truth review passes.
+    if ev.get("cover_verification")=="commons_exact_metadata":
+        specs=doc.get("photo_specs") or []
+        return bool(specs) and truth_review(ev.get("editorial_review")) and all(
+            isinstance(s,dict) and s.get("commons_title") and s.get("license")
+            and (s.get("credit") or s.get("artist")) for s in specs)
     from genzone_auto_approval import exact_review
     count=len(doc.get("photo_specs") or []) or (1 if doc.get("media_mode")=="commons_cover" else 2)
-    return exact_review(doc.get("approval_evidence",{}).get("visual_review"),count)
+    return exact_review(ev.get("visual_review"),count)
