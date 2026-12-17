@@ -62,14 +62,19 @@ def audit(post):
              for t in group if isinstance(t, dict)]
     category = next((t["slug"] for t in terms if t.get("slug") in CATEGORY_SLUGS),
                     "trend-viral")
+    wrong_context = bool(re.search(
+        r"contesto:\s*(?:\d{4}|italia|italy|episodi?|stagione|sky|now)\b",
+        alt, re.I))
     graphic_cover = ("illustrazione" in (alt + caption).casefold()
                      or "grafica" in (alt + caption).casefold()
+                     or wrong_context
                      or not post.get("featured_media"))
     return {
         "id": post.get("id"), "slug": post.get("slug"), "title": title.strip(),
         "url": post.get("link"), "category_slug": category,
         "featured_media": post.get("featured_media"),
         "cover_alt": alt[:160], "graphic_or_missing_cover": graphic_cover,
+        "wrong_context_cover": wrong_context,
         "inside_figures": content.count("gzbr-inside-photo"),
         "headings": re.findall(r"<h[23][^>]*>(.*?)</h[23]>", content)[:3],
     }
@@ -134,7 +139,13 @@ def apply_post(info, plan, cover_photo, inside, illustrations, key, ping, deadli
         data.pop("content_base64"); data["media_id"] = up["media_id"]
         inv = request("real-cover-inventory", {}, key, timeout=deadline.cap(20, 5))
         row = next((r for r in inv.get("rows", []) if r.get("post_id") == info["id"]), None)
-        if not row:
+        if not row and info.get("wrong_context_cover"):
+            out["cover_result"] = request("replace-wrong-cover", {
+                "post_id": info["id"], "old_media_id": info["featured_media"],
+                "slug": info["slug"], "mode": "apply", "photo": data,
+                "reason": "generic_context_alt"}, key,
+                timeout=deadline.cap(25, 5))
+        elif not row:
             out["cover_result"] = "uploaded_but_no_graphic_inventory_row"
         else:
             out["cover_result"] = request("replace-original-cover", {

@@ -18,10 +18,27 @@ BLOCK=re.compile(r"\b(?:screenshot|screen capture|render|rendering|diagram|map|c
 ROLE_CONFLICT=re.compile(r"\b(?:footballer|football player|soccer|fußball|fussball|calciator[ei]|karlsruher|politician|politico)\b",re.I)
 ARTEFACT=re.compile(r"\b(?:hydria|amphora|amphore|anfora|vaso|vase|pottery|ceramic[as]?|ceramica|archeolog\w*|archaeolog\w*|antichit[àa]|antiquities|pittore|painter|sculpture|scultura|ancient|a\.c\.|b\.c\.)\b",re.I)
 TV_CONTEXT=re.compile(r"\b(?:televis\w*|tv|television|trasmissione|programma televisivo|tv show|talent show|reality show|dating show|witty\s*tv|mediaset|canale\s*5|maria de filippi|sky uno|xfactor)\b",re.I)
+PROGRAM_PEOPLE={"masterchef":("Bruno Barbieri","Giorgio Locatelli","Antonino Cannavacciuolo","Chiara Pavan")}
 PROGRAMS={"x factor":"X Factor Italy","amici 26":"Amici di Maria De Filippi","uomini e donne":"Uomini e Donne","grande fratello":"Grande Fratello Italia","gf vip":"Grande Fratello VIP","verissimo":"Verissimo Italia","masterchef":"MasterChef Italia","sanremo":"Festival di Sanremo"}
 PRODUCTS=("spotify","puma speedcat","nike air bakin","playstation","nintendo switch","xbox","netflix","nike","adidas","puma","disney")
 def context(doc):
     return doc["title"]+" "+" ".join(s.get("text","") for s in doc.get("sections",[]))
+NEGATIVE_DOMAINS={
+ "vehicle":re.compile(r"\b(?:automobile|automotive|car|auto|vehicle|veicolo|suv|sedan|hatchback|motorcycle|motocicletta|truck|camion|model year|concept car)\b",re.I),
+ "animal":re.compile(r"\b(?:dog|cat|horse|bird|animal|cane|gatto|cavallo|uccello)\b",re.I),
+ "landscape":re.compile(r"\b(?:landscape|panorama|mountain|beach|sunset|paesaggio|montagna|spiaggia|tramonto)\b",re.I),
+ "sport":re.compile(r"\b(?:football|soccer|tennis|basketball|calcio|stadium|stadio)\b",re.I),
+}
+DOMAIN_CUES={
+ "vehicle":re.compile(r"\b(?:automobile|automotive|car|auto|vehicle|veicolo|suv|sedan|motorcycle|motocicletta|truck|camion|motori)\b",re.I),
+ "animal":re.compile(r"\b(?:dog|cat|horse|bird|animal|cane|gatto|cavallo|uccello|animali)\b",re.I),
+ "landscape":re.compile(r"\b(?:landscape|panorama|mountain|beach|sunset|paesaggio|montagna|spiaggia|tramonto|viaggio|travel)\b",re.I),
+ "sport":re.compile(r"\b(?:football|soccer|tennis|basketball|calcio|stadium|stadio|sport|partita|torneo)\b",re.I),
+}
+def negative_domain(row,doc):
+    text=row.get("commons_title","")+" "+row.get("description","")
+    doc_text=context(doc)+" "+doc.get("category_slug","")
+    return any(pat.search(text) and not DOMAIN_CUES[name].search(doc_text) for name,pat in NEGATIVE_DOMAINS.items())
 def curated(doc):
     # A missing/malformed bank must never abort media preflight
     # (before 17/12 it raised out of resolve()).
@@ -44,6 +61,7 @@ PERSON_ROLES=tuple(re.compile(x,re.I) for x in (
     r"\b(?:cantant[ei]|singer|musicist[ai]|musician|rapper|vocalist|compositor[ei])\b",
     r"\b(?:attor[ei]|attric[ei]|actor|actress|regista|film director)\b",
     r"\b(?:conduttric[ei]|conduttor[ei]|presenter|television host|tv host|presentator[ei])\b",
+    r"\b(?:chef|cuoc[oaie]|giudice|judge|masterchef|cucina|kitchen|cooking)\b",
     r"\b(?:creator|youtuber|streamer|tiktoker|content creator)\b",
 ))
 def person_queries(doc):
@@ -62,14 +80,16 @@ def search_terms(doc):
         if has_phrase(title,phrase):out.append(phrase)
     for phrase,q in PROGRAMS.items():
         if has_phrase(title,phrase):out.append(q)
+    for phrase,people in PROGRAM_PEOPLE.items():
+        if has_phrase(title,phrase):out+=list(people)
     if doc.get("focus_keyword"):out.append(str(doc["focus_keyword"]))
-    base=list(dict.fromkeys(out))[:6]
+    base=list(dict.fromkeys(out))[:10]
     widened=archive_queries(title,"",base,doc.get("category_slug",""))
     return list(dict.fromkeys(base+widened))[:14]
 def metadata_match(row,q,doc):
     title=row.get("commons_title","")
     desc=row.get("description","")
-    if not desc or BLOCK.search(title+" "+desc):return False
+    if not desc or BLOCK.search(title+" "+desc) or negative_domain(row,doc):return False
     if re.search(r"\b(?:logo|logotype)\b",title+" "+desc,re.I) and q not in PROGRAMS.values():return False
     if ROLE_CONFLICT.search(title+" "+desc) and not ROLE_CONFLICT.search(context(doc)):return False
     program=next((x for x,v in PROGRAMS.items() if q==v and has_phrase(doc["title"],x)),None)
@@ -106,8 +126,8 @@ CATEGORY_CONTEXT={
  "moda":("jeans denim","fashion runway","clothing outfit","sneakers shoes"),
  "beauty":("makeup cosmetics","skincare","hair salon"),
  "musica":("live concert stage","singer microphone","music festival"),
- "cinema-tv":("film set cinema","television studio","red carpet premiere"),
- "reality-talent":("television studio","talent show stage"),
+ "cinema-tv":("film set cinema","television studio","red carpet premiere","professional kitchen chefs"),
+ "reality-talent":("television studio","talent show stage","professional kitchen chefs","cooking competition kitchen"),
  "people-gossip":("red carpet portrait","celebrity interview"),
  "game-tech":("video game controller","smartphone","gaming console"),
  "manga-libri":("manga books","bookstore books","comic books"),
@@ -116,23 +136,40 @@ CATEGORY_CONTEXT={
  "quiz-curiosita":("archive portrait","curiosity objects"),
  "amore-vita":("couple portrait","romantic couple"),
 }
-CONTEXT_STOP=set("come cosa ecco perche quando dove chi che del della delle degli nel nella con senza piu nuovo nuova nuovi nuove arriva guida consigli tutto tutti ritorno divide".split())
+CONTEXT_STOP=set("come cosa ecco perche quando dove chi che del della delle degli nel nella con senza piu nuovo nuova nuovi nuove arriva guida consigli tutto tutti ritorno divide italia italy italiano italiana episodi episodio stagione puntata stasera oggi domani sky now streaming televisione tv show talent reality 2024 2025 2026 2027 2028".split())
+SEMANTIC_CONTEXT=(
+ (re.compile(r"\b(?:masterchef|cucina|chef|cuoc[oaie]|grembiule|ricetta|piatto|kitchen|cooking)\b",re.I),
+  ("professional kitchen chefs","chef cooking kitchen","cooking competition kitchen")),
+ (re.compile(r"\b(?:jeans|denim)\b",re.I),("jeans denim","denim clothing")),
+ (re.compile(r"\b(?:concerto|musica|cantante|album|tour)\b",re.I),("live concert stage","singer microphone")),
+ (re.compile(r"\b(?:film|cinema|serie|attrice|attore)\b",re.I),("film set cinema","red carpet premiere")),
+ (re.compile(r"\b(?:smartphone|videogioco|gaming|console)\b",re.I),("video game controller","gaming console")),
+)
 def context_terms(doc):
-    """Concrete context phrases from THIS title first, then category."""
-    out=[]
-    words=[w.strip(",:;!?()«»\"'") for w in str(doc.get("title","")).split()]
-    content=[w for w in words if len(w)>=4 and w.casefold() not in CONTEXT_STOP]
-    for w in content[:3]:
-        out.append(w)
-    if len(content)>=2:out.append(" ".join(content[:2]))
+    """Only concrete semantic contexts; never title years/countries/format words.
+
+    Regression 17/12: MasterChef Italia 2027 -> term "2027" matched a car
+    model-year photo. A context term must describe what the photo shows.
+    """
+    text=context(doc);out=[]
+    for pat,terms in SEMANTIC_CONTEXT:
+        if pat.search(text):out+=list(terms)
     out+=list(CATEGORY_CONTEXT.get(doc.get("category_slug",""),()))
-    return list(dict.fromkeys(x for x in out if 3<=len(x)<=60))[:6]
+    clean=[]
+    for term in out:
+        words=[w for w in re.findall(r"[a-zà-öø-ÿ]+",term.casefold()) if w not in CONTEXT_STOP]
+        if len(words)>=2 and not any(w.isdecimal() for w in words):clean.append(term)
+    return list(dict.fromkeys(clean))[:6]
 def context_match(row,term,doc):
     title=row.get("commons_title","");desc=row.get("description","")
-    if not desc or BLOCK.search(title+" "+desc):return False
+    if not desc or BLOCK.search(title+" "+desc) or negative_domain(row,doc):return False
     if ROLE_CONFLICT.search(title+" "+desc) and not ROLE_CONFLICT.search(context(doc)):return False
-    # Metadata must name the context itself; a generic pretty photo fails.
-    return has_phrase(title+" "+desc,term) or bool(tokens(term)&tokens(title+" "+desc))
+    words=[w for w in re.findall(r"[a-zà-öø-ÿ]+",term.casefold()) if w not in CONTEXT_STOP]
+    if len(words)<2:return False
+    metadata=(title+" "+desc).casefold()
+    # Every concrete word must be evidenced; one shared generic token is
+    # not pertinence (the 2027/car failure).
+    return all(has_phrase(metadata,w) for w in words)
 
 def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,role="cover"):
     """Up to `want` distinct licensed photos within ONE hard deadline.
