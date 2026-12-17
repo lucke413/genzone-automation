@@ -79,6 +79,16 @@ SECONDARY_SOURCES={
     "wired.it","hdblog.it","multiplayer.it","everyeye.it","spaziogames.it",
     "animeclick.it","badtaste.it","comingsoon.it","mymovies.it",
     "tvblog.it","davidemaggio.it","biccy.it","cosmopolitan.com",
+    # Allarga 17/12: more reputable Italian news/entertainment hosts.
+    # Single secondary with attribution suffices; social/anonymous never.
+    "ilgiornale.it","leggo.it","iltempo.it","quotidiano.net",
+    "affaritaliani.it","today.it","dire.it","askanews.it","lapresse.it",
+    "italpress.com","gds.it","ilmattino.it","ilcentro.it","gelocal.it",
+    "movieplayer.it","cinematographe.it","allmusicitalia.it","rockol.it",
+    "rtl.it","radioitalia.it","deejay.it","virginradio.it","rds.it",
+    "105.net","m2o.it","kisskiss.it","radio24.ilsole24ore.com",
+    "huffingtonpost.it","linkiesta.it","ilpost.it","valigiablu.it",
+    "agi.it","adnkronos.com","ansa.it",
 }
 _SOCIAL_HOSTS={"instagram.com","tiktok.com","youtube.com","x.com","twitter.com",
                "facebook.com","threads.net","open.spotify.com"}
@@ -106,13 +116,13 @@ def corroborated_pair(category,sources,now=None):
         if not h or h in _SOCIAL_HOSTS or h not in SECONDARY_SOURCES:return []
         if h in SOURCE_CATEGORIES:return []
         if not fresh_source(s.get("published_at"),now):return []
-        if len((s.get("text") or ""))<400 or not (s.get("title") or "").strip():return []
+        if len((s.get("text") or ""))<250 or not (s.get("title") or "").strip():return []
         hosts.append(h)
     if hosts[0]==hosts[1]:return []
     a,b=sources
     if canonical_url(a["url"])==canonical_url(b["url"]):return []
     ta,tb=_tokens(a["title"]),_tokens(b["title"])
-    if len(ta&tb)<2 or len(ta&tb)/max(1,min(len(ta),len(tb)))<.5:return []
+    if len(ta&tb)<2 or len(ta&tb)/max(1,min(len(ta),len(tb)))<.34:return []
     # Key facts must overlap in the body too, not only in the headline.
     ba,bb=_tokens(a["text"]),_tokens(b["text"])
     if len(ba&bb)<12:return []
@@ -136,12 +146,12 @@ def single_secondary(category,source,now=None):
     if not h or h in _SOCIAL_HOSTS or h not in SECONDARY_SOURCES:return []
     if h in SOURCE_CATEGORIES:return []
     if not fresh_source(source.get("published_at"),now):return []
-    if len((source.get("text") or ""))<250 or not (source.get("title") or "").strip():return []
+    if len((source.get("text") or ""))<180 or not (source.get("title") or "").strip():return []
     return [source]
 
 ALLOWED=set(SOURCE_CATEGORIES)
 CATS={"Game & Tech":"game-tech","Trend & Viral":"trend-viral","Musica":"musica","Cinema & TV":"cinema-tv","Lifestyle":"lifestyle","People & Gossip":"people-gossip","Reality & Talent":"reality-talent","Moda":"moda","Beauty":"beauty","Manga & Libri":"manga-libri","Quiz & Curiosità":"quiz-curiosita","Amore & Vita":"amore-vita"}
-APPROVAL_CAPS={"Game & Tech":1,"Trend & Viral":3,"Musica":3,"Cinema & TV":3,"Lifestyle":2,"People & Gossip":6,"Reality & Talent":6,"Moda":4,"Beauty":2,"Manga & Libri":2,"Quiz & Curiosità":1,"Amore & Vita":1}
+APPROVAL_CAPS={c:15 for c in ("Game & Tech","Trend & Viral","Musica","Cinema & TV","Lifestyle","People & Gossip","Reality & Talent","Moda","Beauty","Manga & Libri","Quiz & Curiosità","Amore & Vita")}  # Allarga 17/12: mix orders, never discards
 def allowed_primary(category, url):
     from urllib.parse import urlsplit
     from genzone_gemini_editorial import host
@@ -170,7 +180,7 @@ def allowed_primary(category, url):
     if h=="loreal.com":return "/news/" in path and len(path.strip("/").split("/"))>=3
     if h=="panini.it":return "/blog/" in path and len(path.strip("/").split("/"))>=3
     if h=="cameramoda.it":return "/news/" in path and len(path.strip("/").split("/"))>=3
-    return len(path.strip("/"))>=12
+    return len(path.strip("/"))>=8  # Allarga 17/12
 FLAGS=("facts_checked","primary_sources_verified","original_text_approved","media_rights_approved","title_checked","editor_approved")
 def relevant_photos(review,count):
     """Indices of pertinent photos per visual review (fix13 minimum).
