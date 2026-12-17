@@ -1,0 +1,148 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "ahsoka-2-disney-plus-20-gennaio-2027-due-episodi",
+  "category_slug": "cinema-tv",
+  "title": "Ahsoka 2, data ufficiale: il 20 gennaio 2027 su Disney+ con due episodi al debutto",
+  "excerpt": "Disney conferma: otto episodi, Rosario Dawson contro Thrawn, Hayden Christensen più presente e Rory McCann nuovo Baylan Skoll.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-17T08:03:48+01:00",
+  "sources": [
+    {
+      "name": "StarWars.com (ufficiale)",
+      "url": "https://www.starwars.com/news/ahsoka-season-2"
+    },
+    {
+      "name": "ScreenRant",
+      "url": "https://screenrant.com/ahsoka-season-2-two-episode-premiere-release-update-star-wars/"
+    },
+    {
+      "name": "Tutto.TV",
+      "url": "https://www.tutto.tv/2026/12/17/ahsoka-2-disney-gennaio-2027/"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Ahsoka Tano torna con una data ufficiale: la seconda stagione di Star Wars: Ahsoka arriverà su Disney+ il 20 gennaio 2027 e, come confermato da Disney a ScreenRant, debutterà con due episodi disponibili fin dal primo giorno. Il ciclo completo sarà formato da otto episodi, anche se il calendario delle uscite successive non è ancora stato reso noto. In Italia l'appuntamento è fissato per la stessa data."
+    },
+    {
+      "type": "h2",
+      "text": "Ritorni e un nuovo Baylan Skoll"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rosario Dawson veste di nuovo i panni della protagonista, affiancata da Lars Mikkelsen ancora una volta nel ruolo del Grand'Ammiraglio Thrawn. Tornano Natasha Liu Bordizzo come Sabine Wren, Eman Esfandi come Ezra Bridger, Mary Elizabeth Winstead come Hera Syndulla, Ivanna Sakhno e Ariana Greenblatt. Hayden Christensen avrà uno spazio più ampio come Anakin Skywalker, sia nelle sequenze ambientate durante le Guerre dei Cloni sia come mentore spirituale di Ahsoka. La novità più rilevante del cast è Rory McCann, che subentra nel ruolo di Baylan Skoll dopo la scomparsa di Ray Stevenson nel 2023."
+    },
+    {
+      "type": "h2",
+      "text": "Da Peridea allo scontro con Thrawn"
+    },
+    {
+      "type": "paragraph",
+      "text": "La storia riparte dal finale della prima stagione, con Ahsoka e Sabine bloccate su Peridea mentre Ezra è riuscito a tornare nella galassia principale e Thrawn ha completato il proprio rientro, preparando il terreno per il confronto con la Nuova Repubblica. Secondo quanto riportato da ScreenRant, la stagione includerà anche sequenze in bianco e nero, una prima per un progetto live action di Star Wars, con elementi soprannaturali che richiamano l'immaginario horror classico. Il debutto darà inoltre il via alle celebrazioni per il 50° anniversario del franchise."
+    },
+    {
+      "type": "paragraph",
+      "text": "Per chi vuole ripassare la prima stagione in edizione fisica, esiste Star Wars Ahsoka Season 1 4K UHD SteelBook, il cofanetto da collezione con tutti gli otto episodi e contenuti extra; in alternativa la stagione è già disponibile in streaming su Disney+ in attesa del 20 gennaio."
+    }
+  ],
+  "photo_query": "Ahsoka stagione 2 Disney+ Rosario Dawson",
+  "social_embeds": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=Fdar7gTQnog",
+      "title": "Star Wars: Ahsoka Season 2 | Teaser Trailer | Streaming January 20 on Disney+",
+      "account": "@StarWars",
+      "evidence_url": "https://www.starwars.com/news/ahsoka-season-2",
+      "official_account_verified": true,
+      "story_match_verified": true,
+      "public_post_verified": true
+    }
+  ],
+  "social_candidates": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=Fdar7gTQnog",
+      "title": "Star Wars: Ahsoka Season 2 | Teaser Trailer | Streaming January 20 on Disney+",
+      "account": "@StarWars",
+      "evidence_url": "https://www.starwars.com/news/ahsoka-season-2",
+      "official_account_verified": true,
+      "story_match_verified": true,
+      "public_post_verified": true
+    }
+  ],
+  "product": {
+    "name": "Star Wars Ahsoka Season 1 4K UHD SteelBook",
+    "brand": "Star Wars",
+    "model": "Ahsoka Season 1 4K UHD SteelBook",
+    "category": "home video"
+  },
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (chiusura 17/12/2026)",
+    "reviewed_at": "2026-12-17T15:30:00+01:00",
+    "reviewed_source_urls": [
+      "https://www.starwars.com/news/ahsoka-season-2",
+      "https://screenrant.com/ahsoka-season-2-two-episode-premiere-release-update-star-wars/",
+      "https://www.tutto.tv/2026/12/17/ahsoka-2-disney-gennaio-2027/"
+    ],
+    "editorial_note": "Data 20/1/2027 e teaser da StarWars.com ufficiale; doppio episodio e otto totali confermati da Disney a ScreenRant (16/12) e Tutto.TV (17/12); video verificato via oEmbed (canale @StarWars) e incorporato nella pagina ufficiale; prodotto SteelBook stagione 1 citato nel testo, nessun ASIN/prezzo.",
+    "manual_edition_date": "2026-12-17",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    },
+    "visual_review": {
+      "relevant": [
+        true,
+        true,
+        true
+      ],
+      "alt": [
+        "Rosario Dawson, interprete di Ahsoka Tano, nel 2025 (foto di repertorio)",
+        "Panel dedicato alla serie Ahsoka durante una proiezione (foto di repertorio)",
+        "Rosario Dawson al Rose City Comic Con 2024 (foto di repertorio)"
+      ],
+      "basis": "metadata Commons verificati il 17/12/2026 (titolo, autore, licenza); foto di repertorio dichiarate negli alt, non foto dell'evento"
+    }
+  },
+  "media_mode": "commons_photos",
+  "photo_specs": [
+    {
+      "commons_title": "File:Rosario Dawson 2025.jpg",
+      "credit": "John Manard",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Rosario Dawson, interprete di Ahsoka Tano, nel 2025 (foto di repertorio)",
+      "filename": "rosario-dawson-repertorio.jpg"
+    },
+    {
+      "commons_title": "File:Ahsoka Q&A panel (2'41) 01.jpg",
+      "credit": "The Imperial Communique",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "alt": "Panel dedicato alla serie Ahsoka durante una proiezione (foto di repertorio)",
+      "filename": "ahsoka-panel-repertorio.jpg"
+    },
+    {
+      "commons_title": "File:Rosario Dawson by Gage Skidmore 3.jpg",
+      "credit": "Gage Skidmore",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "alt": "Rosario Dawson al Rose City Comic Con 2024 (foto di repertorio)",
+      "filename": "rosario-dawson-comiccon-repertorio.jpg"
+    }
+  ],
+  "approval_method": "editorial_source_review_photo",
+  "cover_kind": "original_illustration"
+}

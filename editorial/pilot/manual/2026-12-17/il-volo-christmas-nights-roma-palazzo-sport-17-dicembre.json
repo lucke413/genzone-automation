@@ -1,0 +1,148 @@
+{
+  "site": "https://genzone.altervista.org",
+  "slug": "il-volo-christmas-nights-roma-palazzo-sport-17-dicembre",
+  "category_slug": "musica",
+  "title": "Il Volo stasera a Roma con Christmas Nights: al Palazzo dello Sport i brani di Our Christmas",
+  "excerpt": "Giovedì 17 dicembre alle 21 la tappa romana del tour natalizio del trio, tra classici di Natale, grande orchestra e i successi di sempre.",
+  "publication_authorized": true,
+  "review": {
+    "facts_checked": true,
+    "primary_sources_verified": true,
+    "original_text_approved": true,
+    "media_rights_approved": true,
+    "title_checked": true,
+    "editor_approved": true,
+    "current_news_angle": true
+  },
+  "news_published_at": "2026-12-17T10:00:00+01:00",
+  "sources": [
+    {
+      "name": "Turismo Roma (Roma Capitale)",
+      "url": "https://turismoroma.it/fr/node/178905"
+    },
+    {
+      "name": "Inside Music",
+      "url": "https://www.insidemusic.it/il-volo-annunciati-nuovi-concerti-del-world-tour-2027/"
+    },
+    {
+      "name": "Il Volo VEVO (YouTube ufficiale)",
+      "url": "https://www.youtube.com/watch?v=z5HxV_jc5po"
+    }
+  ],
+  "sections": [
+    {
+      "type": "paragraph",
+      "text": "Il Volo arriva stasera, giovedì 17 dicembre alle 21, al Palazzo dello Sport di Roma per l'unica tappa capitolina di Christmas Nights, il tour natalizio nei palasport italiani. Piero Barone, Ignazio Boschetto e Gianluca Ginoble portano in scena i brani del nuovo album Our Christmas, uscito il 6 novembre per Epic Records e Sony Music Italy, alternati ai classici della tradizione natalizia e ai successi più amati del loro repertorio, con l'accompagnamento di una grande orchestra."
+    },
+    {
+      "type": "h2",
+      "text": "Il tour di dicembre e la serata in tv"
+    },
+    {
+      "type": "paragraph",
+      "text": "Christmas Nights è partito il 7 dicembre dall'Unipol Forum di Assago e ha già toccato Firenze il 12 dicembre; dopo Roma proseguirà il 19 dicembre a Torino, all'Inalpi Arena, per chiudersi il 20 dicembre a Bologna, all'Unipol Arena. Il concerto evento di Milano è stato registrato e, con il titolo Il Volo – Christmas Night, andrà in onda in prima serata su Canale 5 giovedì 24 dicembre, la vigilia di Natale. La produzione del tour è di MT Opera & Blues e Friends & Partners e i biglietti sono in vendita su TicketOne; il programma della serata, avverte il portale turistico di Roma Capitale, può subire variazioni."
+    },
+    {
+      "type": "h2",
+      "text": "Our Christmas, il disco delle feste"
+    },
+    {
+      "type": "paragraph",
+      "text": "Our Christmas unisce le tre voci del trio all'eleganza dell'accompagnamento orchestrale e raccoglie dodici brani della tradizione natalizia, tra cui Angels We Have Heard on High, Amazing Grace, Adeste Fideles, Astro del ciel e White Christmas. Il disco è disponibile in CD e in vinile LP White: chi vuole portarsi a casa l'atmosfera del concerto può cercare proprio Il Volo Our Christmas CD, l'edizione in compact disc dell'album, oppure la versione in vinile bianco per i collezionisti."
+    },
+    {
+      "type": "paragraph",
+      "text": "E non finisce con le feste: il trio ha già annunciato il World Tour 2027, con date estive in Italia ed Europa da luglio e una nuova tranche europea in autunno. Intanto stasera Roma si prepara a una serata di bel canto pop in piena atmosfera natalizia, a una settimana esatta dal Natale."
+    }
+  ],
+  "photo_query": "Il Volo Christmas Nights Roma",
+  "social_embeds": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=z5HxV_jc5po",
+      "title": "Il Volo - Angels We Have Heard on High | Live from Vevo Studios",
+      "account": "@IlVoloVEVO",
+      "evidence_url": "https://www.youtube.com/watch?v=z5HxV_jc5po",
+      "official_account_verified": true,
+      "story_match_verified": true,
+      "public_post_verified": true
+    }
+  ],
+  "social_candidates": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=z5HxV_jc5po",
+      "title": "Il Volo - Angels We Have Heard on High | Live from Vevo Studios",
+      "account": "@IlVoloVEVO",
+      "evidence_url": "https://www.youtube.com/watch?v=z5HxV_jc5po",
+      "official_account_verified": true,
+      "story_match_verified": true,
+      "public_post_verified": true
+    }
+  ],
+  "product": {
+    "name": "Il Volo Our Christmas CD",
+    "brand": "Il Volo",
+    "model": "Our Christmas CD",
+    "category": "musica"
+  },
+  "approval_evidence": {
+    "reviewer": "Redazione manuale Gen Zone (chiusura 17/12/2026)",
+    "reviewed_at": "2026-12-17T15:30:00+01:00",
+    "reviewed_source_urls": [
+      "https://turismoroma.it/fr/node/178905",
+      "https://www.insidemusic.it/il-volo-annunciati-nuovi-concerti-del-world-tour-2027/",
+      "https://www.youtube.com/watch?v=z5HxV_jc5po"
+    ],
+    "editorial_note": "Data/ora/luogo Roma verificati su Turismo Roma (Roma Capitale) e Inside Music; album 6/11 Epic/Sony e formati CD/LP White da Inside Music e scheda ufficiale; video Vevo verificato via oEmbed (canale @IlVoloVEVO); prodotto CD citato nel testo, nessun ASIN/prezzo.",
+    "manual_edition_date": "2026-12-17",
+    "editorial_review": {
+      "all_facts_supported": true,
+      "title_supported": true,
+      "non_sensitive": true,
+      "not_misleading": true
+    },
+    "visual_review": {
+      "relevant": [
+        true,
+        true,
+        true
+      ],
+      "alt": [
+        "Il Volo sul palco dell'Eurovision Song Contest 2022 (foto di repertorio)",
+        "Il Volo sul palco dell'Arena di Verona nel 2017 (foto di repertorio)",
+        "Gianluca Ginoble, Piero Barone e Ignazio Boschetto all'Eurovision 2015 a Vienna (foto di repertorio)"
+      ],
+      "basis": "metadata Commons verificati il 17/12/2026 (titolo, autore, licenza); foto di repertorio dichiarate negli alt, non foto dell'evento"
+    }
+  },
+  "media_mode": "commons_photos",
+  "photo_specs": [
+    {
+      "commons_title": "File:Eurovision 2022 - Semi-final 2 - Il Volo.jpg",
+      "credit": "Michael Doherty",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Il Volo sul palco dell'Eurovision Song Contest 2022 (foto di repertorio)",
+      "filename": "il-volo-repertorio.jpg"
+    },
+    {
+      "commons_title": "File:Il Volo Verona 2017.jpg",
+      "credit": "Clam9oclock",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "alt": "Il Volo sul palco dell'Arena di Verona nel 2017 (foto di repertorio)",
+      "filename": "il-volo-verona-repertorio.jpg"
+    },
+    {
+      "commons_title": "File:20150517 ESC 2015 Il Volo 0752.jpg",
+      "credit": "Ailura",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "alt": "Gianluca Ginoble, Piero Barone e Ignazio Boschetto all'Eurovision 2015 a Vienna (foto di repertorio)",
+      "filename": "il-volo-eurovision-2015-repertorio.jpg"
+    }
+  ],
+  "approval_method": "editorial_source_review_photo",
+  "cover_kind": "original_illustration"
+}
