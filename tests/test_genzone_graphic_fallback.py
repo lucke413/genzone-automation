@@ -21,17 +21,20 @@ class GraphicTests(unittest.TestCase):
         doc=fixture()
         self.assertTrue(validate_pilot(doc))
         self.assertTrue(verified_news(doc,datetime.now(ROME)))
-        with patch("genzone_publish_pilot.commons_file") as fetch:
-            self.assertEqual(choose_media(doc,force_graphic=True),(GRAPHIC,[],[]))
+        with patch("genzone_publish_pilot.commons_file") as fetch,patch("genzone_real_photo.resolve_many",return_value=[]):
+            mode,photos,blobs,ills=choose_media(doc,force_graphic=True)
+            self.assertEqual((mode,photos,blobs),(GRAPHIC,[],[]))
+            self.assertEqual(len(ills),2)  # 2-3 inside, illustration fallback
             fetch.assert_not_called()
         doc["approval_evidence"]["editorial_review"]["all_facts_supported"]=False
         with self.assertRaises(ValueError):validate_pilot(doc)
     def test_old_approved_photo_dossier_falls_back_without_inventing_license(self):
         doc=json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text())
         from genzone_publish_pilot import RealCoverUnavailable
-        with patch("genzone_publish_pilot.commons_file",side_effect=RuntimeError("remote photo missing")),patch("genzone_real_photo.resolve",return_value=None):
+        with patch("genzone_publish_pilot.commons_file",side_effect=RuntimeError("remote photo missing")),patch("genzone_real_photo.resolve_many",return_value=[]):
             with self.assertRaises(RealCoverUnavailable):choose_media(doc)
-            self.assertEqual(choose_media(doc,force_graphic=True),(GRAPHIC,[],[]))
+            mode,photos,blobs,ills=choose_media(doc,force_graphic=True)
+            self.assertEqual((mode,photos,blobs),(GRAPHIC,[],[]));self.assertEqual(len(ills),2)
         self.assertEqual(len(doc["photo_specs"]),2)
     def test_renderer_dimensions_and_unique_bytes(self):
         try:import PIL

@@ -54,7 +54,7 @@ class GraphicInvalidTests(unittest.TestCase):
             src = (ROOT / "scripts" / name).read_text()
             # Behaviour, not literal string: 24 graphic_invalid and
             # 25 seo_keyword both skip-and-continue (tuple form ok).
-            self.assertTrue("returncode==24" in src or "returncode in (24,25)" in src, name)
+            self.assertTrue(any(x in src for x in ("returncode==24","returncode in (24,25)","returncode in (24,25,26)","returncode in (21,24,25,26)")), name)
             self.assertIn("GRAPHIC_INVALID_SKIP", src, name)
             self.assertIn("SEO_KEYWORD_SKIP", src, name)
 

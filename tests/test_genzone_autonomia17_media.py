@@ -193,7 +193,7 @@ class SchedulerAlignmentTests(unittest.TestCase):
     def test_exit_24_25_skip_continue_both_schedulers(self):
         for name in ("genzone_native_scheduler.py", "genzone_daily_scheduler.py"):
             src = (ROOT / "scripts" / name).read_text()
-            self.assertTrue("(24,25)" in src or "(21,24,25)" in src, name)
+            self.assertTrue(any(x in src for x in ("(24,25)","(21,24,25)","(24,25,26)","(21,24,25,26)")), name)
             self.assertIn("GRAPHIC_INVALID_SKIP", src, name)
             self.assertIn("SEO_KEYWORD_SKIP", src, name)
 
