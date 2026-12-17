@@ -274,6 +274,14 @@ def is_bridge_candidate_rejected(exc):
     text=str(exc)
     if "schedule_time" in text:return False
     return ("HTTP 400" in text and "gzbr_" in text) or ("HTTP 409" in text and "gzbr_duplicate" in text)
+PHOTO_UPLOAD_REJECT_CODES=("gzbr_photo_type","gzbr_photo_size","gzbr_photo_invalid","gzbr_photo_required","gzbr_photo_rights","gzbr_photo_license","gzbr_source")
+def is_photo_upload_rejected(exc):
+    """Bridge 400 on ONE Commons upload (publisher #245 gzbr_photo_type):
+    that photo is dropped, never the article/edition. Graphic cover +
+    licensed inside photos is a supported combination; a rejected inside
+    photo degrades to a declared pertinent illustration slot."""
+    text=str(exc)
+    return "HTTP 400" in text and any(c in text for c in PHOTO_UPLOAD_REJECT_CODES)
 def is_length_rejected(exc):
     return "HTTP 400" in str(exc) and "gzbr_length" in str(exc)
 def length_variant(article):
@@ -515,16 +523,42 @@ def main():
     created = []
     for item,blob in zip(photos,blobs):
         data = dict(item)
-        data.pop("image_url")
+        data.pop("image_url",None)
         data["content_base64"] = base64.b64encode(blob).decode("ascii")
-        result = bridge_request("upload-commons-photo", data, key, timeout=article_deadline.cap(25,5))
+        try:
+            result = bridge_request("upload-commons-photo", data, key, timeout=article_deadline.cap(25,5))
+        except RuntimeError as exc:
+            if is_photo_upload_rejected(exc):
+                print("PHOTO_UPLOAD_REJECTED_DROPPED:",doc["slug"],data.get("source_page"),str(exc)[:180],flush=True)
+                continue
+            if is_bridge_candidate_rejected(exc):
+                raise BridgeCandidateRejected(str(exc)) from None
+            raise
         media_id = result.get("media_id", 0) if isinstance(result, dict) else 0
         if type(media_id) is not int or media_id <= 0:
-            raise RuntimeError("WordPress media ingest did not return valid media ID")
+            print("PHOTO_UPLOAD_NO_MEDIA_ID_DROPPED:",doc["slug"],data.get("source_page"),flush=True)
+            continue
         data.pop("content_base64")
         data["media_id"] = media_id
         created.append(data)
         print("VERIFIED MEDIA:", media_id, result.get("status"))
+    # Recompute mode after any dropped upload (#245): illustration cover
+    # + licensed inside photos stays valid; a lost Commons cover promotes
+    # the next verified photo, or falls back to pertinent illustration.
+    if mode!=GRAPHIC:
+        if not created:
+            mode=GRAPHIC;doc.setdefault("cover_kind","original_illustration")
+            print("COVER_FALLBACK_ILLUSTRATION_AFTER_PHOTO_REJECT:",doc["slug"],flush=True)
+        else:
+            mode="commons_photos" if len(created)>=2 else "commons_cover"
+    inside_have=len(created) if mode==GRAPHIC else max(0,len(created)-1)
+    if inside_have+len(inside_illustrations)<2:
+        from genzone_graphic_cover import inside_illustration
+        focuses=_inside_focuses(doc)
+        while inside_have+len(inside_illustrations)<2:
+            idx=inside_have+len(inside_illustrations)+1
+            inside_illustrations.append(inside_illustration(doc,idx,focuses[idx-1] if idx-1<len(focuses) else ""))
+        print("INSIDE_TOPUP_ILLUSTRATIONS:",doc["slug"],len(inside_illustrations),flush=True)
     article = {key: value for key, value in doc.items() if key not in ("photo_specs","social_candidates","cover_image_base64","cover_prompt")}
     # Fix10: re-validate the named product at the publisher boundary.
     from genzone_media_enrichment import derive_product
