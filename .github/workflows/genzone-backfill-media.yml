@@ -1,0 +1,52 @@
+name: GENZONE — BACKFILL COPERTINE E INTERNE
+# Manual only, no AI: pertinent cover (licensed repertory exact ->
+# category context -> declared illustration) + 2-3 inside images for
+# today's live articles (e.g. Jeans). Dry-run first.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = solo report; apply = applica riparazioni firmate'
+        required: true
+        default: dry-run
+        type: choice
+        options: [dry-run, apply]
+      match:
+        description: 'Filtro slug/titolo (es. jeans), vuoto = tutti gli articoli live di oggi'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: genzone-live-publishing
+  cancel-in-progress: false
+jobs:
+  backfill:
+    runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare local graphic renderer
+        run: python3 -c 'from PIL import Image,ImageFont' || python3 -m pip install --disable-pip-version-check 'Pillow>=10,<13'
+      - name: Backfill covers and inside images (per-post deadline, isolated)
+        env:
+          GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
+          MODE: ${{ inputs.mode }}
+          MATCH: ${{ inputs.match }}
+        run: |
+          args=""
+          if [ "$MODE" = apply ]; then args="--apply"; fi
+          if [ -n "$MATCH" ]; then args="$args --match $MATCH"; fi
+          python3 scripts/genzone_backfill_covers_inside.py $args --out backfill-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genzone-backfill-report
+          path: backfill-report.json
+          if-no-files-found: ignore

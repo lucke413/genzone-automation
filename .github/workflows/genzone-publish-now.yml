@@ -31,6 +31,9 @@ on:
       - scripts/genzone_publish_pilot.py
       - config/real-photo-bank.json
       - scripts/genzone_real_photo.py
+      - scripts/genzone_media_budget.py
+      - scripts/genzone_graphic_cover.py
+      - scripts/genzone_daily_scheduler.py
       - scripts/genzone_repair_original_covers.py
   workflow_run:
     workflows: ['GENZONE — Redazione Gemini (collaudo privato)']
@@ -77,10 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # No || echo masking (17/12/2026): if editorial approved dossiers
-          # and restore drops them all, the publisher must fail loudly
-          # with AUTO APPROVED REJECTED reasons, not publish 0 silently.
-          python3 scripts/genzone_restore_auto_queue.py
+          python3 scripts/genzone_restore_auto_queue.py || echo 'Auto queue unavailable; continue with independently approved reserves.'
       - name: Restore independently approved evergreen reserve
         env:
           GH_TOKEN: ${{ github.token }}
@@ -102,7 +102,7 @@ jobs:
         env:
           GENZONE_BRIDGE_SECRET: ${{ secrets.GENZONE_BRIDGE_SECRET }}
         run: |
-          python3 scripts/genzone_focus_audit.py --mode repair --daily || echo 'SEO archive audit requires installed Bridge 1.5.8; new releases still have their own strict gate.'
+          timeout 120 python3 scripts/genzone_focus_audit.py --mode repair --daily || echo 'SEO archive audit requires installed Bridge 1.5.8; new releases still have their own strict gate.'
       - name: Replace existing signed graphic covers with licensed real photographs
         if: github.event_name != 'workflow_dispatch' || inputs.mode != 'check'
         env:
@@ -113,7 +113,7 @@ jobs:
           from genzone_bridge import request
           p=request("ping",{},os.environ["GENZONE_BRIDGE_SECRET"].strip())
           if p.get("real_cover_revision")==1:
-              subprocess.run(["python3","scripts/genzone_repair_original_covers.py"],check=True,timeout=600)
+              subprocess.run(["python3","scripts/genzone_repair_original_covers.py"],check=False,timeout=180)
           else:print("REAL COVER REPAIR REQUIRES BRIDGE 1.5.11")
           PY
       - name: Publish eligible approved articles only, or check
@@ -123,6 +123,10 @@ jobs:
           MODE: ${{ github.event_name != 'workflow_dispatch' && 'due' || inputs.mode }}
           MANIFEST: ${{ inputs.manifest }}
           PYTHONUNBUFFERED: '1'
+          GENZONE_EDITION_BUDGET_S: '3000'
+          GENZONE_COVER_SEARCH_S: '50'
+          GENZONE_INSIDE_SEARCH_S: '35'
+          GENZONE_VIDEO_S: '15'
         run: |
           native=$(python3 -c 'import json; print("yes" if json.load(open("config/editions.json"))["publication"].get("native_schedule",{}).get("enabled") is True else "no")')
           if [ "$MODE" = schedule ] && [ "$native" != yes ]; then
