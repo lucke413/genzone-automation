@@ -52,7 +52,10 @@ def single_fallback_allowed(now,slots_left,placements_left,slot_rejected=False):
     shortfall cannot fit the accepted slots. Hard stop after 22:30 Rome.
     """
     if placements_left<=0 or slots_left>0 or now.strftime("%H:%M")>"22:30":return False
-    return bool(slot_rejected) or now.strftime("%H:%M")>="17:30"
+    # 17/12 publisher #247: only 3 of 11 candidates attempted because
+    # legacy Bridge slots ran out. Luca: try EVERY approved candidate.
+    # No accepted slot left -> publish immediately, any hour <=22:30.
+    return True
 
 def plan_future_slots(day,planned,taken,times,now,target,today_count,published):
     """Accepted future slots + at most one immediate catch-up (None)."""
@@ -154,6 +157,7 @@ def run():
         # next accepted slot -> immediate single fallback. Never drop it
         # for a rejected time, never abort the edition for one dossier.
         placed=False;slot_rejected=False
+        print("CANDIDATE_ATTEMPT:",item["slug"],"placements_left",placements_left,"slots_left",len(slots),flush=True)
         for _attempt in range(6):
             while slots and slots[0] is not None and slots[0]<datetime.now(ROME)+timedelta(minutes=3):
                 slots.pop(0)
