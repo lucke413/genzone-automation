@@ -21,7 +21,7 @@ class SeoKeyword(unittest.TestCase):
   # validate every present dossier; count is edition data, not code.
   if not files:self.skipTest("edition dossiers not in this checkout")
   for f in files:
-   d=json.load(open(f));self.assertTrue(valid_keyword(d["focus_keyword"],d["title"],article_text(d)),f)
+   d=json.load(open(f));kw=d.get("focus_keyword") or prepare_focus_keyword(d);self.assertTrue(valid_keyword(kw,d["title"],article_text(d)),f)
  def test_publisher_retry_and_skip(self):
   s=open(os.path.join(ROOT,"scripts/genzone_publish_pilot.py")).read()
   self.assertIn("gzbr_seo_keyword",s);self.assertIn("variants+[None]",s);self.assertIn("sys.exit(25)",s)

@@ -21,13 +21,18 @@ class NewsPolicyTests(unittest.TestCase):
         d={"approval_method":"automated_first_party_text_and_visual_review","approval_evidence":{"primary_published_at":self.now.isoformat(),"current_news_angle":True,"visual_review":{"current_news_angle":True}}}
         self.assertTrue(verified_news(d,self.now))
         d["approval_evidence"]["visual_review"]["current_news_angle"]=False
+        # Fix13: fresh source date is the gate; angle judgement alone
+        # does not discard a fresh truthful article.
+        self.assertTrue(verified_news(d,self.now))
+        d["approval_evidence"]["primary_published_at"]=(self.now-timedelta(hours=73)).isoformat()
         self.assertFalse(verified_news(d,self.now))
     def test_reserve_limit_and_late_slots(self):
-        self.assertFalse(reserve_available(self.now.replace(hour=9),0))
+        self.assertFalse(reserve_available(self.now.replace(hour=8),0))
         self.assertTrue(reserve_available(self.now,1))
         self.assertTrue(reserve_available(self.now,2))
-        self.assertFalse(reserve_available(self.now,4))
-        self.assertFalse(reserve_slot_allowed(self.now.replace(hour=15),self.now))
+        self.assertTrue(reserve_available(self.now,4))  # evergreen may fill edition up to cap 15
+        self.assertFalse(reserve_available(self.now,15))
+        self.assertFalse(reserve_slot_allowed(self.now.replace(hour=8),self.now))
         self.assertTrue(reserve_slot_allowed(self.now,self.now))
         self.assertTrue(reserve_slot_allowed(self.now.replace(hour=18),self.now))
         self.assertEqual(reserve_count([{"slug":"news","status":"publish"},{"slug":"reserve","status":"future"},{"slug":"unknown","status":"publish"},{"slug":"extra","kind":"breaking","status":"publish"}],{"news"},{"reserve"}),2)

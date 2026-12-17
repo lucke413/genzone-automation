@@ -22,7 +22,7 @@ class RealCoverTests(unittest.TestCase):
         doc={"title":"Nike Air Bakin High SP: nuova uscita"}
         self.assertFalse(metadata_match({"commons_title":"File:Nike shop.jpg","description":"Nike shop"},"nike",doc))
     def test_bank_explicit_archive_context(self):
-        self.assertIn("non del modello Wedge OG",next(curated({"title":"PUMA Speedcat Wedge OG","sections":[]}))["alt"])
+        self.assertIn("repertorio",next(curated({"title":"Eros Ramazzotti in TV","sections":[]}))["alt"])
 
     def test_single_photo_review_requires_actual_flags(self):
         from genzone_auto_approval import exact_review
@@ -40,9 +40,9 @@ class RealCoverTests(unittest.TestCase):
         self.assertFalse(metadata_match({"commons_title":"File:Andreas Müller photo.jpg","description":"Andreas Müller"},"Andreas Müller",doc))
 
     def test_curated_music_program_archive_is_labeled(self):
-        doc={"title":"Amici 26, nuova classifica di canto: cosa recuperare","sections":[]}
+        doc={"title":"Eros Ramazzotti in TV: concerto San Siro","sections":[]}
         files=list(curated(doc))
-        self.assertTrue(any("Marco Vito" in x["title"] and "non i concorrenti attuali" in x["alt"] for x in files))
+        self.assertTrue(any("Ramazzotti" in x["title"] and "repertorio" in x["alt"] for x in files))
 
     def test_program_name_is_not_artwork_subject(self):
         doc={"title":"Uomini e Donne, Lara e Andrea si confrontano"}

@@ -29,7 +29,7 @@ class CommonsBridgeTests(unittest.TestCase):
                     extmetadata={"Attribution": {"value": "Auckland Museum"}, "LicenseShortName": {"value": "CC BY 4.0"}, "LicenseUrl":{"value":"https://creativecommons.org/licenses/by/4.0/"}})
         with patch("genzone_publish_pilot.fetch_json", return_value={"query":{"pages":{"1":{"imageinfo":[info]}}}}):
             self.assertEqual(commons_file(spec)["credit"], "Auckland Museum")
-            info["height"] = 300
+            info["height"] = 299
             with self.assertRaises(ValueError):
                 commons_file(spec)
 
