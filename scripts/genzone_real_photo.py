@@ -136,7 +136,7 @@ CATEGORY_CONTEXT={
  "quiz-curiosita":("archive portrait","curiosity objects"),
  "amore-vita":("couple portrait","romantic couple"),
 }
-CONTEXT_STOP=set("come cosa ecco perche quando dove chi che del della delle degli nel nella con senza piu nuovo nuova nuovi nuove arriva guida consigli tutto tutti ritorno divide italia italy italiano italiana episodi episodio stagione puntata stasera oggi domani sky now streaming televisione tv show talent reality 2024 2025 2026 2027 2028".split())
+CONTEXT_STOP=set("come cosa ecco perche quando dove chi che del della delle degli nel nella con senza piu nuovo nuova nuovi nuove arriva guida consigli tutto tutti ritorno divide italia italy italiano italiana episodi episodio stagione puntata stasera oggi domani sky now streaming televisione tv show talent reality 2024 2025 2026 2027 2028 data date anno year young people department volo netflix disney gennaio dicembre".split())
 SEMANTIC_CONTEXT=(
  (re.compile(r"\b(?:masterchef|cucina|chef|cuoc[oaie]|grembiule|ricetta|piatto|kitchen|cooking)\b",re.I),
   ("professional kitchen chefs","chef cooking kitchen","cooking competition kitchen")),
@@ -171,6 +171,13 @@ def context_match(row,term,doc):
     # not pertinence (the 2027/car failure).
     return all(has_phrase(metadata,w) for w in words)
 
+def photo_recency_key(row):
+    """Recent subject/event photos first (Luca 17/12): newest year in
+    Commons title/description wins; undated repertory last."""
+    years=[int(y) for y in re.findall(r"\b(19\d\d|20\d\d)\b",(row.get("commons_title","")+" "+row.get("description","")))]
+    return max(years) if years else 0
+def recent_first(rows):
+    return sorted(rows,key=photo_recency_key,reverse=True)
 def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,role="cover"):
     """Up to `want` distinct licensed photos within ONE hard deadline.
 
@@ -208,7 +215,7 @@ def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,
             print("REAL PHOTO REJECTED:",doc["slug"],type(exc).__name__,flush=True)
             return None
     def scan(rows,matcher,alt_fn,method):
-        for row in rows[:6]:
+        for row in recent_first(rows)[:6]:
             if len(found)>=want or deadline.expired(3):return
             if matcher(row):attempt(row,alt_fn(),method)
     for entry in curated(doc):
