@@ -137,7 +137,7 @@ function gzbr_publish_approved(WP_REST_Request $request) {
         count($inside_list)+count($inside_ill)<2 ||
         count($inside_list)+count($inside_ill)>3)
         return new WP_Error('gzbr_inside_count','Servono 2-3 immagini interne contestuali distinte.',array('status'=>400));
-    $graphic=($p['media_mode']??'')==='editorial_graphic';
+    $graphic=($p['media_mode']??'')==='editorial_graphic'; // Illustration cover + licensed inside photos: explicitly allowed (17/12 #245).
     if($graphic) {
         if(($p['graphic_override']??false)!==true)return new WP_Error('gzbr_graphic_manual','Grafica solo con autorizzazione esplicita.',array('status'=>400));
         if(!gzbr_graphic_ready($cover,$p))return new WP_Error('gzbr_graphic','Copertina originale non verificata.',array('status'=>400));
