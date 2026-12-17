@@ -16,7 +16,6 @@ from datetime import datetime,timedelta
 from genzone_daily_scheduler import ROME,ROOT,QUEUE,load_queue,load_reserve,combined_queue,already_online
 from genzone_edition_policy import edition_slots,daily_target,accepted_slots,schedulable_slots,unaccepted_desired_slots
 from genzone_bridge import request
-from genzone_publish_pilot import choose_media
 from genzone_image_audit import ensure_unused,source_key,archive_inventory
 from genzone_topic_mix import edition_topics
 
@@ -119,27 +118,35 @@ def run():
     archive=None
     scheduled=0
     rejected_slots=set()
+    from genzone_media_budget import Deadline,EDITION_BUDGET_S,article_slice
+    edition_deadline=Deadline(EDITION_BUDGET_S(),"edition")
+    print("EDITION TIME BUDGET S:",round(edition_deadline.remaining()),flush=True)
     for item in queue:
         if placements_left<=0:break
+        if edition_deadline.expired(60):
+            print("EDITION BUDGET EXHAUSTED: stopping gracefully, shortfall reported below",flush=True);break
         if item["slug"] in known or already_online(item["slug"]):continue
         is_reserve=bool(item.get("reserve") or item["slug"] in reserve_slugs)
         emergency=morning_emergency_reserve(datetime.now(ROME),used_reserves,len(today)+scheduled,bool(slots) and slots[0] is None)
         if is_reserve and not (reserve_available(datetime.now(ROME),used_reserves) or emergency):continue
         doc=json.loads((ROOT/item["manifest"]).read_text())
         # Fix13: category mix orders, never holds an approved article.
+        # Cheap validation ONLY here. Photo search runs ONCE, inside the
+        # pilot subprocess under its article deadline; the old scheduler
+        # preflight repeated the whole unbounded search (publisher
+        # #238/#239: 4 published, 11 missing). Reserved sources and the
+        # per-article budget travel via env; used keys return via the
+        # pilot result file.
+        keys=set()
         try:
             from genzone_focus_keyword import prepare_focus_keyword
-            from genzone_media_policy import GRAPHIC
+            from genzone_publish_pilot import validate_pilot,validate_poll_text
             prepare_focus_keyword(doc)
+            validate_pilot(doc,require_visual_approval=False)
             if doc.get('poll') is not None:
-                from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
-            mode,photos,_=choose_media(doc,reserved=used)
-            if mode=="commons_cover" and ping.get("real_cover_revision")!=1:
-                print("REAL COVER BRIDGE REQUIRED:",item["slug"],flush=True);continue
-            keys={source_key(x["source_page"]) for x in photos}
-            if mode==GRAPHIC and ping.get("graphic_revision")!=1:
-                print("GRAPHIC_BRIDGE_REQUIRED:",item["slug"],"approved article retained; install 1.5.10",flush=True);continue
+            if ping.get("graphic_revision")!=1 and ping.get("real_cover_revision")!=1:
+                print("MEDIA BRIDGE REQUIRED:",item["slug"],flush=True);continue
         except (ValueError,RuntimeError,OSError,KeyError) as exc:
             print("SKIP dossier:",item["slug"],str(exc)[:180],flush=True);continue
         # Attempt loop for THIS article: accepted slot -> on explicit
@@ -172,9 +179,35 @@ def run():
                 if not verified_news(doc,at or datetime.now(ROME)):
                     print("FRESHNESS SKIP: source too old at intended release time",item["slug"],flush=True);break
             schedule_args=["--schedule-rome",at.strftime("%Y-%m-%dT%H:%M:%S")] if at else []
-            env=dict(os.environ,GENZONE_BRIDGE_SLOTS=",".join(accepted))
+            budget=article_slice(edition_deadline,placements_left)
+            result_file=str(ROOT/".genzone-pilot-result.json")
+            try:os.unlink(result_file)
+            except OSError:pass
+            env=dict(os.environ,GENZONE_BRIDGE_SLOTS=",".join(accepted),
+                     GENZONE_ARTICLE_BUDGET_S=str(int(budget)),
+                     GENZONE_RESERVED_SOURCES=",".join(sorted(used)),
+                     GENZONE_PILOT_RESULT=result_file)
+            print("ARTICLE BUDGET S:",item["slug"],int(budget),
+                  "edition_left_s",round(edition_deadline.remaining()),flush=True)
             try:
-                subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=320,env=env)
+                subprocess.run([sys.executable,"scripts/genzone_publish_pilot.py","--manifest",item["manifest"],"--mode","publish","--confirm-live","PUBBLICA-UN-ARTICOLO",*schedule_args],cwd=ROOT,check=True,timeout=budget+45,env=env)
+            except subprocess.TimeoutExpired:
+                # Isolation: one hung article never aborts the edition.
+                # The write may or may not have landed: verify, never
+                # retry this slug blindly in the same run.
+                print("ARTICLE_TIMEOUT_SKIP:",item["slug"],
+                      "continuing edition; verifying landing",flush=True)
+                landed=False
+                try:
+                    chk=request("schedule-inventory",{},secret,timeout=20)
+                    landed=any(x.get("slug")==item["slug"] for x in chk.get("rows",[])+chk.get("pending",[]))
+                except Exception:
+                    landed=already_online(item["slug"])
+                if landed:
+                    if slot_index is not None and slot_index<len(slots):slots.pop(slot_index)
+                    placed=True
+                    print("ARTICLE_TIMEOUT_LANDED:",item["slug"],flush=True)
+                break
             except subprocess.CalledProcessError as exc:
                 if exc.returncode in (22,23):
                     print('GRAPHIC_BRIDGE_REQUIRED: approved article retained',item['slug'],flush=True);break
@@ -192,7 +225,12 @@ def run():
                     continue
                 print("SINGLE FALLBACK REJECTED: continuing edition",item["slug"],flush=True);break
             if slot_index is not None and slot_index<len(slots):slots.pop(slot_index)
-            placed=True;break
+            placed=True
+            try:
+                keys=set(json.loads(open(result_file).read()).get("source_keys") or [])
+            except (OSError,ValueError,TypeError):
+                keys=set()
+            break
         if not placed:continue
         used.update(keys);scheduled+=1;placements_left-=1
         if is_reserve:used_reserves+=1

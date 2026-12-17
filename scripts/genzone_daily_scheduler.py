@@ -276,9 +276,14 @@ def run(mode, max_items=1, manifest=None):
         limit=min(limit,max(0,target-count))
     published = 0
     preflight_failures=0
+    from genzone_media_budget import Deadline,EDITION_BUDGET_S,article_slice
+    edition_deadline=Deadline(EDITION_BUDGET_S(),"edition")
+    reserved_sources=set()
     for item in queue:
         if published >= limit:
             break
+        if edition_deadline.expired(60):
+            print("EDITION BUDGET EXHAUSTED: stopping gracefully",flush=True);break
         if already_online(item["slug"]):
             continue
         is_reserve=bool(item.get("reserve") or item["slug"] in reserve_slugs)
@@ -289,9 +294,12 @@ def run(mode, max_items=1, manifest=None):
             print("Read-only preflight failure budget reached; stop safely.")
             break
         try:
-            from genzone_publish_pilot import choose_media
-            from genzone_media_policy import GRAPHIC
+            # Cheap validation only: photo search runs once inside the
+            # pilot under its article deadline (no double unbounded
+            # search in scheduler preflight, publisher #238/#239).
+            from genzone_publish_pilot import validate_pilot
             doc=json.loads((ROOT/item["manifest"]).read_text(encoding="utf-8"))
+            validate_pilot(doc,require_visual_approval=False)
             # Fix13: category mix orders, never holds an approved article.
             from genzone_focus_keyword import prepare_focus_keyword
             prepare_focus_keyword(doc)
@@ -299,7 +307,6 @@ def run(mode, max_items=1, manifest=None):
             if doc.get('poll') is not None:
                 from genzone_publish_pilot import validate_poll_text
                 validate_poll_text(doc['poll'])
-            media_mode,photos,_=choose_media(doc)
         except (ValueError,TypeError,KeyError,OSError,RuntimeError) as exc:
             preflight_failures+=1
             print("SKIP candidate: read-only media preflight failed",item["slug"],str(exc)[:240],flush=True)
@@ -319,8 +326,22 @@ def run(mode, max_items=1, manifest=None):
                "--manifest", item["manifest"], "--mode", "publish",
                "--confirm-live", "PUBBLICA-UN-ARTICOLO"]
         print("Publishing approved and checked:", item["slug"], "reserve:",item.get("reserve",False), flush=True)
-        # No automatic graphic override.
-        try:subprocess.run(cmd, cwd=str(ROOT), check=True, timeout=320)
+        budget=article_slice(edition_deadline,max(1,limit-published))
+        result_file=str(ROOT/".genzone-pilot-result.json")
+        try:os.unlink(result_file)
+        except OSError:pass
+        env=dict(os.environ,GENZONE_ARTICLE_BUDGET_S=str(int(budget)),
+                 GENZONE_RESERVED_SOURCES=",".join(sorted(reserved_sources)),
+                 GENZONE_PILOT_RESULT=result_file)
+        print("ARTICLE BUDGET S:",item["slug"],int(budget),flush=True)
+        try:subprocess.run(cmd, cwd=str(ROOT), check=True, timeout=budget+45,env=env)
+        except subprocess.TimeoutExpired:
+            # Isolation: verify landing, never retry blindly, edition goes on.
+            print("ARTICLE_TIMEOUT_SKIP:",item["slug"],"continuing edition",flush=True)
+            if already_online(item["slug"]):
+                published+=1
+                print("ARTICLE_TIMEOUT_LANDED:",item["slug"],flush=True)
+            continue
         except subprocess.CalledProcessError as exc:
             if exc.returncode in (22,23):
                 print("GRAPHIC_BRIDGE_REQUIRED: approved article retained",item["slug"],flush=True);continue
@@ -329,6 +350,10 @@ def run(mode, max_items=1, manifest=None):
             raise
         if not already_online(item["slug"]):
             raise RuntimeError("Publication was not confirmed by WordPress")
+        try:
+            reserved_sources.update(json.loads(open(result_file).read()).get("source_keys") or [])
+        except (OSError,ValueError,TypeError):
+            pass
         published += 1
         if is_reserve:used_reserves+=1
         mix[doc["category_slug"]]=mix.get(doc["category_slug"],0)+1
@@ -348,6 +373,6 @@ if __name__ == "__main__":
     try:
         sys.exit(run(args.mode, max(1, min(args.max_items, MAX_DAILY)), args.manifest))
     except (ValueError, OSError, RuntimeError, subprocess.CalledProcessError,
-            subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+            json.JSONDecodeError) as exc:
         print("GENZONE scheduler STOPPED safely:", exc, file=sys.stderr)
         sys.exit(1)

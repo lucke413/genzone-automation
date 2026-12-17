@@ -47,18 +47,18 @@ def tiktok_url(raw):
         m=re.fullmatch(r"/@([A-Za-z0-9._]{2,45})/video/([0-9]{14,25})/?",u.path)
         return "https://www.tiktok.com/@"+m[1]+"/video/"+m[2] if m else ""
     except ValueError:return ""
-def tiktok_metadata(video):
+def tiktok_metadata(video,deadline=None):
     url="https://www.tiktok.com/oembed?"+urlencode({"url":video})
-    with urlopen(Request(url,headers={"User-Agent":"GENZONE editorial video verification"}),timeout=10) as r:
+    with urlopen(Request(url,headers={"User-Agent":"GENZONE editorial video verification"}),timeout=(deadline.cap(6) if deadline else 10)) as r:
         if urlsplit(r.geturl()).hostname!="www.tiktok.com":raise ValueError("Unexpected oEmbed host")
         raw=r.read(100001)
     if len(raw)>100000:raise ValueError("Oversized oEmbed")
     d=json.loads(raw)
     if not d.get("title") or not d.get("author_url"):raise ValueError("Invalid TikTok metadata")
     return d
-def metadata(video):
+def metadata(video,deadline=None):
     url="https://www.youtube.com/oembed?"+urlencode({"url":video,"format":"json"})
-    with urlopen(Request(url,headers={"User-Agent":"GENZONE editorial video verification"}),timeout=10) as r:
+    with urlopen(Request(url,headers={"User-Agent":"GENZONE editorial video verification"}),timeout=(deadline.cap(6) if deadline else 10)) as r:
         if urlsplit(r.geturl()).hostname!="www.youtube.com":raise ValueError("Unexpected oEmbed host")
         raw=r.read(100001)
     if len(raw)>100000:raise ValueError("Oversized oEmbed")
@@ -118,7 +118,7 @@ def _embed(provider, url, title, account, evidence):
             "official_account_verified": True,
             "story_match_verified": True, "public_post_verified": True}
 
-def discover(doc):
+def discover(doc,deadline=None):
     """Up to 2 verified embeds; existing promoted embeds are topped up.
 
     Verification is never invented: YouTube/TikTok need oEmbed author
@@ -155,7 +155,7 @@ def discover(doc):
         if video in inspected:
             return
         try:
-            m = metadata(video)
+            m = metadata(video,deadline)
         except Exception:
             return
         author = urlsplit(m.get("author_url", "")).path.strip("/")
@@ -189,7 +189,8 @@ def discover(doc):
 
     # 1) Direct verification of editorial candidates (evidence host gate).
     direct = []
-    for c in doc.get("social_candidates") or []:
+    for c in (doc.get("social_candidates") or [])[:8]:
+        if deadline is not None and deadline.expired(2):break
         if not isinstance(c, dict):
             continue
         evidence = c.get("evidence_url", "")
@@ -213,7 +214,9 @@ def discover(doc):
         ig = instagram_url(c.get("url", ""))
         if ig and c.get("account"):
             cand_account[ig] = c["account"].casefold()
-    for source in sources[:8]:
+    for source in sources[:4]:
+        if deadline is not None and deadline.expired(2):
+            print('VIDEO DEADLINE: keeping verified embeds found so far',flush=True);break
         url = source.get("url", "")
         h = host(url)
         if h not in hosts:

@@ -25,9 +25,23 @@ MAX_FETCH = 3_000_000
 UA = "GENZONE Editorial Pilot/1.1 (https://genzone.altervista.org/; Commons CC attribution audit)"
 
 
-def fetch_json(url):
-    with urlopen(Request(url, headers={"User-Agent": UA, "Accept": "application/json"}), timeout=25) as response:
-        raw = response.read(500_001)
+def _read_capped(response, limit, deadline):
+    """Chunked read: a slow-drip body cannot outlive the phase deadline
+    (a bare socket timeout only bounds each individual recv)."""
+    chunks,total=[],0
+    while True:
+        if deadline is not None and deadline.expired():
+            raise TimeoutError("media deadline exceeded while reading")
+        chunk=response.read(65536)
+        if not chunk:break
+        chunks.append(chunk);total+=len(chunk)
+        if total>limit:break
+    return b"".join(chunks)
+
+def fetch_json(url, deadline=None):
+    timeout=deadline.cap(8) if deadline is not None else 8
+    with urlopen(Request(url, headers={"User-Agent": UA, "Accept": "application/json"}), timeout=timeout) as response:
+        raw = _read_capped(response, 500_001, deadline)
     if len(raw) > 500_000:
         raise RuntimeError("Commons metadata exceeds max size")
     return json.loads(raw)
@@ -43,7 +57,7 @@ def bridge_commons_source(title):
     return source if len(source) <= 500 else None
 
 
-def commons_file(spec):
+def commons_file(spec, deadline=None):
     title = spec.get("commons_title", "")
     source = bridge_commons_source(title)
     if not source:
@@ -53,7 +67,7 @@ def commons_file(spec):
         "iiprop": "url|extmetadata|mime|size", "iiurlwidth": "1200",
         "titles": title,
     }
-    j = fetch_json("https://commons.wikimedia.org/w/api.php?" + urlencode(params))
+    j = fetch_json("https://commons.wikimedia.org/w/api.php?" + urlencode(params), deadline=deadline)
     pages = j.get("query", {}).get("pages", {})
     if len(pages) != 1:
         raise RuntimeError("Commons returned ambiguous file metadata")
@@ -126,13 +140,14 @@ def jpeg_dimensions(data):
     raise ValueError("No readable JPEG frame dimensions")
 
 
-def download_photo(url):
+def download_photo(url, deadline=None):
     if urlsplit(url).scheme != "https" or urlsplit(url).hostname not in ("upload.wikimedia.org","thumb.wikimedia.org"):
         raise RuntimeError("Photo host not permitted")
-    with urlopen(Request(url,headers={"User-Agent": UA, "Accept": "image/jpeg"}), timeout=30) as response:
+    timeout=deadline.cap(12) if deadline is not None else 12
+    with urlopen(Request(url,headers={"User-Agent": UA, "Accept": "image/jpeg"}), timeout=timeout) as response:
         if urlsplit(response.geturl()).hostname not in ("upload.wikimedia.org","thumb.wikimedia.org"):
             raise RuntimeError("Commons image redirected to a different host")
-        data = response.read(MAX_FETCH + 1)
+        data = _read_capped(response, MAX_FETCH + 1, deadline)
     if not 20_000 < len(data) < 2_800_000:
         raise RuntimeError("Commons thumbnail JPG exceeds size restrictions")
     if not data.startswith(b"\xff\xd8\xff"):
@@ -340,58 +355,98 @@ def upload_graphic(doc,key,bridge=None):
         "Bridge rejected every cover identity for "+doc["slug"]+
         " ("+str(last)+"); skip dossier, continue edition")
 
-def choose_media(doc,inventory=None,reserved=(),force_graphic=False):
+def _truth_reviewed(doc):
+    from genzone_media_policy import approved_graphic,truth_review
+    if approved_graphic(doc):return True
+    ev=doc.get("approval_evidence") or {}
+    return bool(truth_review(ev.get("editorial_review")) or truth_review(ev.get("visual_review")))
+
+def _inside_focuses(doc):
+    """Distinct contextual focuses for inside slots from section headings."""
+    out=[]
+    for sec in doc.get("sections",[]):
+        if sec.get("type") in ("h2","h3"):
+            text=" ".join(str(sec.get("text","")).split())
+            if len(text)>=4:out.append(text[:60])
+    return out
+
+def choose_media(doc,inventory=None,reserved=(),force_graphic=False,deadline=None):
+    """Cover + 2-3 inside images, hard-bounded, never anonymous.
+
+    Returns (mode, photos, blobs, inside_illustrations): photos[0] is the
+    cover when mode is commons_*; inside Commons photos follow; any
+    missing inside slot is a declared pertinent original illustration.
+    Tier order (Luca 17/12): licensed exact-subject repertory, licensed
+    category-context repertory (declared illustrative), original
+    illustration naming subject+title. Deadline expiry degrades a tier,
+    it never discards a truth-reviewed approved article.
+    """
     from genzone_media_policy import GRAPHIC
     from genzone_image_audit import ensure_editorial_relevance,ensure_unused,source_key
-    # Legacy photo dossiers may predate per-photo visual approval. Their
-    # specs are never published without that approval: validate everything
-    # else strictly, then fall through to a verified archive/real cover or
-    # the already-approved editorial graphic (last resort), else hold with
-    # RealCoverUnavailable. No license or visual approval is invented.
+    from genzone_media_budget import Deadline,COVER_SEARCH_S,INSIDE_SEARCH_S
+    from genzone_graphic_cover import inside_illustration
     specs_approved = visual_approved(doc)
     validate_pilot(doc, require_visual_approval=False)
     if doc["slug"]=="amici-26-senza-cri-incontro-allievi-25-novembre":
         raise ValueError("Owner-rejected dossier requires explicit editorial review")
-    if force_graphic:
-        # Explicit operator choice: still a subject-pertinent illustration
-        # (or declared AI cover in the dossier), never an anonymous card.
-        return GRAPHIC,[],[]
+    media_deadline=deadline or Deadline(COVER_SEARCH_S()+INSIDE_SEARCH_S(),"media:"+doc["slug"])
+    photos=[];blobs=[];mode=None
+    reserved_keys=set(reserved)
     if doc.get("photo_specs") and not specs_approved:
         print("UNAPPROVED PHOTO SPECS IGNORED:",doc["slug"],flush=True)
-    photos=[];blobs=[]
-    if doc.get("photo_specs") and specs_approved:
+    if not force_graphic and doc.get("photo_specs") and specs_approved:
         ensure_editorial_relevance(doc)
-        for spec in doc["photo_specs"]:
+        cover_dl=media_deadline.child(COVER_SEARCH_S(),"cover")
+        for spec in doc["photo_specs"][:4]:
+            if cover_dl.expired(2) and photos:break
             try:
-                photo=commons_file(spec)
-                if source_key(photo["source_page"]) in set(reserved):continue
+                photo=commons_file(spec,deadline=cover_dl)
+                if source_key(photo["source_page"]) in reserved_keys:continue
                 ensure_unused([photo],doc["slug"],inventory)
-                blob=download_photo(photo["image_url"])
+                blob=download_photo(photo["image_url"],deadline=cover_dl)
+                photo=dict(photo,caption=photo.get("alt",""),tier="approved_spec")
                 photos.append(photo);blobs.append(blob)
+                reserved_keys.add(source_key(photo["source_page"]))
             except (ValueError,RuntimeError,OSError,KeyError,TypeError):continue
-        if photos:return ("commons_photos" if len(photos)>=2 else "commons_cover"),photos,blobs
-    from genzone_real_photo import resolve
-    result=resolve(doc,inventory=inventory,reserved=reserved)
-    if result:
-        photo,blob=result
-        return "commons_cover",[photo],[blob]
-    # The editorial gate may already have approved this dossier with an
-    # original graphic (independent text review, no photo claim). Prefer a
-    # verified real cover above; only when none exists, publish with that
-    # approved graphic instead of discarding an approved article. Photo
-    # dossiers without graphic approval still fail closed below.
-    from genzone_media_policy import approved_graphic,truth_review
-    if approved_graphic(doc):
-        print("PERTINENT ILLUSTRATION COVER:",doc["slug"],doc.get("cover_kind","original_illustration"),flush=True)
-        return GRAPHIC,[],[]
-    # Legacy dossier with truth-reviewed text but no cover approval:
-    # pertinent original illustration, never discard, never anonymous.
-    ev=doc.get("approval_evidence") or {}
-    if truth_review(ev.get("editorial_review")) or truth_review(ev.get("visual_review")):
+        if photos:mode="commons_photos" if len(photos)>=2 else "commons_cover"
+    if mode is None and not force_graphic:
+        from genzone_real_photo import resolve_many
+        cover_dl=media_deadline.child(COVER_SEARCH_S(),"cover")
+        found=resolve_many(doc,1,inventory=inventory,reserved=reserved_keys,
+                           deadline=cover_dl,role="cover")
+        if found:
+            photo,blob=found[0];photos,blobs=[photo],[blob];mode="commons_cover"
+            reserved_keys.add(source_key(photo["source_page"]))
+    if mode is None:
+        # Illustration cover: only for truth-reviewed/approved text (or an
+        # explicit operator --prefer-graphic), always subject+title.
+        if not (force_graphic or _truth_reviewed(doc)):
+            raise RealCoverUnavailable("No pertinent licensed cover and no truth-reviewed text; try another approved dossier")
         doc.setdefault("cover_kind","original_illustration")
-        print("PERTINENT ILLUSTRATION COVER (legacy truth review):",doc["slug"],flush=True)
-        return GRAPHIC,[],[]
-    raise RealCoverUnavailable("No pertinent licensed cover and no truth-reviewed text; try another approved dossier")
+        print("PERTINENT ILLUSTRATION COVER:",doc["slug"],doc.get("cover_kind"),flush=True)
+        mode=GRAPHIC
+    # Inside: top up to 3 distinct contextual images (min 2). Licensed
+    # first within the inside deadline; illustration fallback per slot.
+    inside_have=max(0,len(photos)-1) if mode!=GRAPHIC else 0
+    if inside_have<3 and not media_deadline.expired(3):
+        from genzone_real_photo import resolve_many
+        inside_dl=media_deadline.child(INSIDE_SEARCH_S(),"inside")
+        found=resolve_many(doc,3-inside_have,inventory=inventory,
+                           reserved=reserved_keys,deadline=inside_dl,role="inside")
+        for photo,blob in found:
+            photos.append(photo);blobs.append(blob)
+            reserved_keys.add(source_key(photo["source_page"]))
+        inside_have=max(0,len(photos)-1) if mode!=GRAPHIC else len(photos)
+        if mode=="commons_cover" and inside_have>=1:mode="commons_photos"
+    illustrations=[]
+    focuses=_inside_focuses(doc)
+    while inside_have+len(illustrations)<2:
+        idx=inside_have+len(illustrations)+1
+        focus=focuses[idx-1] if idx-1<len(focuses) else ""
+        illustrations.append(inside_illustration(doc,idx,focus))
+    print("MEDIA PLAN:",doc["slug"],mode,"commons",len(photos),
+          "inside_illustrations",len(illustrations),flush=True)
+    return mode,photos,blobs,illustrations
 
 def main():
     parser = argparse.ArgumentParser()
@@ -424,9 +479,16 @@ def main():
     # Additional semantic release gate, separate from historical dossier validation.
     # Generic studio/equipment photos must not illustrate a named person/event.
     from genzone_media_policy import GRAPHIC
-    mode,photos,blobs=choose_media(doc,force_graphic=args.prefer_graphic)
-    print("PREFLIGHT MEDIA:",mode,flush=True)
-    for photo in photos:print("PHOTO SOURCE:",photo["source_page"],"LICENSE:",photo["license"])
+    from genzone_media_budget import Deadline,ARTICLE_BUDGET_S,VIDEO_S,WRITE_RESERVE_S
+    article_deadline=Deadline(ARTICLE_BUDGET_S(),"article:"+doc["slug"])
+    reserved_env=[x for x in os.environ.get("GENZONE_RESERVED_SOURCES","").split(",") if x]
+    # Media gets everything except the write reserve: uploads+publish
+    # can never be starved by photo search (publisher #238/#239).
+    media_deadline=Deadline.at(article_deadline.end-WRITE_RESERVE_S,"media:"+doc["slug"])
+    mode,photos,blobs,inside_illustrations=choose_media(
+        doc,reserved=reserved_env,force_graphic=args.prefer_graphic,deadline=media_deadline)
+    print("PREFLIGHT MEDIA:",mode,"budget_left_s",round(article_deadline.remaining(),1),flush=True)
+    for photo in photos:print("PHOTO SOURCE:",photo["source_page"],"LICENSE:",photo["license"],photo.get("tier",""))
     if doc.get('poll') is not None:validate_poll_text(doc['poll'])
     if args.mode=="check":
         print("CHECK ONLY: no photos uploaded and no WordPress article created")
@@ -436,7 +498,7 @@ def main():
     key = os.environ.get("GENZONE_BRIDGE_SECRET", "").strip()
     if not key:
         raise ValueError("Missing GitHub Action secret GENZONE_BRIDGE_SECRET")
-    ping = bridge_request("ping", {}, key)
+    ping = bridge_request("ping", {}, key, timeout=article_deadline.cap(15,5))
     if ping.get("ok") is not True:
         raise RuntimeError("Signed WordPress bridge connectivity failed")
     if ping.get("seo_revision")!=1 or ping.get("seo_provider") not in {"yoast","rank_math"}:
@@ -455,7 +517,7 @@ def main():
         data = dict(item)
         data.pop("image_url")
         data["content_base64"] = base64.b64encode(blob).decode("ascii")
-        result = bridge_request("upload-commons-photo", data, key)
+        result = bridge_request("upload-commons-photo", data, key, timeout=article_deadline.cap(25,5))
         media_id = result.get("media_id", 0) if isinstance(result, dict) else 0
         if type(media_id) is not int or media_id <= 0:
             raise RuntimeError("WordPress media ingest did not return valid media ID")
@@ -478,14 +540,35 @@ def main():
             # the base slug) so bridge cover/article identity matches.
             print("GRAPHIC FRESH IDENTITY SLUG:",doc["slug"],"->",payload["slug"],flush=True)
             article["slug"]=payload["slug"]
-        article.update(graphic_override=True,media_mode=GRAPHIC,cover_kind=payload["media_kind"],cover={"media_id":media_id,"media_kind":payload["media_kind"],"sha256":payload["sha256"]},inside_photo=None,inside_photos=[])
+        article.update(graphic_override=True,media_mode=GRAPHIC,cover_kind=payload["media_kind"],cover={"media_id":media_id,"media_kind":payload["media_kind"],"sha256":payload["sha256"]},inside_photo=created[0] if created else None,inside_photos=created[:3])
         article.pop("cover_image_base64",None);article.pop("cover_prompt",None)
         print("ORIGINAL COVER VERIFIED:",media_id,doc["slug"],flush=True)
     else:article.update(media_mode=mode,cover=created[0],inside_photo=created[1] if len(created)>=2 else None,inside_photos=created[1:4])
+    # Inside illustrations only when the installed bridge declares support;
+    # otherwise the article still publishes and backfill adds them later.
+    if inside_illustrations and ping.get("inside_illustrations_revision")==1:
+        uploaded=[]
+        for ill in inside_illustrations:
+            payload={k:ill[k] for k in ("slug","title","category_slug","media_kind","sha256","content_base64")}
+            try:
+                res=bridge_request("upload-editorial-graphic",payload,key,timeout=article_deadline.cap(25,5))
+            except RuntimeError as exc:
+                if not is_graphic_invalid(exc):raise
+                print("INSIDE ILLUSTRATION REJECTED, continuing:",ill["slug"],flush=True);continue
+            mid=res.get("media_id") if isinstance(res,dict) else None
+            if type(mid) is int and mid>0 and res.get("sha256")==ill["sha256"]:
+                uploaded.append({"media_id":mid,"media_kind":ill["media_kind"],
+                    "sha256":ill["sha256"],"slug":ill["slug"],"alt":ill["alt"],
+                    "caption":ill["caption"],"credit":ill["credit"]})
+        if uploaded:article["inside_illustrations"]=uploaded
+        print("INSIDE ILLUSTRATIONS UPLOADED:",len(uploaded),flush=True)
+    elif inside_illustrations:
+        print("INSIDE ILLUSTRATIONS DEFERRED (bridge revision missing):",
+              len(inside_illustrations),doc["slug"],flush=True)
     if ping.get("video_revision")==1:
         if len(article.get("social_embeds") or [])<2:
             from genzone_video_discovery import discover
-            try:article["social_embeds"]=discover(doc)
+            try:article["social_embeds"]=discover(doc,deadline=article_deadline.child(VIDEO_S(),"video"))
             except (OSError,ValueError,RuntimeError,KeyError):
                 article["social_embeds"]=article.get("social_embeds") or []
                 print("OPTIONAL VIDEO DEFERRED:",doc["slug"],flush=True)
@@ -515,7 +598,7 @@ def main():
             if kw is None:attempt.pop("focus_keyword",None)
             else:attempt["focus_keyword"]=kw
             try:
-                result=bridge_request(endpoint,attempt,key);accepted=kw;break
+                result=bridge_request(endpoint,attempt,key,timeout=max(10.0,article_deadline.cap(30)));accepted=kw;break
             except RuntimeError as exc:
                 if args.schedule_rome and is_schedule_time_rejected(exc):
                     raise UnsafeScheduleSlot("WordPress explicitly rejected slot before post creation") from None
@@ -544,6 +627,19 @@ def main():
         print("SCHEDULED GENZONE ARTICLE:",args.schedule_rome,result["id"],doc["slug"],flush=True)
     else:print("PUBLISHED GENZONE ARTICLE:", url)
     print("PUBLICATION ID:", result["id"])
+    result_path=os.environ.get("GENZONE_PILOT_RESULT","")
+    if result_path:
+        try:
+            from genzone_image_audit import source_key as _sk
+            Path(result_path).write_text(json.dumps({
+                "slug":article.get("slug",doc["slug"]),"post_id":result["id"],
+                "mode":mode,"status":result.get("status"),
+                "source_keys":[_sk(x["source_page"]) for x in photos],
+                "inside_commons":len(article.get("inside_photos") or []),
+                "inside_illustrations":len(article.get("inside_illustrations") or []),
+            }),encoding="utf8")
+        except OSError as exc:
+            print("PILOT RESULT FILE FAILED:",type(exc).__name__,flush=True)
     return 0
 
 

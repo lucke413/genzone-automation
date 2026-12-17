@@ -53,7 +53,12 @@ def subject_of(doc):
     names = re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){0,3}\b", title)
     if names:
         return max(names, key=len)
-    return " ".join(title.split()[:4])
+    # Never anonymous: content words of THIS title (e.g. "Jeans skinny
+    # ritorno"), not a category label or a generic card.
+    stop = set("come cosa ecco perche perché quando dove chi che del della delle degli dei nel nella con senza piu più nuovo nuova nuovi nuove arriva arrivano guida consigli tutto tutti".split())
+    words = [w.strip(",:;!?()«»\"") for w in title.split()]
+    content = [w for w in words if len(w) >= 3 and w.casefold() not in stop]
+    return " ".join((content or words)[:4]) or title[:40]
 
 def _motif(d, category, accent, light, seed):
     """Category scene drawn with primitives: stage, screen, note, heart..."""
@@ -95,7 +100,7 @@ def _motif(d, category, accent, light, seed):
         x = 80 + (seed[i] * 37) % 1040; y = 90 + (seed[i + 14] * 29) % 470
         d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=accent)
 
-def render(doc):
+def render(doc, variant=0, focus=""):
     from PIL import Image, ImageDraw
     slug = doc["slug"]; title = " ".join(unicodedata.normalize("NFC", doc["title"]).split())
     category = doc["category_slug"]
@@ -103,10 +108,10 @@ def render(doc):
             or not 12 <= len(title.encode("utf-8")) <= 200 or category not in LABELS:
         raise ValueError("Illustration dossier outside scope")
     label, bg, accent, light = LABELS[category]
-    subject = subject_of(doc)
-    seed = hashlib.sha256((slug + "\n" + title).encode()).digest()
+    subject = (focus.strip()[:60] if isinstance(focus,str) and len(focus.strip())>=3 else subject_of(doc))
+    seed = hashlib.sha256((slug + "\n" + title + "\n" + str(variant) + "\n" + focus).encode()).digest()
     im = Image.new("RGB", (W, H), bg); d = ImageDraw.Draw(im)
-    _motif(d, category, accent, light, seed)
+    _motif(d, category, accent if variant % 2 == 0 else light, light if variant % 2 == 0 else accent, seed)
     d.rounded_rectangle((45, 45, 1155, 630), radius=30, outline=accent, width=2)
     d.text((106, 96), "GEN-ZONE", font=font(31), fill=light)
     d.text((1094, 100), label, font=font(21), fill=light, anchor="ra")
@@ -150,3 +155,30 @@ def upload_payload(doc):
             "category_slug": doc["category_slug"], "media_kind": kind,
             "sha256": hashlib.sha256(data).hexdigest(),
             "content_base64": base64.b64encode(data).decode("ascii")}
+
+
+def inside_illustration(doc, index, focus=""):
+    """Declared pertinent inside illustration (fallback tier 3).
+
+    Distinct bytes/identity per slot, subject + article title on the
+    image, honest disclosure; alt/caption/credit travel with it.
+    """
+    subject = subject_of(doc)
+    title = " ".join(str(doc.get("title") or "").split())
+    label = (focus.strip() if isinstance(focus, str) and len(focus.strip()) >= 3 else subject)
+    data = render(doc, variant=index, focus=label)
+    alt = (f"Illustrazione editoriale originale GENZONE su {label} "
+           f"per l'articolo «{title}» (non fotografia dell'evento)")
+    return {
+        "kind": "original_illustration",
+        "slug": (doc["slug"][:130] + f"-inside-{index}"),
+        "title": title,
+        "category_slug": doc["category_slug"],
+        "media_kind": "original_illustration",
+        "alt": alt[:300],
+        "caption": alt[:300],
+        "credit": "Illustrazione editoriale originale GENZONE (non fotografia dell'evento)",
+        "subject": subject,
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "content_base64": base64.b64encode(data).decode("ascii"),
+    }

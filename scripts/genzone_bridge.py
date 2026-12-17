@@ -32,8 +32,8 @@ def sign(body: bytes, key: str, stamp: str, nonce: str) -> str:
     return "sha256=" + hmac.new(key.encode("ascii"), data, hashlib.sha256).hexdigest()
 
 
-def request(endpoint: str, payload: dict, key: str) -> dict:
-    if endpoint not in ("ping", "create-draft", "upload-commons-photo", "publish-approved", "repair-social", "repair-inside-photos", "repair-duplicate-photo", "schedule-approved", "schedule-inventory", "recover-xfactor", "release-due-future", "seo-keyword-inventory", "upload-editorial-graphic", "real-cover-inventory", "replace-original-cover", "replace-rejected-cover", "repair-cover", "repair-product"):
+def request(endpoint: str, payload: dict, key: str, timeout: float = 25) -> dict:
+    if endpoint not in ("ping", "create-draft", "upload-commons-photo", "publish-approved", "repair-social", "repair-inside-photos", "repair-duplicate-photo", "schedule-approved", "schedule-inventory", "recover-xfactor", "release-due-future", "seo-keyword-inventory", "upload-editorial-graphic", "real-cover-inventory", "replace-original-cover", "replace-rejected-cover", "repair-cover", "repair-product", "repair-cover-illustration"):
         raise ValueError("Unsupported GENZONE bridge endpoint")
     if not isinstance(payload, dict):
         raise ValueError("Payload must be JSON object")
@@ -54,7 +54,7 @@ def request(endpoint: str, payload: dict, key: str) -> dict:
     url = PREFIX + "/" + endpoint
     try:
         with build_opener(NoRedirect()).open(
-            Request(url, headers=headers, data=body, method="POST"), timeout=25
+            Request(url, headers=headers, data=body, method="POST"), timeout=max(2.0,min(60.0,float(timeout)))
         ) as resp:
             response_data = resp.read(2 * 1024 * 1024 + 1)
             if len(response_data) > 2 * 1024 * 1024:

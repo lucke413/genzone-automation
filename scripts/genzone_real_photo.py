@@ -97,50 +97,120 @@ def camera_metadata(title):
     entries=(next(iter(pages.values())).get("imageinfo") or [{}])[0].get("metadata",[])
     names={str(x.get("name","")).casefold() for x in entries if isinstance(x,dict) and x.get("value")}
     return "model" in names and bool(names&{"exposuretime","datetimeoriginal","fnumber"})
-def resolve(doc,inventory=None,reserved=(),audit=None):
+
+# --- Tier 2: category-context repertory (Luca 17/12/2026) -------------
+# Only after exact-subject search: a licensed photo of the article's
+# concrete context (jeans/denim for a jeans story, runway for moda),
+# declared illustrative in alt/caption, never claimed as the subject.
+CATEGORY_CONTEXT={
+ "moda":("jeans denim","fashion runway","clothing outfit","sneakers shoes"),
+ "beauty":("makeup cosmetics","skincare","hair salon"),
+ "musica":("live concert stage","singer microphone","music festival"),
+ "cinema-tv":("film set cinema","television studio","red carpet premiere"),
+ "reality-talent":("television studio","talent show stage"),
+ "people-gossip":("red carpet portrait","celebrity interview"),
+ "game-tech":("video game controller","smartphone","gaming console"),
+ "manga-libri":("manga books","bookstore books","comic books"),
+ "trend-viral":("smartphone social media","young people smartphone"),
+ "lifestyle":("city life travel","home interior","healthy food"),
+ "quiz-curiosita":("archive portrait","curiosity objects"),
+ "amore-vita":("couple portrait","romantic couple"),
+}
+CONTEXT_STOP=set("come cosa ecco perche quando dove chi che del della delle degli nel nella con senza piu nuovo nuova nuovi nuove arriva guida consigli tutto tutti ritorno divide".split())
+def context_terms(doc):
+    """Concrete context phrases from THIS title first, then category."""
+    out=[]
+    words=[w.strip(",:;!?()«»\"'") for w in str(doc.get("title","")).split()]
+    content=[w for w in words if len(w)>=4 and w.casefold() not in CONTEXT_STOP]
+    for w in content[:3]:
+        out.append(w)
+    if len(content)>=2:out.append(" ".join(content[:2]))
+    out+=list(CATEGORY_CONTEXT.get(doc.get("category_slug",""),()))
+    return list(dict.fromkeys(x for x in out if 3<=len(x)<=60))[:6]
+def context_match(row,term,doc):
+    title=row.get("commons_title","");desc=row.get("description","")
+    if not desc or BLOCK.search(title+" "+desc):return False
+    if ROLE_CONFLICT.search(title+" "+desc) and not ROLE_CONFLICT.search(context(doc)):return False
+    # Metadata must name the context itself; a generic pretty photo fails.
+    return has_phrase(title+" "+desc,term) or bool(tokens(term)&tokens(title+" "+desc))
+
+def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,role="cover"):
+    """Up to `want` distinct licensed photos within ONE hard deadline.
+
+    Tier 1 exact subject (curated bank + <=6 queries, one Commons lookup
+    each, Openverse only when Commons returns nothing), tier 2 category
+    context (<=4 queries, declared illustrative). Candidate attempts are
+    capped; deadline expiry returns what was verified so far (possibly
+    empty) so the caller degrades to a pertinent illustration instead
+    of blocking the article/edition. No quoted-duplicate lookups.
+    """
     from genzone_gemini_editorial import commons_pages,licensed_candidates,search_photos,openverse_commons_pages
     from genzone_publish_pilot import commons_file,download_photo
     from genzone_image_audit import archive_inventory,ensure_unused
+    from genzone_media_budget import Deadline,COVER_SEARCH_S
+    deadline=deadline or Deadline(COVER_SEARCH_S(),"photo:"+doc.get("slug",""))
     inv=archive_inventory() if inventory is None else inventory
     used={k for k,slugs in inv["used"].items() if set(slugs)-{doc["slug"]}}|set(reserved)
-    tried=set()
+    tried=set();found=[];attempts=[0]
     def attempt(row,alt,method):
         key=source_key(row.get("commons_title",""))
-        if not key or key in tried or key in used:return None
-        tried.add(key)
+        if not key or key in tried or key in used or len(found)>=want:return None
+        if attempts[0]>=12 or deadline.expired(3):return None
+        tried.add(key);attempts[0]+=1
         try:
             spec={k:row[k] for k in ("commons_title","credit","license","license_url")}
-            spec.update(alt=alt,filename=doc["slug"][:110]+"-real-cover.jpg")
-            photo=commons_file(spec);ensure_unused([photo],doc["slug"],inv)
-            raw=download_photo(photo["image_url"])
+            spec.update(alt=alt[:300],filename=doc["slug"][:100]+f"-{role}-{len(found)+1}.jpg")
+            photo=commons_file(spec,deadline=deadline);ensure_unused([photo],doc["slug"],inv)
+            raw=download_photo(photo["image_url"],deadline=deadline)
+            photo=dict(photo,caption=alt[:300],tier=method)
             if audit is not None:audit.append({"file":row["commons_title"],"license":row["license"],"source":photo["source_page"],"method":method,"alt":alt})
-            print("REAL COVER VERIFIED:",doc["slug"],row["commons_title"],row["license"],method,flush=True)
+            print("REAL PHOTO VERIFIED:",doc["slug"],role,row["commons_title"],row["license"],method,flush=True)
+            found.append((photo,raw));used.add(key)
             return photo,raw
         except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
             print("REAL PHOTO REJECTED:",doc["slug"],type(exc).__name__,flush=True)
             return None
+    def scan(rows,matcher,alt_fn,method):
+        for row in rows[:6]:
+            if len(found)>=want or deadline.expired(3):return
+            if matcher(row):attempt(row,alt_fn(),method)
     for entry in curated(doc):
-        try:rows=licensed_candidates(commons_pages("titles",[entry["title"]]),set())
+        if len(found)>=want or deadline.expired(3):break
+        try:rows=licensed_candidates(commons_pages("titles",[entry["title"]],deadline=deadline),set())
         except (ValueError,OSError,RuntimeError,KeyError):continue
         for row in rows:
-            if source_key(row["commons_title"])!=source_key(entry["title"]):continue
-            result=attempt(row,entry["alt"],"curated_source_description")
-            if result:return result
-    for q in search_terms(doc):
-        # Exclude already allocated photos before candidate truncation, then
-        # try exact-phrase search and the independent Openverse index as needed.
-        for lookup in (q,'"'+q+'"'):
-            try:rows=search_photos(lookup,used|tried)
+            if source_key(row["commons_title"])==source_key(entry["title"]):
+                attempt(row,entry["alt"],"curated_source_description")
+    terms=search_terms(doc)
+    for q in terms[:6]:
+        if len(found)>=want or deadline.expired(3):break
+        try:rows=search_photos(q,used|tried,deadline=deadline,openverse=False)
+        except (ValueError,OSError,RuntimeError,KeyError):rows=[]
+        scan(rows,lambda r,q=q:metadata_match(r,q,doc),
+             lambda q=q:"Foto di repertorio: "+q+" (non necessariamente dell'evento)",
+             "commons_exact_metadata")
+        if len(found)<want and not rows and not deadline.expired(6):
+            try:rows=licensed_candidates(openverse_commons_pages(q,deadline=deadline),used|tried)
+            except (ValueError,OSError,RuntimeError,KeyError):rows=[]
+            scan(rows,lambda r,q=q:metadata_match(r,q,doc),
+                 lambda q=q:"Foto di repertorio: "+q+" (non necessariamente dell'evento)",
+                 "commons_exact_metadata_openverse")
+    if len(found)<want and not deadline.expired(3):
+        for term in context_terms(doc)[:4]:
+            if len(found)>=want or deadline.expired(3):break
+            try:rows=search_photos(term,used|tried,deadline=deadline,openverse=False)
             except (ValueError,OSError,RuntimeError,KeyError):continue
-            for row in rows:
-                if not metadata_match(row,q,doc):continue
-                result=attempt(row,"Foto di repertorio: "+q,"commons_exact_metadata")
-                if result:return result
-        try:rows=licensed_candidates(openverse_commons_pages(q),used|tried)
-        except (ValueError,OSError,RuntimeError,KeyError):continue
-        for row in rows:
-            if not metadata_match(row,q,doc):continue
-            result=attempt(row,"Foto di repertorio: "+q,"commons_exact_metadata")
-            if result:return result
-    print("NO REAL COVER:",doc["slug"],"checked",len(tried),"qualified file identities",flush=True)
-    return None
+            scan(rows,lambda r,t=term:context_match(r,t,doc),
+                 lambda t=term:"Foto di repertorio illustrativa di contesto: "+t+" (non raffigura necessariamente il soggetto dell'articolo)",
+                 "commons_category_context")
+    if deadline.expired():
+        print("PHOTO DEADLINE:",doc["slug"],role,"verified",len(found),"of",want,
+              "checked",len(tried),flush=True)
+    elif len(found)<want:
+        print("NO REAL PHOTO:",doc["slug"],role,"verified",len(found),"of",want,
+              "checked",len(tried),flush=True)
+    return found
+
+def resolve(doc,inventory=None,reserved=(),audit=None,deadline=None):
+    found=resolve_many(doc,1,inventory,reserved,audit,deadline,role="cover")
+    return found[0] if found else None
