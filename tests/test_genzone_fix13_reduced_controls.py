@@ -49,7 +49,7 @@ class SingleSecondaryTests(unittest.TestCase):
     def test_unknown_social_stale_rejected(self):
         self.assertEqual(single_secondary("Musica", src("unknown.example"), NOW), [])
         self.assertEqual(single_secondary("Musica", src("instagram.com"), NOW), [])
-        old = (NOW - timedelta(hours=100)).isoformat()
+        old = (NOW - timedelta(hours=200)).isoformat()  # Allarga 17/12: 168h gate
         self.assertEqual(single_secondary("Musica", src("ansa.it", old), NOW), [])
         self.assertEqual(single_secondary("Musica", src("ansa.it", body="corto"), NOW), [])
 
@@ -72,8 +72,9 @@ class FormatTests(unittest.TestCase):
         self.assertTrue(article_valid(doc))
     def test_risk_narrowed(self):
         self.assertIsNone(RISK.search("Morto il cantante, malattia annunciata dalla famiglia"))
-        self.assertIsNotNone(RISK.search("Rumor su una presunta relazione"))
-        self.assertIsNotNone(RISK.search("Accuse e arresto per il creator"))
+        self.assertIsNone(RISK.search("Rumor su una presunta relazione"))  # Allarga 17/12: attributed reporting is news
+        self.assertIsNone(RISK.search("Accuse e arresto per il creator"))  # Allarga 17/12
+        self.assertIsNotNone(RISK.search("Coinvolti minorenni"))
     def test_mix_and_reader_never_discard(self):
         self.assertTrue(mix_allows("game-tech", {"game-tech": 9}, NOW.date()))
         self.assertTrue(reader_relevant("Risultati finanziari per inserzionisti"))
@@ -195,7 +196,7 @@ class ReserveAndFreshnessTests(unittest.TestCase):
         doc = {"approval_method": NEWS_GRAPHIC,
                "approval_evidence": {"primary_published_at": FRESH}}
         self.assertTrue(verified_news(doc, NOW))
-        stale = (NOW - timedelta(hours=100)).isoformat()
+        stale = (NOW - timedelta(hours=200)).isoformat()  # Allarga 17/12: 168h gate
         doc["approval_evidence"]["primary_published_at"] = stale
         self.assertFalse(verified_news(doc, NOW))
 

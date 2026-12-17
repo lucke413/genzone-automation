@@ -9,7 +9,7 @@ class NewsPolicyTests(unittest.TestCase):
     def setUp(self):self.now=datetime(2026,12,3,17,30,tzinfo=ROME)
     def test_date_gate(self):
         self.assertTrue(fresh_source((self.now-timedelta(hours=47)).isoformat(),self.now))
-        for value in (None,"yesterday",(self.now-timedelta(hours=73)).isoformat(),(self.now+timedelta(minutes=1)).isoformat()):
+        for value in (None,"yesterday",(self.now-timedelta(hours=169)).isoformat(),(self.now+timedelta(minutes=1)).isoformat()):
             self.assertFalse(fresh_source(value,self.now))
     def test_source_time_not_overwritten(self):
         p={"url":"https://example.com/a","title":"A","text":"B","published_at":"2020-01-01"}
@@ -24,15 +24,15 @@ class NewsPolicyTests(unittest.TestCase):
         # Fix13: fresh source date is the gate; angle judgement alone
         # does not discard a fresh truthful article.
         self.assertTrue(verified_news(d,self.now))
-        d["approval_evidence"]["primary_published_at"]=(self.now-timedelta(hours=73)).isoformat()
+        d["approval_evidence"]["primary_published_at"]=(self.now-timedelta(hours=169)).isoformat()  # Allarga 17/12: 168h gate
         self.assertFalse(verified_news(d,self.now))
     def test_reserve_limit_and_late_slots(self):
-        self.assertFalse(reserve_available(self.now.replace(hour=8),0))
+        self.assertTrue(reserve_available(self.now.replace(hour=8),0))  # Allarga 17/12: reserves from 06:00
         self.assertTrue(reserve_available(self.now,1))
         self.assertTrue(reserve_available(self.now,2))
         self.assertTrue(reserve_available(self.now,4))  # evergreen may fill edition up to cap 15
         self.assertFalse(reserve_available(self.now,15))
-        self.assertFalse(reserve_slot_allowed(self.now.replace(hour=8),self.now))
+        self.assertTrue(reserve_slot_allowed(self.now.replace(hour=8),self.now))  # Allarga 17/12
         self.assertTrue(reserve_slot_allowed(self.now,self.now))
         self.assertTrue(reserve_slot_allowed(self.now.replace(hour=18),self.now))
         self.assertEqual(reserve_count([{"slug":"news","status":"publish"},{"slug":"reserve","status":"future"},{"slug":"unknown","status":"publish"},{"slug":"extra","kind":"breaking","status":"publish"}],{"news"},{"reserve"}),2)

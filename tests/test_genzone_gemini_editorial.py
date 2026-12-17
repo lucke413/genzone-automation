@@ -129,7 +129,8 @@ class EditorialTests(unittest.TestCase):
         now=datetime.now(timezone.utc)
         lead={"id":"official","source_title":"New game announcement","category":"Game & Tech","source_url":"https://news.xbox.com/en-us/2026/11/25/new-game/","primary_source_candidate":True,"published_at":(now-timedelta(hours=60)).isoformat()}
         self.assertTrue(candidate_age_ok(lead,now,"daily",True))
-        self.assertFalse(candidate_age_ok({**lead,"published_at":(now-timedelta(hours=73)).isoformat()},now,"daily",True))
+        self.assertTrue(candidate_age_ok({**lead,"published_at":(now-timedelta(hours=73)).isoformat()},now,"daily",True))  # Allarga 17/12: 168h
+        self.assertFalse(candidate_age_ok({**lead,"published_at":(now-timedelta(hours=169)).isoformat()},now,"daily",True))
         self.assertTrue(candidate_age_ok({**lead,"published_at":(now-timedelta(hours=47)).isoformat()},now,"daily",True))
         self.assertFalse(candidate_age_ok(lead,now,"breaking",True))
         self.assertTrue(candidate_age_ok({**lead,"source_url":"https://example.com/new-game"},now,"daily",True))
