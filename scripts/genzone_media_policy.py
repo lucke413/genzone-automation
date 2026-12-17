@@ -33,7 +33,7 @@ def truth_review(review):
     return all(review.get(k) is True for k in TRUTH) or review.get("pass") is True
 
 def exact_evergreen_review(review):
-    return truth_review(review)
+    return truth_review(review) and isinstance(review,dict) and review.get("evergreen") is True
 
 def exact_graphic_review(review):
     return truth_review(review)
@@ -69,7 +69,7 @@ def approved_graphic(doc):
                 and isinstance(doc.get("cover_image_base64"),str) and len(doc["cover_image_base64"])>10000):
             return False
     if doc.get("approval_method")==RESERVE_GRAPHIC:
-        return (isinstance(ev,dict) and truth_review(ev.get("editorial_review"))
+        return (isinstance(ev,dict) and exact_evergreen_review(ev.get("editorial_review"))
                 and _sources_match(doc,ev))
     if doc.get("approval_method")==MANUAL_GRAPHIC:
         sources=doc.get("sources")

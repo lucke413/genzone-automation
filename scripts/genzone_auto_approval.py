@@ -183,6 +183,7 @@ def relevant_photos(review,count):
     alt=review.get("alt")
     if not isinstance(alt,list) or len(alt)!=count:return []
     if not all(isinstance(a,str) and 8<=len(a)<=200 and not re.search(r"[<>]|https?://",a) for a in alt):return []
+    if any(review.get(k) is False for k in ("images_distinct","real_photograph","source_description_matches","no_person_identification","illustrations_not_event_claims")):return []
     rel=review.get("relevant")
     if isinstance(rel,list) and len(rel)==count:
         return [i for i,v in enumerate(rel) if v is True]

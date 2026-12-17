@@ -70,13 +70,22 @@ def metadata_match(row,q,doc):
     title=row.get("commons_title","")
     desc=row.get("description","")
     if not desc or BLOCK.search(title+" "+desc):return False
+    if re.search(r"\b(?:logo|logotype)\b",title+" "+desc,re.I) and q not in PROGRAMS.values():return False
     if ROLE_CONFLICT.search(title+" "+desc) and not ROLE_CONFLICT.search(context(doc)):return False
     program=next((x for x,v in PROGRAMS.items() if q==v and has_phrase(doc["title"],x)),None)
     if program:
         return (has_phrase(title+" "+desc,q)
-                and bool(TV_CONTEXT.search(desc) or has_phrase(title,q))
+                and bool(TV_CONTEXT.search(desc))
                 and not ARTEFACT.search(title+" "+desc))
     if not has_phrase(title+" "+desc,q):return False
+    # Exact model/product in title: brand-only metadata is not pertinent.
+    for phrase in PRODUCTS:
+        if phrase!=q and has_phrase(doc["title"],phrase) and has_phrase(phrase,q):
+            if not has_phrase(title+" "+desc,phrase):return False
+    # Named people: metadata must carry a professional role matching doc.
+    if len(tokens(q))>=2 and q[:1].isupper():
+        doc_roles=[r for r in PERSON_ROLES if r.search(context(doc))]
+        if doc_roles and not any(r.search(desc) for r in doc_roles):return False
     return metadata_relevant(row,doc["title"],"",q)
 def camera_metadata(title):
     # For autonomous search results, require camera EXIF on the original.
