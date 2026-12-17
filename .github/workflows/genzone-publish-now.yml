@@ -77,7 +77,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/genzone_restore_auto_queue.py || echo 'Auto queue unavailable; continue with independently approved reserves.'
+          # No || echo masking (17/12/2026): if editorial approved dossiers
+          # and restore drops them all, the publisher must fail loudly
+          # with AUTO APPROVED REJECTED reasons, not publish 0 silently.
+          python3 scripts/genzone_restore_auto_queue.py
       - name: Restore independently approved evergreen reserve
         env:
           GH_TOKEN: ${{ github.token }}
