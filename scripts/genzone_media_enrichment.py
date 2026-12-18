@@ -191,8 +191,10 @@ def validate_product(product, title="", body="", source_texts=()):
     """Specific product named in the article, or None.
 
     Only name/brand/model/category survive: price, ASIN and URLs are
-    dropped by construction. The product name must actually occur in
-    the title/body or in a retrieved source text; sensitive topics
+    dropped by construction. Definitive rule (Luca, 18/12, Napoli case):
+    the product name must occur EXACTLY and contiguously in the article
+    BODY -- a majority of tokens, a title-only mention or a source-only
+    mention is not a citation and produces NO box. Sensitive topics
     never carry an affiliate box.
     """
     if not isinstance(product, dict):
@@ -209,13 +211,10 @@ def validate_product(product, title="", body="", source_texts=()):
         return None
     if _SENSITIVE.search(title or "") or _SENSITIVE.search(name):
         return None
-    haystack = _norm(" ".join([title or "", body or ""] +
-                              [t or "" for t in source_texts]))
-    tokens = [t for t in _norm(name).split() if len(t) > 2]
-    words = set(haystack.split())
-    # Fix13: product must be named in article/sources; a majority of its
-    # distinctive tokens present is enough (no invented product/price).
-    if not tokens or sum(t in words for t in tokens) * 2 < len(tokens):
+    # Exact contiguous citation in the body, accent-insensitive.
+    # "E molto semplice" scattered across sentences, or named only in
+    # the title/a source, is not cited in the article: no box.
+    if not _norm(name) or _norm(name) not in _norm(body or ""):
         return None
     out = {"name": name}
     if brand:
@@ -325,13 +324,31 @@ def _creator_for_work(title, body, quote_span):
 def derive_product(product, title="", body="", source_texts=()):
     """Validated explicit product, or one derived from explicit text."""
     out = validate_product(product, title, body, source_texts)
-    # The cited product must occur in the article BODY. A name found
-    # only in the title (or only in a source) is exactly how mangled
-    # title-derived queries are born, so fall through to derivation
-    # from explicit body text instead of storing meta that renders a
-    # wrong search.
-    if out and _norm(out["name"]) in _norm(body or ""):
-        return out
+    # Relevance gate (Napoli 18/12): an explicit product inserted only
+    # in a final "approfondimento" paragraph added to create a box is
+    # NOT inherent to the news (Napoli in ritiro -> book by the coach).
+    # Accept an explicit product only with relevance evidence:
+    #   - name in the title, or
+    #   - name in a retrieved source text, or
+    #   - product.relevance in {"subject_work", "cited_in_source"}
+    #     asserted by the dossier preparer (the work/product IS the
+    #     subject of the article, e.g. the album performed at the
+    #     concert, the cookbook of the series in the headline story).
+    # No evidence -> no product, and do NOT fall through to derivation
+    # from the same tangential paragraph.
+    if isinstance(product, dict) and product.get("name"):
+        if not out:
+            return None
+        relevance = str(product.get("relevance") or "").strip()
+        in_title = _norm(out["name"]) in _norm(title or "")
+        in_sources = any(_norm(out["name"]) in _norm(t or "")
+                         for t in source_texts)
+        if in_title or in_sources or relevance in (
+                "subject_work", "cited_in_source"):
+            if relevance:
+                out["relevance"] = relevance
+            return out
+        return None
     text = " ".join([title or "", body or ""])
     if _SENSITIVE.search(title or ""):
         return None
