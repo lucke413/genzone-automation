@@ -22,9 +22,17 @@ class TestCatchup(unittest.TestCase):
         self.assertEqual(budget_for(self.at(18,17),[{"session":8,"budget":40},{"session":9,"budget":12},{"session":12,"budget":24}]),(18,12))
         self.assertEqual(budget_for(self.at(18,17),[{"session":8,"budget":40},{"session":12,"budget":24}]),(18,24))
     def test_december_reduced_budget(self):
-        from genzone_edition_policy import daily_request_cap
+        # 18/12/2026: align with the configured session caps instead of a
+        # stale hard-coded split. Law: 15/day, 60 requests/day, sessions
+        # 06/12/18 Rome = ledger ids 8/12/18 with caps 28+16+16.
+        # Clear the policy cache first: another test module in the same
+        # process must not leak a different editions.json into this one.
+        from genzone_edition_policy import daily_request_cap,editorial_sessions,publication_policy
+        publication_policy.cache_clear()
+        caps=editorial_sessions(datetime(2026,12,2).date())
+        self.assertEqual(caps,((8,28),(12,16),(18,16)))
         prior=[]
-        for h,session,expected in ((6,8,28),(12,12,16),(18,18,16)):
+        for h,(session,expected) in zip((6,12,18),caps):
             now=datetime(2026,12,2,h,17,tzinfo=ROME)
             self.assertEqual(budget_for(now,prior),(session,expected))
             prior.append({"session":session,"budget":expected})
@@ -106,7 +114,11 @@ class TestManualRecoveryBudget(unittest.TestCase):
         recovered=prior+[{"session":20,"budget":14,"run":4}]
         self.assertEqual(budget_for(at,recovered,verified_unused_credits={3:14}),(None,0))
         with self.assertRaises(ValueError):budget_for(at,prior,verified_unused_credits={3:16})
-        with self.assertRaises(ValueError):budget_for(at,prior,verified_unused_credits={2:14})
+        # 18/12/2026 retry ledger: a verified unused credit on the noon
+        # session is valid too (same-session retry before 18:00); at 20:45
+        # its window has closed, so it offers nothing instead of raising.
+        self.assertEqual(budget_for(at,prior,verified_unused_credits={2:14}),(None,0))
+        self.assertEqual(budget_for(at.replace(hour=13),prior[:2],verified_unused_credits={2:14}),(12,14))
         with self.assertRaises(ValueError):budget_for(at,recovered)
     def test_partial_credit_requires_exact_denial_report(self):
         from genzone_editorial_guard import verified_single_groq_denial
