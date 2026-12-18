@@ -536,8 +536,9 @@
     },
     "816": {
       "url": "https://genzone.altervista.org/atalanta-mjallby-4-0-ottavi-conference-league-scamacca/",
-      "status": "pending",
-      "updated": "2026-12-18T08:39:48.597297+00:00"
+      "status": "sent",
+      "updated": "2026-12-18T08:39:50.948423+00:00",
+      "message_id": 91
     }
   }
 }
