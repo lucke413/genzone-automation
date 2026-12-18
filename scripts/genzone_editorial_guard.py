@@ -30,7 +30,27 @@ def verified_single_groq_denial(report,day,budget):
             and isinstance(report["skipped"][0],dict)
             and report["skipped"][0].get("reason")=="gemini_403")
 
-def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=verified_zero_report):
+def verified_unused_report(report,day,budget):
+    """Final report proving 0 approved with budget left unused (18 Dec 2026).
+
+    Returns the verified unused credit (budget - api_requests), else 0.
+    A terminal gateway stop (401/403/429) earns NO immediate retry: the
+    provider quota/auth is the binding constraint and the protected
+    12:00/18:00 sessions must not be starved by burning requests now.
+    Checkpoint reports without final counters earn nothing: fail closed.
+    """
+    if not (isinstance(report,dict) and report.get("mode")=="daily"
+            and report.get("date")==day
+            and report.get("request_budget")==budget
+            and type(report.get("api_requests")) is int
+            and 0<report["api_requests"]<budget
+            and report.get("approved")==0
+            and report.get("published")==0
+            and report.get("gateway_stopped_status") not in (401,403,429)):
+        return 0
+    return budget-report["api_requests"]
+
+def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=verified_zero_report,conclusions=("failure",),gemini_conclusions=("failure","skipped")):
     rid=reservation["run"]
     # Reconciliation fails closed on canceled, rerun, incomplete or ambiguous jobs.
     try:
@@ -39,7 +59,7 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=
             (run.get("head_repository") or {}).get("full_name")!=repo or
             run.get("path")!=".github/workflows/genzone-gemini-editorial.yml" or
             run.get("run_attempt")!=1 or run.get("status")!="completed" or
-            run.get("conclusion")!="failure"):return False
+            run.get("conclusion") not in conclusions):return False
         rows=[(aid,r) for aid,r in artifact_rows if r==rid]
         if len(rows)!=1:return False
         # A zero-use check and a partial-use check may inspect the same
@@ -63,7 +83,7 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=
         # ("Report actual...") is not evidence and its failure must not
         # burn a provably zero-usage session; a Gemini step that
         # succeeded is never reclaimed.
-        if gemini not in ("failure","skipped"):return False
+        if gemini not in gemini_conclusions:return False
         log=gh("run","view","--job",str(job["id"]),"--log")
         marker="GENZONE_GEMINI_EDITORIAL_REPORT: "
         final=[]
@@ -75,6 +95,25 @@ def completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,report_check=
     except Exception as exc:
         print("ZERO USAGE PROOF UNAVAILABLE:",rid,type(exc).__name__,flush=True)
         return False
+
+def completed_unused_credit(gh,repo,reservation,day,artifact_rows,tmp):
+    """Verified unused credit of a completed 0-approved session, else 0.
+
+    Same proof strength as zero-usage (attempt 1, exact final report in
+    artifact AND identical log marker), but the run may have concluded
+    success or failure: a green run with 0 approved must not burn the
+    session either. Only the first reservation of a session is checked
+    by the caller; the clock enforces one retry and protects later caps.
+    """
+    captured={}
+    def check(report,day,budget):
+        captured["credit"]=verified_unused_report(report,day,budget)
+        return captured["credit"]>0
+    if completed_zero_usage(gh,repo,reservation,day,artifact_rows,tmp,check,
+                            conclusions=("failure","success"),
+                            gemini_conclusions=("failure","skipped","success")):
+        return captured.get("credit",0)
+    return 0
 
 def completed_pre_generation_failure(gh,repo,reservation,day):
     """Prove a reserved run died before the AI step ever ran.
@@ -95,7 +134,7 @@ def completed_pre_generation_failure(gh,repo,reservation,day):
             (run.get("head_repository") or {}).get("full_name")!=repo or
             run.get("path")!=".github/workflows/genzone-gemini-editorial.yml" or
             run.get("run_attempt")!=1 or run.get("status")!="completed" or
-            run.get("conclusion")!="failure"):return False
+            run.get("conclusion") not in conclusions):return False
         jobs=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}/jobs?filter=latest&per_page=100"))
         if jobs.get("total_count")!=1:return False
         job=jobs["jobs"][0]
@@ -220,8 +259,25 @@ def main():
             print("ZERO AI USAGE RECONCILED:",d["run"],"session",d["session"],"credit",d["budget"],flush=True)
     # Owner-requested, date-scoped recovery following a confirmed successful
     # access diagnostic. Verify both jobs and the exact final artifact/log.
-    recovery_config=json.loads(Path("config/editorial-recovery.json").read_text())
+    # 18 Dec 2026 (#94): morning/noon session completed with 0 approved
+    # and verified unused budget -> ONE same-session retry capped at the
+    # unused credit, before the next session; 12:00/18:00 caps protected
+    # by the clock. No proof (crash without final report, terminal
+    # gateway stop, approved>0) -> no credit, session stays consumed.
     partial={}
+    first_by_session={}
+    for d in reservations:
+        first_by_session.setdefault(d["session"],d)
+    for session in (8,12):
+        d=first_by_session.get(session)
+        if d and d.get("run") not in verified_zero_runs:
+            credit=completed_unused_credit(gh,repo,d,day,candidates,tmp)
+            if credit:
+                partial[d["run"]]=credit
+                print("ZERO-APPROVED UNUSED CREDIT:",d["run"],"session",session,
+                      "credit",credit,"retry same session before next session",
+                      flush=True)
+    recovery_config=json.loads(Path("config/editorial-recovery.json").read_text())
     if now.hour>=18 and recovery_config.get("edition_date")==day:
         rid=recovery_config.get("recover_single_groq_denial_run")
         for d in reservations:
@@ -265,6 +321,10 @@ def main():
             any(d["session"]==session and d["run"] in verified_zero_runs for d in reservations)):
         print("AUTO ZERO-USAGE RECLAIM: session",session,"budget",budget,
               "verified_credit",summary["verified_credit"],flush=True)
+    if any(d["session"]==session and d["run"] in partial for d in reservations):
+        print("AUTO UNUSED-CREDIT RETRY: session",session,"budget",budget,
+              "verified_credit",summary["verified_credit"],
+              "later sessions protected",flush=True)
     # Restore most recent successful checkpoint (even if the previous job failed).
     out=Path("build/gemini-editorial");out.mkdir(parents=True,exist_ok=True)
     for aid,rid in sorted(candidates,reverse=True):

@@ -49,21 +49,46 @@ def recovery_plan(now,repo,all_runs):
     pub=relevant(all_runs.get(PUBLISHER,[]),PUBLISHER,repo)
     social=relevant(all_runs.get(SOCIAL,[]),SOCIAL,repo)
     def active(rows):return any(x.get("status") in ACTIVE for x in rows)
-    # Existing editorial guard owns the daily budget and reservations. Only
-    # dispatch when a due session has no attempt at all. A failed/429 session
-    # stays with the normal later schedule and is not replayed by watchdog.
+    if active(ed):return []
+    plan=[]
+    # The editorial guard owns budget/reservations and is the authority:
+    # dispatching when nothing is due is a zero-spend NO NEW SESSION DUE.
+    # 18 Dec 2026: schedule 06:00 never arrived and bridge dispatch #94
+    # failed with 0 approved; the old plan never replayed a failed
+    # session, so the morning stayed dead until 12:00. Now: missing
+    # session dispatch as before, plus ONE watchdog retry-check when the
+    # latest attempt of the due slot completed >=30 minutes ago (guard
+    # grants the same-session unused-credit retry, or no-ops). Watchdog
+    # itself is dispatched externally at 07:07/13:07/19:07 Rome, so this
+    # no longer depends on the GitHub scheduler that lost the session.
     slot=max(h for h in (6,12,18) if h<=local.hour)
     start=local.replace(hour=slot,minute=0,second=0,microsecond=0)
-    if local-start>=timedelta(minutes=50) and not active(ed) and not any(parse_time(x["created_at"])>=start for x in ed):
-        return [(WORKFLOW,"scheduled editorial session missing")]
-    # If the downstream workflow already attempted (even unsuccessfully), do
-    # not retry ambiguous writes. The normal publisher/social ledgers handle
-    # them safely. Only recover a missing completion-trigger.
-    ready=latest_success(ed,now)
-    if ready and now-ready>=timedelta(minutes=5) and not active(ed) and not active(pub) and not any(parse_time(x["created_at"])>=ready for x in pub):
-        return [(PUBLISHER,"editorial completion did not trigger publisher")]
+    attempts=[x for x in ed if parse_time(x["created_at"])>=start
+              and parse_time(x["created_at"]).astimezone(ROME).date()==local.date()]
+    if local-start>=timedelta(minutes=50) and not attempts:
+        plan.append((WORKFLOW,"scheduled editorial session missing"))
+    elif attempts:
+        latest=max(attempts,key=lambda x:parse_time(x["created_at"]))
+        done=parse_time(latest.get("updated_at") or latest["created_at"])
+        if (latest.get("status")=="completed" and done
+                and now-done>=timedelta(minutes=30)
+                and local.hour<slot+6):
+            plan.append((WORKFLOW,"due session completed; guard retry-check"))
+    # Publisher immediately, in parallel with any editorial retry: if the
+    # latest completed editorial run (success OR failure: approved
+    # checkpoint/reserves may exist) produced no publisher attempt within
+    # 5 minutes, dispatch it now. An existing publisher attempt is never
+    # replayed (ambiguous writes stay with the publisher ledger).
+    completed=[x for x in ed if x.get("status")=="completed"
+               and parse_time(x.get("updated_at") or x["created_at"])
+               and parse_time(x.get("updated_at") or x["created_at"]).astimezone(ROME).date()==local.date()]
+    if completed:
+        ready=max(parse_time(x.get("updated_at") or x["created_at"]) for x in completed)
+        if now-ready>=timedelta(minutes=5) and not active(pub) and not any(parse_time(x["created_at"])>=ready for x in pub):
+            plan.append((PUBLISHER,"editorial completion did not trigger publisher"))
+    if plan:return plan
     published=latest_success(pub,now)
-    if published and now-published>=timedelta(minutes=5) and not active(ed) and not active(pub) and not active(social) and not any(parse_time(x["created_at"])>=published for x in social):
+    if published and now-published>=timedelta(minutes=5) and not active(social) and not any(parse_time(x["created_at"])>=published for x in social):
         return [(SOCIAL,"publisher completion did not trigger distribution")]
     return []
 def read_pipeline(repo):

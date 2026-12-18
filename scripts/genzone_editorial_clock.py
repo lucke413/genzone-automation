@@ -21,6 +21,14 @@ Autonomy hardening (17 Dec 2026, after the 16 Dec ``reserved 76`` log):
   Rome day. It cannot borrow tomorrow's budget: after the evening
   session there is nothing to pull, and the next morning starts from
   an empty ledger.
+
+Morning-retry hardening (18 Dec 2026, run #94): a morning/noon session
+that finished with a verified final report, 0 approved and unused
+budget (e.g. reserved 28, used 23, residual 37 = 5 unused + 16 + 16)
+earns ONE retry of the SAME session capped at the verified unused
+credit, offered only before the next session starts. Later sessions
+keep their full caps: the retry can never eat the 12:00/18:00
+allowances, and the 60/day net cap is unchanged.
 """
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -58,10 +66,12 @@ def _was_pulled_forward(item):
     return reserved.date().isoformat()==item.get("date",reserved.date().isoformat()) and reserved.hour<start
 
 def _ledger(at,prior,verified_zero_runs=(),verified_unused_credits=None):
-    """Validate today's ledger; return (entries,seen,spent,credit,pulled_zero).
+    """Validate today's ledger; return (entries,seen,spent,credit,pulled_zero,partial).
 
     Raises ValueError on an invalid/duplicate/over-cap ledger exactly
     as before: callers must fail closed (no spend), never guess.
+    ``partial`` maps run id -> verified unused credit for a session
+    that proved 0 approved with budget left over (18 Dec 2026).
     """
     daily_cap=daily_request_cap(at.date())
     seen=set();spent=0;credit=0
@@ -75,18 +85,45 @@ def _ledger(at,prior,verified_zero_runs=(),verified_unused_credits=None):
             raise ValueError("Invalid reservation ledger")
         # A session may be reserved again only when every earlier reservation
         # of that same session is a verified zero-usage run (pre-generation
-        # crash): the retry spends the credited allowance, never new budget.
-        if any(prev.get("run") not in verified for prev in entries.get(session,[])):
+        # crash) or proved 0 approved with verified unused credit: the
+        # retry spends the credited allowance, never new budget.
+        if any(prev.get("run") not in verified and prev.get("run") not in partial
+               for prev in entries.get(session,[])):
             raise ValueError("Duplicate session reservation")
         entries.setdefault(session,[]).append(item)
-        # Evening zero-usage keeps the existing recovery-session path instead
-        # of re-offering session 18 itself.
-        if item.get("run") not in verified or session==18:seen.add(session)
         spent+=budget
+    # Partial credit is only ever for the FIRST reservation of a session:
+    # one same-session retry, never a loop of shrinking retries.
+    for run,amount in list(partial.items()):
+        owner=[(sess,items) for sess,items in entries.items()
+               if any(x.get("run")==run for x in items)]
+        if len(owner)!=1:
+            raise ValueError("Partial credit must belong to today's ledger")
+        session,items=owner[0]
+        first=items[0]
+        if first.get("run")!=run:
+            raise ValueError("Partial credit only for the first reservation of a session")
+        if type(amount) is not int or not 0<amount<first["budget"]:
+            raise ValueError("Invalid verified partial credit")
+    next_start={8:12,12:18}
+    def partial_retry_due(session):
+        # Same-session retry window closes when the next session starts;
+        # after that the unused credit expires and the next session runs
+        # with its full cap instead of being delayed by a stale retry.
+        return (session in next_start and len(entries.get(session,[]))==1
+                and at.hour<next_start[session])
+    for session,items in entries.items():
+        for item in items:
+            run=item.get("run")
+            if run in verified and session!=18:
+                continue  # zero-usage: re-offered (existing behaviour)
+            if run in partial and partial_retry_due(session):
+                continue  # 0 approved, unused credit: same session retry due
+            seen.add(session)
     pulled_zero=set()
     for item in today:
         session=item["session"];budget=item["budget"]
-        # The caller independently verifies the same-run zero-usage final log.
+        # The caller independently verifies the same-run final report.
         # Credit is spendable while no later session has been reserved yet, or
         # once the same session was actually retried; an old crashed session
         # cannot be reclaimed after later sessions already spent the day.
@@ -95,14 +132,14 @@ def _ledger(at,prior,verified_zero_runs=(),verified_unused_credits=None):
                 not any(other>session and other!=RECOVERY_SESSION for other in entries)):
             credit+=budget
             if _was_pulled_forward(item):pulled_zero.add(session)
-        elif session==18 and item.get("run") in partial:
-            amount=partial.pop(item["run"])
-            if type(amount) is not int or not 0<amount<budget:raise ValueError("Invalid verified partial credit")
-            credit+=amount
-    if partial:raise ValueError("Partial credit must belong to the evening reservation")
+        elif item.get("run") in partial and (
+                len(entries[session])>1 or
+                (partial_retry_due(session) if session in next_start else True) and
+                not any(other>session and other!=RECOVERY_SESSION for other in entries)):
+            credit+=partial[item["run"]]
     if spent-credit>daily_cap:
         raise ValueError("Daily budget already exceeded")
-    return entries,seen,spent,credit,pulled_zero
+    return entries,seen,spent,credit,pulled_zero,partial
 
 def ledger_summary(at,prior,verified_zero_runs=(),verified_unused_credits=None):
     """Gross/credit/net view of today's ledger for logging and diagnosis.
@@ -112,7 +149,7 @@ def ledger_summary(at,prior,verified_zero_runs=(),verified_unused_credits=None):
     net 60). Net is the only figure that must stay within the cap.
     """
     at=at.astimezone(ROME)
-    entries,seen,spent,credit,_=_ledger(at,prior,verified_zero_runs,verified_unused_credits)
+    entries,seen,spent,credit,_,_=_ledger(at,prior,verified_zero_runs,verified_unused_credits)
     cap=daily_request_cap(at.date())
     return {"date":at.date().isoformat(),"gross_reserved":spent,"verified_credit":credit,
             "net_reserved":spent-credit,"daily_cap":cap,
@@ -126,7 +163,7 @@ def budget_for(at,prior,verified_zero_runs=(),verified_unused_credits=None):
     recovery_cap=dict(sessions)[18]
     # A delayed first execution still runs the morning session; later runs recover
     # missed sessions in chronological order. A reservation consumes its whole cap.
-    entries,seen,spent,credit,pulled_zero=_ledger(at,prior,verified_zero_runs,verified_unused_credits)
+    entries,seen,spent,credit,pulled_zero,partial=_ledger(at,prior,verified_zero_runs,verified_unused_credits)
     if RECOVERY_SESSION in seen:return None,0
     for hour,cap in sessions:
         # Due at its scheduled hour, or immediately when this very
@@ -135,6 +172,17 @@ def budget_for(at,prior,verified_zero_runs=(),verified_unused_credits=None):
         # not a new anticipation, so scheduled runs reclaim it too.
         if (SESSION_STARTS[hour]<=at.hour or hour in pulled_zero) and hour not in seen:
             available=min(cap,daily_cap-(spent-credit))
+            retry_credit=[partial[x["run"]] for x in entries.get(hour,[])
+                          if x.get("run") in partial]
+            if retry_credit and len(entries.get(hour,[]))==1:
+                # One same-session retry, capped at the verified unused
+                # credit AND at what remains after protecting the full
+                # caps of every later session not yet reserved
+                # (18 Dec: residual 37 - 16 - 16 = retry 5).
+                protected=sum(c for h,c in sessions
+                              if h>hour and h not in entries)
+                available=min(retry_credit[0],
+                              daily_cap-(spent-credit)-protected)
             if available>0:return hour,available
     if credit and set(dict(sessions))<=seen and (at.hour>=18 or 18 in pulled_zero):
         available=max(0,min(recovery_cap,credit,daily_cap-(spent-credit)))
