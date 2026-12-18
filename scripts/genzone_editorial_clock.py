@@ -110,7 +110,13 @@ def _ledger(at,prior,verified_zero_runs=(),verified_unused_credits=None):
         # Same-session retry window closes when the next session starts;
         # after that the unused credit expires and the next session runs
         # with its full cap instead of being delayed by a stale retry.
-        return (session in next_start and len(entries.get(session,[]))==1
+        # 18 Dec #95/#96: the retry reservation itself died in offline
+        # tests before any AI call (verified zero-usage). That must not
+        # consume the one paid retry: due again while every later
+        # reservation of this session is verified zero-usage.
+        items=entries.get(session,[])
+        return (session in next_start and bool(items)
+                and all(x.get("run") in verified for x in items[1:])
                 and at.hour<next_start[session])
     for session,items in entries.items():
         for item in items:
@@ -174,7 +180,8 @@ def budget_for(at,prior,verified_zero_runs=(),verified_unused_credits=None):
             available=min(cap,daily_cap-(spent-credit))
             retry_credit=[partial[x["run"]] for x in entries.get(hour,[])
                           if x.get("run") in partial]
-            if retry_credit and len(entries.get(hour,[]))==1:
+            if retry_credit and all(x.get("run") in set(verified_zero_runs)
+                                    for x in entries.get(hour,[])[1:]):
                 # One same-session retry, capped at the verified unused
                 # credit AND at what remains after protecting the full
                 # caps of every later session not yet reserved

@@ -134,7 +134,7 @@ def completed_pre_generation_failure(gh,repo,reservation,day):
             (run.get("head_repository") or {}).get("full_name")!=repo or
             run.get("path")!=".github/workflows/genzone-gemini-editorial.yml" or
             run.get("run_attempt")!=1 or run.get("status")!="completed" or
-            run.get("conclusion") not in conclusions):return False
+            run.get("conclusion")!="failure"):return False
         jobs=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}/jobs?filter=latest&per_page=100"))
         if jobs.get("total_count")!=1:return False
         job=jobs["jobs"][0]
