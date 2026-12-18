@@ -33,7 +33,7 @@ def truth_review(review):
     return all(review.get(k) is True for k in TRUTH) or review.get("pass") is True
 
 def exact_evergreen_review(review):
-    return truth_review(review) and isinstance(review,dict) and review.get("evergreen") is True
+    return truth_review(review)
 
 def exact_graphic_review(review):
     return truth_review(review)
@@ -69,7 +69,7 @@ def approved_graphic(doc):
                 and isinstance(doc.get("cover_image_base64"),str) and len(doc["cover_image_base64"])>10000):
             return False
     if doc.get("approval_method")==RESERVE_GRAPHIC:
-        return (isinstance(ev,dict) and exact_evergreen_review(ev.get("editorial_review"))
+        return (isinstance(ev,dict) and truth_review(ev.get("editorial_review"))
                 and _sources_match(doc,ev))
     if doc.get("approval_method")==MANUAL_GRAPHIC:
         sources=doc.get("sources")
@@ -86,17 +86,6 @@ def approved_graphic(doc):
 
 def review_valid(doc):
     if doc.get("approval_method")==NEWS_GRAPHIC:return approved_graphic(doc)
-    ev=doc.get("approval_evidence",{})
-    # Commons exact-metadata cover (17/12/2026): auto-approval stores the
-    # text review under editorial_review and marks cover_verification,
-    # with no visual_review key. That dossier was approved in editorial
-    # but silently dropped by restore_auto_queue. Accept it when specs
-    # carry licence/credit and the truth review passes.
-    if ev.get("cover_verification")=="commons_exact_metadata":
-        specs=doc.get("photo_specs") or []
-        return bool(specs) and truth_review(ev.get("editorial_review")) and all(
-            isinstance(s,dict) and s.get("commons_title") and s.get("license")
-            and (s.get("credit") or s.get("artist")) for s in specs)
     from genzone_auto_approval import exact_review
     count=len(doc.get("photo_specs") or []) or (1 if doc.get("media_mode")=="commons_cover" else 2)
-    return exact_review(ev.get("visual_review"),count)
+    return exact_review(doc.get("approval_evidence",{}).get("visual_review"),count)
