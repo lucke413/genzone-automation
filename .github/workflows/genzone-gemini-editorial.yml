@@ -40,7 +40,7 @@ jobs:
   editorial-pilot:
     if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
     runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-24.04' }}
-    timeout-minutes: 38
+    timeout-minutes: 48
     steps:
       - uses: actions/checkout@v4
       - name: Recover due Rome session and reserve shared daily budget
@@ -58,16 +58,13 @@ jobs:
           path: build/reservation.json
           if-no-files-found: error
           retention-days: 3
-      - name: Installa Pillow per copertine grafiche
-        if: steps.rome.outputs.run == 'true'
-        run: python3 -c 'from PIL import Image,ImageFont' || python3 -m pip install --disable-pip-version-check 'Pillow>=10,<13'
       - name: Test offline
         id: testoffline
         timeout-minutes: 3
         env:
           PYTHONPATH: scripts
         if: steps.rome.outputs.run == 'true' && github.event_name != 'schedule'
-        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_fix9_pull_forward.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_autonomia_budget.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_freellmapi.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_gateway_session.py' -v
+        run: python3 -m unittest discover -s tests -p 'test_genzone_gemini*.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_editorial_clock.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_fix9_pull_forward.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_autonomia_budget.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_auto_approval.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_graphic_fallback.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_freellmapi.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_gateway_session.py' -v && python3 -m unittest discover -s tests -p 'test_genzone_redazione_18dic.py' -v
       - name: Scouting RSS (solo metadati)
         id: scouting
         timeout-minutes: 5
@@ -90,10 +87,10 @@ jobs:
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
           GENZONE_RECOVERY_ONLY: ${{ steps.rome.outputs.recovery == 'true' && '1' || '0' }}
-          GENZONE_EDITORIAL_SECONDS: '1500'
+          GENZONE_EDITORIAL_SECONDS: '1800'
           GENZONE_PRIMARY_ONLY: ${{ inputs.private_research && '0' || '1' }}
           GENZONE_PRIVATE_RESEARCH: ${{ inputs.private_research && '1' || '0' }}
-        timeout-minutes: 29
+        timeout-minutes: 40
         run: python3 scripts/genzone_gateway_session.py python3 -u scripts/genzone_gemini_editorial.py --input build/gemini-rss/queue.json --output build/gemini-editorial --limit "$LIMIT" --mode "$MODE"
       - name: Zero-usage report on pre-generation failure
         if: always() && steps.rome.outputs.run == 'true' && steps.gemini.outcome == 'skipped' && (steps.testoffline.outcome == 'failure' || steps.scouting.outcome == 'failure')
