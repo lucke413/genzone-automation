@@ -53,6 +53,19 @@ def _today_entries(at,prior):
     day=at.date().isoformat()
     return [item for item in prior if item.get("date",day)==day]
 
+def _chronological(entries):
+    """Ledger entries in run order, whatever order discovery returned.
+
+    18 Dec 2026 (#97): the artifacts API can return the newest
+    reservation first (#95 retry before #94 morning). Every "first
+    reservation of a session" rule below silently picked the wrong
+    entry then. GitHub run ids increase monotonically, so sorting by
+    run id is the chronological order; entries without an int run id
+    (legacy) keep their relative order after the identified ones.
+    """
+    return sorted(entries,key=lambda x:(0,x["run"]) if type(x.get("run")) is int
+                  else (1,0))
+
 def _was_pulled_forward(item):
     if item.get("pulled_forward") is True:return True
     # Fallback for entries written before the explicit marker: a
@@ -78,7 +91,7 @@ def _ledger(at,prior,verified_zero_runs=(),verified_unused_credits=None):
     verified=set(verified_zero_runs)
     partial=dict(verified_unused_credits or {})
     entries={}
-    today=_today_entries(at,prior)
+    today=_chronological(_today_entries(at,prior))
     for item in today:
         session=item["session"];budget=item["budget"]
         if session not in RESERVATION_LIMITS or type(budget) is not int or not 0<budget<=RESERVATION_LIMITS[session]:
@@ -92,19 +105,25 @@ def _ledger(at,prior,verified_zero_runs=(),verified_unused_credits=None):
             raise ValueError("Duplicate session reservation")
         entries.setdefault(session,[]).append(item)
         spent+=budget
-    # Partial credit is only ever for the FIRST reservation of a session:
-    # one same-session retry, never a loop of shrinking retries.
+    # Partial credit is only ever for the first TRUE (non-zero-usage)
+    # reservation of a session, in chronological run order: one
+    # same-session retry, never a loop of shrinking retries. Earlier
+    # reservations may exist only if verified zero-usage (pre-generation
+    # death, 18 Dec #95); a partial credit on the paid retry itself,
+    # or on any reservation after another true one, is invalid.
+    partial_owner={}
     for run,amount in list(partial.items()):
         owner=[(sess,items) for sess,items in entries.items()
                if any(x.get("run")==run for x in items)]
         if len(owner)!=1:
             raise ValueError("Partial credit must belong to today's ledger")
         session,items=owner[0]
-        first=items[0]
-        if first.get("run")!=run:
-            raise ValueError("Partial credit only for the first reservation of a session")
-        if type(amount) is not int or not 0<amount<first["budget"]:
+        index=[x.get("run") for x in items].index(run)
+        if any(x.get("run") not in verified for x in items[:index]):
+            raise ValueError("Partial credit only for the first true reservation of a session")
+        if type(amount) is not int or not 0<amount<items[index]["budget"]:
             raise ValueError("Invalid verified partial credit")
+        partial_owner[session]=index
     next_start={8:12,12:18}
     def partial_retry_due(session):
         # Same-session retry window closes when the next session starts;
@@ -112,12 +131,20 @@ def _ledger(at,prior,verified_zero_runs=(),verified_unused_credits=None):
         # with its full cap instead of being delayed by a stale retry.
         # 18 Dec #95/#96: the retry reservation itself died in offline
         # tests before any AI call (verified zero-usage). That must not
-        # consume the one paid retry: due again while every later
-        # reservation of this session is verified zero-usage.
+        # consume the one paid retry: due again while every reservation
+        # after the partial-credit owner is verified zero-usage.
+        if session not in next_start or session not in partial_owner:
+            return False
         items=entries.get(session,[])
-        return (session in next_start and bool(items)
-                and all(x.get("run") in verified for x in items[1:])
+        return (all(x.get("run") in verified
+                    for x in items[partial_owner[session]+1:])
                 and at.hour<next_start[session])
+    def partial_retry_reserved(session):
+        # A reservation after the credit owner means the one paid retry
+        # was already taken (or is the zero-usage retry being re-offered):
+        # the credit stays in the net ledger either way.
+        return (session in partial_owner
+                and partial_owner[session]<len(entries.get(session,[]))-1)
     for session,items in entries.items():
         for item in items:
             run=item.get("run")
@@ -139,7 +166,7 @@ def _ledger(at,prior,verified_zero_runs=(),verified_unused_credits=None):
             credit+=budget
             if _was_pulled_forward(item):pulled_zero.add(session)
         elif item.get("run") in partial and (
-                len(entries[session])>1 or
+                partial_retry_reserved(session) or
                 (partial_retry_due(session) if session in next_start else True) and
                 not any(other>session and other!=RECOVERY_SESSION for other in entries)):
             credit+=partial[item["run"]]
@@ -178,10 +205,11 @@ def budget_for(at,prior,verified_zero_runs=(),verified_unused_credits=None):
         # not a new anticipation, so scheduled runs reclaim it too.
         if (SESSION_STARTS[hour]<=at.hour or hour in pulled_zero) and hour not in seen:
             available=min(cap,daily_cap-(spent-credit))
-            retry_credit=[partial[x["run"]] for x in entries.get(hour,[])
-                          if x.get("run") in partial]
+            items=entries.get(hour,[])
+            owner=[i for i,x in enumerate(items) if x.get("run") in partial]
+            retry_credit=[partial[items[owner[0]]["run"]]] if owner else []
             if retry_credit and all(x.get("run") in set(verified_zero_runs)
-                                    for x in entries.get(hour,[])[1:]):
+                                    for x in items[owner[0]+1:]):
                 # One same-session retry, capped at the verified unused
                 # credit AND at what remains after protecting the full
                 # caps of every later session not yet reserved
