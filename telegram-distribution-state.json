@@ -566,8 +566,9 @@
     },
     "845": {
       "url": "https://genzone.altervista.org/peter-pan-bernstein-teatro-nazionale-roma-18-dicembre/",
-      "status": "pending",
-      "updated": "2026-12-18T14:24:52.719334+00:00"
+      "status": "sent",
+      "updated": "2026-12-18T14:24:54.662973+00:00",
+      "message_id": 96
     }
   }
 }
