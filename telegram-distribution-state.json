@@ -602,8 +602,9 @@
     },
     "881": {
       "url": "https://genzone.altervista.org/sciopero-18-dicembre-2026-scuola-trasporto-merci/",
-      "status": "pending",
-      "updated": "2026-12-18T16:59:32.462121+00:00"
+      "status": "sent",
+      "updated": "2026-12-18T16:59:36.049602+00:00",
+      "message_id": 102
     }
   }
 }
