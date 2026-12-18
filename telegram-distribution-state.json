@@ -614,8 +614,9 @@
     },
     "893": {
       "url": "https://genzone.altervista.org/grand-theft-auto-vi-lancio-record-usa-circana-novembre/",
-      "status": "pending",
-      "updated": "2026-12-18T18:55:25.930265+00:00"
+      "status": "sent",
+      "updated": "2026-12-18T18:55:28.468168+00:00",
+      "message_id": 104
     }
   }
 }
