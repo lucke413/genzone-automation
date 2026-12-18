@@ -25,13 +25,15 @@ class EditorialTests(unittest.TestCase):
         doc={"status":"draft","title":"Un titolo originale di prova","excerpt":"Un sommario editoriale originale e completo.","sections":[{"type":"paragraph","text":"parola "*70} for _ in range(4)],"photo_query":"test","primary_evidence_used":["P1"]}
         from unittest.mock import Mock
         client=Mock()
-        client.generate.side_effect=[({**doc,"primary_evidence_used":["https://invented.example"]},"model"),(doc,"model"),({"pass":True,"issues":[]},"model")]
+        # Redazione 18/12: invalid model URL id is repaired locally to the
+        # unambiguous retrieved P1; no second draft request is burned.
+        client.generate.side_effect=[({**doc,"primary_evidence_used":["https://invented.example"]},"model"),({"pass":True,"all_facts_supported":True,"title_supported":True,"non_sensitive":True,"not_misleading":True,"issues":[]},"model")]
         with patch("genzone_gemini_editorial.search_photos",return_value=[]):
             result,reason=make_draft(client,lead,evidence,set())
         self.assertEqual(reason,"ok")
         self.assertEqual(result["sources"][1]["url"],"https://official.example/announcement")
         self.assertFalse(result["publication_authorized"])
-        self.assertEqual(client.generate.call_count,3)
+        self.assertEqual(client.generate.call_count,2)  # draft (repaired) + review
     def test_duplicate_title(self):
         self.assertTrue(duplicate("Nuova canzone di artista: arriva venerdì",["Nuova canzone di artista arriva venerdi"]))
     def test_verbatim_overlap_block(self):
@@ -46,7 +48,7 @@ class EditorialTests(unittest.TestCase):
         evidence={"secondary":{"url":"https://source.example/story","title":"test","text":"fonte di prova"},"primary_candidates":[{"url":"https://official.example/announcement","title":"annuncio","text":"testo primario"}],"social_candidates":[]}
         doc={"status":"draft","title":"Un titolo originale di prova","excerpt":"Un sommario editoriale originale e completo.","sections":[{"type":"paragraph","text":"parola "*70} for _ in range(4)],"photo_query":"test","photo_queries":["device test","device model"],"primary_evidence_used":["P1"]}
         client=Mock()
-        client.generate.side_effect=[(doc,"model"),({"pass":True,"issues":[]},"model")]
+        client.generate.side_effect=[(doc,"model"),({"pass":True,"all_facts_supported":True,"title_supported":True,"non_sensitive":True,"not_misleading":True,"issues":[]},"model")]
         with patch("genzone_gemini_editorial.search_photos",return_value=[]) as search:
             result,reason=make_draft(client,lead,evidence,set(),release_only=True)
         self.assertIsNotNone(result)

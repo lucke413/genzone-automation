@@ -22,5 +22,5 @@ class TestEditionTarget15(unittest.TestCase):
     def test_workflow_and_recovery_limits(self):
         self.assertIn("inputs.limit || '15'",(ROOT/".github/workflows/genzone-gemini-editorial.yml").read_text())
         self.assertIn('"limit":"15"',(ROOT/"scripts/genzone_manual_recovery.py").read_text())
-        self.assertIn('"mode":"schedule"',(ROOT/"scripts/genzone_editorial_watchdog.py").read_text())
+        self.assertIn('"mode": "schedule"',(ROOT/"scripts/genzone_editorial_watchdog.py").read_text())
 if __name__=="__main__":unittest.main()
