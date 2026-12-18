@@ -542,8 +542,9 @@
     },
     "822": {
       "url": "https://genzone.altervista.org/napoli-ritiro-de-laurentiis-allegri-atalanta-coppa-italia/",
-      "status": "pending",
-      "updated": "2026-12-18T09:20:10.092828+00:00"
+      "status": "sent",
+      "updated": "2026-12-18T09:20:12.287469+00:00",
+      "message_id": 92
     }
   }
 }
