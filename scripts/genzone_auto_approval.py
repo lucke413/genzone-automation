@@ -65,6 +65,23 @@ SOURCE_CATEGORIES.update({
     "kikocosmetics.com":{"Beauty"},"maccosmetics.it":{"Beauty"},
     "sephora.it":{"Beauty"},"douglas.it":{"Beauty"},
     "prada.com":{"Moda"},"gucci.com":{"Moda"},"armani.com":{"Moda"},
+    # Redazione 18/12: more first-party official hosts (publisher/brand).
+    "disney.it":{"Cinema & TV","Manga & Libri"},"primevideo.com":{"Cinema & TV"},
+    "paramountplus.com":{"Cinema & TV"},"crunchyroll.com":{"Manga & Libri","Cinema & TV"},
+    "lego.com":{"Game & Tech","Lifestyle"},"mattel.com":{"Lifestyle"},
+    "hasbro.com":{"Lifestyle","Game & Tech"},"nike.com":{"Moda","Lifestyle"},
+    "adidas.it":{"Moda","Lifestyle"},"puma.com":{"Moda","Lifestyle"},
+    "newbalance.it":{"Moda","Lifestyle"},"zalando.it":{"Moda","Beauty"},
+    "douglas.it":{"Beauty"},"sephora.it":{"Beauty"},
+    "warnerbros.it":{"Cinema & TV"},"sonypictures.it":{"Cinema & TV"},
+    "universalstudios.com":{"Cinema & TV"},"paramount.com":{"Cinema & TV"},
+    "bandainamcoent.eu":{"Game & Tech"},"square-enix-games.com":{"Game & Tech"},
+    "riotgames.com":{"Game & Tech","Trend & Viral"},"epicgames.com":{"Game & Tech"},
+    "roblox.com":{"Game & Tech","Trend & Viral"},"minecraft.net":{"Game & Tech"},
+    "fortnite.com":{"Game & Tech","Trend & Viral"},
+    "warnermusic.it":{"Musica","People & Gossip"},"sonymusic.it":{"Musica","People & Gossip"},
+    "universalmusic.it":{"Musica","People & Gossip"},
+    "penguinrandomhouse.com":{"Manga & Libri"},"feltrinellieditore.it":{"Manga & Libri"},
 })
 # Fix6: reputable secondary news hosts. A secondary source NEVER approves a
 # story alone: approval needs two independent hosts (see corroborated_pair),
@@ -89,6 +106,13 @@ SECONDARY_SOURCES={
     "105.net","m2o.it","kisskiss.it","radio24.ilsole24ore.com",
     "huffingtonpost.it","linkiesta.it","ilpost.it","valigiablu.it",
     "agi.it","adnkronos.com","ansa.it",
+    # Redazione 18/12: more reputable Italian pop/sport/lifestyle hosts.
+    # Still never social/anonymous; single secondary needs attribution.
+    "dilei.it","alfemminile.com","donnamoderna.com","grazia.it","iodonna.it",
+    "superguidatv.it","tvzap.kataweb.it","corrieredellosport.it",
+    "eurosport.it","calciomercato.com","tuttosport.com","sportmediaset.mediaset.it",
+    "cinematoday.it","everyeye.it","multiplayer.it","hdblog.it","wired.it",
+    "forbes.it","millionaire.it","scienzenotizie.it","focus.it",
 }
 _SOCIAL_HOSTS={"instagram.com","tiktok.com","youtube.com","x.com","twitter.com",
                "facebook.com","threads.net","open.spotify.com"}
@@ -116,16 +140,16 @@ def corroborated_pair(category,sources,now=None):
         if not h or h in _SOCIAL_HOSTS or h not in SECONDARY_SOURCES:return []
         if h in SOURCE_CATEGORIES:return []
         if not fresh_source(s.get("published_at"),now):return []
-        if len((s.get("text") or ""))<250 or not (s.get("title") or "").strip():return []
+        if len((s.get("text") or ""))<180 or not (s.get("title") or "").strip():return []  # 18/12
         hosts.append(h)
     if hosts[0]==hosts[1]:return []
     a,b=sources
     if canonical_url(a["url"])==canonical_url(b["url"]):return []
     ta,tb=_tokens(a["title"]),_tokens(b["title"])
-    if len(ta&tb)<2 or len(ta&tb)/max(1,min(len(ta),len(tb)))<.34:return []
+    if len(ta&tb)<2 or len(ta&tb)/max(1,min(len(ta),len(tb)))<.30:return []  # 18/12
     # Key facts must overlap in the body too, not only in the headline.
     ba,bb=_tokens(a["text"]),_tokens(b["text"])
-    if len(ba&bb)<12:return []
+    if len(ba&bb)<10:return []  # 18/12
     # Near-identical text = same wire copy, not independent corroboration.
     grams=lambda t:{tuple(t[i:i+12]) for i in range(len(t)-11)}
     wa,wb=(a["text"].casefold().split(),b["text"].casefold().split())
@@ -146,7 +170,7 @@ def single_secondary(category,source,now=None):
     if not h or h in _SOCIAL_HOSTS or h not in SECONDARY_SOURCES:return []
     if h in SOURCE_CATEGORIES:return []
     if not fresh_source(source.get("published_at"),now):return []
-    if len((source.get("text") or ""))<180 or not (source.get("title") or "").strip():return []
+    if len((source.get("text") or ""))<120 or not (source.get("title") or "").strip():return []  # 18/12
     return [source]
 
 ALLOWED=set(SOURCE_CATEGORIES)
