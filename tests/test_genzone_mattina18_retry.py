@@ -173,5 +173,49 @@ class WatchdogPlan(unittest.TestCase):
         plan = self.plan(at(7, 7), ed, pub)
         self.assertNotIn(PUBLISHER, [w for w, _ in plan])
 
+class RetryDiedInTests18Dec(unittest.TestCase):
+    """#94 28 used23 credit5; #95 retry5 died in offline tests; #96 log
+    gross33 credit5 net28 sessions_consumed[8] NO NEW SESSION.
+    Root cause: completed_pre_generation_failure referenced undefined
+    `conclusions` (NameError swallowed) so #95 zero-usage never proved,
+    and clock treated any second reservation as consuming the retry."""
+    prior=[{"date":"2026-12-18","session":8,"budget":28,"run":94},
+           {"date":"2026-12-18","session":8,"budget":5,"run":95}]
+    def test_reproduces_96_log_without_zero_proof(self):
+        summary=ledger_summary(at(9,30),self.prior,(),{94:5})
+        self.assertEqual((summary["gross_reserved"],summary["verified_credit"],
+                          summary["net_reserved"],summary["sessions_consumed"]),
+                         (33,5,28,[8]))
+        self.assertEqual(budget_for(at(9,30),self.prior,(),{94:5}),(None,0))
+    def test_zero_usage_retry_reoffered_budget5(self):
+        self.assertEqual(budget_for(at(9,30),self.prior,(95,),{94:5}),(8,5))
+        summary=ledger_summary(at(9,30),self.prior,(95,),{94:5})
+        self.assertEqual((summary["verified_credit"],summary["net_reserved"],
+                          summary["sessions_consumed"]),(10,23,[]))
+    def test_paid_retry_still_only_once(self):
+        prior=self.prior+[{"date":"2026-12-18","session":8,"budget":5,"run":97}]
+        self.assertEqual(budget_for(at(9,30),prior,(95,),{94:5}),(None,0))
+        summary=ledger_summary(at(9,30),prior,(95,),{94:5})
+        self.assertEqual((summary["gross_reserved"],summary["net_reserved"]), (38,28))
+    def test_pre_generation_proof_no_nameerror(self):
+        import genzone_editorial_guard as guard, json as _json
+        def gh(*args):
+            if args[0]=="api" and "/jobs" in args[1]:
+                return _json.dumps({"total_count":1,"jobs":[{"name":"editorial-pilot",
+                    "status":"completed","steps":[
+                    {"name":"Test offline","conclusion":"failure"},
+                    {"name":"Gemini genera bozze e valida separatamente dossier ufficiali",
+                     "conclusion":"skipped"}]}]})
+            return _json.dumps({"id":95,"head_branch":"main",
+                "head_repository":{"full_name":"o/r"},
+                "path":".github/workflows/genzone-gemini-editorial.yml",
+                "run_attempt":1,"status":"completed","conclusion":"failure"})
+        self.assertTrue(guard.completed_pre_generation_failure(
+            gh,"o/r",{"run":95,"budget":5},"2026-12-18"))
+    def test_watchdog_schedule_spacing(self):
+        text=(ROOT/"scripts/genzone_editorial_watchdog.py").read_text()
+        self.assertIn('"mode": "schedule"',text)
+
+
 if __name__ == "__main__":
     unittest.main()
