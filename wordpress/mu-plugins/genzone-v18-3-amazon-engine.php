@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.8.0
+ * Version: 18.9.0
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -228,17 +228,13 @@ function gz183_for_post($post) {
         // that would mask the failed specific query in audits.
         return $spec ? array($spec) : array();
     }
-    $existing=gz183_suggestions($post->post_name,$post->post_title,$terms);
-    $more=gz183_contextual_suggestions($post->post_name,$post->post_title,$post->post_content??'',$terms);
-    $result=array();$seen=array();
-    // Increase coverage on other relevant articles, not duplicate equivalent
-    // old/new recommendations about the same product on an already covered post.
-    foreach($existing?:$more as $spec) {
-        if(isset($seen[$spec['query']]))continue;
-        $result[]=$spec;$seen[$spec['query']]=true;
-        if(count($result)>=2)break;
-    }
-    return $result;
+    // Definitive rule (Luca, 18/12, Napoli case): NO box when no
+    // product is cited exactly in the article body. The old
+    // contextual/suggestion fallback invented a box from slug, title
+    // or category (jeans, sneakers, generic accessories) on articles
+    // that cite no product at all: that box leads nowhere inherent
+    // to the article. Specific cited product above, or nothing.
+    return array();
 }
 function gz183_disclosure() {
     return 'In qualità di Affiliato Amazon, GenZone riceve un guadagno dagli acquisti idonei.';
@@ -380,6 +376,17 @@ function gz183_widget_lookbook($html) {
     // owner (never hardcoded in source, never printed). Inactive or
     // invalid option = no shopping links at all, no substitution.
     if (gz183_tag()==='') return '';
+    // Napoli rule (18/12): the generic fashion lookbook must not ride
+    // on articles that are not fashion/beauty. On a sports/news post
+    // (Napoli in ritiro, Napoli-Fiorentina) sneakers/bags/makeup boxes
+    // lead nowhere inherent to the article. Homepage and fashion/
+    // beauty articles keep the widget.
+    if (is_single()) {
+        $cats=wp_get_post_terms(get_the_ID(),'category',array('fields'=>'slugs'));
+        if (is_wp_error($cats)) $cats=array();
+        if (!array_intersect(array_map('sanitize_title',(array)$cats),
+                array('moda','fashion','moda-beauty','beauty'))) return '';
+    }
 
     $sets=array(
       'Streetwear'=>array(
