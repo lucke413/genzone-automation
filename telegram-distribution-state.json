@@ -620,8 +620,9 @@
     },
     "899": {
       "url": "https://genzone.altervista.org/one-right-here-bocelli-hudson-shortlist-oscar-2027/",
-      "status": "pending",
-      "updated": "2026-12-18T18:55:32.341105+00:00"
+      "status": "sent",
+      "updated": "2026-12-18T18:55:34.611344+00:00",
+      "message_id": 105
     }
   }
 }
