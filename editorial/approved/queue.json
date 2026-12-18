@@ -4,35 +4,35 @@
  "description": "Queue di riserva mattina 18/12/2026: 8 dossier verificati, temi diversi dall'edizione 17/12, per pubblicazione immediata se la redazione automatica fallisce. Fonti secondarie gratuite attribuite nel testo; copertina foto soggetto Commons licenziata (repertorio dichiarato) + 2 interne coerenti; video YouTube verificato via oEmbed; prodotto Amazon specifico citato nel corpo (tag aggiunto dal motore live, nessun ASIN/prezzo).",
  "articles": [
   {
-   "manifest": "atalanta-mjallby-4-0-ottavi-conference-league-scamacca.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/atalanta-mjallby-4-0-ottavi-conference-league-scamacca.json",
    "priority": 1
   },
   {
-   "manifest": "napoli-ritiro-de-laurentiis-allegri-atalanta-coppa-italia.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/napoli-ritiro-de-laurentiis-allegri-atalanta-coppa-italia.json",
    "priority": 2
   },
   {
-   "manifest": "pompei-casa-regina-carolina-latrina-tavola-romani.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/pompei-casa-regina-carolina-latrina-tavola-romani.json",
    "priority": 3
   },
   {
-   "manifest": "tiktok-multa-ue-191-miliardi-design-dipendenza.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/tiktok-multa-ue-191-miliardi-design-dipendenza.json",
    "priority": 4
   },
   {
-   "manifest": "zverev-rybakina-campioni-mondo-tennis-2026.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/zverev-rybakina-campioni-mondo-tennis-2026.json",
    "priority": 5
   },
   {
-   "manifest": "anna-palazzo-sport-roma-19-20-dicembre-million-dollar-babe.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/anna-palazzo-sport-roma-19-20-dicembre-million-dollar-babe.json",
    "priority": 6
   },
   {
-   "manifest": "peter-pan-bernstein-teatro-nazionale-roma-18-dicembre.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/peter-pan-bernstein-teatro-nazionale-roma-18-dicembre.json",
    "priority": 7
   },
   {
-   "manifest": "sir-perugia-mondiale-club-semifinale-jakarta-3-0.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/sir-perugia-mondiale-club-semifinale-jakarta-3-0.json",
    "priority": 8
   }
  ]
