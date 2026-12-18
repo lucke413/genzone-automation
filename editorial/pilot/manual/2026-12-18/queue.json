@@ -1,38 +1,38 @@
 {
  "version": 1,
  "edition_date": "2026-12-18",
- "description": "Queue di riserva mattina 18/12/2026: 8 dossier verificati, temi diversi dall'edizione 17/12, per pubblicazione immediata se la redazione automatica fallisce. Fonti secondarie gratuite attribuite nel testo; copertina foto soggetto Commons licenziata (repertorio dichiarato) + 2 interne coerenti; video YouTube verificato via oEmbed; prodotto Amazon specifico citato nel corpo (tag aggiunto dal motore live, nessun ASIN/prezzo).",
+ "description": "Queue extra 18/12/2026: 8 dossier nuovi verificati per chiudere i 15 articoli del giorno senza budget AI (stato 7/15). Temi diversi dai 7 già conteggiati e dall'edizione 17/12. Fonti secondarie gratuite attribuite nel testo; copertina foto soggetto/contesto Commons licenziata (repertorio dichiarato) + 2 interne coerenti; video YouTube verificato via oEmbed dove disponibile (sciopero: nessun video specifico verificato, embeds vuoti); prodotto Amazon specifico citato nel corpo (tag aggiunto dal motore live, nessun ASIN/prezzo). Percorsi manifest completi per upload in editorial/pilot/manual/2026-12-18/.",
  "articles": [
   {
-   "manifest": "editorial/pilot/manual/2026-12-18/atalanta-mjallby-4-0-ottavi-conference-league-scamacca.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/jannik-sinner-fans-favourite-atp-quarto-anno-2026.json",
    "priority": 1
   },
   {
-   "manifest": "editorial/pilot/manual/2026-12-18/napoli-ritiro-de-laurentiis-allegri-atalanta-coppa-italia.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/avengers-doomsday-box-office-italia-debutto-418-milioni.json",
    "priority": 2
   },
   {
-   "manifest": "editorial/pilot/manual/2026-12-18/pompei-casa-regina-carolina-latrina-tavola-romani.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/biagio-antonacci-iris-30-anni-tour-2028-date.json",
    "priority": 3
   },
   {
-   "manifest": "editorial/pilot/manual/2026-12-18/tiktok-multa-ue-191-miliardi-design-dipendenza.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/bce-alza-i-tassi-depositi-275-dicembre-2026.json",
    "priority": 4
   },
   {
-   "manifest": "editorial/pilot/manual/2026-12-18/zverev-rybakina-campioni-mondo-tennis-2026.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/sciopero-18-dicembre-2026-scuola-trasporto-merci.json",
    "priority": 5
   },
   {
-   "manifest": "editorial/pilot/manual/2026-12-18/anna-palazzo-sport-roma-19-20-dicembre-million-dollar-babe.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/philadelphia-dallas-111-108-cooper-flagg-tripla-doppia.json",
    "priority": 6
   },
   {
-   "manifest": "editorial/pilot/manual/2026-12-18/peter-pan-bernstein-teatro-nazionale-roma-18-dicembre.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/grand-theft-auto-vi-lancio-record-usa-circana-novembre.json",
    "priority": 7
   },
   {
-   "manifest": "editorial/pilot/manual/2026-12-18/sir-perugia-mondiale-club-semifinale-jakarta-3-0.json",
+   "manifest": "editorial/pilot/manual/2026-12-18/one-right-here-bocelli-hudson-shortlist-oscar-2027.json",
    "priority": 8
   }
  ]

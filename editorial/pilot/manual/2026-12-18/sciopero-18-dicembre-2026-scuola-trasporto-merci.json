@@ -1,0 +1,123 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "sciopero-18-dicembre-2026-scuola-trasporto-merci",
+ "category_slug": "lifestyle",
+ "title": "Sciopero 18 dicembre 2026: scuola e trasporto merci si fermano, cosa devono sapere le famiglie",
+ "excerpt": "Stop nazionale di docenti e ATA per La Voce dei Giusti e 24 ore di autotrasporto merci per Usb: adesioni da verificare istituto per istituto.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-18T08:00:00+01:00",
+ "sources": [
+  {
+   "name": "BusinessOnline",
+   "url": "https://www.businessonline.it/news/sciopero-18-dicembre-2026-scuola-e-trasporto-merci-chi-si-ferma-orari-e-servizi-garantiti_n89828.html"
+  },
+  {
+   "name": "Sindacato.it",
+   "url": "https://www.sindacato.it/scioperi/scuola"
+  },
+  {
+   "name": "Hot News",
+   "url": "https://www.hot-news.it/portal/news/29762-sciopero-18-dicembre-2026-scuola-e-trasporto-merci-cosa-sapere"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "Lo Sciopero 18 dicembre 2026 riguarda due fronti molto diversi: la scuola statale e l’autotrasporto merci. Come riporta BusinessOnline, nella scuola l’astensione per l’intera giornata è stata proclamata da una sola sigla, La Voce dei Giusti, e interessa docenti, personale educativo e ATA, di ruolo e precari, come comunicato dal Ministero dell’Istruzione e del Merito con l’avviso n. 68 del 10 dicembre. Non significa scuole chiuse ovunque: l’impatto dipende dalle adesioni nei singoli istituti."
+  },
+  {
+   "type": "h2",
+   "text": "Nessuna chiusura generalizzata: decide ogni istituto"
+  },
+  {
+   "type": "paragraph",
+   "text": "Sul fronte merci, sempre secondo BusinessOnline, lo stop nazionale di 24 ore, dalle 00:00 alle 24:00, è proclamato da Usb Lavoro Privato attraverso il Coordinamento Nazionale Autisti Riuniti e riguarda il personale delle imprese di autotrasporto impegnato nei servizi pubblici essenziali, con prestazioni minime garantite per carburanti, farmaci, alimenti deperibili e rifiuti. Sindacato.it, che aggiorna il calendario dai dati del Ministero dei Trasporti e della Commissione di garanzia, segnala anche il blocco delle prestazioni straordinarie dal 15 al 19 dicembre e un’ulteriore astensione regionale in Molise."
+  },
+  {
+   "type": "paragraph",
+   "text": "Hot News ricorda che le ragioni della protesta scolastica riguardano soprattutto la formazione abilitante dei docenti precari, con costi e tempi a carico dei lavoratori, mentre per le famiglie il consiglio pratico resta controllare circolari e registro elettronico della propria scuola prima di partire. Per le consegne a ridosso del Natale conviene invece verificare il tracking dei pacchi con il proprio corriere, perché ritardi e slittamenti sono possibili anche senza un blocco totale."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per gli studenti che domani tornano regolarmente in classe, lo zaino Eastpak Padded Pak’r resta uno dei modelli da scuola più diffusi tra i ragazzi italiani."
+  }
+ ],
+ "photo_query": "Sciopero 18 dicembre 2026: scuola e trasporto merci si fermano, cosa devono sapere le famiglie",
+ "social_embeds": [],
+ "social_candidates": [],
+ "product": {
+  "name": "Eastpak Padded Pak’r",
+  "brand": "Eastpak",
+  "model": "Padded Pak’r",
+  "category": "zaino da scuola"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (dossier extra 18/12/2026)",
+  "reviewed_at": "2026-12-18T09:45:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.businessonline.it/news/sciopero-18-dicembre-2026-scuola-e-trasporto-merci-chi-si-ferma-orari-e-servizi-garantiti_n89828.html",
+   "https://www.sindacato.it/scioperi/scuola",
+   "https://www.hot-news.it/portal/news/29762-sciopero-18-dicembre-2026-scuola-e-trasporto-merci-cosa-sapere"
+  ],
+  "editorial_note": "Orari, sigle e servizi garantiti da BusinessOnline, Sindacato.it e Hot News; nessun video YouTube specifico sullo sciopero del 18/12 verificato via oEmbed (ricerca 18/12: solo video su scioperi precedenti), embeds lasciati vuoti; zaino citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Studenti in un’aula scolastica (foto di repertorio)",
+    "Un camion per il trasporto merci in sosta (foto di repertorio)",
+    "Studenti e insegnante in classe (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Students in a high school classroom in North Carolina 10.jpg",
+   "credit": "Harrison Keely",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "alt": "Studenti in un’aula scolastica (foto di repertorio)",
+   "filename": "aula-studenti-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Bakersfield, (CA) Truck Kenworth at Flying J Travel (5).jpg",
+   "credit": "Pierre André Leclercq",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Un camion per il trasporto merci in sosta (foto di repertorio)",
+   "filename": "camion-merci-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Students and teacher in a high school classroom in North Carolina 07.jpg",
+   "credit": "Harrison Keely",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "alt": "Studenti e insegnante in classe (foto di repertorio)",
+   "filename": "classe-insegnante-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

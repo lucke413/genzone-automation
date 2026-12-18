@@ -1,0 +1,145 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "grand-theft-auto-vi-lancio-record-usa-circana-novembre",
+ "category_slug": "trend-viral",
+ "title": "Grand Theft Auto VI è il lancio più grande di sempre negli USA: spesa record a novembre",
+ "excerpt": "Circana: 7,14 miliardi di dollari di spesa videoludica a novembre, +31% in un anno, trainata da GTA VI e Zelda.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-17T21:45:00+01:00",
+ "sources": [
+  {
+   "name": "GamesBeat",
+   "url": "https://gamesbeat.com/grand-theft-auto-vi-sets-records-for-november-and-every-other-month-circana/"
+  },
+  {
+   "name": "Gadgets 360",
+   "url": "https://www.gadgets360.com/games/news/gta-6-biggest-game-launch-us-history-circana-12481715"
+  },
+  {
+   "name": "TweakTown",
+   "url": "https://www.tweaktown.com/news/115346/gta-6-helps-drive-record-dollars7-1-billion-spend-in-us-market/index.html"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "Grand Theft Auto VI ha realizzato il lancio videoludico più grande della storia degli Stati Uniti in termini di vendite in dollari, secondo il rapporto di novembre 2026 di Circana pubblicato giovedì 17 dicembre. Come riporta GamesBeat, la spesa complessiva dei consumatori americani per videogiochi, console e accessori ha raggiunto 7,14 miliardi di dollari nel mese, il 31% in più rispetto a novembre 2025 e sopra il precedente record di novembre, i 6,97 miliardi del 2020, in piena era pandemica."
+  },
+  {
+   "type": "h2",
+   "text": "Record di novembre battuto dopo cinque anni"
+  },
+  {
+   "type": "paragraph",
+   "text": "Mat Piscatella, responsabile dei rapporti videoludici di Circana citato da TweakTown, attribuisce il risultato a due uscite: Grand Theft Auto VI e il remake di The Legend of Zelda: Ocarina of Time. Il gioco di Rockstar, uscito il 19 novembre, è diventato in un solo mese il titolo più venduto di sempre in dollari sia su PlayStation 5 sia sulle console Xbox Series, mentre la spesa per l’hardware è cresciuta del 56% su base annua nonostante le scorte limitate segnalate dagli analisti."
+  },
+  {
+   "type": "paragraph",
+   "text": "Gadgets 360 precisa che Circana misura i dollari spesi e non le copie vendute, e che né Rockstar né Take-Two hanno pubblicato una cifra di unità per il solo mercato americano. Restano i numeri globali già noti: 3,79 miliardi di dollari di vendite retail tra prevendite e primo giorno e 32,5 milioni di copie prenotate, che avevano già reso Grand Theft Auto VI il lancio di intrattenimento più grande di sempre prima ancora dei dati di novembre."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per chi non lo ha ancora iniziato, Grand Theft Auto VI di Rockstar Games è disponibile su PlayStation 5 e Xbox Series X|S, le due piattaforme su cui ha battuto ogni record."
+  }
+ ],
+ "photo_query": "Grand Theft Auto VI è il lancio più grande di sempre negli USA: spesa record a novembre",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=QdBZY2fkU-0",
+   "title": "Grand Theft Auto VI Trailer 1",
+   "account": "Rockstar Games",
+   "evidence_url": "https://gamesbeat.com/grand-theft-auto-vi-sets-records-for-november-and-every-other-month-circana/",
+   "official_account_verified": true,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=QdBZY2fkU-0",
+   "title": "Grand Theft Auto VI Trailer 1",
+   "account": "Rockstar Games",
+   "evidence_url": "https://gamesbeat.com/grand-theft-auto-vi-sets-records-for-november-and-every-other-month-circana/",
+   "official_account_verified": true,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "Grand Theft Auto VI",
+  "brand": "Rockstar Games",
+  "model": "Grand Theft Auto VI videogioco",
+  "category": "videogioco"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (dossier extra 18/12/2026)",
+  "reviewed_at": "2026-12-18T09:45:00+01:00",
+  "reviewed_source_urls": [
+   "https://gamesbeat.com/grand-theft-auto-vi-sets-records-for-november-and-every-other-month-circana/",
+   "https://www.gadgets360.com/games/news/gta-6-biggest-game-launch-us-history-circana-12481715",
+   "https://www.tweaktown.com/news/115346/gta-6-helps-drive-record-dollars7-1-billion-spend-in-us-market/index.html"
+  ],
+  "editorial_note": "Dati Circana da GamesBeat, Gadgets 360 e TweakTown; trailer ufficiale Rockstar Games verificato via oEmbed; videogioco citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Lo skyline di Miami, ispirazione di Vice City, nel 2026 (foto di repertorio)",
+    "Una persona gioca con il controller PlayStation 5 (foto di repertorio)",
+    "Miami Beach di notte (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Miami Skyline obscured by rain shafts from Miami Beach 2026-04-07 1532.jpg",
+   "credit": "TheDetroitGeographer",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Lo skyline di Miami, ispirazione di Vice City, nel 2026 (foto di repertorio)",
+   "filename": "miami-skyline-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:InclusiveGameLab Person-with-PS5-Controller 04 CC-BY-SA.jpg",
+   "credit": "InclusiveGameLab",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Una persona gioca con il controller PlayStation 5 (foto di repertorio)",
+   "filename": "ps5-controller-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Marina and city skyline at night, Miami Beach, Florida.jpg",
+   "credit": "Z3lvs",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Miami Beach di notte (foto di repertorio)",
+   "filename": "miami-beach-notte-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

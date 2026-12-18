@@ -1,0 +1,145 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "philadelphia-dallas-111-108-cooper-flagg-tripla-doppia",
+ "category_slug": "lifestyle",
+ "title": "Cooper Flagg, prima tripla doppia in carriera: ma Philadelphia piega Dallas 111-108",
+ "excerpt": "Maxey 31 punti ed Embiid 30 interrompono quattro ko di fila dei 76ers; Flagg chiude a 19, 13 rimbalzi e 13 assist.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-18T05:12:00+01:00",
+ "sources": [
+  {
+   "name": "PianetaBasket",
+   "url": "https://www.pianetabasket.com/nba/philadelphia-batte-dallas-non-basta-la-prima-tripla-doppia-in-carriera-di-cooper-flagg"
+  },
+  {
+   "name": "ANSA via Corriere delle Alpi",
+   "url": "https://www.corrierealpi.it/italia/nba-i-sixers-interrompono-il-digiuno-contro-dallas-atlanta-rimonta-a-denver-lzso1oii"
+  },
+  {
+   "name": "theScore (AP)",
+   "url": "https://www.thescore.com/nba/news/3686914"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "I Philadelphia 76ers interrompono una striscia di quattro sconfitte consecutive battendo i Dallas Mavericks 111-108 nella notte NBA tra giovedì 17 e venerdì 18 dicembre 2026. Decisivi Tyrese Maxey con 31 punti e Joel Embiid con 30, come riporta PianetaBasket, mentre LeBron James contribuisce con 21 punti, 7 rimbalzi e 6 assist e VJ Edgecombe ne aggiunge 16: per i texani non basta la prima tripla doppia in carriera di Cooper Flagg, con Santi Aldama miglior realizzatore dei Mavericks a 23 punti."
+  },
+  {
+   "type": "h2",
+   "text": "Maxey decide nel finale, Flagg entra nella storia"
+  },
+  {
+   "type": "paragraph",
+   "text": "A pochi giorni dal ventesimo compleanno, Cooper Flagg ha chiuso con 19 punti, 13 rimbalzi e 13 assist, a fronte però di 10 palle perse. Secondo PianetaBasket e l’Associated Press rilanciata da theScore, l’ala di Dallas è diventata il sesto giocatore nella storia NBA a realizzare una tripla doppia prima di compiere 20 anni, riuscendo in un’impresa che nemmeno LeBron James aveva centrato a quell’età: Flagg è inoltre il primo teenager a registrare una tripla doppia in una partita contro James."
+  },
+  {
+   "type": "paragraph",
+   "text": "Il finale è stato da brividi: James ha firmato la tripla del 96-98, Edgecombe quella del sorpasso sul 101-100 e Maxey, come riferisce l’ANSA via Corriere delle Alpi, ha congelato il risultato con la tripla da centrocampo a 53 secondi dalla fine per il 108-104. Flagg ha tenuto vive le speranze servendo a Daniel Gafford l’assist del 108-106 a 14 secondi dalla conclusione, ma Philadelphia ha conservato il vantaggio fino alla sirena."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per chi vuole allenarsi a tirare come i protagonisti della notte, il pallone Wilson NBA Official Game Ball è il modello ufficiale da gara della lega americana."
+  }
+ ],
+ "photo_query": "Cooper Flagg, prima tripla doppia in carriera: ma Philadelphia piega Dallas 111-108",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=-kLCioSEg6g",
+   "title": "HIGHLIGHTS as 76ers snap four-game slide despite Cooper Flagg triple-double | NBA on ESPN",
+   "account": "NBA on ESPN",
+   "evidence_url": "https://www.pianetabasket.com/nba/philadelphia-batte-dallas-non-basta-la-prima-tripla-doppia-in-carriera-di-cooper-flagg",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=-kLCioSEg6g",
+   "title": "HIGHLIGHTS as 76ers snap four-game slide despite Cooper Flagg triple-double | NBA on ESPN",
+   "account": "NBA on ESPN",
+   "evidence_url": "https://www.pianetabasket.com/nba/philadelphia-batte-dallas-non-basta-la-prima-tripla-doppia-in-carriera-di-cooper-flagg",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "Wilson NBA Official Game Ball",
+  "brand": "Wilson",
+  "model": "NBA Official Game Ball",
+  "category": "pallone da basket"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (dossier extra 18/12/2026)",
+  "reviewed_at": "2026-12-18T09:45:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.pianetabasket.com/nba/philadelphia-batte-dallas-non-basta-la-prima-tripla-doppia-in-carriera-di-cooper-flagg",
+   "https://www.corrierealpi.it/italia/nba-i-sixers-interrompono-il-digiuno-contro-dallas-atlanta-rimonta-a-denver-lzso1oii",
+   "https://www.thescore.com/nba/news/3686914"
+  ],
+  "editorial_note": "Risultato e statistiche da PianetaBasket, ANSA e AP via theScore; highlights NBA on ESPN verificati via oEmbed; pallone citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Cooper Flagg in schiacciata con Duke nel 2025 (foto di repertorio)",
+    "Joel Embiid nel 2019 (foto di repertorio)",
+    "Cooper Flagg al tiro libero nel 2025 (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Duke and Wake Forest basketball game, 2025-03-03 Wake Forest Cooper Flagg dunking B.jpg",
+   "credit": "Joe Loong",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "alt": "Cooper Flagg in schiacciata con Duke nel 2025 (foto di repertorio)",
+   "filename": "flagg-schiacciata-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Joel Embiid 2019.jpg",
+   "credit": "All-Pro Reels",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "alt": "Joel Embiid nel 2019 (foto di repertorio)",
+   "filename": "embiid-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Duke and Wake Forest basketball game, 2025-03-03 Wake Forest Cooper Flagg shooting a free throw facing.jpg",
+   "credit": "Joe Loong",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "alt": "Cooper Flagg al tiro libero nel 2025 (foto di repertorio)",
+   "filename": "flagg-tiro-libero-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

@@ -1,0 +1,145 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "one-right-here-bocelli-hudson-shortlist-oscar-2027",
+ "category_slug": "musica",
+ "title": "One Right Here di Bocelli e Hudson nella shortlist Oscar: Diane Warren punta alla cinquina",
+ "excerpt": "Il brano per Maserati: The Brothers è tra le 15 canzoni originali in corsa: nomination il 21 gennaio 2027.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-17T12:00:00+01:00",
+ "sources": [
+  {
+   "name": "Radio Subasio",
+   "url": "https://www.radiosubasio.it/news/one-right-here-di-bocelli-e-hudson-nella-shortlist-degli-oscar/"
+  },
+  {
+   "name": "Rockol",
+   "url": "https://www.rockol.it/news-763357/oscar-2027-damon-albarn-premio-miglior-colonna-sonora-guadagnino"
+  },
+  {
+   "name": "Acting News",
+   "url": "https://www.actingnews.it/articolo.cfm?id_articoli=2136918060"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "One Right Here, il brano di Maserati: The Brothers interpretato da Andrea Bocelli insieme a Jennifer Hudson, è nella shortlist per la Migliore canzone originale ai 99esimi Oscar. Come riporta Radio Subasio il 17 dicembre 2026, l’Academy of Motion Picture Arts and Sciences ha annunciato le selezioni preliminari di dodici categorie e la canzone scritta da Diane Warren figura tra le quindici che passano al turno successivo, su 67 brani ammessi alla competizione e scelti dai membri della sezione musicale dell’Academy."
+  },
+  {
+   "type": "h2",
+   "text": "Quindici brani in corsa, cinque nomination a gennaio"
+  },
+  {
+   "type": "paragraph",
+   "text": "Rockol sottolinea che Warren, tra le autrici più candidate nella storia degli Oscar, è presente in shortlist con due brani, One Right Here e By Any Means, e che ha scritto il pezzo pensando espressamente alla voce del tenore italiano. Acting News aggiunge che il testo italiano è firmato da Alessandra Flora e Marco Guazzone, che il singolo è uscito a ottobre con Decca e che a novembre ha già vinto il premio per la miglior canzone originale in un film agli Hollywood Music in Media Awards."
+  },
+  {
+   "type": "paragraph",
+   "text": "Il film diretto da Bobby Moresco, premio Oscar per la sceneggiatura di Crash, racconta i fratelli Maserati e la nascita del marchio a Bologna, con Anthony Hopkins, Al Pacino, Andy Garcia e Jessica Alba, e arriverà nelle sale italiane il 21 gennaio 2027. Lo stesso giorno saranno annunciate le cinque nomination ufficiali, dopo il voto dall’11 al 15 gennaio, mentre la cerimonia si terrà domenica 14 marzo 2027 al Dolby Theatre di Hollywood, come ricorda Radio Subasio."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per ascoltare il duetto in attesa della cinquina, il singolo One Right Here di Andrea Bocelli e Jennifer Hudson è il brano originale che chiude i titoli di coda del film."
+  }
+ ],
+ "photo_query": "One Right Here di Bocelli e Hudson nella shortlist Oscar: Diane Warren punta alla cinquina",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=UyX582CQnEE",
+   "title": "One Right Here | Andrea Bocelli & Jennifer Hudson (From \"Maserati: The Brothers\") (Lyric Video)",
+   "account": "The Andrea Iervolino Company",
+   "evidence_url": "https://www.radiosubasio.it/news/one-right-here-di-bocelli-e-hudson-nella-shortlist-degli-oscar/",
+   "official_account_verified": true,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=UyX582CQnEE",
+   "title": "One Right Here | Andrea Bocelli & Jennifer Hudson (From \"Maserati: The Brothers\") (Lyric Video)",
+   "account": "The Andrea Iervolino Company",
+   "evidence_url": "https://www.radiosubasio.it/news/one-right-here-di-bocelli-e-hudson-nella-shortlist-degli-oscar/",
+   "official_account_verified": true,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "One Right Here",
+  "brand": "Andrea Bocelli",
+  "model": "One Right Here singolo",
+  "category": "singolo musicale"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (dossier extra 18/12/2026)",
+  "reviewed_at": "2026-12-18T09:45:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.radiosubasio.it/news/one-right-here-di-bocelli-e-hudson-nella-shortlist-degli-oscar/",
+   "https://www.rockol.it/news-763357/oscar-2027-damon-albarn-premio-miglior-colonna-sonora-guadagnino",
+   "https://www.actingnews.it/articolo.cfm?id_articoli=2136918060"
+  ],
+  "editorial_note": "Shortlist e date da Radio Subasio, Rockol e Acting News (annuncio Academy del 15/12, rilanciato il 17/12); lyric video ufficiale verificato via oEmbed; singolo citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Andrea Bocelli in concerto nel 2019 (foto di repertorio)",
+    "Jennifer Hudson nel 2025 (foto di repertorio)",
+    "Diane Warren, autrice del brano, nel 2022 (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Andrea Bocelli 20190511 017-2.jpg",
+   "credit": "Jakub Janecki",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Andrea Bocelli in concerto nel 2019 (foto di repertorio)",
+   "filename": "bocelli-concerto-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Jennifer Hudson at MVAAFF 2025.jpg",
+   "credit": "Kolby Ari",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Jennifer Hudson nel 2025 (foto di repertorio)",
+   "filename": "hudson-2025-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Diane Warren.jpg",
+   "credit": "Coscoscos4",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "alt": "Diane Warren, autrice del brano, nel 2022 (foto di repertorio)",
+   "filename": "diane-warren-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

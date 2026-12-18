@@ -1,0 +1,145 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "bce-alza-i-tassi-depositi-275-dicembre-2026",
+ "category_slug": "lifestyle",
+ "title": "BCE alza i tassi per la terza volta nel 2026: depositi al 2,75% dal 23 dicembre",
+ "excerpt": "Rialzo di 25 punti base deciso il 17 dicembre: inflazione 2027 rivista al 3,1% e ritorno al 2% rinviato al 2029.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-17T14:38:00+01:00",
+ "sources": [
+  {
+   "name": "Teleborsa via Borsa Italiana",
+   "url": "https://www.borsaitaliana.it/borsa/notizie/teleborsa/finanza/bce-alza-tassi-di-interesse-di-25-punti-base-tasso-depositi-al-275-99_2026-12-17_TLB.html"
+  },
+  {
+   "name": "ANSA via Il Nord Est",
+   "url": "https://www.ilnordest.it/italia-ed-esteri/la-bce-alza-i-tassi-di-un-quarto-di-punto-al-2-75-nvef6wpk"
+  },
+  {
+   "name": "FinanzaReport",
+   "url": "https://finanzareport.it/le-vostre-domande/tassi-bce-previsioni"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "La BCE alza i tassi di interesse di 25 punti base nella riunione di fine anno di giovedì 17 dicembre 2026, confermando un’impostazione restrittiva per contenere la crescita dell’inflazione. Come riporta Teleborsa su Borsa Italiana, il tasso sui depositi sale al 2,75%, quello sulle operazioni di rifinanziamento principali al 2,90% e quello sulle operazioni di rifinanziamento marginale al 3,15%, tutti con effetto dal 23 dicembre 2026: è il terzo rialzo dell’anno, dopo quelli di giugno e settembre."
+  },
+  {
+   "type": "h2",
+   "text": "Inflazione più alta più a lungo, obiettivo rinviato"
+  },
+  {
+   "type": "paragraph",
+   "text": "La decisione, riferisce l’ANSA rilanciata da Il Nord Est, punta a contenere la trasmissione dell’aumento dei prezzi dell’energia all’inflazione generale e a mantenere ancorate le aspettative di lungo termine. Le nuove proiezioni dell’Eurosistema vedono l’inflazione media al 3,1% sia nel 2026 sia nel 2027, poi al 2,3% nel 2028 e al 2,0% nel 2029: il ritorno all’obiettivo del 2% slitta quindi di un anno rispetto alle attese precedenti, e il Consiglio direttivo non si impegna in anticipo su una particolare traiettoria dei tassi."
+  },
+  {
+   "type": "paragraph",
+   "text": "FinanzaReport ricorda che i tassi BCE valgono per le banche dell’area euro e non direttamente per i privati, ma influenzano Euribor, mutui a tasso variabile e rendimenti dei depositi. La prossima decisione è attesa il 4 febbraio 2027, ultima riunione presieduta da Christine Lagarde prima del passaggio di consegne: i mercati guarderanno ai dati su energia e prezzi per capire se servirà un ulteriore rialzo in primavera."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per capire le radici teoriche di queste scelte, la Teoria generale dell’occupazione, dell’interesse e della moneta di John Maynard Keynes resta il libro di economia più citato quando si parla di tassi e domanda."
+  }
+ ],
+ "photo_query": "BCE alza i tassi per la terza volta nel 2026: depositi al 2,75% dal 23 dicembre",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=c-xCrsxbDvY",
+   "title": "ECB Rate Hike LIVE: ECB Raises Interest Rates By 25 Bps | Christine Lagarde Press Conference",
+   "account": "NDTV Profit",
+   "evidence_url": "https://www.borsaitaliana.it/borsa/notizie/teleborsa/finanza/bce-alza-tassi-di-interesse-di-25-punti-base-tasso-depositi-al-275-99_2026-12-17_TLB.html",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=c-xCrsxbDvY",
+   "title": "ECB Rate Hike LIVE: ECB Raises Interest Rates By 25 Bps | Christine Lagarde Press Conference",
+   "account": "NDTV Profit",
+   "evidence_url": "https://www.borsaitaliana.it/borsa/notizie/teleborsa/finanza/bce-alza-tassi-di-interesse-di-25-punti-base-tasso-depositi-al-275-99_2026-12-17_TLB.html",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "Teoria generale",
+  "brand": "John Maynard Keynes",
+  "model": "Teoria generale libro",
+  "category": "libro di economia"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (dossier extra 18/12/2026)",
+  "reviewed_at": "2026-12-18T09:45:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.borsaitaliana.it/borsa/notizie/teleborsa/finanza/bce-alza-tassi-di-interesse-di-25-punti-base-tasso-depositi-al-275-99_2026-12-17_TLB.html",
+   "https://www.ilnordest.it/italia-ed-esteri/la-bce-alza-i-tassi-di-un-quarto-di-punto-al-2-75-nvef6wpk",
+   "https://finanzareport.it/le-vostre-domande/tassi-bce-previsioni"
+  ],
+  "editorial_note": "Decisione e tassi da Teleborsa/Borsa Italiana, ANSA e FinanzaReport; video conferenza stampa verificato via oEmbed; libro citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Christine Lagarde, presidente della BCE (foto di repertorio)",
+    "La sede della BCE a Francoforte all’alba (foto di repertorio)",
+    "Christine Lagarde nel 2020 (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Christine Lagarde, 2023.jpg",
+   "credit": "European Parliament from EU",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "alt": "Christine Lagarde, presidente della BCE (foto di repertorio)",
+   "filename": "lagarde-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Seat of the European Central Bank and Frankfurt Skyline at dawn 20150422 1.jpg",
+   "credit": "DXR",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "La sede della BCE a Francoforte all’alba (foto di repertorio)",
+   "filename": "bce-francoforte-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Christine Lagarde (cropped).jpg",
+   "credit": "European Parliament from EU",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "alt": "Christine Lagarde nel 2020 (foto di repertorio)",
+   "filename": "lagarde-2020-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

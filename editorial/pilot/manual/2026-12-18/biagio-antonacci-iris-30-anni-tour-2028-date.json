@@ -1,0 +1,145 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "biagio-antonacci-iris-30-anni-tour-2028-date",
+ "category_slug": "musica",
+ "title": "Biagio Antonacci, Iris compie 30 anni: otto date nei palasport per il tour anniversario 2028",
+ "excerpt": "Da Eboli a Milano tra marzo e aprile 2028: biglietti in vendita dal 17 dicembre per celebrare il brano del 1998.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-17T12:15:00+01:00",
+ "sources": [
+  {
+   "name": "AllMusicItalia",
+   "url": "https://www.allmusicitalia.it/tour/biagio-antonacci-tour-2028-date-biglietti.html"
+  },
+  {
+   "name": "Radio Bruno",
+   "url": "https://www.radiobruno.it/biagio-antonacci-festeggia-i-30-anni-di-iris-con-un-tour-nei-palazzetti-nel-2028/?wp-admin=nocachecloudflare"
+  },
+  {
+   "name": "Radio Subasio",
+   "url": "https://www.radiosubasio.it/news/biagio-antonacci-tour-2028-30-anni-iris/"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "Biagio Antonacci tornerà in tour nel 2028 con Iris – Il grande tour anniversario, otto concerti nei palasport italiani per festeggiare i trent’anni di Iris (tra le tue poesie). L’annuncio è arrivato giovedì 17 dicembre 2026 attraverso i social dell’artista, come riportano AllMusicItalia e Radio Bruno: la data zero è fissata per il 4 marzo 2028 al PalaSele di Eboli, in provincia di Salerno, e la chiusura per l’11 aprile all’Unipol Forum di Milano, con una grande festa finale annunciata per il pubblico di casa."
+  },
+  {
+   "type": "h2",
+   "text": "Da Eboli a Milano, otto palasport in cinque settimane"
+  },
+  {
+   "type": "paragraph",
+   "text": "Il calendario completo, ricostruito da Radio Bruno, prevede Bari il 10 marzo, Torino il 16, Firenze il 24, Roma il 28, Bergamo il 1° aprile e Bologna il 7 aprile, sempre nei principali palazzetti delle rispettive città. I biglietti sono in vendita dalle ore 18 del 17 dicembre sul circuito TicketOne e nei punti vendita abituali, con oltre un anno di anticipo rispetto alla partenza: una scelta che misura quanto il brano continui a muovere il pubblico del cantautore milanese."
+  },
+  {
+   "type": "paragraph",
+   "text": "Radio Subasio ricorda che Iris (tra le tue poesie) venne pubblicata il 25 maggio 1998 all’interno dell’album Mi fai stare bene, uno dei dischi più importanti della carriera di Biagio Antonacci, insieme alla title track e a Quanto tempo e ancora. Da allora la canzone è diventata una pietra miliare della musica italiana e ha dato il nome perfino all’etichetta discografica dell’artista, a conferma del ruolo speciale che occupa nella sua storia."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per riascoltare il brano nel suo contesto originale, Mi fai stare bene di Biagio Antonacci è l’album del 1998 che contiene Iris (tra le tue poesie) e gli altri successi di quella stagione."
+  }
+ ],
+ "photo_query": "Biagio Antonacci, Iris compie 30 anni: otto date nei palasport per il tour anniversario 2028",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=2sAWDP2oKz8",
+   "title": "Iris (Tra Le Tue Poesie) (Remastered 2018)",
+   "account": "Biagio Antonacci - Topic",
+   "evidence_url": "https://www.radiosubasio.it/news/biagio-antonacci-tour-2028-30-anni-iris/",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=2sAWDP2oKz8",
+   "title": "Iris (Tra Le Tue Poesie) (Remastered 2018)",
+   "account": "Biagio Antonacci - Topic",
+   "evidence_url": "https://www.radiosubasio.it/news/biagio-antonacci-tour-2028-30-anni-iris/",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "Mi fai stare bene",
+  "brand": "Biagio Antonacci",
+  "model": "Mi fai stare bene album",
+  "category": "album musicale"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (dossier extra 18/12/2026)",
+  "reviewed_at": "2026-12-18T09:45:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.allmusicitalia.it/tour/biagio-antonacci-tour-2028-date-biglietti.html",
+   "https://www.radiobruno.it/biagio-antonacci-festeggia-i-30-anni-di-iris-con-un-tour-nei-palazzetti-nel-2028/?wp-admin=nocachecloudflare",
+   "https://www.radiosubasio.it/news/biagio-antonacci-tour-2028-30-anni-iris/"
+  ],
+  "editorial_note": "Date e prevendite da AllMusicItalia, Radio Bruno e Radio Subasio; audio Iris verificato via oEmbed; album citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Biagio Antonacci ai Wind Music Awards 2016 (foto di repertorio)",
+    "Biagio Antonacci sul palco nel 2016 (foto di repertorio)",
+    "Biagio Antonacci in concerto nel 2016 (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Biagio Antonacci @ Wind Music Awards 2016 05.jpg",
+   "credit": "Raphael Mair",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Biagio Antonacci ai Wind Music Awards 2016 (foto di repertorio)",
+   "filename": "antonacci-2016-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Biagio Antonacci @ Wind Music Awards 2016 02.jpg",
+   "credit": "Raphael Mair",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Biagio Antonacci sul palco nel 2016 (foto di repertorio)",
+   "filename": "antonacci-palco-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Biagio Antonacci @ Wind Music Awards 2016 03.jpg",
+   "credit": "Raphael Mair",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Biagio Antonacci in concerto nel 2016 (foto di repertorio)",
+   "filename": "antonacci-concerto-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}
