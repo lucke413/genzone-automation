@@ -1,0 +1,145 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "sir-perugia-mondiale-club-semifinale-jakarta-3-0",
+ "category_slug": "lifestyle",
+ "title": "Sir Perugia fa 3 su 3 al Mondiale per club: battuto anche il Jakarta, sabato la semifinale",
+ "excerpt": "Terzo 3-0 di fila a Katowice per Giannelli e compagni: in semifinale gli iraniani del Foolad Sirjan, finale domenica.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-17T22:35:00+01:00",
+ "sources": [
+  {
+   "name": "ANSA via Corriere delle Alpi",
+   "url": "https://www.corrierealpi.it/italia/la-sir-perugia-fa-3-su-3-ed-e-in-semifinale-al-mondiale-per-club-k0kamqfb"
+  },
+  {
+   "name": "Lega Pallavolo Serie A",
+   "url": "https://www.legavolley.it/2026/mondiale-per-club-perugia-batte-anche-lal-ahly-semifinali-certe/"
+  },
+  {
+   "name": "OA Sport",
+   "url": "https://www.oasport.it/2026/12/quando-gioca-perugia-al-mondiale-per-club-di-volley-2026-orari-dove-vederla-in-tv-e-streaming/"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "La Sir Perugia vince la terza partita su tre nel girone del Mondiale per club e avanza alle semifinali da prima classificata. A Katowice, in Polonia, gli umbri hanno battuto 3-0 anche gli indonesiani del Jakarta Bhayangkara con i parziali di 25-23, 25-14 e 25-20, dopo i successi su Sada Cruzeiro e Al Ahly Cairo, come riporta l'ANSA. La squadra di Angelo Lorenzetti, capitanata da Simone Giannelli, non ha ancora perso un set nel torneo."
+  },
+  {
+   "type": "h2",
+   "text": "Sabato il Foolad Sirjan, domenica le medaglie"
+  },
+  {
+   "type": "paragraph",
+   "text": "In semifinale, sabato 19 dicembre, Perugia affronterà gli iraniani del Foolad Sirjan, mentre l'altra semifinale sarà tra l'Al Ahly e i polacchi dell'Aluron Warta Zawiercie, le due finaliste dell'ultima Champions League vinta dagli umbri con un 3-0 a Torino. Il Mondiale per club 2026, ospitato dalla Polonia a otto anni dall'ultima volta, riunisce otto formazioni di quattro continenti: Perugia, vincitrice della CEV Champions League 2025/26, insegue il quarto trofeo iridato della sua storia e l'imbattibilità nella competizione, ricorda OA Sport."
+  },
+  {
+   "type": "paragraph",
+   "text": "Dopo la giornata di riposo, la manifestazione si sposta alla DMD Arena di Częstochowa per il fine settimana decisivo: semifinali sabato alle 15 e alle 18.30, domenica finale per il bronzo alle 14.30 e finale per il titolo mondiale alle 18, in streaming su DAZN e Volleyball World TV. Per i Block Devils è il banco di prova vero: replicare la precisione mostrata a Katowice contro una squadra iraniana fisica e imprevedibile."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per chi scende in campo ispirato dai campioni, il Mikasa V200W è il pallone ufficiale delle grandi competizioni internazionali di pallavolo."
+  }
+ ],
+ "photo_query": "Sir Perugia fa 3 su 3 al Mondiale per club: battuto anche il Jakarta, sabato la semifinale",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=kD2JLBQpavY",
+   "title": "Sir Sicoma Monini Perugia vs. Jakarta Bhayangkara - Pool Play | Club World Champs | Highlights",
+   "account": "Volleyball World",
+   "evidence_url": "https://www.legavolley.it/2026/mondiale-per-club-perugia-batte-anche-lal-ahly-semifinali-certe/",
+   "official_account_verified": true,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=kD2JLBQpavY",
+   "title": "Sir Sicoma Monini Perugia vs. Jakarta Bhayangkara - Pool Play | Club World Champs | Highlights",
+   "account": "Volleyball World",
+   "evidence_url": "https://www.legavolley.it/2026/mondiale-per-club-perugia-batte-anche-lal-ahly-semifinali-certe/",
+   "official_account_verified": true,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "Mikasa V200W",
+  "brand": "Mikasa",
+  "model": "V200W pallone pallavolo",
+  "category": "pallone da pallavolo"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (riserva mattina 18/12/2026)",
+  "reviewed_at": "2026-12-18T08:30:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.corrierealpi.it/italia/la-sir-perugia-fa-3-su-3-ed-e-in-semifinale-al-mondiale-per-club-k0kamqfb",
+   "https://www.legavolley.it/2026/mondiale-per-club-perugia-batte-anche-lal-ahly-semifinali-certe/",
+   "https://www.oasport.it/2026/12/quando-gioca-perugia-al-mondiale-per-club-di-volley-2026-orari-dove-vederla-in-tv-e-streaming/"
+  ],
+  "editorial_note": "Risultato e semifinali da ANSA, Lega Pallavolo e OA Sport; highlights ufficiali Volleyball World verificati via oEmbed; pallone Mikasa citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Pallavolo azzurra agli Europei 2026 al Palavela di Torino (foto di repertorio)",
+    "Allenamento della Sir Safety Perugia al PalaEvangelisti (foto di repertorio)",
+    "La Sir Safety Perugia in allenamento (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:2026 Men's European Volleyball Championship - Italy vs Finland - Torino, Palavela, 23.09.2026 - 06.jpg",
+   "credit": "Dispe",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Pallavolo azzurra agli Europei 2026 al Palavela di Torino (foto di repertorio)",
+   "filename": "pallavolo-italia-2026-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Allenamento Sir Safety Perugia 2015-2016 - Birarelli.jpg",
+   "credit": "OTHravens 7",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Allenamento della Sir Safety Perugia al PalaEvangelisti (foto di repertorio)",
+   "filename": "sir-perugia-allenamento-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Allenamento Sir Safety Perugia 2015-2016 - Buti.jpg",
+   "credit": "OTHravens 7",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "La Sir Safety Perugia in allenamento (foto di repertorio)",
+   "filename": "sir-perugia-training-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

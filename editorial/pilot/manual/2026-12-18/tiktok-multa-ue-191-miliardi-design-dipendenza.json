@@ -1,0 +1,140 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "tiktok-multa-ue-191-miliardi-design-dipendenza",
+ "category_slug": "trend-viral",
+ "title": "TikTok, multa record UE da 1,91 miliardi: «Funziona come una slot machine»",
+ "excerpt": "Bruxelles ordina di disattivare lo scorrimento infinito e bloccare l'uso notturno dei minori. TikTok annuncia ricorso.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-17T13:04:00+01:00",
+ "sources": [
+  {
+   "name": "Reuters",
+   "url": "https://www.reuters.com/it/economia/tiktok-multa-ue-da-191-mld-per-design-nocivi-che-creano-dipendenza-2026-12-17/"
+  },
+  {
+   "name": "Teleborsa via Borsa Italiana",
+   "url": "https://www.borsaitaliana.it/borsa/notizie/teleborsa/economia/ue-multa-da-191-miliardi-a-tiktok-per-il-design-che-crea-dipendenza-67_2026-12-17_TLB.html"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "La Commissione europea ha multato TikTok per 1,91 miliardi di euro, la sanzione più alta mai inflitta con il Digital Services Act, per un design ritenuto dannoso e capace di creare dipendenza, soprattutto tra minori e adulti vulnerabili. Secondo Reuters e Teleborsa, Bruxelles contesta scorrimento infinito, riproduzione automatica, video brevi e feed altamente personalizzati: funzioni che rafforzano l'uso compulsivo e rendono difficile disconnettersi."
+  },
+  {
+   "type": "h2",
+   "text": "Oltre 500 video al giorno"
+  },
+  {
+   "type": "paragraph",
+   "text": "La Commissione cita dati pubblici secondo cui gli utenti possono guardare oltre 500 video al giorno e il 15% dei minori trascorre più di quattro ore quotidiane sulla piattaforma, che conta 189 milioni di utenti nei 27 Paesi UE. «L'app funziona come una slot machine, a cui anche i minori possono accedere 24 ore su 24», ha detto Henna Virkkunen, vicepresidente esecutiva per la sovranità tecnologica, annunciando che i cambiamenti dovrebbero vedersi entro l'estate. Per Bruxelles TikTok non ha valutato con diligenza i rischi sistemici né adottato misure efficaci, violando gli articoli 34 e 35 del DSA, al termine di un'indagine avviata nel febbraio 2024."
+  },
+  {
+   "type": "paragraph",
+   "text": "Ora TikTok dovrà modificare il design: disattivare funzioni chiave come lo scorrimento infinito, introdurre pause efficaci e impedire ai minori l'uso notturno, presentando un piano d'azione entro fine maggio 2027, pena nuove multe fino al 5% del fatturato medio giornaliero mondiale per ogni giorno di ritardo. La piattaforma, controllata da ByteDance, si è detta in forte disaccordo e ha annunciato ricorso ai tribunali UE: la decisione non è quindi ancora definitiva e altri procedimenti, su privacy dei minori e accesso ai dati per i ricercatori, sono attesi nel 2027."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per capire come le piattaforme trasformano l'attenzione in profitto, Il capitalismo della sorveglianza di Shoshana Zuboff resta il saggio di riferimento sul modello economico dei social."
+  }
+ ],
+ "photo_query": "TikTok, multa record UE da 1,91 miliardi: «Funziona come una slot machine»",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=yGf8w3KZzHU",
+   "title": "EU Fines TikTok €1.91 Billion Over Addictive Design | Commission Faces Tough Questions",
+   "account": "Europe Pulse",
+   "evidence_url": "https://www.reuters.com/it/economia/tiktok-multa-ue-da-191-mld-per-design-nocivi-che-creano-dipendenza-2026-12-17/",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=yGf8w3KZzHU",
+   "title": "EU Fines TikTok €1.91 Billion Over Addictive Design | Commission Faces Tough Questions",
+   "account": "Europe Pulse",
+   "evidence_url": "https://www.reuters.com/it/economia/tiktok-multa-ue-da-191-mld-per-design-nocivi-che-creano-dipendenza-2026-12-17/",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "Il capitalismo della sorveglianza",
+  "brand": "Shoshana Zuboff",
+  "model": "Il capitalismo della sorveglianza libro",
+  "category": "libro di tecnologia"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (riserva mattina 18/12/2026)",
+  "reviewed_at": "2026-12-18T08:30:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.reuters.com/it/economia/tiktok-multa-ue-da-191-mld-per-design-nocivi-che-creano-dipendenza-2026-12-17/",
+   "https://www.borsaitaliana.it/borsa/notizie/teleborsa/economia/ue-multa-da-191-miliardi-a-tiktok-per-il-design-che-crea-dipendenza-67_2026-12-17_TLB.html"
+  ],
+  "editorial_note": "Multa e misure da Reuters e Teleborsa; video sul briefing della Commissione verificato via oEmbed; saggio di Zuboff citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Henna Virkkunen, vicepresidente della Commissione europea, nel 2026 (foto di repertorio)",
+    "Il Berlaymont, sede della Commissione europea a Bruxelles (foto di repertorio)",
+    "Henna Virkkunen in un incontro istituzionale del 2026 (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Henna Virkkunen, Executive Vice-President of the European Commission - 2026.jpg",
+   "credit": "Miguel Riopa",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "alt": "Henna Virkkunen, vicepresidente della Commissione europea, nel 2026 (foto di repertorio)",
+   "filename": "virkkunen-2026-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Belgique - Bruxelles - Schuman - Berlaymont - 01.jpg",
+   "credit": "EmDee",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Il Berlaymont, sede della Commissione europea a Bruxelles (foto di repertorio)",
+   "filename": "berlaymont-bruxelles-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Handshake between Mohamed Benchaâboun, center left, and Henna Virkkunen.jpg",
+   "credit": "Abderrahmane Mokhtari",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "alt": "Henna Virkkunen in un incontro istituzionale del 2026 (foto di repertorio)",
+   "filename": "virkkunen-incontro-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

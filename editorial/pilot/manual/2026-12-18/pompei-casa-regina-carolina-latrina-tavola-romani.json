@@ -1,0 +1,140 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "pompei-casa-regina-carolina-latrina-tavola-romani",
+ "category_slug": "lifestyle",
+ "title": "Pompei, nella latrina della Casa della Regina Carolina i segreti della tavola dei romani",
+ "excerpt": "220 litri di sedimenti sigillati dall'eruzione: semi di fico, ossa e boccette di profumo raccontano cosa mangiavano gli abitanti della domus.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-17T07:16:00+01:00",
+ "sources": [
+  {
+   "name": "Euronews Culture via The Sun Report",
+   "url": "https://thesunreport.com/article/pompeii-cesspit-discovery-may-reveal-ancient-diet-and-health-608585/"
+  },
+  {
+   "name": "The Odd Brief (su Euronews e National Geographic)",
+   "url": "https://theoddbrief.com/posts/pompeii-house-queen-carolina-latrine-cesspit-ancient-diet-fig-seeds/"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "A Pompei gli archeologi cercavano una cucina e hanno trovato una latrina. Nella Casa della Regina Carolina, la domus tra il Foro e il teatro, la squadra dell'Università di Bologna guidata dalla professoressa Annalisa Marzano ha scoperto un raro sistema fognario sotterraneo: una latrina collegata a due pozzi neri, con circa 220 litri di sedimenti ricchi di materiale organico recuperati da uno dei pozzi, come riporta Euronews Culture."
+  },
+  {
+   "type": "h2",
+   "text": "Semi di fico, ossa e boccette di profumo"
+  },
+  {
+   "type": "paragraph",
+   "text": "Pulendo la stanza tradizionalmente identificata come cucina, i ricercatori hanno notato un taglio nel pavimento piastrellato e l'area danneggiata del cubicolo della latrina. Nei sedimenti, oltre ai resti organici, sono emersi semi, ossa animali, una moneta, un sigillo in bronzo e sette boccette di vetro per profumi quasi intatte. «Le analisi possono dirci cosa mangiavano gli abitanti», ha spiegato Marzano a Euronews: a occhio nudo sono già stati riconosciuti gli acheni di fico, segno che i fichi venivano certamente consumati, e National Geographic segnala anche semi d'uva, un teschio di capra e una mandibola di maiale."
+  },
+  {
+   "type": "paragraph",
+   "text": "Il materiale si è conservato perché era sottoterra quando il Vesuvio eruttò: lapilli e cenere hanno sigillato solo la parte superiore, lasciando intatto ciò che stava sotto, oggi simile a terra ricca e non più a liquami. Ora gli scienziati, con colleghi di Harvard e Cornell in una squadra internazionale di almeno 22 specialisti, cercano tracce di cibo, parassiti e DNA antico per ricostruire salute e abitudini degli abitanti, con protocolli rigidi per non contaminare i campioni. Resta un limite: gli scarti di cucina si mescolavano ai rifiuti, quindi collegare ogni resto a una persona precisa sarà difficile."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per chi vuole entrare nella vita quotidiana della città sepolta, Pompei. Vita di una città di Mary Beard resta una delle letture più accessibili sulla domus, le strade e gli abitanti di Pompei."
+  }
+ ],
+ "photo_query": "Pompei, nella latrina della Casa della Regina Carolina i segreti della tavola dei romani",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=OVtXBYwUkak",
+   "title": "Pompeii's final offering? New discoveries & a new eruption date?",
+   "account": "The Dirt Diaries",
+   "evidence_url": "https://theoddbrief.com/posts/pompeii-house-queen-carolina-latrine-cesspit-ancient-diet-fig-seeds/",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=OVtXBYwUkak",
+   "title": "Pompeii's final offering? New discoveries & a new eruption date?",
+   "account": "The Dirt Diaries",
+   "evidence_url": "https://theoddbrief.com/posts/pompeii-house-queen-carolina-latrine-cesspit-ancient-diet-fig-seeds/",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "Pompei. Vita di una città",
+  "brand": "Mary Beard",
+  "model": "Pompei. Vita di una città libro",
+  "category": "libro di storia"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (riserva mattina 18/12/2026)",
+  "reviewed_at": "2026-12-18T08:30:00+01:00",
+  "reviewed_source_urls": [
+   "https://thesunreport.com/article/pompeii-cesspit-discovery-may-reveal-ancient-diet-and-health-608585/",
+   "https://theoddbrief.com/posts/pompeii-house-queen-carolina-latrine-cesspit-ancient-diet-fig-seeds/"
+  ],
+  "editorial_note": "Scoperta da Euronews Culture (via The Sun Report) e The Odd Brief su Euronews/National Geographic; video sul progetto Casa della Regina Carolina verificato via oEmbed; libro di Mary Beard citato nel testo. Foto di repertorio di Pompei, non dello scavo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Il Foro di Pompei nel 2023 (foto di repertorio)",
+    "Una domus di Pompei, la Casa del Fauno (foto di repertorio)",
+    "Le colonne del Foro di Pompei (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Forum, Pompeii 03.jpg",
+   "credit": "Adam Harangozó",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Il Foro di Pompei nel 2023 (foto di repertorio)",
+   "filename": "foro-pompei-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Casa del Fauno, Italia, 2016 06.jpg",
+   "credit": "Benjamín Núñez González",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Una domus di Pompei, la Casa del Fauno (foto di repertorio)",
+   "filename": "casa-fauno-pompei-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Columns forum Pompeii.jpg",
+   "credit": "Jebulon",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Le colonne del Foro di Pompei (foto di repertorio)",
+   "filename": "colonne-foro-pompei-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

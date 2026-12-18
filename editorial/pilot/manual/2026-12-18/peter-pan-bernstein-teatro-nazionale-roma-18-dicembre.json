@@ -1,0 +1,145 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "peter-pan-bernstein-teatro-nazionale-roma-18-dicembre",
+ "category_slug": "lifestyle",
+ "title": "Peter Pan di Bernstein al Teatro Nazionale: prima italiana in forma scenica dal 18 dicembre",
+ "excerpt": "Nuova produzione del Teatro dell'Opera di Roma fino al 23 dicembre: dirige Manlio Benzi, regia di Luca Micheletti anche Hook.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-17T12:00:00+01:00",
+ "sources": [
+  {
+   "name": "EstateRomana",
+   "url": "https://www.estateromana.com/proposte/peter-pan-di-bernstein-teatro-nazionale-teatro-dell-opera-di-roma/?print=1"
+  },
+  {
+   "name": "ClassicaLive",
+   "url": "https://www.classicalive.it/it/eventi/2026-12-18"
+  },
+  {
+   "name": "OperaPerTutti",
+   "url": "https://www.operapertutti.it/2026/10/10/natale-capodanno-opera-2026-teatri-schiaccianoci-concerti/"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "Il Peter Pan di Leonard Bernstein va in scena al Teatro Nazionale di Roma, in via del Viminale, dal 18 al 23 dicembre 2026: prima venerdì 18 alle 20, poi domenica 20 alle 16.30 e lunedì 21, martedì 22 e mercoledì 23 alle 20, senza recita sabato 19. Come riporta EstateRomana, è una nuova produzione del Teatro dell'Opera di Roma e la prima esecuzione italiana in forma scenica delle musiche che Bernstein scrisse per la commedia di James Matthew Barrie, andata in scena a Broadway il 24 aprile 1950."
+  },
+  {
+   "type": "h2",
+   "text": "Orchestra e coro dell'Opera per il ragazzo che non voleva crescere"
+  },
+  {
+   "type": "paragraph",
+   "text": "Cinque recite in sei giorni per il titolo natalizio della stagione 2026/2027 della fondazione, il più insolito: un testo di prosa con canzoni e musiche di scena affidato a orchestra e coro dell'Opera, diretti da Manlio Benzi con maestro del coro Ciro Visco. Regia e scene sono di Luca Micheletti, che firma anche la nuova versione ritmica in italiano e interpreta il doppio ruolo di Hook e Mister Darling. Peter è Roberto Latini, Wendy è Jessica Ricci dal progetto Fabbrica, Wendy adulta è Elena Bucci; costumi di Anna Biagiotti, luci di Giuseppe Di Iorio."
+  },
+  {
+   "type": "paragraph",
+   "text": "Lo spettacolo si recita e si canta in italiano, con sovratitoli in italiano e inglese, e la recita pomeridiana della domenica è quella più adatta alle famiglie. Secondo OperaPerTutti i biglietti vanno da 20 a 35 euro e si acquistano sul sito ufficiale del Teatro dell'Opera e alla biglietteria: un'occasione rara per ascoltare dal vivo pagine come Dream With Me, tra le più amate della partitura bernsteiniana."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per i più piccoli e per chi vuole rileggere la storia originale, Peter e Wendy di James Matthew Barrie è il romanzo da cui tutto è cominciato."
+  }
+ ],
+ "photo_query": "Peter Pan di Bernstein al Teatro Nazionale: prima italiana in forma scenica dal 18 dicembre",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=TMeCa2d885U",
+   "title": "Bernstein: \"Dream With Me\" (Peter Pan). Linda Eder, Alexander Frey",
+   "account": "AlexanderFreyMusic",
+   "evidence_url": "https://www.estateromana.com/proposte/peter-pan-di-bernstein-teatro-nazionale-teatro-dell-opera-di-roma/?print=1",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=TMeCa2d885U",
+   "title": "Bernstein: \"Dream With Me\" (Peter Pan). Linda Eder, Alexander Frey",
+   "account": "AlexanderFreyMusic",
+   "evidence_url": "https://www.estateromana.com/proposte/peter-pan-di-bernstein-teatro-nazionale-teatro-dell-opera-di-roma/?print=1",
+   "official_account_verified": false,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "Peter e Wendy",
+  "brand": "James Matthew Barrie",
+  "model": "Peter e Wendy libro",
+  "category": "libro per ragazzi"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (riserva mattina 18/12/2026)",
+  "reviewed_at": "2026-12-18T08:30:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.estateromana.com/proposte/peter-pan-di-bernstein-teatro-nazionale-teatro-dell-opera-di-roma/?print=1",
+   "https://www.classicalive.it/it/eventi/2026-12-18",
+   "https://www.operapertutti.it/2026/10/10/natale-capodanno-opera-2026-teatri-schiaccianoci-concerti/"
+  ],
+  "editorial_note": "Date, cast e produzione da EstateRomana, ClassicaLive e OperaPerTutti; video Dream With Me dalla partitura verificato via oEmbed; romanzo di Barrie citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Leonard Bernstein mentre dirige nel 1985 (foto di repertorio)",
+    "Leonard Bernstein alla Royal Albert Hall (foto di repertorio)",
+    "Leonard Bernstein al pianoforte nel 1950 (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Holland Festival dirigent Leonard Bernstein zal het met het Concertgebouworkes, Bestanddeelnr 933-3399.jpg",
+   "credit": "Sjakkelien Vollebregt",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Leonard Bernstein mentre dirige nel 1985 (foto di repertorio)",
+   "filename": "bernstein-dirige-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Leonard Bernstein Allan Warren.jpg",
+   "credit": "Allan warren",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "alt": "Leonard Bernstein alla Royal Albert Hall (foto di repertorio)",
+   "filename": "bernstein-albert-hall-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Leonard Bernstein (USA) dirigent bij Concertgebouworkest. Bernstein achter de pi, Bestanddeelnr 904-1670.jpg",
+   "credit": "Harry Pot",
+   "license": "CC0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "alt": "Leonard Bernstein al pianoforte nel 1950 (foto di repertorio)",
+   "filename": "bernstein-pianoforte-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}

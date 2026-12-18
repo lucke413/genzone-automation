@@ -1,0 +1,145 @@
+{
+ "site": "https://genzone.altervista.org",
+ "slug": "napoli-ritiro-de-laurentiis-allegri-atalanta-coppa-italia",
+ "category_slug": "lifestyle",
+ "title": "Napoli in ritiro dopo la Coppa Italia: De Laurentiis chiude la squadra in hotel, Allegri si gioca tutto a Bergamo",
+ "excerpt": "Dopo l'eliminazione ai rigori con la Fiorentina, il presidente manda gli azzurri in ritiro da venerdì fino alla partenza per l'Atalanta.",
+ "publication_authorized": true,
+ "review": {
+  "facts_checked": true,
+  "primary_sources_verified": true,
+  "original_text_approved": true,
+  "media_rights_approved": true,
+  "title_checked": true,
+  "editor_approved": true,
+  "current_news_angle": true
+ },
+ "news_published_at": "2026-12-18T00:49:00+01:00",
+ "sources": [
+  {
+   "name": "TuttoMercatoWeb",
+   "url": "https://www.tuttomercatoweb.com/i-fatti-del-giorno/allegri-gioca-atalanta-comanda-ritiro-napoli-consola-andre-2304846"
+  },
+  {
+   "name": "NapoliBella",
+   "url": "https://www.napolibella.it/napoli-ritiro-atalanta/"
+  },
+  {
+   "name": "Italpress via Patrimonio e Finanza",
+   "url": "https://patrimoniefinanza.com/italpress/notizia/napoli-eliminato-ai-rigori-fiorentina-ai-quarti-di-coppa-italia-2"
+  }
+ ],
+ "sections": [
+  {
+   "type": "paragraph",
+   "text": "Il Napoli va in ritiro. Dopo l'eliminazione agli ottavi di Coppa Italia ai calci di rigore contro la Fiorentina, il presidente Aurelio De Laurentiis ha deciso di chiudere squadra e staff in un hotel del centro di Napoli da venerdì 18 dicembre fino alla partenza per Bergamo, come riportano TuttoMercatoWeb e NapoliBella. La comunicazione è arrivata ai giocatori giovedì, al termine dell'allenamento a Castel Volturno: è il secondo ritiro della stagione azzurra."
+  },
+  {
+   "type": "h2",
+   "text": "La notte amara del Maradona"
+  },
+  {
+   "type": "paragraph",
+   "text": "Mercoledì sera al Maradona era finita 1-1 nei tempi regolamentari: vantaggio viola di Njie al 24', pareggio di Favasuli al 72' sulla respinta del palo colpito da Højlund, secondo la cronaca Italpress. Nel recupero la rissa tra McTominay e Viery, entrambi espulsi e poi squalificati per tre turni in Coppa Italia, e ai rigori le parate di De Gea su Politano e Alisson Santos hanno condannato gli azzurri, con Brescianini a firmare il penalty decisivo per i quarti della Fiorentina. Fischi e contestazione del pubblico hanno accompagnato l'uscita dal campo."
+  },
+  {
+   "type": "paragraph",
+   "text": "Domenica 20 dicembre alle 20:45, alla New Balance Arena contro l'Atalanta di Sarri, il Napoli gioca l'ultima partita ufficiale del 2026: secondo TuttoMercatoWeb è un incrocio capitale per la panchina di Massimiliano Allegri, con la squadra decima in classifica a 20 punti. Il club non ha annunciato cambi in panchina e Allegri preparerà la trasferta insieme al gruppo in ritiro, con la partenza per la Lombardia prevista sabato dopo l'allenamento."
+  },
+  {
+   "type": "paragraph",
+   "text": "Per rileggere il modo di intendere il calcio del tecnico livornese c'è È molto semplice, il libro in cui Massimiliano Allegri racconta la sua idea di gioco e di gestione del gruppo."
+  }
+ ],
+ "photo_query": "Napoli in ritiro dopo la Coppa Italia: De Laurentiis chiude la squadra in hotel, Allegri si gioca tutto a Bergamo",
+ "social_embeds": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=MAE2hcfw7fI",
+   "title": "La Viola Through at the Maradona | NAPOLI-FIORENTINA | HIGHLIGHTS |Coppa Italia Frecciarossa 2026/27",
+   "account": "Serie A",
+   "evidence_url": "https://violahub.com/2026/12/17/ai-rigori-la-fiorentina-elimina-il-napoli-e-va-ai-quarti/",
+   "official_account_verified": true,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "social_candidates": [
+  {
+   "provider": "youtube",
+   "url": "https://www.youtube.com/watch?v=MAE2hcfw7fI",
+   "title": "La Viola Through at the Maradona | NAPOLI-FIORENTINA | HIGHLIGHTS |Coppa Italia Frecciarossa 2026/27",
+   "account": "Serie A",
+   "evidence_url": "https://violahub.com/2026/12/17/ai-rigori-la-fiorentina-elimina-il-napoli-e-va-ai-quarti/",
+   "official_account_verified": true,
+   "story_match_verified": true,
+   "public_post_verified": true
+  }
+ ],
+ "product": {
+  "name": "È molto semplice",
+  "brand": "Massimiliano Allegri",
+  "model": "È molto semplice libro",
+  "category": "libro di sport"
+ },
+ "approval_evidence": {
+  "reviewer": "Redazione manuale Gen Zone (riserva mattina 18/12/2026)",
+  "reviewed_at": "2026-12-18T08:30:00+01:00",
+  "reviewed_source_urls": [
+   "https://www.tuttomercatoweb.com/i-fatti-del-giorno/allegri-gioca-atalanta-comanda-ritiro-napoli-consola-andre-2304846",
+   "https://www.napolibella.it/napoli-ritiro-atalanta/",
+   "https://patrimoniefinanza.com/italpress/notizia/napoli-eliminato-ai-rigori-fiorentina-ai-quarti-di-coppa-italia-2"
+  ],
+  "editorial_note": "Ritiro da TuttoMercatoWeb e NapoliBella, cronaca Coppa Italia Italpress; highlights ufficiali Serie A verificati via oEmbed; libro di Allegri citato nel testo.",
+  "manual_edition_date": "2026-12-18",
+  "cover_verification": "commons_exact_metadata",
+  "editorial_review": {
+   "all_facts_supported": true,
+   "title_supported": true,
+   "non_sensitive": true,
+   "not_misleading": true
+  },
+  "visual_review": {
+   "relevant": [
+    true,
+    true,
+    true
+   ],
+   "alt": [
+    "Scott McTominay esulta con il Napoli nell'ottobre 2026 (foto di repertorio)",
+    "Lo stadio Diego Armando Maradona di Napoli (foto di repertorio)",
+    "Massimiliano Allegri in panchina nel 2021 (foto di repertorio)"
+   ],
+   "basis": "metadata Commons verificati il 18/12/2026 via API (titolo, autore, licenza, dimensioni); foto di repertorio dichiarate negli alt, non foto dell'evento"
+  }
+ },
+ "media_mode": "commons_photos",
+ "photo_specs": [
+  {
+   "commons_title": "File:Scott Mctominay Napoli.jpg",
+   "credit": "Jahrenvisuals",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "alt": "Scott McTominay esulta con il Napoli nell'ottobre 2026 (foto di repertorio)",
+   "filename": "mctominay-napoli-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:Stadio Diego Armando Maradona 2022 (1).jpg",
+   "credit": "Joris",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "alt": "Lo stadio Diego Armando Maradona di Napoli (foto di repertorio)",
+   "filename": "stadio-maradona-repertorio.jpg"
+  },
+  {
+   "commons_title": "File:FC Zenit Saint Petersburg vs. Juventus, 20 October 2021 58 (cropped).jpg",
+   "credit": "Kirill Venediktov",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "alt": "Massimiliano Allegri in panchina nel 2021 (foto di repertorio)",
+   "filename": "allegri-repertorio.jpg"
+  }
+ ],
+ "approval_method": "editorial_source_review_photo",
+ "cover_kind": "commons_photo"
+}
