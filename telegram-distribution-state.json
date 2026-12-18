@@ -590,8 +590,9 @@
     },
     "870": {
       "url": "https://genzone.altervista.org/avengers-doomsday-box-office-italia-debutto-418-milioni/",
-      "status": "pending",
-      "updated": "2026-12-18T15:57:12.377647+00:00"
+      "status": "sent",
+      "updated": "2026-12-18T15:57:15.594122+00:00",
+      "message_id": 100
     }
   }
 }
