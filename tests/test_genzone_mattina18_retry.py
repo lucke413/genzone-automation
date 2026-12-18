@@ -17,7 +17,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from genzone_editorial_clock import ROME, budget_for, ledger_summary, no_session_reason
 from genzone_editorial_guard import (decide_session, verified_unused_report,
-                                     completed_unused_credit)
+                                     completed_unused_credit,
+                                     chronological_reservations,
+                                     first_true_reservation)
 from genzone_editorial_watchdog import recovery_plan, WORKFLOW, PUBLISHER, SOCIAL
 
 def at(hour, minute=17, day=18):
@@ -216,6 +218,123 @@ class RetryDiedInTests18Dec(unittest.TestCase):
         text=(ROOT/"scripts/genzone_editorial_watchdog.py").read_text()
         self.assertIn('"mode": "schedule"',text)
 
+
+class Retry2Ordering97(unittest.TestCase):
+    """#97: ZERO AI USAGE RECONCILED #95 credit5, then NO NEW SESSION
+    gross33 verified_credit5 net28 consumed[8]. Expected credit10
+    (5 unused #94 + 5 zero #95) and retry budget5. Cause: guard
+    first_by_session setdefault over artifact discovery order picked
+    #95 (newest first, already verified zero) and never checked #94;
+    clock likewise assumed caller order was chronological."""
+    # Discovery order as returned by the artifacts API: newest first.
+    reversed_ledger=[entry(8,5,95),entry(8,28,94)]
+    def test_chronological_sort_and_first_true(self):
+        self.assertEqual([d["run"] for d in
+                          chronological_reservations(self.reversed_ledger)],
+                         [94,95])
+        self.assertEqual(first_true_reservation(
+            self.reversed_ledger,8,{95})["run"],94)
+        # All verified zero: no true reservation, no unused check.
+        self.assertIsNone(first_true_reservation(self.reversed_ledger,8,{94,95}))
+    def test_97_fixed_credit10_retry5_any_order(self):
+        for ledger in (self.reversed_ledger,list(reversed(self.reversed_ledger))):
+            self.assertEqual(budget_for(at(9,45),ledger,(95,),{94:5}),(8,5))
+            summary=ledger_summary(at(9,45),ledger,(95,),{94:5})
+            self.assertEqual((summary["gross_reserved"],
+                              summary["verified_credit"],
+                              summary["net_reserved"],
+                              summary["sessions_consumed"]),
+                             (33,10,23,[]))
+    def test_paid_retry_once_then_noon_evening_protected(self):
+        ledger=[entry(8,5,97),entry(8,5,95),entry(8,28,94)]  # reversed
+        self.assertEqual(budget_for(at(10),ledger,(95,),{94:5}),(None,0))
+        summary=ledger_summary(at(10),ledger,(95,),{94:5})
+        self.assertEqual((summary["gross_reserved"],summary["verified_credit"],
+                          summary["net_reserved"],summary["sessions_consumed"]),
+                         (38,10,28,[8]))
+        self.assertEqual(budget_for(at(12,2),ledger,(95,),{94:5}),(12,16))
+        ledger.append(entry(12,16,98))
+        self.assertEqual(budget_for(at(18,2),ledger,(95,),{94:5}),(18,16))
+        ledger.append(entry(18,16,99))
+        self.assertEqual(ledger_summary(at(19),ledger,(95,),{94:5})
+                         ["net_reserved"],60)
+    def test_partial_only_first_true_never_on_paid_retry(self):
+        # Zero-usage first, true second: credit belongs to the true one.
+        ledger=[entry(8,28,2),entry(8,28,1)]
+        self.assertEqual(budget_for(at(9),ledger,(1,),{2:5}),(8,5))
+        # Credit on the paid retry after a partial owner: invalid.
+        ledger=[entry(8,28,94),entry(8,5,95),entry(8,5,97)]
+        with self.assertRaises(ValueError):
+            budget_for(at(10),ledger,(95,),{97:2})
+        # Credit on a later true reservation after an earlier true one.
+        with self.assertRaises(ValueError):
+            budget_for(at(10),[entry(8,28,94),entry(8,5,95)],(),{95:2})
+    def _gh(self,report,marker_reports=None,artifact_rows=((1,94),),
+            conclusion="failure",gemini="failure"):
+        def gh(*args):
+            if args[0]=="api" and args[1].endswith("/94"):
+                return json.dumps({"id":94,"head_branch":"main",
+                    "head_repository":{"full_name":"o/r"},
+                    "path":".github/workflows/genzone-gemini-editorial.yml",
+                    "run_attempt":1,"status":"completed",
+                    "conclusion":conclusion})
+            if args[0]=="api":
+                return json.dumps({"total_count":1,"jobs":[{"id":7,
+                    "name":"editorial-pilot","status":"completed",
+                    "steps":[{"name":"Gemini genera bozze e valida separatamente dossier ufficiali",
+                               "conclusion":gemini}]}]})
+            if args[:2]==("run","download"):
+                Path(args[-1],"report.json").write_text(json.dumps(report))
+                return ""
+            markers=marker_reports if marker_reports is not None else [report]
+            return "\n".join("GENZONE_GEMINI_EDITORIAL_REPORT: "+json.dumps(m)
+                             for m in markers)
+        return gh
+    def _report(self,**kw):
+        base={"mode":"daily","date":"2026-12-18","request_budget":28,
+              "api_requests":23,"approved":0,"published":0,"drafts":0,
+              "gateway_stopped_status":None}
+        return {**base,**kw}
+    def _credit_and_log(self,gh,rows=((1,94),)):
+        import contextlib,io
+        out=io.StringIO()
+        with TemporaryDirectory() as tmp,contextlib.redirect_stdout(out):
+            credit=completed_unused_credit(gh,"o/r",{"run":94,"budget":28},
+                                           "2026-12-18",list(rows),Path(tmp))
+        return credit,out.getvalue()
+    def test_94_proof_ok_credit5(self):
+        credit,log=self._credit_and_log(self._gh(self._report()))
+        self.assertEqual(credit,5)
+        self.assertNotIn("USAGE PROOF FAILED",log)
+    def test_proof_failure_reasons_logged_fail_closed(self):
+        cases=[
+            (self._gh(self._report(gateway_stopped_status=429)),
+             ((1,94),),"reason=gateway_stop_429"),
+            (self._gh(self._report(approved=1)),
+             ((1,94),),"reason=report_approved_not_zero"),
+            (self._gh(self._report(api_requests=28)),
+             ((1,94),),"reason=report_api_requests_not_below_budget"),
+            (self._gh(self._report()),((1,94),(2,94)),
+             "reason=drafts_artifact_count_not_1 count=2"),
+            (self._gh(self._report()),(),
+             "reason=drafts_artifact_count_not_1 count=0"),
+            (self._gh(self._report(),marker_reports=[]),
+             ((1,94),),"reason=final_marker_count_not_1 count=0"),
+            (self._gh(self._report(),
+                      marker_reports=[self._report(),self._report()]),
+             ((1,94),),"reason=final_marker_count_not_1 count=2"),
+            (self._gh(self._report(),
+                      marker_reports=[self._report(api_requests=22)]),
+             ((1,94),),
+             "reason=final_marker_report_mismatch differing_keys=['api_requests']"),
+            (self._gh(self._report(),conclusion="cancelled"),
+             ((1,94),),"reason=run_conclusion_not_allowed"),
+        ]
+        for gh,rows,expected in cases:
+            credit,log=self._credit_and_log(gh,rows)
+            self.assertEqual(credit,0,expected)
+            self.assertIn("USAGE PROOF FAILED: purpose=unused run=94",log)
+            self.assertIn(expected,log)
 
 if __name__ == "__main__":
     unittest.main()
