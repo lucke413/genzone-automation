@@ -1,5 +1,16 @@
 """Pertinent licensed repertory cover discovery (publisher boundary).
 
+Copertine-liberta 19/12/2026: wider freedom to FIND a pertinent photo
+(subject / judges / cast named in the body / programme queries, more
+queries scanned, recent-first, concrete semantic context with light
+synonyms, event/festival context counts as professional context for a
+named person), paired with hard out-of-domain blocks so freedom never
+becomes absurdity: animals (incl. lizard/reptiles) and military
+(incl. U.S. Army cooking competitions) are rejected in EVERY tier
+unless the article itself is about that domain. No pertinent photo ->
+empty result -> caller uses a declared pertinent illustration, never
+an anonymous/generic cover.
+
 Luca law 16/12/2026: repertory first, declared illustration last
 resort, never anonymous. Wider search (dossier hints, named people in
 every category, archive variants); every candidate still needs an
@@ -25,20 +36,43 @@ def context(doc):
     return doc["title"]+" "+" ".join(s.get("text","") for s in doc.get("sections",[]))
 NEGATIVE_DOMAINS={
  "vehicle":re.compile(r"\b(?:automobile|automotive|car|auto|vehicle|veicolo|suv|sedan|hatchback|motorcycle|motocicletta|truck|camion|model year|concept car)\b",re.I),
- "animal":re.compile(r"\b(?:dog|cat|horse|bird|animal|cane|gatto|cavallo|uccello)\b",re.I),
+ # 19/12: lizard inside a MasterChef article. The old list (dog/cat/
+ # horse/bird) let every reptile/insect/fish through.
+ "animal":re.compile(r"\b(?:dog|cat|horse|bird|animal|animals|wildlife|fauna|zoo|species|species|mammal|reptile|reptiles|lizard|lizards|gecko|chameleon|iguana|snake|serpent|frog|toad|turtle|tortoise|insect|spider|butterfly|bee|wasp|fish|shark|whale|dolphin|elephant|lion|tiger|bear|wolf|fox|monkey|ape|panda|koala|kangaroo|deer|rabbit|mouse|rat|pig|cow|sheep|goat|chicken|duck|owl|eagle|penguin|seal|otter|squirrel|hedgehog|cane|gatto|cavallo|uccello|animali|rettile|rettili|lucertola|lucertole|serpente|rana|tartaruga|insetto|ragno|farfalla|pesce|squalo|balena|delfino|elefante|leone|tigre|orso|lupo|volpe|scimmia|cervo|coniglio|topo|maiale|mucca|pecora|capra|gallina|anatra|gufo|aquila|pinguino)\b",re.I),
  "landscape":re.compile(r"\b(?:landscape|panorama|mountain|beach|sunset|paesaggio|montagna|spiaggia|tramonto)\b",re.I),
  "sport":re.compile(r"\b(?:football|soccer|tennis|basketball|calcio|stadium|stadio)\b",re.I),
+ # 19/12: U.S. Army cooking competition covered MasterChef because
+ # "cooking competition kitchen" matched every context word and no
+ # military domain existed. Credit ("U.S. Army") is checked too.
+ "military":re.compile(r"\b(?:u\.?s\.? army|us army|army|navy|air force|marine corps|marines|military|militar[ei]|soldier|soldiers|soldat[oi]|troops|truppe|esercito|marina militare|aeronautica militare|carabinieri|guardia di finanza|battalion|brigade|regiment|artillery|missile|warship|fighter jet|battle tank|military tank|military uniform|camouflage|combat|warfare|armed forces|forze armate|defense department|department of defense|pentagon|nato summit|nato alliance)\b",re.I),
 }
+# A domain is "in" only when the article is ABOUT it: cue in title /
+# category / focus keyword, or a strong cue in the body. A passing body
+# mention (pollo as an ingredient, "battaglia" as a metaphor) must not
+# unblock animal/military photos for a cooking-show article.
 DOMAIN_CUES={
  "vehicle":re.compile(r"\b(?:automobile|automotive|car|auto|vehicle|veicolo|suv|sedan|motorcycle|motocicletta|truck|camion|motori)\b",re.I),
- "animal":re.compile(r"\b(?:dog|cat|horse|bird|animal|cane|gatto|cavallo|uccello|animali)\b",re.I),
+ "animal":re.compile(r"\b(?:dog|cat|horse|bird|animal|animals|wildlife|fauna|zoo|species|reptile|lizard|snake|cane|gatto|cavallo|uccello|animali|rettile|lucertola|serpente|veterinari\w*)\b",re.I),
  "landscape":re.compile(r"\b(?:landscape|panorama|mountain|beach|sunset|paesaggio|montagna|spiaggia|tramonto|viaggio|travel)\b",re.I),
  "sport":re.compile(r"\b(?:football|soccer|tennis|basketball|calcio|stadium|stadio|sport|partita|torneo)\b",re.I),
+ "military":re.compile(r"\b(?:army|navy|air force|military|soldier|soldiers|troops|esercito|militar[ei]|soldat[oi]|truppe|carabinieri|forze armate|armed forces|guerra|war|combat|mma|boxe|boxing)\b",re.I),
 }
+STRONG_BODY_CUES={
+ "animal":re.compile(r"\b(?:animali|fauna|zoo|veterinari\w*|wildlife|specie animali)\b",re.I),
+ "military":re.compile(r"\b(?:esercito|forze armate|armed forces|u\.?s\.? army|militari|soldati|truppe)\b",re.I),
+}
+def _domain_in_doc(name,doc):
+    head=doc.get("title","")+" "+doc.get("category_slug","")+" "+str(doc.get("focus_keyword") or "")
+    if DOMAIN_CUES[name].search(head):return True
+    strong=STRONG_BODY_CUES.get(name)
+    if strong and strong.search(context(doc)):return True
+    # Legacy behaviour for vehicle/landscape/sport: body cue counts.
+    return name not in STRONG_BODY_CUES and bool(DOMAIN_CUES[name].search(context(doc)))
 def negative_domain(row,doc):
-    text=row.get("commons_title","")+" "+row.get("description","")
-    doc_text=context(doc)+" "+doc.get("category_slug","")
-    return any(pat.search(text) and not DOMAIN_CUES[name].search(doc_text) for name,pat in NEGATIVE_DOMAINS.items())
+    # Title + description + credit + categories: "U.S. Army" often lives
+    # only in the credit, the species only in categories.
+    text=" ".join(str(row.get(k) or "") for k in ("commons_title","description","credit","categories","alt"))
+    return any(pat.search(text) and not _domain_in_doc(name,doc) for name,pat in NEGATIVE_DOMAINS.items())
 def curated(doc):
     # A missing/malformed bank must never abort media preflight
     # (before 17/12 it raised out of resolve()).
@@ -64,28 +98,41 @@ PERSON_ROLES=tuple(re.compile(x,re.I) for x in (
     r"\b(?:chef|cuoc[oaie]|giudice|judge|masterchef|cucina|kitchen|cooking)\b",
     r"\b(?:creator|youtuber|streamer|tiktoker|content creator)\b",
 ))
+EVENT_CONTEXT=re.compile(r"\b(?:tiff|film festival|festival|premiere|red carpet|photocall|photo call|press conference|conferenza stampa|anteprima|photocall|backstage|on stage|live concert|concerto|award|awards|premio|premi)\b",re.I)
 def person_queries(doc):
     # Every category: sport/lifestyle stories are where repertory exists.
-    title=doc["title"]
-    names=re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",title)
+    # 19/12 freedom: cast/judges named only in the BODY are queries too
+    # (title names first), so a programme article can be covered by its
+    # judges/cast even when the headline names only the show.
     excluded=tuple(PROGRAMS)+tuple(PROGRAMS.values())+PRODUCTS
-    return list(dict.fromkeys(n for n in names if len(tokens(n))>=2 and not any(has_phrase(n,x) or has_phrase(x,n) for x in excluded)))[:4]
+    def names_in(text):
+        found=re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",text or "")
+        return [n for n in found if len(tokens(n))>=2 and not any(has_phrase(n,x) or has_phrase(x,n) for x in excluded)]
+    title_names=names_in(doc["title"])
+    body_names=[n for n in names_in(context(doc)) if n not in title_names]
+    # Repeated body names are likelier cast than one-off mentions.
+    body_text=context(doc)
+    body_names.sort(key=lambda n:-body_text.count(n))
+    return list(dict.fromkeys(title_names+body_names))[:6]
 def search_terms(doc):
-    title=doc["title"];out=[]
+    title=doc["title"];hints=[]
     for value in [doc.get("photo_query")]+list(doc.get("photo_search_hints") or [])+list(doc.get("photo_queries") or []):
         if isinstance(value,str) and 3<=len(value.strip())<=80 and not re.search(r"https?://|[<>]",value):
-            out.append(" ".join(value.split()))
-    out+=person_queries(doc)
-    for phrase in PRODUCTS:
-        if has_phrase(title,phrase):out.append(phrase)
+            hints.append(" ".join(value.split()))
+    # Subject first: people (title+cast), programme judges, programme,
+    # then dossier hints, products, focus keyword.
+    out=person_queries(doc)
+    for phrase,people in PROGRAM_PEOPLE.items():
+        if has_phrase(title,phrase) or has_phrase(context(doc),phrase):out+=list(people)
     for phrase,q in PROGRAMS.items():
         if has_phrase(title,phrase):out.append(q)
-    for phrase,people in PROGRAM_PEOPLE.items():
-        if has_phrase(title,phrase):out+=list(people)
+    out+=hints
+    for phrase in PRODUCTS:
+        if has_phrase(title,phrase):out.append(phrase)
     if doc.get("focus_keyword"):out.append(str(doc["focus_keyword"]))
-    base=list(dict.fromkeys(out))[:10]
+    base=list(dict.fromkeys(out))[:12]
     widened=archive_queries(title,"",base,doc.get("category_slug",""))
-    return list(dict.fromkeys(base+widened))[:14]
+    return list(dict.fromkeys(base+widened))[:18]
 def metadata_match(row,q,doc):
     title=row.get("commons_title","")
     desc=row.get("description","")
@@ -105,7 +152,10 @@ def metadata_match(row,q,doc):
     # Named people: metadata must carry a professional role matching doc.
     if len(tokens(q))>=2 and q[:1].isupper():
         doc_roles=[r for r in PERSON_ROLES if r.search(context(doc))]
-        if doc_roles and not any(r.search(desc) for r in doc_roles):return False
+        # Event/festival metadata (Bola at TIFF 2026) is professional
+        # context too: a named person at a premiere/festival/concert is
+        # pertinent repertory even without the word actor/singer.
+        if doc_roles and not any(r.search(desc) for r in doc_roles) and not EVENT_CONTEXT.search(desc):return False
     return metadata_relevant(row,doc["title"],"",q)
 def camera_metadata(title):
     # For autonomous search results, require camera EXIF on the original.
@@ -144,6 +194,11 @@ SEMANTIC_CONTEXT=(
  (re.compile(r"\b(?:concerto|musica|cantante|album|tour)\b",re.I),("live concert stage","singer microphone")),
  (re.compile(r"\b(?:film|cinema|serie|attrice|attore)\b",re.I),("film set cinema","red carpet premiere")),
  (re.compile(r"\b(?:smartphone|videogioco|gaming|console)\b",re.I),("video game controller","gaming console")),
+ (re.compile(r"\b(?:teatro|palcoscenico|spettacolo|musical)\b",re.I),("theatre stage performance","actors theatre stage")),
+ (re.compile(r"\b(?:festival|premiere|anteprima|red carpet|tappeto rosso)\b",re.I),("red carpet premiere","film festival photocall")),
+ (re.compile(r"\b(?:studio televisivo|programma|conduttore|conduttrice|talk show)\b",re.I),("television studio presenter","tv studio audience")),
+ (re.compile(r"\b(?:moda|sfilata|stilista|collezione)\b",re.I),("fashion runway model","fashion show runway")),
+ (re.compile(r"\b(?:libro|romanzo|fumetto|manga|autore|autrice)\b",re.I),("bookstore books shelves","author book signing")),
 )
 def context_terms(doc):
     """Only concrete semantic contexts; never title years/countries/format words.
@@ -167,9 +222,22 @@ def context_match(row,term,doc):
     words=[w for w in re.findall(r"[a-zà-öø-ÿ]+",term.casefold()) if w not in CONTEXT_STOP]
     if len(words)<2:return False
     metadata=(title+" "+desc).casefold()
-    # Every concrete word must be evidenced; one shared generic token is
-    # not pertinence (the 2027/car failure).
-    return all(has_phrase(metadata,w) for w in words)
+    # Every concrete concept must be evidenced; one shared generic token
+    # is not pertinence (the 2027/car failure). Light freedom: plural/
+    # synonym variants of the SAME concept count (chef~chefs~cook,
+    # kitchen~culinary), never a different domain.
+    return all(any(has_phrase(metadata,v) for v in _word_variants(w)) for w in words)
+_WORD_SYNONYMS={"chef":("chef","chefs","cook","cooks"),"chefs":("chef","chefs","cook","cooks"),
+ "kitchen":("kitchen","kitchens","culinary"),"cooking":("cooking","cook","culinary"),
+ "studio":("studio","studios"),"stage":("stage","stages"),"portrait":("portrait","portraits"),
+ "concert":("concert","concerts"),"singer":("singer","singers","vocalist"),
+ "model":("model","models"),"books":("book","books"),"book":("book","books"),
+ "shoes":("shoe","shoes","sneakers"),"sneakers":("sneaker","sneakers","shoes")}
+def _word_variants(word):
+    variants=set(_WORD_SYNONYMS.get(word,(word,)))
+    if word.endswith("s") and len(word)>3:variants.add(word[:-1])
+    else:variants.add(word+"s")
+    return variants
 
 def photo_recency_key(row):
     """Recent subject/event photos first (Luca 17/12): newest year in
@@ -181,9 +249,9 @@ def recent_first(rows):
 def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,role="cover"):
     """Up to `want` distinct licensed photos within ONE hard deadline.
 
-    Tier 1 exact subject (curated bank + <=6 queries, one Commons lookup
+    Tier 1 exact subject (curated bank + <=10 queries, one Commons lookup
     each, Openverse only when Commons returns nothing), tier 2 category
-    context (<=4 queries, declared illustrative). Candidate attempts are
+    context (<=6 queries, declared illustrative). Candidate attempts are
     capped; deadline expiry returns what was verified so far (possibly
     empty) so the caller degrades to a pertinent illustration instead
     of blocking the article/edition. No quoted-duplicate lookups.
@@ -199,7 +267,12 @@ def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,
     def attempt(row,alt,method):
         key=source_key(row.get("commons_title",""))
         if not key or key in tried or key in used or len(found)>=want:return None
-        if attempts[0]>=12 or deadline.expired(3):return None
+        if attempts[0]>=16 or deadline.expired(3):return None
+        # Hard gate in EVERY tier incl. curated bank: out-of-domain
+        # animal/military/vehicle/landscape/sport never reaches upload.
+        if negative_domain(row,doc):
+            print("REAL PHOTO DOMAIN BLOCK:",doc["slug"],role,row.get("commons_title",""),flush=True)
+            return None
         tried.add(key);attempts[0]+=1
         try:
             spec={k:row[k] for k in ("commons_title","credit","license","license_url")}
@@ -215,7 +288,7 @@ def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,
             print("REAL PHOTO REJECTED:",doc["slug"],type(exc).__name__,flush=True)
             return None
     def scan(rows,matcher,alt_fn,method):
-        for row in recent_first(rows)[:6]:
+        for row in recent_first(rows)[:8]:
             if len(found)>=want or deadline.expired(3):return
             if matcher(row):attempt(row,alt_fn(),method)
     for entry in curated(doc):
@@ -226,7 +299,7 @@ def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,
             if source_key(row["commons_title"])==source_key(entry["title"]):
                 attempt(row,entry["alt"],"curated_source_description")
     terms=search_terms(doc)
-    for q in terms[:6]:
+    for q in terms[:10]:
         if len(found)>=want or deadline.expired(3):break
         try:rows=search_photos(q,used|tried,deadline=deadline,openverse=False)
         except (ValueError,OSError,RuntimeError,KeyError):rows=[]
@@ -240,7 +313,7 @@ def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,
                  lambda q=q:"Foto di repertorio: "+q+" (non necessariamente dell'evento)",
                  "commons_exact_metadata_openverse")
     if len(found)<want and not deadline.expired(3):
-        for term in context_terms(doc)[:4]:
+        for term in context_terms(doc)[:6]:
             if len(found)>=want or deadline.expired(3):break
             try:rows=search_photos(term,used|tried,deadline=deadline,openverse=False)
             except (ValueError,OSError,RuntimeError,KeyError):continue
