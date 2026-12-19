@@ -1,0 +1,11 @@
+/* GenZone immagini articolo: mai sproporzionate su smartphone.
+   Copertina 16:9, interne 4:3, crop centrato sul soggetto (object-position alto per volti). */
+.single-post .post-thumbnail img,
+.single .featured-image img,
+article .wp-post-image{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 28%;display:block}
+.single-post .entry-content figure img,
+.single .entry-content img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center 28%;display:block}
+@media (max-width:767px){
+ .single-post .post-thumbnail img,.single .featured-image img,article .wp-post-image{aspect-ratio:16/9}
+ .single-post .entry-content figure img,.single .entry-content img{aspect-ratio:4/3;max-height:75vw}
+}
