@@ -61,18 +61,27 @@ class RouterTests(unittest.TestCase):
     def test_strict_complete_fence_and_invalid_json(self):
         from genzone_freellmapi import parse_answer
         self.assertEqual(parse_answer("\x60\x60\x60json\n{\"pass\":true,\"issues\":[]}\n\x60\x60\x60"),{"pass":True,"issues":[]})
-        for bad in ('{"pass":true,"pass":false}','{"value":NaN}','prefix {"pass":true}','{"pass":true','[]'):
+        # Format repair (18/12): a complete JSON object embedded in prose
+        # is extracted; duplicate keys, NaN, partial objects and non-objects
+        # stay rejected, schema/truth validation remains downstream.
+        self.assertEqual(parse_answer('prefix {"pass":true}'),{"pass":True})
+        for bad in ('{"pass":true,"pass":false}','{"value":NaN}','{"pass":true','[]'):
             with self.assertRaises(ValueError):parse_answer(bad)
     def test_text_fallback_for_502_and_json_error(self):
         from urllib.error import HTTPError
         with patch.dict(os.environ,FREELLMAPI_TEXT_FALLBACK_MODEL="text-alt"):
-            for bad in (HTTPError("http://127.0.0.1",502,"upstream",{},None),io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"not JSON"}}]}')):
+            # 502 cools the primary down so the next call stays on the
+            # fallback; invalid JSON (format) never disables a model, so
+            # the next call returns to the primary (18/12 anti-disable fix).
+            cases=((HTTPError("http://127.0.0.1",502,"upstream",{},None),"text-alt",{"text":1,"text-alt":2}),
+                          (io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"not JSON"}}]}'),"text",{"text":2,"text-alt":1}))
+            for bad,next_model,counts in cases:
                 c=RouterClient(3)
                 with patch.object(c.opener,"open",side_effect=[bad,io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{\\"pass\\":true}"}}]}'),io.BytesIO(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')]) as send:
                     self.assertEqual(c.generate("review"),({"pass":True},"text-alt"))
-                    self.assertEqual(c.generate("next"),({},"text-alt"))
+                    self.assertEqual(c.generate("next"),({},next_model))
                     self.assertEqual(c.count,3)
-                    self.assertEqual(c.model_counts,{"text":1,"text-alt":2})
+                    self.assertEqual(c.model_counts,counts)
                     self.assertEqual(send.call_count,3)
     def test_no_retry_on_wrapped_quota_or_payment(self):
         from urllib.error import HTTPError
