@@ -60,7 +60,7 @@ jobs:
           retention-days: 3
       - name: Installa Pillow per copertine grafiche
         if: steps.rome.outputs.run == 'true'
-          run: python3 -c 'from PIL import Image,ImageFont' || python3 -m pip install --disable-pip-version-check 'Pillow>=10,<13'
+      run: python3 -c 'from PIL import Image,ImageFont' || python3 -m pip install --disable-pip-version-check 'Pillow>=10,<13'
       - name: Test offline
         id: testoffline
         timeout-minutes: 3
