@@ -1131,9 +1131,12 @@
     },
     "979": {
       "url": "https://genzone.altervista.org/genzone-661806ac0e0a704b11ab/",
-      "status": "pending",
-      "updated": "2026-12-20T10:27:47.352445+00:00",
-      "attempts": 1
+      "status": "sent",
+      "updated": "2026-12-20T10:27:53.250457+00:00",
+      "attempts": 1,
+      "facebook_id": "1502157899640565_122115231459560058",
+      "photo_id": "122115231435560058",
+      "format": "photo_with_link"
     }
   },
   "last_scan": "2026-12-20T00:06:26.702523+01:00"
