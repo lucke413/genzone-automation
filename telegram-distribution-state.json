@@ -680,8 +680,9 @@
     },
     "990": {
       "url": "https://genzone.altervista.org/genzone-e0a6d3b6bc09f803c43c/",
-      "status": "pending",
-      "updated": "2026-12-20T13:47:26.805264+00:00"
+      "status": "sent",
+      "updated": "2026-12-20T13:47:29.189929+00:00",
+      "message_id": 115
     }
   }
 }
