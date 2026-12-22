@@ -88,4 +88,24 @@ def review_valid(doc):
     if doc.get("approval_method")==NEWS_GRAPHIC:return approved_graphic(doc)
     from genzone_auto_approval import exact_review
     count=len(doc.get("photo_specs") or []) or (1 if doc.get("media_mode")=="commons_cover" else 2)
-    return exact_review(doc.get("approval_evidence",{}).get("visual_review"),count)
+    ev=doc.get("approval_evidence") if isinstance(doc,dict) else None
+    if exact_review(ev.get("visual_review") if isinstance(ev,dict) else None,count):
+        return True
+    # Metadata-cover dossiers (promote() exact Commons metadata path,
+    # no vision claim) carry editorial_review + cover_verification
+    # instead of visual_review; publisher visual_approved() accepts
+    # them, so restore must too (17/12/2026 silent-drop bug). Require
+    # the truth review and licensed, repertory-declared specs.
+    if not isinstance(ev,dict) or ev.get("cover_verification")!="commons_exact_metadata":
+        return False
+    specs=doc.get("photo_specs")
+    if not truth_review(ev.get("editorial_review")):return False
+    if not isinstance(specs,list) or not 1<=len(specs)<=4:return False
+    return all(isinstance(x,dict)
+               and isinstance(x.get("commons_title"),str) and x["commons_title"].strip()
+               and isinstance(x.get("license"),str) and x["license"].strip()
+               and isinstance(x.get("license_url"),str)
+               and x["license_url"].startswith("https://")
+               and ("repertorio" in str(x.get("alt","")).casefold()
+                    or "illustrativ" in str(x.get("alt","")).casefold())
+               for x in specs)

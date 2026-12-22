@@ -400,7 +400,7 @@ def run(args):
     policy = cfg["publication"]
     from genzone_edition_policy import daily_target
     limit = daily_target(datetime.now(ROME).date())
-    if limit not in (10,15):
+    if limit not in (8,10,15):  # 8/day regime from 23 Dec 2026
         raise RuntimeError("Unexpected editorial limit")
     preview = list(eligible(args.drafts, rules, "draft"))
     approved = list(eligible(args.drafts, rules, "publish"))
