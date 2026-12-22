@@ -10,11 +10,7 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    - cron: '43 10 * * *'
-      timezone: Europe/Rome
-    - cron: '53 12,17,21 * * *'
-      timezone: Europe/Rome
-    - cron: '13 15,20 * * *'
+    - cron: '53 13,20 * * *'
       timezone: Europe/Rome
 permissions:
   contents: write
@@ -27,7 +23,7 @@ jobs:
     runs-on: ${{ vars.GENZONE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 12
     env:
-      GENZONE_SOCIAL_BATCH_LIMIT: '15'
+      GENZONE_SOCIAL_BATCH_LIMIT: '8'
     steps:
       - uses: actions/checkout@v4
         id: checkout

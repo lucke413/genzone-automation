@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'schedule = programma tutta la giornata su WordPress; one = un articolo pronto; ready = tutti i pronti (quota ordinaria del giorno: 15 articoli); check = non pubblica; single = un dossier specifico'
+        description: 'schedule = programma tutta la giornata su WordPress; one = un articolo pronto; ready = tutti i pronti (quota ordinaria del giorno: 8 articoli); check = non pubblica; single = un dossier specifico'
         required: true
         default: schedule
         type: choice
@@ -40,9 +40,9 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    - cron: '23 11,19,22 * * *'
+    - cron: '23 22 * * *'
       timezone: Europe/Rome
-    - cron: '42 8,12,16,20,21 * * *'
+    - cron: '42 8,13,20 * * *'
       timezone: Europe/Rome
 permissions:
   contents: read

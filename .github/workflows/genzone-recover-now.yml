@@ -2,13 +2,12 @@ name: GENZONE - RECUPERA ADESSO
 on:
   workflow_dispatch:
   schedule:
-    - cron: '50 6,9 * * *'
+    - cron: '50 7 * * *'
       timezone: Europe/Rome
-    - cron: '5 11,17 * * *'
+    - cron: '5 13,19 * * *'
       timezone: Europe/Rome
     # Independent UTC checkpoints. Rome-local budget and availability guards
     # decide whether a real run is due in either CET or CEST.
-    - cron: '35 7,11,17 * * *'
   push:
     branches: [main]
     paths:
