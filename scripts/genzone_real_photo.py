@@ -68,11 +68,20 @@ def _domain_in_doc(name,doc):
     if strong and strong.search(context(doc)):return True
     # Legacy behaviour for vehicle/landscape/sport: body cue counts.
     return name not in STRONG_BODY_CUES and bool(DOMAIN_CUES[name].search(context(doc)))
+PLACE_HOMONYM=re.compile(r"\b(?:village|town|hamlet|street|road|avenue|bridge|river|county|residential|suburb|municipality|comune|frazione|via|strada|ponte|fiume|paese|borgo)\b",re.I)
 def negative_domain(row,doc):
     # Title + description + credit + categories: "U.S. Army" often lives
     # only in the credit, the species only in categories.
     text=" ".join(str(row.get(k) or "") for k in ("commons_title","description","credit","categories","alt"))
-    return any(pat.search(text) and not _domain_in_doc(name,doc) for name,pat in NEGATIVE_DOMAINS.items())
+    if any(pat.search(text) and not _domain_in_doc(name,doc) for name,pat in NEGATIVE_DOMAINS.items()):return True
+    # Audit 22/12: homonym places passed as the person (Garrison village
+    # in Ireland for Garrison of Amici, a French street for Mastroianni).
+    # When the subject is a named person, a place photo is never the
+    # subject unless the metadata also confirms a professional role.
+    if person_queries(doc) and PLACE_HOMONYM.search(text):
+        desc=str(row.get("description") or "")
+        if not any(role.search(desc) for role in PERSON_ROLES):return True
+    return False
 def curated(doc):
     # A missing/malformed bank must never abort media preflight
     # (before 17/12 it raised out of resolve()).
@@ -279,6 +288,8 @@ def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,
             spec.update(alt=alt[:300],filename=doc["slug"][:100]+f"-{role}-{len(found)+1}.jpg")
             photo=commons_file(spec,deadline=deadline);ensure_unused([photo],doc["slug"],inv)
             raw=download_photo(photo["image_url"],deadline=deadline)
+            from genzone_image_crop import crop_to_ratio
+            raw=crop_to_ratio(raw,role)  # 16:9 cover, 4:3 internal, pre-upload
             photo=dict(photo,caption=alt[:300],tier=method)
             if audit is not None:audit.append({"file":row["commons_title"],"license":row["license"],"source":photo["source_page"],"method":method,"alt":alt})
             print("REAL PHOTO VERIFIED:",doc["slug"],role,row["commons_title"],row["license"],method,flush=True)
@@ -312,7 +323,12 @@ def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,
             scan(rows,lambda r,q=q:metadata_match(r,q,doc),
                  lambda q=q:"Foto di repertorio: "+q+" (non necessariamente dell'evento)",
                  "commons_exact_metadata_openverse")
-    if len(found)<want and not deadline.expired(3):
+    # Audit 22/12: generic category context (stage/red carpet/TV studio
+    # with other people) must not fill internal slots when the subject
+    # is a named person or programme: widen exact search to cast/people/
+    # programme (tier 1) or publish fewer internal photos instead.
+    subject_is_person_or_program=bool(person_queries(doc)) or any(has_phrase(doc["title"],k) for k in PROGRAMS)
+    if len(found)<want and not deadline.expired(3) and not subject_is_person_or_program:
         for term in context_terms(doc)[:6]:
             if len(found)>=want or deadline.expired(3):break
             try:rows=search_photos(term,used|tried,deadline=deadline,openverse=False)
