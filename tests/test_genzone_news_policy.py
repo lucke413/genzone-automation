@@ -29,8 +29,10 @@ class NewsPolicyTests(unittest.TestCase):
     def test_reserve_limit_and_late_slots(self):
         self.assertTrue(reserve_available(self.now.replace(hour=8),0))  # Allarga 17/12: reserves from 06:00
         self.assertTrue(reserve_available(self.now,1))
-        self.assertTrue(reserve_available(self.now,2))
-        self.assertTrue(reserve_available(self.now,4))  # evergreen may fill edition up to cap 15
+        # Regime 22/12/2026: maximum_evergreen_per_day=2 (ordinary news
+        # target 6 of 8/day), so 2 already used closes the reserve.
+        self.assertFalse(reserve_available(self.now,2))
+        self.assertFalse(reserve_available(self.now,4))
         self.assertFalse(reserve_available(self.now,15))
         self.assertTrue(reserve_slot_allowed(self.now.replace(hour=8),self.now))  # Allarga 17/12
         self.assertTrue(reserve_slot_allowed(self.now,self.now))

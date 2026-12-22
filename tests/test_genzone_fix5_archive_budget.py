@@ -70,9 +70,9 @@ class ArchiveRetryTests(unittest.TestCase):
             (out / "drafts.json").write_text('[{"id": "keep"}]')
             (out / "approved.json").write_text('[{"slug": "keep"}]')
             report = editorial.write_zero_usage_report(
-                out, "daily", 16, "wordpress_archive_unavailable")
+                out, "daily", 20, "wordpress_archive_unavailable")
             day = datetime.now(ROME).date().isoformat()
-            self.assertTrue(verified_zero_report(report, day, 16))
+            self.assertTrue(verified_zero_report(report, day, 20))
             self.assertEqual(json.loads((out / "report.json").read_text()), report)
             # Checkpoint from the morning session must survive for the retry.
             self.assertEqual(json.loads((out / "drafts.json").read_text()),
@@ -82,34 +82,35 @@ class ArchiveRetryTests(unittest.TestCase):
 
 
 class ReservationReclaimTests(unittest.TestCase):
-    # 16 Dec 2026 shape: morning 28 reserved, noon 16 reserved then crashed
-    # pre-generation (run 80), daily cap 60, sessions 28/16/16.
+    # Shape recalculated on 24/20/16 (22-23 Dec 2026): morning 24
+    # reserved, noon 20 reserved then crashed pre-generation (run 80),
+    # daily cap 60.
     def at(self, h, m=0):
         return datetime(2026, 12, 16, h, m, tzinfo=ROME)
 
     def test_noon_crash_zero_usage_reclaims_same_session(self):
-        prior = [{"session": 8, "budget": 28, "run": 79},
-                 {"session": 12, "budget": 16, "run": 80}]
+        prior = [{"session": 8, "budget": 24, "run": 79},
+                 {"session": 12, "budget": 20, "run": 80}]
         self.assertEqual(budget_for(self.at(12, 30), prior), (None, 0))
-        self.assertEqual(budget_for(self.at(12, 30), prior, {80}), (12, 16))
+        self.assertEqual(budget_for(self.at(12, 30), prior, {80}), (12, 20))
 
     def test_retry_does_not_double_spend_evening(self):
-        prior = [{"session": 8, "budget": 28, "run": 79},
-                 {"session": 12, "budget": 16, "run": 80},
-                 {"session": 12, "budget": 16, "run": 82}]
-        # Effective spend 28+16 = 44 of 60; evening still gets its full 16.
+        prior = [{"session": 8, "budget": 24, "run": 79},
+                 {"session": 12, "budget": 20, "run": 80},
+                 {"session": 12, "budget": 20, "run": 82}]
+        # Effective spend 24+20 = 44 of 60; evening still gets its full 16.
         self.assertEqual(budget_for(self.at(18, 5), prior, {80}), (18, 16))
 
     def test_duplicate_session_without_zero_proof_rejected(self):
-        prior = [{"session": 8, "budget": 28, "run": 79},
-                 {"session": 12, "budget": 16, "run": 80},
-                 {"session": 12, "budget": 16, "run": 82}]
+        prior = [{"session": 8, "budget": 24, "run": 79},
+                 {"session": 12, "budget": 20, "run": 80},
+                 {"session": 12, "budget": 20, "run": 82}]
         with self.assertRaises(ValueError):
             budget_for(self.at(18, 5), prior)
 
     def test_old_crash_not_reclaimable_after_later_session(self):
-        prior = [{"session": 8, "budget": 28, "run": 79},
-                 {"session": 12, "budget": 16, "run": 80},
+        prior = [{"session": 8, "budget": 24, "run": 79},
+                 {"session": 12, "budget": 20, "run": 80},
                  {"session": 18, "budget": 16, "run": 83}]
         self.assertEqual(budget_for(self.at(19), prior, {80}), (None, 0))
 

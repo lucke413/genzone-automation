@@ -43,7 +43,9 @@ class SourceCoverageTests(unittest.TestCase):
 
     def test_publication_limit_preserved(self):
         pub = read("config/editions.json")["publication"]
-        self.assertEqual(pub["max_articles_per_day"], 15)
+        # Regime 22/12/2026 (Luca): 8 articles/day. Slot lists below are
+        # placements, not the article cap.
+        self.assertEqual(pub["max_articles_per_day"], 8)
         # Finale 16/12 desired evening 20 min; autonomia 17/12 installed
         # bridge allowlist stays legacy 15 until ping advertises the 26.
         self.assertEqual(pub["legacy_daily_slots_rome"], pub["bridge_installed_slots_rome"])

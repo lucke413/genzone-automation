@@ -20,7 +20,10 @@ class BudgetWorkflowTests(unittest.TestCase):
         self.assertIn("social-facebook-state",batch)
         self.assertIn("social-telegram-state",batch)
         self.assertIn("vars.TELEGRAM_ENABLED == 'true'",batch)
-        self.assertEqual(len(re.findall(r"(?m)^\s+timezone: Europe/Rome$",batch)),3)
+        # Regime 22/12/2026: social cron cut to 2/day (13:53, 20:53 Rome)
+        # in a single schedule entry to save free Actions minutes.
+        self.assertEqual(len(re.findall(r"(?m)^\s+timezone: Europe/Rome$",batch)),1)
+        self.assertIn("cron: '53 13,20 * * *'",batch)
     def test_three_sessions_no_extra_budget(self):
         prior=[]
         for hour in (6,12,18):

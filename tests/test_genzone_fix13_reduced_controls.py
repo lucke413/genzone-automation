@@ -168,9 +168,16 @@ class MediaPresenceTests(unittest.TestCase):
         review = {"relevant": [True, False],
                   "alt": ["Marco Lume sul palco illustrativa", "Foto generica illustrativa"]}
         self.assertEqual(relevant_photos(review, 2), [0])
-    def test_product_named_majority_tokens(self):
+    def test_product_named_exactly_in_body(self):
+        # Definitive rule 18/12/2026 (Napoli case): the product name must
+        # occur exactly and contiguously in the article BODY. Majority of
+        # tokens / title-only mention is not a citation: no Amazon box.
+        self.assertIsNone(validate_product(
+            {"name": "Nintendo Switch OLED", "brand": "Nintendo"},
+            "Nintendo Switch: novità", "La console Switch torna", []))
         out = validate_product({"name": "Nintendo Switch OLED", "brand": "Nintendo"},
-                               "Nintendo Switch: novità", "La console Switch torna", [])
+                               "Nintendo Switch: novità",
+                               "La Nintendo Switch OLED torna in offerta", [])
         self.assertIsNotNone(out)
         self.assertNotIn("price", out)
         self.assertIsNone(validate_product({"name": "Prodotto Inventato XYZ"},
@@ -186,12 +193,17 @@ class MediaPresenceTests(unittest.TestCase):
         self.assertEqual(out[0]["account"], "@marcolume")
 
 class ReserveAndFreshnessTests(unittest.TestCase):
-    def test_reserve_not_quota_blocked(self):
+    def test_reserve_quota_is_two(self):
+        # Regime 22/12/2026: 8/day = ordinary news target 6 + evergreen
+        # max 2. The quota now binds; below it reserves stay available.
         cfg = json.loads((ROOT / "config/editions.json").read_text())
         pol = cfg["publication"]["current_news_policy"]
-        self.assertEqual(pol["maximum_evergreen_per_day"], 15)
+        self.assertEqual(pol["maximum_evergreen_per_day"], 2)
+        self.assertEqual(pol["ordinary_news_target"], 6)
         noon = NOW.replace(hour=12, minute=0)
-        self.assertTrue(reserve_available(noon, 10))
+        self.assertTrue(reserve_available(noon, 1))
+        self.assertFalse(reserve_available(noon, 2))
+        self.assertFalse(reserve_available(noon, 10))
     def test_verified_news_freshness_only(self):
         doc = {"approval_method": NEWS_GRAPHIC,
                "approval_evidence": {"primary_published_at": FRESH}}

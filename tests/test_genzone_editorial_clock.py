@@ -22,15 +22,16 @@ class TestCatchup(unittest.TestCase):
         self.assertEqual(budget_for(self.at(18,17),[{"session":8,"budget":40},{"session":9,"budget":12},{"session":12,"budget":24}]),(18,12))
         self.assertEqual(budget_for(self.at(18,17),[{"session":8,"budget":40},{"session":12,"budget":24}]),(18,24))
     def test_december_reduced_budget(self):
-        # 18/12/2026: align with the configured session caps instead of a
-        # stale hard-coded split. Law: 15/day, 60 requests/day, sessions
-        # 06/12/18 Rome = ledger ids 8/12/18 with caps 28+16+16.
+        # Align with the configured session caps instead of a stale
+        # hard-coded split. Regime (Luca, 22-23/12/2026): 8 articles/day,
+        # 60 requests/day, sessions 06/12/18 Rome = ledger ids 8/12/18
+        # with caps 24+20+16.
         # Clear the policy cache first: another test module in the same
         # process must not leak a different editions.json into this one.
         from genzone_edition_policy import daily_request_cap,editorial_sessions,publication_policy
         publication_policy.cache_clear()
         caps=editorial_sessions(datetime(2026,12,2).date())
-        self.assertEqual(caps,((8,28),(12,16),(18,16)))
+        self.assertEqual(caps,((8,24),(12,20),(18,16)))
         prior=[]
         for h,(session,expected) in zip((6,12,18),caps):
             now=datetime(2026,12,2,h,17,tzinfo=ROME)
@@ -66,7 +67,7 @@ class TestCatchup(unittest.TestCase):
     def test_early_repair_reallocates_existing_cap(self):
         from genzone_editorial_clock import early_repair_budget
         at=datetime(2026,12,3,11,0,tzinfo=ROME)
-        prior=[{"session":8,"budget":28},{"session":12,"budget":16}]
+        prior=[{"session":8,"budget":24},{"session":12,"budget":20}]
         self.assertEqual(early_repair_budget(at,prior,True),(15,6))
         self.assertEqual(early_repair_budget(at,prior,False),(None,0))
         prior.append({"session":15,"budget":6})
@@ -77,7 +78,7 @@ class TestCatchup(unittest.TestCase):
     def test_owner_advance_evening_uses_remaining_allowance_once(self):
         from genzone_editorial_clock import advance_evening_budget
         at=datetime(2026,12,3,11,15,tzinfo=ROME)
-        prior=[{"session":8,"budget":28},{"session":12,"budget":16},{"session":15,"budget":6}]
+        prior=[{"session":8,"budget":24},{"session":12,"budget":20},{"session":15,"budget":6}]
         self.assertEqual(advance_evening_budget(at,prior,False),(None,0))
         self.assertEqual(advance_evening_budget(at,prior,True),(18,10))
         self.assertEqual(advance_evening_budget(at,prior[:1],True),(None,0))
@@ -92,7 +93,7 @@ class TestManualRecoveryBudget(unittest.TestCase):
     def test_existing_evening_only_once(self):
         from genzone_editorial_clock import manual_recovery_budget
         at=datetime(2026,12,4,17,21,tzinfo=ROME)
-        prior=[{"session":8,"budget":28},{"session":12,"budget":16}]
+        prior=[{"session":8,"budget":24},{"session":12,"budget":20}]
         self.assertEqual(manual_recovery_budget(at,prior),(18,16))
         self.assertEqual(manual_recovery_budget(at.replace(hour=14),prior),(None,0))
         self.assertEqual(manual_recovery_budget(at,prior+[{"session":18,"budget":16}]),(None,0))
@@ -100,15 +101,15 @@ class TestManualRecoveryBudget(unittest.TestCase):
     def test_existing_midday_only_within_one_hour(self):
         from genzone_editorial_clock import manual_recovery_budget
         at=datetime(2026,12,4,11,30,tzinfo=ROME)
-        prior=[{"session":8,"budget":28}]
-        self.assertEqual(manual_recovery_budget(at,prior),(12,16))
+        prior=[{"session":8,"budget":24}]
+        self.assertEqual(manual_recovery_budget(at,prior),(12,20))
         self.assertEqual(manual_recovery_budget(at.replace(hour=10),prior),(None,0))
-        self.assertEqual(manual_recovery_budget(at.replace(hour=12),prior),(12,16))
+        self.assertEqual(manual_recovery_budget(at.replace(hour=12),prior),(12,20))
         self.assertEqual(manual_recovery_budget(at.replace(hour=22),prior),(None,0))
 
     def test_partial_credit_keeps_failed_request_and_probe_counted(self):
         at=datetime(2026,12,5,20,45,tzinfo=ROME)
-        prior=[{"session":8,"budget":28,"run":1},{"session":12,"budget":16,"run":2},{"session":18,"budget":16,"run":3}]
+        prior=[{"session":8,"budget":24,"run":1},{"session":12,"budget":20,"run":2},{"session":18,"budget":16,"run":3}]
         self.assertEqual(budget_for(at,prior),(None,0))
         self.assertEqual(budget_for(at,prior,verified_unused_credits={3:14}),(20,14))
         recovered=prior+[{"session":20,"budget":14,"run":4}]
@@ -122,21 +123,21 @@ class TestManualRecoveryBudget(unittest.TestCase):
         with self.assertRaises(ValueError):budget_for(at,recovered)
     def test_partial_credit_requires_exact_denial_report(self):
         from genzone_editorial_guard import verified_single_groq_denial
-        report={"mode":"daily","date":"2026-12-05","request_budget":16,"api_requests":1,
+        report={"mode":"daily","date":"2026-12-05","request_budget":20,"api_requests":1,
                 "model_requests":{"groq/openai/gpt-oss-120b":1},"gateway_errors":{"403":1},
                 "gateway_stopped_status":403,"drafts":0,"approved":0,"published":0,
                 "attempted":1,"skipped":[{"id":"test","reason":"gemini_403"}]}
-        self.assertTrue(verified_single_groq_denial(report,"2026-12-05",16))
-        self.assertFalse(verified_single_groq_denial({**report,"api_requests":2},"2026-12-05",16))
-        self.assertFalse(verified_single_groq_denial({**report,"gateway_stopped_status":402},"2026-12-05",16))
-        self.assertFalse(verified_single_groq_denial({**report,"approved":1},"2026-12-05",16))
-        self.assertFalse(verified_single_groq_denial(report,"2026-12-06",16))
+        self.assertTrue(verified_single_groq_denial(report,"2026-12-05",20))
+        self.assertFalse(verified_single_groq_denial({**report,"api_requests":2},"2026-12-05",20))
+        self.assertFalse(verified_single_groq_denial({**report,"gateway_stopped_status":402},"2026-12-05",20))
+        self.assertFalse(verified_single_groq_denial({**report,"approved":1},"2026-12-05",20))
+        self.assertFalse(verified_single_groq_denial(report,"2026-12-06",20))
 
     def test_usage_proofs_extract_independently(self):
         import json
         from tempfile import TemporaryDirectory
         from genzone_editorial_guard import completed_zero_usage,verified_single_groq_denial
-        report={"mode":"daily","date":"2026-12-05","request_budget":16,"api_requests":1,
+        report={"mode":"daily","date":"2026-12-05","request_budget":20,"api_requests":1,
                 "model_requests":{"groq/openai/gpt-oss-120b":1},"gateway_errors":{"403":1},
                 "gateway_stopped_status":403,"drafts":0,"approved":0,"published":0,
                 "attempted":1,"skipped":[{"id":"test","reason":"gemini_403"}]}
@@ -156,7 +157,7 @@ class TestManualRecoveryBudget(unittest.TestCase):
                 return ""
             return "GENZONE_GEMINI_EDITORIAL_REPORT: "+json.dumps(report)
         with TemporaryDirectory() as tmp:
-            args=(gh,repo,{"run":rid,"budget":16},"2026-12-05",[(1,rid)],Path(tmp))
+            args=(gh,repo,{"run":rid,"budget":20},"2026-12-05",[(1,rid)],Path(tmp))
             self.assertFalse(completed_zero_usage(*args))
             self.assertTrue(completed_zero_usage(*args,verified_single_groq_denial))
             self.assertEqual(len(seen),2)
