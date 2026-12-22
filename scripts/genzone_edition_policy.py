@@ -117,7 +117,7 @@ def editorial_sessions(day):
     if not effective(day):
         return ((8,40),(12,24),(18,24))
     cfg=publication_policy()["gemini_pilot"]["recovery"]
-    return ((8,cfg["morning_request_cap"]),(12,cfg["recovery_request_cap"]),(18,cfg["recovery_request_cap"]))
+    return ((8,cfg["morning_request_cap"]),(12,cfg["recovery_request_cap"]),(18,cfg.get("evening_request_cap",cfg["recovery_request_cap"])))
 
 def daily_request_cap(day):
     caps=editorial_sessions(day)
