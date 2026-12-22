@@ -9,7 +9,7 @@ deve rispettarle e i test devono proteggerle.
 
 ## Obiettivo e budget
 
-- Obiettivo: **15 articoli ordinari al giorno**; gli articoli mancanti
+- Obiettivo: **8 articoli ordinari al giorno** (decisione Luca 22/12/2026: stare nei limiti modelli e minuti Actions gratuiti; sessioni 3+3+2, budget modelli 60 richieste/giorno invariato); gli articoli mancanti
   vanno messi in programmazione entro la sera stessa, continuando a
   testare e riparare finché sono pronti.
 - Budget gratuito invariato: **60 richieste al giorno**
@@ -83,7 +83,7 @@ Il verbatim blocca solo la copia sostanziale (≥3 blocchi distinti da
 
 - Banca riserve da mantenere a **30**, con priorità nelle sessioni
   entro il budget esistente. Le riserve approvate riempiono qualsiasi
-  buco dell'edizione da 15 senza tetti evergreen né orari di rilascio
+  buco dell'edizione da 8 senza tetti evergreen né orari di rilascio
   che le blocchino. Le riserve già pubblicate non contano come banca.
 
 ## Robustezza
@@ -109,7 +109,7 @@ restrizioni, perché gli articoli devono uscire subito. Regole vigenti:
 - Freschezza fonti fino a **168 ore** con data reale sempre accurata:
   mai presentare una notizia precedente come annunciata oggi.
 - Mix categorie e tetti: solo ordinamento, mai scarto mentre
-  l'edizione da 15 è incompleta.
+  l'edizione da 8 è incompleta.
 - Formato ampio (120–1200 parole); scarti solo per verità, copia
   sostanziale, tema duplicato già pubblicato o licenza media.
 - Dedupe per tema prima di spendere richieste AI: niente riproposte
