@@ -2,7 +2,7 @@ name: GENZONE — Redazione Gemini (collaudo privato)
 on:
   schedule:
     # UTC schedule with Rome-local guard: covers both CET and CEST.
-    - cron: '17 4-20 * * *'
+    - cron: '17 4,5,10,11,16,17 * * *'  # 06/12/18 Roma CET+CEST pairs; Rome guard dedupes (8/day package: 6 checks vs 17)
   push:
     branches: [main]
     paths:
@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: 'Bozze private 1-15; edizione ordinaria di 15 articoli'
+        description: 'Bozze private 1-8; edizione ordinaria di 8 articoli'
         type: string
-        default: '15'
+        default: '8'
       mode:
         description: 'Edizione o radar straordinario (solo bozze)'
         type: choice
@@ -86,7 +86,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
-          LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '15' }}
+          LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.limit || '8' }}
           MODE: ${{ inputs.mode || 'daily' }}
           GENZONE_REQUEST_BUDGET: ${{ steps.rome.outputs.budget }}
           GENZONE_RECOVERY_ONLY: ${{ steps.rome.outputs.recovery == 'true' && '1' || '0' }}
