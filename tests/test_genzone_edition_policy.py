@@ -11,13 +11,13 @@ class EditionPolicyTests(unittest.TestCase):
     def test_cutover_preserves_december_first(self):
         old=date(2026,12,1);new=date(2026,12,2)
         self.assertEqual(daily_target(old),15)
-        self.assertEqual(daily_target(new),15)
+        self.assertEqual(daily_target(new),8)  # Luca 22/12: 8/day within model + Actions free limits
         self.assertEqual(daily_request_cap(old),88)
         self.assertEqual(daily_request_cap(new),60)
         self.assertEqual(edition_slots(new)[0],"09:30")
         self.assertEqual(edition_slots(new)[-1],"22:30")  # desired evening catch-up slots
         self.assertEqual(elapsed_slots(datetime(2026,12,1,21,55,tzinfo=ROME)),15)
-        self.assertEqual(elapsed_slots(datetime(2026,12,2,21,55,tzinfo=ROME)),15)
+        self.assertEqual(elapsed_slots(datetime(2026,12,2,21,55,tzinfo=ROME)),8)  # pacing capped at 8/day target
         # Pacing follows ACCEPTED slots only (installed bridge, legacy 15).
         for slot in schedulable_slots(new):
             h,m=map(int,slot.split(":"))

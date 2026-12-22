@@ -112,7 +112,7 @@ def report_and_recover(repo):
     for workflow,reason in plan:
         # Re-read to avoid creating a duplicate if a scheduled run appeared.
         if (workflow,reason) not in recovery_plan(datetime.now(timezone.utc),repo,read_pipeline(repo)):continue
-        inputs={WORKFLOW:{"limit":"15","mode":"daily","recover_now":True,"private_research":False},PUBLISHER:{"mode": "schedule"}}.get(workflow)
+        inputs={WORKFLOW:{"limit":"8","mode":"daily","recover_now":True,"private_research":False},PUBLISHER:{"mode": "schedule"}}.get(workflow)
         payload={"ref":"main"}
         if inputs:payload["inputs"]=inputs
         subprocess.run(["gh","api","--method","POST",f"repos/{repo}/actions/workflows/{workflow}/dispatches","--input","-"],input=json.dumps(payload),text=True,check=True,timeout=45)
