@@ -36,8 +36,14 @@ class ReserveTests(unittest.TestCase):
         article["independent_evergreen_review"]=evergreen_checkpoint(article,source,review,"verified-model")
         self.assertIsNotNone(checked_evergreen_checkpoint(article,source))
         self.assertIsNone(checked_evergreen_checkpoint(article,{**source,"text":"Changed"}))
-        self.assertIsNone(evergreen_checkpoint(article,source,{**review,"evergreen":False},"verified-model"))
+        # Fix13 reduced controls: the independent evergreen review is the
+        # truth minimum only (the reviewer prompt no longer asks for an
+        # "evergreen" flag; evergreen-ness comes from the seed/topic and
+        # the validity window). A truth flag False still blocks both the
+        # checkpoint and the graphic approval.
+        self.assertIsNone(evergreen_checkpoint(article,source,{**review,"all_facts_supported":False},"verified-model"))
+        self.assertIsNone(evergreen_checkpoint(article,source,{**review,"not_misleading":False},"verified-model"))
         doc={"approval_method":RESERVE_GRAPHIC,"media_mode":"editorial_graphic","photo_specs":[],"sources":[{"url":source["url"]}],"approval_evidence":{"primary_url":source["url"],"text_review":{"pass":True,"issues":[]},"editorial_review":article["independent_evergreen_review"]["review"]}}
         self.assertTrue(approved_graphic(doc))
-        doc["approval_evidence"]["editorial_review"]["evergreen"]=False
+        doc["approval_evidence"]["editorial_review"]["all_facts_supported"]=False
         self.assertFalse(approved_graphic(doc))

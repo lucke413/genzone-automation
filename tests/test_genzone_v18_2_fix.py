@@ -59,7 +59,8 @@ class V182Tests(unittest.TestCase):
         self.assertIn("Crea la tua Moda",lookbook)
         engine=(R/"wordpress/mu-plugins/genzone-v18-3-amazon-engine.php").read_text(encoding="utf-8")
         shop=engine.split("function gz183_widget_lookbook(",1)[1].split("add_filter('gz18_lookbook_extra'",1)[0]
-        self.assertIn("if (gz183_tag()!=='lavocdelweb-21') return '';",shop)
+        # Owner tag now comes from saved settings; widget stays empty without it.
+        self.assertIn("if (gz183_tag()==='') return '';",shop)
         self.assertIn("Crea la tua Moda",shop)
         self.assertNotIn("SHOP THE LOOK",shop)
         self.assertIn("gz183_link($spec,'gz183-look-item')",shop)

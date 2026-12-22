@@ -19,7 +19,7 @@ class ArchivePhotoTests(unittest.TestCase):
         self.assertEqual(q[0],"Eros Ramazzotti")
         self.assertTrue(any("live concert" in x for x in q))
     def test_old_fitting_archive_photo_accepted_before_graphic(self):
-        def fake(query,used):
+        def fake(query,used,**kw):
             return [OLD] if "live concert" in query else []
         with patch("genzone_gemini_editorial.search_photos",side_effect=fake), \
              patch("genzone_gemini_editorial.openverse_commons_pages",return_value={}):

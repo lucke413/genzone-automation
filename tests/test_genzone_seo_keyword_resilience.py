@@ -26,5 +26,5 @@ class SeoKeyword(unittest.TestCase):
   s=open(os.path.join(ROOT,"scripts/genzone_publish_pilot.py")).read()
   self.assertIn("gzbr_seo_keyword",s);self.assertIn("variants+[None]",s);self.assertIn("sys.exit(25)",s)
   for n in ("genzone_native_scheduler.py","genzone_daily_scheduler.py"):
-   src=open(os.path.join(ROOT,"scripts",n)).read(); self.assertTrue("(24,25)" in src or "(21,24,25)" in src)
+   src=open(os.path.join(ROOT,"scripts",n)).read(); self.assertTrue("(24,25,26)" in src or "(21,24,25,26)" in src)  # 26 = bridge duplicate skip
 if __name__=="__main__":unittest.main()

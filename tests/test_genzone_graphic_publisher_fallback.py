@@ -32,13 +32,15 @@ def graphic_doc():
 
 class GraphicPublisherFallbackTests(unittest.TestCase):
     def test_approved_graphic_publishes_when_no_real_cover(self):
-        with patch("genzone_real_photo.resolve", return_value=None):
-            self.assertEqual(choose_media(graphic_doc()), (GRAPHIC, [], []))
+        with patch("genzone_real_photo.resolve_many", return_value=[]):
+            mode, photos, blobs, illustrations = choose_media(graphic_doc())
+            self.assertEqual((mode, photos, blobs), (GRAPHIC, [], []))
+            self.assertEqual(len(illustrations), 2)
 
     def test_unapproved_graphic_still_fails_closed(self):
         doc = graphic_doc()
         doc["approval_evidence"]["editorial_review"]["all_facts_supported"] = False
-        with patch("genzone_real_photo.resolve", return_value=None):
+        with patch("genzone_real_photo.resolve_many", return_value=[]):
             with self.assertRaises(ValueError):
                 choose_media(doc)
 

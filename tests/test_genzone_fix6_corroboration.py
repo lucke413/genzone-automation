@@ -47,8 +47,12 @@ class Fix6Tests(unittest.TestCase):
         self.assertEqual(corroborated_pair("Musica",[src("ansa.it"),src("adnkronos.com")],NOW),[])
     def test_social_and_stale_rejected(self):
         self.assertEqual(corroborated_pair("Musica",[src("instagram.com"),src("ansa.it",BODY_B)],NOW),[])
+        # Freshness gate widened 17/12 to <=168h: 100h is still current,
+        # beyond 168h is stale and rejected.
         old=(NOW-timedelta(hours=100)).isoformat()
-        self.assertEqual(corroborated_pair("Musica",[src("ansa.it",when=old),src("rollingstone.it",BODY_B)],NOW),[])
+        self.assertEqual(len(corroborated_pair("Musica",[src("ansa.it",when=old),src("rollingstone.it",BODY_B)],NOW)),2)
+        stale=(NOW-timedelta(hours=200)).isoformat()
+        self.assertEqual(corroborated_pair("Musica",[src("ansa.it",when=stale),src("rollingstone.it",BODY_B)],NOW),[])
     def test_make_draft_secondary_pair(self):
         lead={"id":"fix6test1","source_title":"Marco Lume annuncia album Aurora e tour",
               "source_name":"ansa.it","category":"Musica","published_at":FRESH}

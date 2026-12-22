@@ -124,10 +124,10 @@ class ChooseMediaTest(unittest.TestCase):
         self.assertTrue(any("jeans" in t.casefold() for t in terms))
         row = {"commons_title": "File:Blue jeans denim.jpg",
                "description": "A pair of blue jeans, denim clothing"}
-        self.assertTrue(context_match(row, "jeans", make_doc()))
+        self.assertTrue(context_match(row, "blue jeans", make_doc()))  # context terms need >=2 concrete words
         generic = {"commons_title": "File:Pretty sunset.jpg",
                    "description": "A pretty sunset over hills"}
-        self.assertFalse(context_match(generic, "jeans", make_doc()))
+        self.assertFalse(context_match(generic, "blue jeans", make_doc()))
 
 
 class ResolveDeadlineTest(unittest.TestCase):

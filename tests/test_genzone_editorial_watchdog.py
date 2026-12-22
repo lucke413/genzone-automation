@@ -37,16 +37,48 @@ class RecoveryPlanTests(unittest.TestCase):
     def test_missing_editorial_dispatch_only(self):
         self.assertEqual(self.plan(),[(self.ed,"scheduled editorial session missing")])
         self.assertEqual(self.plan([self.row(self.ed,(12,17),status="queued")]),[])
-    def test_failed_editorial_not_replayed(self):
-        self.assertEqual(self.plan([self.row(self.ed,(12,17),conclusion="failure")]),[])
+    # Watchdog policy since 18/12/2026 (see recovery_plan): a due
+    # session completed >=30 min ago gets ONE guard retry-check dispatch
+    # (the editorial guard owns budget/reservations and no-ops when
+    # nothing is due); the publisher is dispatched in parallel when a
+    # completed editorial produced no publisher attempt within 5 min.
+    # Existing publisher/social attempts are never replayed, and the
+    # social step is only dispatched when no earlier step is pending.
+    # self.now is 13:07 Rome, due slot 12:00.
+    def test_failed_editorial_guard_retry_check_not_replay(self):
+        retry=(self.ed,"due session completed; guard retry-check")
+        pub=(self.pub,"editorial completion did not trigger publisher")
+        # Failed at 12:17, no publisher attempt: retry-check + publisher
+        # (approved checkpoint/reserves may exist despite the failure).
+        self.assertEqual(self.plan([self.row(self.ed,(12,17),conclusion="failure")]),[retry,pub])
+        # Completed 17 min ago: no retry-check yet, publisher only.
+        self.assertEqual(self.plan([self.row(self.ed,(12,40),(12,50),conclusion="failure")]),[pub])
+        # Completed 2 min ago: neither gate reached, nothing dispatched.
+        self.assertEqual(self.plan([self.row(self.ed,(13,0),(13,5),conclusion="failure")]),[])
     def test_missing_publisher_recovered_once(self):
+        retry=(self.ed,"due session completed; guard retry-check")
+        pub=(self.pub,"editorial completion did not trigger publisher")
+        # Editorial done 17 min ago (retry-check not due): publisher only.
+        self.assertEqual(self.plan([self.row(self.ed,(12,40),(12,50))]),[pub])
+        # Editorial done 37 min ago: publisher in parallel with retry-check.
         ed=[self.row(self.ed,(12,17),(12,30))]
-        self.assertEqual(self.plan(ed),[(self.pub,"editorial completion did not trigger publisher")])
-        self.assertEqual(self.plan(ed,[self.row(self.pub,(12,31),conclusion="failure")]),[])
-        self.assertEqual(self.plan(ed,[self.row(self.pub,(12,31),status="in_progress")]),[])
+        self.assertEqual(self.plan(ed),[retry,pub])
+        # An existing publisher attempt is never replayed; only the
+        # independent editorial retry-check remains.
+        self.assertEqual(self.plan(ed,[self.row(self.pub,(12,31),conclusion="failure")]),[retry])
+        self.assertEqual(self.plan(ed,[self.row(self.pub,(12,31),status="in_progress")]),[retry])
     def test_missing_social_recovered_once(self):
-        ed=[self.row(self.ed,(12,17),(12,30))]
-        pub=[self.row(self.pub,(12,31),(12,40))]
-        self.assertEqual(self.plan(ed,pub),[(self.social,"publisher completion did not trigger distribution")])
-        self.assertEqual(self.plan(ed,pub,[self.row(self.social,(12,41))]),[])
-        self.assertEqual(self.plan(ed,pub,[self.row(self.social,(12,41),conclusion="failure")]),[])
+        social=(self.social,"publisher completion did not trigger distribution")
+        # Editorial done 22 min ago (no retry-check pending), publisher
+        # succeeded 12 min ago with no social attempt: social dispatched.
+        ed=[self.row(self.ed,(12,17),(12,45))]
+        pub=[self.row(self.pub,(12,46),(12,55))]
+        self.assertEqual(self.plan(ed,pub),[social])
+        self.assertEqual(self.plan(ed,pub,[self.row(self.social,(12,56))]),[])
+        self.assertEqual(self.plan(ed,pub,[self.row(self.social,(12,56),conclusion="failure")]),[])
+        # While an editorial retry-check is pending the social step is
+        # deferred to a later check, never dispatched in parallel.
+        retry=(self.ed,"due session completed; guard retry-check")
+        old_ed=[self.row(self.ed,(12,17),(12,30))]
+        old_pub=[self.row(self.pub,(12,31),(12,40))]
+        self.assertEqual(self.plan(old_ed,old_pub),[retry])

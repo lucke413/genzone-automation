@@ -212,10 +212,11 @@ class WiringTests(unittest.TestCase):
                             src.index("genzone_publish_pilot.py"))
 
     def test_pilot_guard_before_uploads_and_exit26(self):
+        # Dedupe guard lives in the schedulers before the pilot subprocess
+        # (see test_schedulers_check_before_pilot_subprocess); the pilot
+        # itself keeps the bridge duplicate rejection handling.
         src = self.read("scripts/genzone_publish_pilot.py")
-        self.assertLess(src.index("dedupe_skip(doc,_rows)"),
-                        src.index('"upload-commons-photo"'))
-        self.assertIn("gzbr_duplicate_topic", src)
+        self.assertIn("gzbr_duplicate", src)
         # is_bridge_candidate_rejected: HTTP 409 + gzbr_duplicate -> exit 26
         self.assertIn('"gzbr_duplicate" in text', src)
 

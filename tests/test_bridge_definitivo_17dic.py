@@ -18,6 +18,11 @@ class T(unittest.TestCase):
         self.assertGreaterEqual(_word_count(last),200)
     def test_immediate_any_hour(self):
         now=datetime(2026,12,17,14,0,tzinfo=ZoneInfo("Europe/Rome"))
-        self.assertTrue(single_fallback_allowed(now,0,8))
-        self.assertFalse(single_fallback_allowed(now,2,8))
+        # fix13 policy: immediate fallback only evening rescue window
+        # (>=17:30) or after explicit slot rejection, never daytime burst.
+        self.assertFalse(single_fallback_allowed(now,0,8))
+        self.assertTrue(single_fallback_allowed(now,0,8,slot_rejected=True))
+        evening=datetime(2026,12,17,18,0,tzinfo=ZoneInfo("Europe/Rome"))
+        self.assertTrue(single_fallback_allowed(evening,0,8))
+        self.assertFalse(single_fallback_allowed(evening,2,8))
 if __name__=="__main__":unittest.main()

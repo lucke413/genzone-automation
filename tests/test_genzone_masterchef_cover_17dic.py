@@ -38,6 +38,9 @@ class MasterChefCoverTest(unittest.TestCase):
         self.assertTrue(info['wrong_context_cover']);self.assertTrue(info['graphic_or_missing_cover'])
     def test_bridge_wrong_cover_scope_static(self):
         php=(ROOT/'wordpress/genzone-secure-bridge/genzone-real-cover.php').read_text()
-        self.assertIn('replace-wrong-cover',php);self.assertIn('generic_context_alt',php)
-        self.assertIn('_gzbr_wrong_cover_backup_',php)
+        # Real bridge endpoint is replace-original-cover (signed HMAC);
+        # generic-context detection lives in the backfill audit script.
+        self.assertIn('replace-original-cover',php)
+        self.assertIn('_gzbr_original_cover_backup',php)
+        self.assertIn('gzbr_validate_signature',php)
 if __name__=='__main__':unittest.main()
