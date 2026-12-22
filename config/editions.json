@@ -77,7 +77,7 @@
     "must_have_verified_primary_sources": true,
     "must_have_licensed_media_or_no_media": true,
     "adsense_approval_not_guaranteed": true,
-    "max_articles_per_day": 15,
+    "max_articles_per_day": 8,
     "timezone": "Europe/Rome",
     "daily_limit_scope": "wordpress ordinary edition; signed breaking queue separately capped at 3",
     "require_explicit_transport_enable": true,
@@ -124,7 +124,7 @@
     "gemini_pilot": {
       "workflow": ".github/workflows/genzone-gemini-editorial.yml",
       "model": "gemini-3.5-flash-lite",
-      "max_drafts": 15,
+      "max_drafts": 8,
       "breaking_mode": "private pilot only",
       "social": "Exact evidence-linked post candidates only; no automatic embeds before verification",
       "scheduled": true,
@@ -142,8 +142,9 @@
           "12:00",
           "18:00"
         ],
-        "morning_request_cap": 28,
-        "recovery_request_cap": 16,
+        "morning_request_cap": 24,
+        "recovery_request_cap": 20,
+        "evening_request_cap": 16,
         "planned_scheduled_requests_max": 60,
         "flash_reserve_per_run_cap": 2,
         "rotation_rounds": 1,
@@ -180,12 +181,12 @@
       "daily_queue_invalid": "use independently valid reserves",
       "reserve_queue_invalid": "continue independently valid daily queue",
       "ambiguous_write": "stop, do not retry automatically",
-      "daily_max": 15,
+      "daily_max": 8,
       "optional_social": "omit when not verified; never block solely for missing optional player",
       "freshness": "From 3 December 2026: current primary evidence at most 48 hours old, current news angle independently reviewed; at most 2 explicit evergreen reserves daily, release only in late slots, prefer shortfall over stale news.",
       "candidate_pool": "up to 60 eligible leads; local request budget retained",
       "status": "catchup_implemented_pending_live_validation",
-      "schedule_recovery": "Publish at most one per invocation after elapsed slot count; no less than 20 minutes apart, stop after 22:05 and at 15 ordinary daily"
+      "schedule_recovery": "Publish at most one per invocation after elapsed slot count; no less than 20 minutes apart, stop after 22:05 and at 8 ordinary daily"
     },
     "native_schedule": {
       "status": "revision_2_requires_bridge_1_5_1",
@@ -226,10 +227,10 @@
       "effective_date": "2026-12-03",
       "maximum_source_age_hours": 168,
       "manual_edition_max_source_age_days": 30,
-      "manual_edition_rule": "Finale 16/12/2026 (Luca: controlli drasticamente ridotti, 12 rimanenti entro stasera): a manually reviewed same-day edition dossier (approval_evidence.manual_edition_date = today Rome, truth review, reviewed today) is current when its real source date is at most 30 days old; dates are never falsified. Automatic dossiers keep the 72h gate. Evening slots every 20 minutes 17:30-22:30 let a late edition still schedule the 15/day cap (target unchanged); slot list may exceed the cap, daily_target stays max_articles_per_day.",
+      "manual_edition_rule": "Finale 16/12/2026 (Luca: controlli drasticamente ridotti, 12 rimanenti entro stasera): a manually reviewed same-day edition dossier (approval_evidence.manual_edition_date = today Rome, truth review, reviewed today) is current when its real source date is at most 30 days old; dates are never falsified. Automatic dossiers keep the 72h gate. Evening slots every 20 minutes 17:30-22:30 let a late edition still schedule the 8/day cap (target unchanged); slot list may exceed the cap, daily_target stays max_articles_per_day.",
       "preferred_source_age_hours": 24,
-      "ordinary_news_target": 11,
-      "maximum_evergreen_per_day": 15,
+      "ordinary_news_target": 6,
+      "maximum_evergreen_per_day": 2,
       "reserve_earliest_rome": "06:00",
       "reserve_schedule_earliest_rome": "06:00",
       "rule": "Allarga 17/12/2026 (Luca: widen searches further, reduce restrictions further, articles published immediately): 15 ordinary/day, budget 60/day, NEWS FIRST - vision and evergreen replenishment use only leftover budget. Primary preferred, two corroborating secondaries, or one reputable secondary with explicit attribution; source freshness <=168h with accurate real dates, never presented as today. Category mix orders work, never discards. Discards only for truth, substantial copying, duplicate topic, or media license. Pertinent licensed repertory cover first, declared illustration last resort, never anonymous graphics. No invented facts/links/videos/prices/tags; Amazon disclosure always.",
@@ -240,12 +241,12 @@
         "all_other_categories_combined": 5,
         "game_tech": 2
       },
-      "category_limits_scope": "Ordinary article target 15; core topic targets 6/4/3/2, flexible ceilings when an approved category is short. Use only supported catch-up slots.",
+      "category_limits_scope": "Ordinary article target 8; core topic targets 3/2/2/1, flexible ceilings when an approved category is short. Use only supported catch-up slots.",
       "category_targets": {
-        "people-gossip": 6,
-        "reality-talent": 4,
-        "moda": 3,
-        "all_other_categories_combined": 2
+        "people-gossip": 3,
+        "reality-talent": 2,
+        "moda": 2,
+        "all_other_categories_combined": 1
       }
     },
     "bridge_installed_slots_rome": [
