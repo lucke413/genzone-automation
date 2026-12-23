@@ -613,8 +613,24 @@ def main():
     article = {key: value for key, value in doc.items() if key not in ("photo_specs","social_candidates","cover_image_base64","cover_prompt")}
     # Fix10: re-validate the named product at the publisher boundary.
     from genzone_media_enrichment import derive_product
+    # 23/12 video+Amazon: cited-in-sources relevance must be provable at
+    # the publisher boundary. Source texts travel in the dossier; for
+    # older dossiers re-read up to 2 source pages (bounded, optional).
+    source_texts=[t for t in (doc.get("source_texts") or []) if isinstance(t,str)]
+    if not source_texts:
+        try:
+            from genzone_gemini_editorial import read_page,host as _host
+            for src in (doc.get("sources") or [])[:2]:
+                u=src.get("url","") if isinstance(src,dict) else ""
+                if u:
+                    try:source_texts.append(read_page(u,{_host(u)}).get("text","")[:6000])
+                    except Exception:pass
+        except Exception:pass
+    article.pop("source_texts",None)
     article["product"]=derive_product(doc.get("product"),doc.get("title",""),
-        " ".join(x.get("text","") for x in doc.get("sections",[])))
+        " ".join(x.get("text","") for x in doc.get("sections",[])),source_texts)
+    print("AMAZON_INLINE_ELIGIBLE:",doc["slug"],bool(article["product"]),
+          "source_texts",len(source_texts),flush=True)
     if article["product"]:
         print("AMAZON PRODUCT META:",doc["slug"],article["product"]["name"],flush=True)
     if mode==GRAPHIC:
@@ -657,6 +673,19 @@ def main():
             except (OSError,ValueError,RuntimeError,KeyError):
                 article["social_embeds"]=article.get("social_embeds") or []
                 print("OPTIONAL VIDEO DEFERRED:",doc["slug"],flush=True)
+            if not article.get("social_embeds"):
+                # 23/12: active official-channel search, every category
+                # (gossip/serie/reality/musica/creator/moda/eventi/film).
+                try:
+                    from genzone_video_amazon_gate import category_for,subject_for
+                    from genzone_video_search import search_embed
+                    embed,record=search_embed(subject_for(doc),
+                        category_for(doc.get("category_slug",""),doc.get("title","")),
+                        doc.get("title",""))
+                    print("VIDEO_SEARCH_RESULT:",doc["slug"],record,flush=True)
+                    if embed:article["social_embeds"]=[embed]
+                except Exception as exc:
+                    print("VIDEO_SEARCH_DEFERRED:",doc["slug"],type(exc).__name__,flush=True)
         print("VERIFIED VIDEO COUNT:",len(article.get("social_embeds") or []),flush=True)
     else:
         print("VIDEO BRIDGE REVISION MISSING:",doc["slug"],
