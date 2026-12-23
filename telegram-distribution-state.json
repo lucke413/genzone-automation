@@ -716,8 +716,9 @@
     },
     "1024": {
       "url": "https://genzone.altervista.org/genzone-6625ff8d7a844c421cdf/",
-      "status": "pending",
-      "updated": "2026-12-23T11:39:39.275271+00:00"
+      "status": "sent",
+      "updated": "2026-12-23T11:39:42.758461+00:00",
+      "message_id": 121
     }
   }
 }
