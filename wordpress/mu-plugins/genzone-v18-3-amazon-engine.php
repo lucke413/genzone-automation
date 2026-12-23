@@ -274,6 +274,11 @@ function gz183_product_paragraph_pattern($spec) {
       'album fotografico fai da te scrapbooking'=>'~\b(?:album|fotografi\w*)\b~iu',
       'kit scrapbooking regalo creativo'=>'~\b(?:scrapbook\w*|kit.{0,30}creativ\w*)\b~iu'
     );
+    if (!empty($spec['specific']) && !empty($spec['label'])) {
+        // 23/12 Luca: inline hyperlink on the FIRST natural exact-name
+        // occurrence in a paragraph, not only the end box/reference.
+        return '~\\b'.preg_quote((string)$spec['label'],'~').'\\b~iu';
+    }
     return $patterns[(string)($spec['query']??'')]??'';
 }
 /** Avoid inserting an aside inside a quote, list item, caption or embedded player. */
@@ -347,7 +352,7 @@ function gz183_auto_box($content) {
                 }
                 if ($overlap) continue;
                 $label=empty($spec['asin'])?'Cerca su Amazon (link affiliato)':'Vedi su Amazon (link affiliato)';
-                $link='<a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a> <small class="gz183-affiliate-note gz183-article-note">(link affiliato)</small>';
+                $link='<a class="gz183-context-link gz-amazon-inline" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank" title="'.esc_attr($label).'">'.$word.'</a> <small class="gz183-affiliate-note gz183-article-note">(link affiliato)</small>';
                 $edits[]=array('offset'=>$offset,'length'=>$length,'link'=>$link);
                 break 2;
             }
@@ -360,7 +365,7 @@ function gz183_auto_box($content) {
     if (!$edits) {
         $spec=$specs[0];
         $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
-        if ($url!=='') $reference='<p class="gz183-product-reference">Se vuoi approfondire il tema dell’articolo, puoi confrontare su Amazon <a class="gz183-context-link" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank">'.esc_html($spec['label']).'</a> <small class="gz183-affiliate-note gz183-article-note">(link affiliato)</small>.</p>';
+        if ($url!=='') $reference='<p class="gz183-product-reference">Se vuoi approfondire il tema dell’articolo, puoi confrontare su Amazon <a class="gz183-context-link gz-amazon-inline" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank">'.esc_html($spec['label']).'</a> <small class="gz183-affiliate-note gz183-article-note">(link affiliato)</small>.</p>';
     }
     // A single box before the Bridge poll insertion point (collapsed credits).
     $box=$reference.gz183_article_affiliate_box($specs,false);

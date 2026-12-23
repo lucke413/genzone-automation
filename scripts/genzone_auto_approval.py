@@ -418,7 +418,7 @@ def promote(client,draft,lead,evidence,used):
         " ".join(x["text"] for x in draft["sections"]),[p.get("text","") for p in primary])
     if product:print("AMAZON PRODUCT NAMED:",slug,product["name"],flush=True)
     doc={"site":"https://genzone.altervista.org","slug":slug,"category_slug":CATS[category],"title":draft["title"],"excerpt":draft["excerpt"],"sections":draft["sections"],
-        "sources":[{"name":p["title"],"url":p["url"]} for p in primary],"photo_specs":specs,"social_embeds":social_embeds,
+        "sources":[{"name":p["title"],"url":p["url"]} for p in primary],"source_texts":[p.get("text","")[:6000] for p in primary],"photo_specs":specs,"social_embeds":social_embeds,
         "social_candidates":list(draft.get("social_candidates") or [])[:12],"product":product,
         "poll":editorial_poll(draft),"publication_authorized":True,"review":{k:True for k in FLAGS},
         "approval_method":NEWS_PHOTO if photo_ok else NEWS_GRAPHIC,"approval_date":datetime.now(ROME).date().isoformat(),
