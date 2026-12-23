@@ -376,7 +376,7 @@ def licensed_candidates(pages,used):
         if host(url) not in {"upload.wikimedia.org","thumb.wikimedia.org"}:continue
         found.append({"commons_title":title,"credit":credit,"license":lic,
                       "license_url":LICENSES[lic],
-                      "description":field("ImageDescription")[:300],"thumbnail":url,
+                      "description":field("ImageDescription")[:300],"categories":field("Categories")[:300],"thumbnail":url,
                       "subject_match_verified":False})
         seen.add(key)
     print("PHOTO SEARCH RESULT:",len(pages),"metadata matches",len(found),"licensed unused JPEG candidates",flush=True)

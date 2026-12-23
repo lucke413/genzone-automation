@@ -457,6 +457,13 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False,deadline=Non
         ensure_editorial_relevance(doc)
         cover_dl=media_deadline.child(COVER_SEARCH_S(),"cover")
         for spec in doc["photo_specs"][:4]:
+            # 23/12 image gate: revalidate pre-approved/reserve specs.
+            # Alt naming a person must match file identity, not mention.
+            _m=__import__("re").search(r"Foto di repertorio:\s*([^\(]+)",str(spec.get("alt","")))
+            if _m:
+                from genzone_image_gate import identity_evidence
+                if not identity_evidence(spec,_m.group(1).strip()):
+                    print("IMAGE GATE SPEC REJECTED:",doc["slug"],spec.get("commons_title"),flush=True);continue
             if cover_dl.expired(2) and photos:break
             try:
                 photo=commons_file(spec,deadline=cover_dl)
@@ -481,7 +488,9 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False,deadline=Non
         # explicit operator --prefer-graphic), always subject+title.
         if not (force_graphic or _truth_reviewed(doc)):
             raise RealCoverUnavailable("No pertinent licensed cover and no truth-reviewed text; try another approved dossier")
-        doc.setdefault("cover_kind","original_illustration")
+        # 23/12 Luca: generic template cover banned; only approved AI.
+        if doc.get("cover_kind")!="ai_illustration" or not specs_approved:
+            raise RealCoverUnavailable("Image gate: no pertinent licensed/AI cover; article held, not published or shared")
         print("PERTINENT ILLUSTRATION COVER:",doc["slug"],doc.get("cover_kind"),flush=True)
         mode=GRAPHIC
     # Inside: top up to 3 distinct contextual images (min 2). Licensed
@@ -497,12 +506,9 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False,deadline=Non
             reserved_keys.add(source_key(photo["source_page"]))
         inside_have=max(0,len(photos)-1) if mode!=GRAPHIC else len(photos)
         if mode=="commons_cover" and inside_have>=1:mode="commons_photos"
+    # 23/12 Luca: never top up internal slots with generic illustrations;
+    # fewer internal photos is correct.
     illustrations=[]
-    focuses=_inside_focuses(doc)
-    while inside_have+len(illustrations)<2:
-        idx=inside_have+len(illustrations)+1
-        focus=focuses[idx-1] if idx-1<len(focuses) else ""
-        illustrations.append(inside_illustration(doc,idx,focus))
     print("MEDIA PLAN:",doc["slug"],mode,"commons",len(photos),
           "inside_illustrations",len(illustrations),flush=True)
     return mode,photos,blobs,illustrations
@@ -603,13 +609,7 @@ def main():
         else:
             mode="commons_photos" if len(created)>=2 else "commons_cover"
     inside_have=len(created) if mode==GRAPHIC else max(0,len(created)-1)
-    if inside_have+len(inside_illustrations)<2:
-        from genzone_graphic_cover import inside_illustration
-        focuses=_inside_focuses(doc)
-        while inside_have+len(inside_illustrations)<2:
-            idx=inside_have+len(inside_illustrations)+1
-            inside_illustrations.append(inside_illustration(doc,idx,focuses[idx-1] if idx-1<len(focuses) else ""))
-        print("INSIDE_TOPUP_ILLUSTRATIONS:",doc["slug"],len(inside_illustrations),flush=True)
+    # No generic inside illustration top-up (23/12 image gate).
     article = {key: value for key, value in doc.items() if key not in ("photo_specs","social_candidates","cover_image_base64","cover_prompt")}
     # Fix10: re-validate the named product at the publisher boundary.
     from genzone_media_enrichment import derive_product

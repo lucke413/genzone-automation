@@ -101,7 +101,7 @@ def curated(doc):
 PERSON_ROLES=tuple(re.compile(x,re.I) for x in (
     r"\b(?:ballerin[oaie]|dancer|danseur|danseuse|choreograph(?:er|y)|coreograf[oa]|danza)\b",
     r"\b(?:reality|concorrent[ei]|contestant|influencer|personaggio televisivo|television personality|tv personality|grande fratello|big brother)\b",
-    r"\b(?:cantant[ei]|singer|musicist[ai]|musician|rapper|vocalist|compositor[ei])\b",
+    r"\b(?:cantant[ei]|singer|musicist[ai]|musician|rapper|vocalist|compositor[ei]|comedian|comic[oaie])\b",
     r"\b(?:attor[ei]|attric[ei]|actor|actress|regista|film director)\b",
     r"\b(?:conduttric[ei]|conduttor[ei]|presenter|television host|tv host|presentator[ei])\b",
     r"\b(?:chef|cuoc[oaie]|giudice|judge|masterchef|cucina|kitchen|cooking)\b",
@@ -115,7 +115,7 @@ def person_queries(doc):
     # judges/cast even when the headline names only the show.
     excluded=tuple(PROGRAMS)+tuple(PROGRAMS.values())+PRODUCTS
     def names_in(text):
-        found=re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",text or "")
+        found=re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della|De|Di|Della|Da|Lo|La|Le)){1,3}\b",text or "")
         return [n for n in found if len(tokens(n))>=2 and not any(has_phrase(n,x) or has_phrase(x,n) for x in excluded)]
     title_names=names_in(doc["title"])
     body_names=[n for n in names_in(context(doc)) if n not in title_names]
@@ -158,13 +158,17 @@ def metadata_match(row,q,doc):
     for phrase in PRODUCTS:
         if phrase!=q and has_phrase(doc["title"],phrase) and has_phrase(phrase,q):
             if not has_phrase(title+" "+desc,phrase):return False
-    # Named people: metadata must carry a professional role matching doc.
+    # Named people: identity evidence, not mere mention (23/12: Massaro
+    # captioned Amendola from a cast-list mention; exact De Sica file
+    # rejected for lacking a role word). Title/categories/depicts is
+    # identity and needs no role; mention-only never passes.
     if len(tokens(q))>=2 and q[:1].isupper():
+        from genzone_image_gate import identity_evidence
+        if not identity_evidence(row,q):return False
+        # Homonym guard: stated profession conflicting with article roles.
         doc_roles=[r for r in PERSON_ROLES if r.search(context(doc))]
-        # Event/festival metadata (Bola at TIFF 2026) is professional
-        # context too: a named person at a premiere/festival/concert is
-        # pertinent repertory even without the word actor/singer.
-        if doc_roles and not any(r.search(desc) for r in doc_roles) and not EVENT_CONTEXT.search(desc):return False
+        stated=[r for r in PERSON_ROLES if r.search(desc)]
+        if doc_roles and stated and not any(r in doc_roles for r in stated) and not EVENT_CONTEXT.search(desc):return False
     return metadata_relevant(row,doc["title"],"",q)
 def camera_metadata(title):
     # For autonomous search results, require camera EXIF on the original.

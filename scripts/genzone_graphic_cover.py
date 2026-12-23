@@ -50,7 +50,7 @@ def subject_of(doc):
         if isinstance(value, str) and 3 <= len(value.strip()) <= 60:
             return " ".join(value.split())
     title = " ".join(str(doc.get("title") or "").split())
-    names = re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){0,3}\b", title)
+    names = re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della|De|Di|Della|Da|Lo|La|Le)){0,3}\b", title)
     if names:
         return max(names, key=len)
     # Never anonymous: content words of THIS title (e.g. "Jeans skinny

@@ -19,7 +19,7 @@ def subject_queries(title,source_title,suggested):
     titles=" ".join((title or "",source_title or ""))
     anchors=subject_anchors(titles)
     # Named people/models from the actual headline, not an isolated surname.
-    names=list(dict.fromkeys(re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",title or "")))
+    names=list(dict.fromkeys(re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della|De|Di|Della|Da|Lo|La|Le)){1,3}\b",title or "")))
     names=[q for q in names if len(tokens(q))>=2 and not any(has_phrase(q,a) for a in anchors)]
     # Search the actual proper name before the campaign name/translated headline.
     if anchors:
@@ -47,7 +47,7 @@ def metadata_relevant(candidate,title,source_title="",query=""):
     if anchors and any(has_phrase(text,a) for a in anchors):return True
     # A named person/subject in the headline must be named by the image:
     # a generic context word ("concert", "stadium") is not pertinence.
-    names=list(dict.fromkeys(re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della)){1,3}\b",(title or "")+" "+(source_title or ""))))
+    names=list(dict.fromkeys(re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della|De|Di|Della|Da|Lo|La|Le)){1,3}\b",(title or "")+" "+(source_title or ""))))
     if names:
         return any(has_phrase(text,n) or tokens(n)&tokens(text) for n in names)
     if query and has_phrase(text,query) and tokens(query)&tokens(title+" "+source_title):return True

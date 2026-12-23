@@ -400,7 +400,13 @@ def promote(client,draft,lead,evidence,used):
                 "category_slug":CATS[category],
                 "photo_search_hints":[q for q in [draft.get("photo_query")]+list(draft.get("photo_queries") or []) if isinstance(q,str)][:4]}) or {}
         if not cover_fields:
-            cover_fields={"cover_kind":"original_illustration"}
+            # 23/12 Luca: no generic template cover, ever. Hold the
+            # article instead of publishing/sharing a wrong cover.
+            print("IMAGE GATE HOLD no pertinent photo/AI cover:",slug,flush=True)
+            return None
+        cover_fields["photo_search_exhausted"]={
+            "attempted":len(draft.get("photo_candidates",[])),
+            "queries":[q for q in [draft.get("photo_query")]+list(draft.get("photo_queries") or []) if isinstance(q,str)][:4] or [draft["title"]]}
         print("PERTINENT COVER APPROVED:",slug,cover_fields["cover_kind"],flush=True)
     # Fix10: promote only fully verified social candidates; unverified ones
     # travel as social_candidates so publisher discovery can re-verify them

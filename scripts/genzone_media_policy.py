@@ -16,7 +16,9 @@ NEWS_METHODS={NEWS_PHOTO,NEWS_GRAPHIC}
 MANUAL_GRAPHIC="editorial_source_review_graphic"
 RESERVE_PHOTO="automated_evergreen_text_and_visual_review"
 RESERVE_GRAPHIC="automated_evergreen_text_and_graphic_review"
-COVER_KINDS={"ai_illustration","original_illustration","editorial_graphic"}
+# 23/12 Luca: original/editorial graphic template is anonymous generic,
+# banned as cover. Only declared pertinent AI, last resort with evidence.
+COVER_KINDS={"ai_illustration"}
 # Legacy full flag set, still recorded when the reviewer returns it.
 CORE=("eligible","all_facts_supported","original","title_supported","specific_editorial_value","non_sensitive","not_misleading")
 TRUTH=("all_facts_supported","title_supported","non_sensitive","not_misleading")
@@ -61,7 +63,12 @@ def approved_graphic(doc):
     """
     ev=doc.get("approval_evidence",{})
     if doc.get("media_mode")!=GRAPHIC or doc.get("photo_specs")!=[]:return False
-    if doc.get("cover_kind", "original_illustration") not in COVER_KINDS:return False
+    if doc.get("cover_kind") not in COVER_KINDS:return False
+    # Photo search must be recorded exhausted before any illustration.
+    exhausted=doc.get("photo_search_exhausted")
+    if not (isinstance(exhausted,dict) and exhausted.get("attempted",0)>=1
+            and isinstance(exhausted.get("queries"),list) and exhausted["queries"]):
+        return False
     if doc.get("cover_kind")=="ai_illustration":
         # Declared AI only: model + prompt recorded, bytes present.
         if not (isinstance(doc.get("cover_ai_model"),str) and doc["cover_ai_model"].strip()

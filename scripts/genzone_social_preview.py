@@ -49,6 +49,12 @@ def build_preview(posts, today, now):
         title = plain(post.get("title", {}).get("rendered", ""))
         if not title:
             continue
+        # 23/12 image gate before any social sharing: generic cover or
+        # generic inside illustration / identity mismatch = do not share.
+        import sys as _sys; _sys.path.insert(0,"scripts")
+        from genzone_image_gate import audit_article
+        if not audit_article(post)["shareable"]:
+            continue
         seen.add(pid)
         excerpt = plain(post.get("excerpt", {}).get("rendered", ""))
         if len(excerpt) > 280:
@@ -59,7 +65,7 @@ def build_preview(posts, today, now):
     return sorted(out,key=lambda row: row["published_rome"])
 
 def fetch_posts():
-    query = urlencode({"status":"publish","per_page":50,"orderby":"date","order":"desc","_fields":"id,status,link,date_gmt,title,excerpt"})
+    query = urlencode({"status":"publish","per_page":50,"orderby":"date","order":"desc","_fields":"id,status,link,date_gmt,title,excerpt,content,featured_media"})
     with urlopen(Request(SITE+"/wp-json/wp/v2/posts?"+query,headers={"User-Agent":"GENZONE distribution preview","Accept":"application/json"}),timeout=30) as response:
         if urlsplit(response.geturl()).netloc != "genzone.altervista.org":
             raise RuntimeError("Unexpected REST host")
