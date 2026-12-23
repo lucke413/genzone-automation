@@ -13,7 +13,7 @@ class PhotoTypeIsolation(unittest.TestCase):
         self.assertFalse(pilot.is_photo_upload_rejected(RuntimeError("timed out")))
     def test_upload_loop_drops_and_recomputes(self):
         src=(ROOT/"scripts/genzone_publish_pilot.py").read_text()
-        for marker in ("PHOTO_UPLOAD_REJECTED_DROPPED","COVER_FALLBACK_ILLUSTRATION_AFTER_PHOTO_REJECT","INSIDE_TOPUP_ILLUSTRATIONS","inside_photos=created[:3]"):
+        for marker in ("PHOTO_UPLOAD_REJECTED_DROPPED","COVER_FALLBACK_ILLUSTRATION_AFTER_PHOTO_REJECT","inside_photos=created[:3]"):
             self.assertIn(marker,src)
     def test_schedulers_skip_exit26(self):
         for name in ("genzone_native_scheduler.py","genzone_daily_scheduler.py"):

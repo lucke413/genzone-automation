@@ -89,16 +89,8 @@ class ChooseMediaTest(unittest.TestCase):
         import genzone_real_photo as rp
         from genzone_media_budget import Deadline
         with mock.patch.object(rp, "resolve_many", return_value=[]):
-            mode, photos, blobs, ills = pilot.choose_media(
-                make_doc(), deadline=Deadline(0.01))
-        self.assertEqual(mode, "editorial_graphic")
-        self.assertEqual(photos, [])
-        self.assertEqual(len(ills), 2)                      # min 2 inside
-        self.assertNotEqual(ills[0]["sha256"], ills[1]["sha256"])  # distinct
-        for ill in ills:                                    # never anonymous
-            self.assertIn("Jeans", ill["alt"])
-            self.assertIn("non fotografia", ill["credit"])
-            self.assertTrue(ill["caption"])
+            with self.assertRaises(pilot.RealCoverUnavailable):
+                pilot.choose_media(make_doc(), deadline=Deadline(0.01))  # 23/12 hold, no generic
 
     def test_licensed_cover_plus_inside_topup_distinct(self):
         import genzone_publish_pilot as pilot
@@ -114,7 +106,7 @@ class ChooseMediaTest(unittest.TestCase):
             mode, photos, blobs, ills = pilot.choose_media(make_doc())
         self.assertEqual(mode, "commons_photos")
         self.assertEqual(len(photos), 2)                    # cover + 1 inside
-        self.assertEqual(len(ills), 1)                      # total inside = 2
+        self.assertEqual(len(ills), 0)                      # no generic top-up
         sources = [p["source_page"] for p in photos]
         self.assertEqual(len(set(sources)), 2)
 

@@ -134,9 +134,9 @@ class CoverTests(unittest.TestCase):
                    "source_urls": ["https://ansa.it/notizie/x"],
                    "corroboration_hosts": ["ansa.it"],
                    "editorial_review": TRUTH}}
+        self.assertFalse(approved_graphic(doc))  # 23/12 original generic banned
+        doc.update(cover_kind="ai_illustration",cover_ai_model="m",cover_prompt="pertinent declared illustration prompt",cover_image_base64="x"*11000,photo_search_exhausted={"attempted":2,"queries":["Marco Lume"]})
         self.assertTrue(approved_graphic(doc))
-        doc["cover_kind"] = "ai_illustration"
-        self.assertFalse(approved_graphic(doc))  # undeclared AI rejected
 
 class PromoteSingleSecondaryTests(unittest.TestCase):
     def test_promote_single_secondary_illustration_cover(self):
@@ -157,11 +157,7 @@ class PromoteSingleSecondaryTests(unittest.TestCase):
         client.generate.return_value = (TRUTH, "reviewer")
         with patch.dict(os.environ, {}, clear=True):
             doc = promote(client, draft, lead, evidence, set())
-        self.assertIsNotNone(doc)
-        self.assertEqual(doc["approval_evidence"]["evidence_kind"],
-                         "single_secondary_attributed")
-        self.assertEqual(doc["cover_kind"], "original_illustration")
-        self.assertEqual(doc["media_mode"], GRAPHIC)
+        self.assertIsNone(doc)  # 23/12 hold without pertinent photo/AI
 
 class MediaPresenceTests(unittest.TestCase):
     def test_relevant_photos_per_photo(self):

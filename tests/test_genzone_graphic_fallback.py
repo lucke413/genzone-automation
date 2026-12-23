@@ -12,7 +12,7 @@ from genzone_auto_approval import promote
 ROOT=Path(__file__).resolve().parents[1]
 def fixture():
     doc=json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text())
-    doc.update(slug="genzone-fallback-test",title="Una notizia originale verificata per GENZONE",category_slug="people-gossip",photo_specs=[],media_mode=GRAPHIC,approval_method=NEWS_GRAPHIC)
+    doc.update(cover_kind="ai_illustration",cover_ai_model="m",cover_prompt="pertinent declared illustration prompt text",cover_image_base64="x"*11000,photo_search_exhausted={"attempted":3,"queries":["subject"]},slug="genzone-fallback-test",title="Una notizia originale verificata per GENZONE",category_slug="people-gossip",photo_specs=[],media_mode=GRAPHIC,approval_method=NEWS_GRAPHIC)
     doc["sources"]=[{"name":"Fonte ufficiale","url":"https://www.wittytv.it/amici/nuova-puntata/"}]
     doc["approval_evidence"]={"primary_url":doc["sources"][0]["url"],"text_review":{"pass":True,"issues":[]},"editorial_review":{**{k:True for k in CORE},"current_news_angle":True,"issues":[]},"primary_published_at":datetime.now(ROME).isoformat(),"current_news_angle":True}
     return doc
@@ -24,7 +24,7 @@ class GraphicTests(unittest.TestCase):
         with patch("genzone_publish_pilot.commons_file") as fetch,patch("genzone_real_photo.resolve_many",return_value=[]):
             mode,photos,blobs,ills=choose_media(doc,force_graphic=True)
             self.assertEqual((mode,photos,blobs),(GRAPHIC,[],[]))
-            self.assertEqual(len(ills),2)  # 2-3 inside, illustration fallback
+            self.assertEqual(len(ills),0)  # 23/12 no generic inside top-up
             fetch.assert_not_called()
         doc["approval_evidence"]["editorial_review"]["all_facts_supported"]=False
         with self.assertRaises(ValueError):validate_pilot(doc)
@@ -33,8 +33,7 @@ class GraphicTests(unittest.TestCase):
         from genzone_publish_pilot import RealCoverUnavailable
         with patch("genzone_publish_pilot.commons_file",side_effect=RuntimeError("remote photo missing")),patch("genzone_real_photo.resolve_many",return_value=[]):
             with self.assertRaises(RealCoverUnavailable):choose_media(doc)
-            mode,photos,blobs,ills=choose_media(doc,force_graphic=True)
-            self.assertEqual((mode,photos,blobs),(GRAPHIC,[],[]));self.assertEqual(len(ills),2)
+            with self.assertRaises(RealCoverUnavailable):choose_media(doc,force_graphic=True)
         self.assertEqual(len(doc["photo_specs"]),2)
     def test_renderer_dimensions_and_unique_bytes(self):
         try:import PIL
@@ -43,7 +42,7 @@ class GraphicTests(unittest.TestCase):
         self.assertEqual(jpeg_dimensions(raw),(1200,675))
         self.assertEqual(raw,render(doc))
         self.assertNotEqual(raw,render({**doc,"slug":"genzone-another-article"}))
-        payload=upload_payload(doc)
+        payload=upload_payload({k:v for k,v in doc.items() if not k.startswith("cover_")})
         self.assertEqual(payload["sha256"],hashlib.sha256(raw).hexdigest())
         self.assertNotIn("license",payload)
     def test_social_credit_bound_to_article(self):
@@ -63,9 +62,7 @@ class GraphicTests(unittest.TestCase):
         client.generate.return_value=(doc["approval_evidence"]["editorial_review"],"text-model")
         with patch("genzone_focus_keyword.prepare_focus_keyword",return_value="notizia originale"):
             result=promote(client,draft,{"id":"abcdef12345678"},{"primary_candidates":[source]},set())
-        self.assertIsNotNone(result)
-        self.assertEqual(result["media_mode"],GRAPHIC)
-        self.assertEqual(result["photo_specs"],[])
+        self.assertIsNone(result)  # 23/12 image gate hold, no generic cover
         self.assertEqual(client.generate.call_count,1)
         self.assertNotIn("extra_parts",client.generate.call_args.kwargs)
         # A fresh/changed dossier needs its own review. The previous checkpoint
@@ -88,10 +85,7 @@ class GraphicTests(unittest.TestCase):
         client.generate.side_effect=GeminiError(429,"quota")
         with patch("genzone_auto_approval.commons_file",side_effect=[{"image_url":"https://upload.wikimedia.org/1.jpg","source_page":"https://commons.wikimedia.org/wiki/File:Spotify_app_0.jpg"},{"image_url":"https://upload.wikimedia.org/2.jpg","source_page":"https://commons.wikimedia.org/wiki/File:Spotify_app_1.jpg"}]),patch("genzone_auto_approval.download_photo",return_value=b"jpeg"),patch("genzone_auto_approval.ensure_unused"),patch("genzone_focus_keyword.prepare_focus_keyword",return_value="nuova funzione"):
             result=promote(client,draft,{"id":"abcdef12345678","source_title":title},{"primary_candidates":[source]},set())
-        self.assertIsNotNone(result)
-        self.assertEqual(result["media_mode"],GRAPHIC)
-        self.assertEqual(result["approval_evidence"]["editorial_review"],review)
-        self.assertEqual(result["approval_evidence"]["review_model"],"verified-text")
+        self.assertIsNone(result)  # 23/12 image gate hold
         self.assertEqual(client.generate.call_count,1)
         self.assertIn("extra_parts",client.generate.call_args.kwargs)
     def test_checkpoint_cannot_reuse_changed_article(self):
