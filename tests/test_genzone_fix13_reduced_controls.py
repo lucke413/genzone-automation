@@ -157,7 +157,7 @@ class PromoteSingleSecondaryTests(unittest.TestCase):
         client.generate.return_value = (TRUTH, "reviewer")
         with patch.dict(os.environ, {}, clear=True):
             doc = promote(client, draft, lead, evidence, set())
-        self.assertIsNone(doc)  # 23/12 hold without pertinent photo/AI
+        self.assertEqual(doc["cover_kind"],"original_illustration")  # Luca 24/12
 
 class MediaPresenceTests(unittest.TestCase):
     def test_relevant_photos_per_photo(self):

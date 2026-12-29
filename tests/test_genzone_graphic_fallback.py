@@ -62,7 +62,7 @@ class GraphicTests(unittest.TestCase):
         client.generate.return_value=(doc["approval_evidence"]["editorial_review"],"text-model")
         with patch("genzone_focus_keyword.prepare_focus_keyword",return_value="notizia originale"):
             result=promote(client,draft,{"id":"abcdef12345678"},{"primary_candidates":[source]},set())
-        self.assertIsNone(result)  # 23/12 image gate hold, no generic cover
+        self.assertEqual(result["cover_kind"],"original_illustration")  # Luca 24/12 last resort
         self.assertEqual(client.generate.call_count,1)
         self.assertNotIn("extra_parts",client.generate.call_args.kwargs)
         # A fresh/changed dossier needs its own review. The previous checkpoint
@@ -85,7 +85,7 @@ class GraphicTests(unittest.TestCase):
         client.generate.side_effect=GeminiError(429,"quota")
         with patch("genzone_auto_approval.commons_file",side_effect=[{"image_url":"https://upload.wikimedia.org/1.jpg","source_page":"https://commons.wikimedia.org/wiki/File:Spotify_app_0.jpg"},{"image_url":"https://upload.wikimedia.org/2.jpg","source_page":"https://commons.wikimedia.org/wiki/File:Spotify_app_1.jpg"}]),patch("genzone_auto_approval.download_photo",return_value=b"jpeg"),patch("genzone_auto_approval.ensure_unused"),patch("genzone_focus_keyword.prepare_focus_keyword",return_value="nuova funzione"):
             result=promote(client,draft,{"id":"abcdef12345678","source_title":title},{"primary_candidates":[source]},set())
-        self.assertIsNone(result)  # 23/12 image gate hold
+        self.assertEqual(result["cover_kind"],"original_illustration")
         self.assertEqual(client.generate.call_count,1)
         self.assertIn("extra_parts",client.generate.call_args.kwargs)
     def test_checkpoint_cannot_reuse_changed_article(self):
