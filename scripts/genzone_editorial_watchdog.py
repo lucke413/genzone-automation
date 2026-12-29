@@ -42,13 +42,14 @@ def latest_success(rows,now):
     good=[parse_time(x.get("updated_at")) for x in rows
           if x.get("status")=="completed" and x.get("conclusion")=="success"]
     return max((x for x in good if x and x<=now and x.astimezone(ROME).date()==now.astimezone(ROME).date()),default=None)
-def recovery_plan(now,repo,all_runs):
+def recovery_plan(now,repo,all_runs,edition_count=None):
     local=now.astimezone(ROME)
-    if not 6<=local.hour<22:return []
+    if local.hour<6:return []  # recovery until 23:59 Rome
     ed=relevant(all_runs.get(WORKFLOW,[]),WORKFLOW,repo)
     pub=relevant(all_runs.get(PUBLISHER,[]),PUBLISHER,repo)
     social=relevant(all_runs.get(SOCIAL,[]),SOCIAL,repo)
     def active(rows):return any(x.get("status") in ACTIVE for x in rows)
+    if edition_count is not None and edition_count>=8:return []
     if active(ed):return []
     plan=[]
     # The editorial guard owns budget/reservations and is the authority:
@@ -102,7 +103,17 @@ def read_pipeline(repo):
 def report_and_recover(repo):
     now=datetime.now(timezone.utc)
     rows=read_pipeline(repo)
-    plan=recovery_plan(now,repo,rows)
+    from genzone_bridge import request as _req
+    _secret=os.environ.get("GENZONE_BRIDGE_SECRET","").strip()
+    edition_count=None
+    if _secret:
+        try:
+            _inv=_req("schedule-inventory",{},_secret)
+            if _inv.get("ok") is True:
+                edition_count=sum(1 for x in _inv["rows"] if x.get("kind")!="breaking" and x.get("status") in {"publish","future"})
+        except Exception as e:
+            print("WATCHDOG INVENTORY UNAVAILABLE:",e,flush=True)
+    plan=recovery_plan(now,repo,rows,edition_count)
     summary=[]
     for workflow in (WORKFLOW,PUBLISHER,SOCIAL):
         known=relevant(rows[workflow],workflow,repo)
@@ -111,7 +122,7 @@ def report_and_recover(repo):
     print("PIPELINE WATCHDOG:",json.dumps({"workflows":summary,"recovery":plan}),flush=True)
     for workflow,reason in plan:
         # Re-read to avoid creating a duplicate if a scheduled run appeared.
-        if (workflow,reason) not in recovery_plan(datetime.now(timezone.utc),repo,read_pipeline(repo)):continue
+        if (workflow,reason) not in recovery_plan(datetime.now(timezone.utc),repo,read_pipeline(repo),edition_count):continue
         inputs={WORKFLOW:{"limit":"8","mode":"daily","recover_now":True,"private_research":False},PUBLISHER:{"mode": "schedule"}}.get(workflow)
         payload={"ref":"main"}
         if inputs:payload["inputs"]=inputs
