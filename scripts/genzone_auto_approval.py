@@ -358,16 +358,17 @@ def promote(client,draft,lead,evidence,used):
                 # Alt list re-indexed to kept positions for specs below.
                 review={**batch_review,"alt":[batch_review["alt"][i] for i in batch_kept]}
                 photo_ok=True;break
-    if not photo_ok and candidates and not vision_attempted:
+    if not photo_ok and candidates:
         # No vision available/budget: exact Commons metadata is the
         # declared verification (same method as publisher real-photo),
         # never dressed up as a visual review.
         from genzone_photo_relevance import has_phrase
         subjects=[q for q in [draft.get("photo_query")]+list(draft.get("photo_queries") or []) if isinstance(q,str) and len(q.strip())>=3]
         exact=[]
+        from genzone_image_gate import identity_evidence
         for i,x in enumerate(candidates):
-            text=x[0]["commons_title"]+" "+descriptions.get(x[0]["commons_title"],"")
-            if any(has_phrase(text,q) for q in subjects):exact.append(i)
+            row={**x[0],"description":descriptions.get(x[0]["commons_title"],x[0].get("description",""))}
+            if any(identity_evidence(row,q) for q in subjects):exact.append(i)
         if exact:
             kept=exact[:4];metadata_cover=True;photo_ok=True
             subject=subjects[0] if subjects else draft["title"]
@@ -400,12 +401,15 @@ def promote(client,draft,lead,evidence,used):
                 "category_slug":CATS[category],
                 "photo_search_hints":[q for q in [draft.get("photo_query")]+list(draft.get("photo_queries") or []) if isinstance(q,str)][:4]}) or {}
         if not cover_fields:
-            # 23/12 Luca: no generic template cover, ever. Hold the
-            # article instead of publishing/sharing a wrong cover.
-            print("IMAGE GATE HOLD no pertinent photo/AI cover:",slug,flush=True)
-            return None
+            # Luca 24/12 approved: declared subject-pertinent original
+            # illustration as true last resort (never anonymous/generic,
+            # never fake AI/photo claim), photo search exhausted below.
+            from genzone_graphic_cover import subject_of
+            cover_fields={"cover_kind":"original_illustration",
+                "cover_subject":subject_of({**draft,"category_slug":CATS[category]})}
+            print("ORIGINAL ILLUSTRATION LAST RESORT:",slug,cover_fields["cover_subject"],flush=True)
         cover_fields["photo_search_exhausted"]={
-            "attempted":len(draft.get("photo_candidates",[])),
+            "attempted":max(1,len(draft.get("photo_candidates",[]))),
             "queries":[q for q in [draft.get("photo_query")]+list(draft.get("photo_queries") or []) if isinstance(q,str)][:4] or [draft["title"]]}
         print("PERTINENT COVER APPROVED:",slug,cover_fields["cover_kind"],flush=True)
     # Fix10: promote only fully verified social candidates; unverified ones

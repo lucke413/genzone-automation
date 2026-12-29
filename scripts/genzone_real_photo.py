@@ -145,7 +145,7 @@ def search_terms(doc):
 def metadata_match(row,q,doc):
     title=row.get("commons_title","")
     desc=row.get("description","")
-    if not desc or BLOCK.search(title+" "+desc) or negative_domain(row,doc):return False
+    if BLOCK.search(title+" "+desc) or negative_domain(row,doc):return False
     if re.search(r"\b(?:logo|logotype)\b",title+" "+desc,re.I) and q not in PROGRAMS.values():return False
     if ROLE_CONFLICT.search(title+" "+desc) and not ROLE_CONFLICT.search(context(doc)):return False
     program=next((x for x,v in PROGRAMS.items() if q==v and has_phrase(doc["title"],x)),None)

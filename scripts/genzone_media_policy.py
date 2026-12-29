@@ -18,7 +18,7 @@ RESERVE_PHOTO="automated_evergreen_text_and_visual_review"
 RESERVE_GRAPHIC="automated_evergreen_text_and_graphic_review"
 # 23/12 Luca: original/editorial graphic template is anonymous generic,
 # banned as cover. Only declared pertinent AI, last resort with evidence.
-COVER_KINDS={"ai_illustration"}
+COVER_KINDS={"ai_illustration","original_illustration"}
 # Legacy full flag set, still recorded when the reviewer returns it.
 CORE=("eligible","all_facts_supported","original","title_supported","specific_editorial_value","non_sensitive","not_misleading")
 TRUTH=("all_facts_supported","title_supported","non_sensitive","not_misleading")

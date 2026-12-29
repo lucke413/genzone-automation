@@ -488,8 +488,10 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False,deadline=Non
         # explicit operator --prefer-graphic), always subject+title.
         if not (force_graphic or _truth_reviewed(doc)):
             raise RealCoverUnavailable("No pertinent licensed cover and no truth-reviewed text; try another approved dossier")
-        # 23/12 Luca: generic template cover banned; only approved AI.
-        if doc.get("cover_kind")!="ai_illustration" or not specs_approved:
+        # Luca 24/12: declared pertinent original illustration is the
+        # true last resort when AI model unconfigured; generic banned.
+        from genzone_media_policy import approved_graphic
+        if not approved_graphic(doc):
             raise RealCoverUnavailable("Image gate: no pertinent licensed/AI cover; article held, not published or shared")
         print("PERTINENT ILLUSTRATION COVER:",doc["slug"],doc.get("cover_kind"),flush=True)
         mode=GRAPHIC

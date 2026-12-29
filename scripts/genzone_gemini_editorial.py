@@ -351,8 +351,8 @@ def openverse_commons_pages(query,deadline=None):
     return pages
 
 def commons_pages(field,values,deadline=None):
-    meta={"action":"query","format":"json",field:"|".join(dict.fromkeys(values)),"prop":"imageinfo",
-          "iiprop":"mime|url|extmetadata|size","iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription","iiurlwidth":960}
+    meta={"action":"query","format":"json",field:"|".join(dict.fromkeys(values)),"prop":"imageinfo|categories",
+          "iiprop":"mime|url|extmetadata|size","iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist|Attribution|ImageDescription|Categories","cllimit":"50","iiurlwidth":960}
     data=_fetch_json("https://commons.wikimedia.org/w/api.php?"+urlencode(meta),deadline)
     return data.get("query",{}).get("pages",{})
 
@@ -366,17 +366,18 @@ def licensed_candidates(pages,used):
         key=source_key(title)
         if not key or key in seen or not bridge_commons_source(title):continue
         info=(page.get("imageinfo") or [{}])[0]
-        if info.get("mime")!="image/jpeg" or min(info.get("width",0),info.get("height",0))<300:continue
+        if info.get("mime")!="image/jpeg" or max(info.get("width",0),info.get("height",0))<400 or min(info.get("width",0),info.get("height",0))<200:continue
         m=info.get("extmetadata",{})
         def field(k):return " ".join(re.sub("<[^>]+>"," ",html.unescape(m.get(k,{}).get("value",""))).split())
         from genzone_photo_licenses import LICENSES,license_name,matches_license
         lic=license_name(field("LicenseShortName"));credit=field("Artist") or field("Attribution")
-        if not matches_license(lic,field("LicenseUrl")) or not credit or len(credit.encode("utf-8"))>160:continue
+        credit=credit.encode("utf-8")[:160].decode("utf-8","ignore").strip()
+        if not matches_license(lic,field("LicenseUrl")) or not credit:continue
         url=info.get("thumburl") or info.get("url") or ""
         if host(url) not in {"upload.wikimedia.org","thumb.wikimedia.org"}:continue
         found.append({"commons_title":title,"credit":credit,"license":lic,
                       "license_url":LICENSES[lic],
-                      "description":field("ImageDescription")[:300],"categories":field("Categories")[:300],"thumbnail":url,
+                      "description":field("ImageDescription")[:300],"categories":(field("Categories")+" "+" ".join(c.get("title","").removeprefix("Category:") for c in page.get("categories",[]) if isinstance(c,dict)))[:500],"thumbnail":url,
                       "subject_match_verified":False})
         seen.add(key)
     print("PHOTO SEARCH RESULT:",len(pages),"metadata matches",len(found),"licensed unused JPEG candidates",flush=True)
