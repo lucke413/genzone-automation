@@ -1,0 +1,34 @@
+name: GENZONE — Instagram indipendente
+on:
+  workflow_dispatch:
+  schedule:
+    # 08/13/19:30 Rome in CET and CEST pairs; script dedupes by daily count.
+    - cron: '0 6,7,11,12 * * *'
+    - cron: '30 17,18 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: genzone-instagram
+  cancel-in-progress: false
+jobs:
+  instagram:
+    if: vars.GENZONE_AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish eligible articles (min 3/day, evening completion)
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          PYTHONPATH: scripts
+        run: python3 scripts/genzone_instagram_publish.py
+      - name: Persist dedupe state
+        run: |
+          git config user.name "genzone-bot"
+          git config user.email "actions@github.com"
+          git add state/instagram-posted.json || true
+          git diff --cached --quiet || git commit -m "Instagram dedupe state"
+          git push || true

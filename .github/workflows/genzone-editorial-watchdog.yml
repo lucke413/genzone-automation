@@ -7,8 +7,8 @@ on:
       - '.github/workflows/genzone-editorial-watchdog.yml'
       - 'scripts/genzone_editorial_watchdog.py'
   schedule:
-    - cron: '7 7,13,19 * * *'
-      timezone: Europe/Rome
+    # UTC pairs cover CET/CEST; code guards Rome window 06:00-23:59.
+    - cron: '*/20 4-22 * * *'
 permissions:
   contents: read
   actions: write
