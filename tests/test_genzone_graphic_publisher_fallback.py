@@ -35,7 +35,7 @@ class GraphicPublisherFallbackTests(unittest.TestCase):
         with patch("genzone_real_photo.resolve_many", return_value=[]):
             mode, photos, blobs, illustrations = choose_media(graphic_doc())
             self.assertEqual((mode, photos, blobs), (GRAPHIC, [], []))
-            self.assertEqual(len(illustrations), 0)
+            self.assertEqual(len(illustrations), 2)  # 30/12 min-2 inside, pertinent declared
 
     def test_unapproved_graphic_still_fails_closed(self):
         doc = graphic_doc()

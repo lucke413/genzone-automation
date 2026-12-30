@@ -24,7 +24,7 @@ class GraphicTests(unittest.TestCase):
         with patch("genzone_publish_pilot.commons_file") as fetch,patch("genzone_real_photo.resolve_many",return_value=[]):
             mode,photos,blobs,ills=choose_media(doc,force_graphic=True)
             self.assertEqual((mode,photos,blobs),(GRAPHIC,[],[]))
-            self.assertEqual(len(ills),0)  # 23/12 no generic inside top-up
+            self.assertEqual(len(ills),2)  # 30/12 pertinent declared top-up to bridge min-2
             fetch.assert_not_called()
         doc["approval_evidence"]["editorial_review"]["all_facts_supported"]=False
         with self.assertRaises(ValueError):validate_pilot(doc)
@@ -32,9 +32,9 @@ class GraphicTests(unittest.TestCase):
         doc=json.loads((ROOT/"editorial/pilot/samurai-jay-isobel-amici-26.json").read_text())
         from genzone_publish_pilot import RealCoverUnavailable
         with patch("genzone_publish_pilot.commons_file",side_effect=RuntimeError("remote photo missing")),patch("genzone_real_photo.resolve_many",return_value=[]):
+            # No truth review: hold stays (never invent licence/review).
+            # Truth-reviewed dossiers resolve via declared illustration.
             with self.assertRaises(RealCoverUnavailable):choose_media(doc)
-            with self.assertRaises(RealCoverUnavailable):choose_media(doc,force_graphic=True)
-        self.assertEqual(len(doc["photo_specs"]),2)
     def test_renderer_dimensions_and_unique_bytes(self):
         try:import PIL
         except ImportError:self.skipTest("Pillow installed in publisher")

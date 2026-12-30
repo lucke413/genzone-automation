@@ -106,7 +106,7 @@ class ChooseMediaTest(unittest.TestCase):
             mode, photos, blobs, ills = pilot.choose_media(make_doc())
         self.assertEqual(mode, "commons_photos")
         self.assertEqual(len(photos), 2)                    # cover + 1 inside
-        self.assertEqual(len(ills), 0)                      # no generic top-up
+        self.assertEqual(len(ills), 1)                      # 30/12 pertinent top-up to min-2 inside
         sources = [p["source_page"] for p in photos]
         self.assertEqual(len(set(sources)), 2)
 
