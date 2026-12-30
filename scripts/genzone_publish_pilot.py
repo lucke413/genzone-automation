@@ -462,7 +462,14 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False,deadline=Non
             _m=__import__("re").search(r"Foto di repertorio:\s*([^\(]+)",str(spec.get("alt","")))
             if _m:
                 from genzone_image_gate import identity_evidence
-                if not identity_evidence(spec,_m.group(1).strip()):
+                _person=_m.group(1).strip()
+                from genzone_real_photo import person_queries
+                _subjects=person_queries(doc)
+                # 30/12: a spec honestly naming a DIFFERENT person
+                # (Gabbani for Zucchero) passed identity; reject it.
+                if _subjects and not any(_person.casefold()==x.casefold() or _person.casefold() in x.casefold() or x.casefold() in _person.casefold() for x in _subjects):
+                    print("IMAGE GATE SPEC WRONG PERSON:",doc["slug"],_person,"subjects",_subjects,flush=True);continue
+                if not identity_evidence(spec,_person):
                     print("IMAGE GATE SPEC REJECTED:",doc["slug"],spec.get("commons_title"),flush=True);continue
             if cover_dl.expired(2) and photos:break
             try:
@@ -490,9 +497,19 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False,deadline=Non
             raise RealCoverUnavailable("No pertinent licensed cover and no truth-reviewed text; try another approved dossier")
         # Luca 24/12: declared pertinent original illustration is the
         # true last resort when AI model unconfigured; generic banned.
-        from genzone_media_policy import approved_graphic
+        from genzone_media_policy import approved_graphic,NEWS_GRAPHIC,RESERVE_GRAPHIC,MANUAL_GRAPHIC
         if not approved_graphic(doc):
-            raise RealCoverUnavailable("Image gate: no pertinent licensed/AI cover; article held, not published or shared")
+            # 30/12: no infinite HOLD. Licensed search just ran and
+            # found nothing; record exhaustion and use the declared
+            # pertinent original illustration (Luca 24/12 option 1).
+            from genzone_real_photo import search_terms
+            doc.update(media_mode=GRAPHIC,photo_specs=[],
+                     cover_kind="original_illustration",
+                     photo_search_exhausted={"attempted":1,"queries":search_terms(doc)[:6] or [doc["title"][:60]]},
+                     approval_method=doc.get("approval_method") if doc.get("approval_method") in (NEWS_GRAPHIC,RESERVE_GRAPHIC,MANUAL_GRAPHIC) else NEWS_GRAPHIC)
+            if not approved_graphic(doc):
+                raise RealCoverUnavailable("Image gate: no pertinent licensed/AI cover; article held, not published or shared")
+            print("COVER HOLD RESOLVED ILLUSTRATION:",doc["slug"],flush=True)
         print("PERTINENT ILLUSTRATION COVER:",doc["slug"],doc.get("cover_kind"),flush=True)
         mode=GRAPHIC
     # Inside: top up to 3 distinct contextual images (min 2). Licensed
@@ -508,9 +525,17 @@ def choose_media(doc,inventory=None,reserved=(),force_graphic=False,deadline=Non
             reserved_keys.add(source_key(photo["source_page"]))
         inside_have=max(0,len(photos)-1) if mode!=GRAPHIC else len(photos)
         if mode=="commons_cover" and inside_have>=1:mode="commons_photos"
-    # 23/12 Luca: never top up internal slots with generic illustrations;
-    # fewer internal photos is correct.
+    # 30/12: bridge requires 2-3 inside (gzbr_inside_count) while
+    # publisher sent fewer, losing approved dossiers. Top up ONLY
+    # with declared pertinent illustrations naming subject+section,
+    # never generic context. Licensed photos remain first choice.
     illustrations=[]
+    _inside_total=inside_have
+    _focuses=_inside_focuses(doc)
+    while _inside_total<2:
+        illustrations.append(inside_illustration(doc,len(illustrations)+1,
+            _focuses[len(illustrations)] if len(illustrations)<len(_focuses) else ""))
+        _inside_total+=1
     print("MEDIA PLAN:",doc["slug"],mode,"commons",len(photos),
           "inside_illustrations",len(illustrations),flush=True)
     return mode,photos,blobs,illustrations

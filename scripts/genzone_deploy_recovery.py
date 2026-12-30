@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 WORKER = "genzone-recovery"
-CRON = "*/15 * * * *"
+CRON = "*/5 * * * *"
 ROOT = Path(__file__).resolve().parents[1]
 
 class NoRedirect(HTTPRedirectHandler):
@@ -129,7 +129,7 @@ def main():
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary,"a",encoding="utf-8") as f:
-            f.write("### Cloudflare recovery\n- Worker code deployed\n- Public endpoint disabled\n- Cron verified: every 15 minutes\n- GitHub persistent secret: "+("present (validity unverified)" if present else "missing; no dispatch until configured")+"\n")
+            f.write("### Cloudflare recovery\n- Worker code deployed\n- Public endpoint disabled\n- Cron verified: every 5 minutes\n- GitHub persistent secret: "+("present (validity unverified)" if present else "missing; no dispatch until configured")+"\n")
 
 def verify_dispatch():
     # One real social recovery, not a synthetic publish. Its existing pause,

@@ -42,6 +42,10 @@ def caption(post):
     return (f"{title}\n\n{excerpt}\n\nLa notizia completa è su Gen Zone, link in bio.\n"
             "#GenZone #gossip #musica #cinema #trend")
 
+SLOTS=(8*60,13*60,19*60+30)
+def in_slot(now):
+    m=now.astimezone(ROME).hour*60+now.astimezone(ROME).minute
+    return any(0<=m-slot<55 for slot in SLOTS)
 def needed_today(state, now):
     today = now.astimezone(ROME).date().isoformat()
     done = sum(1 for r in state.get("posts", []) if r.get("date") == today)
@@ -74,12 +78,17 @@ def main():
     if os.path.exists(STATE):
         state = json.load(open(STATE))
     now = datetime.now(ROME)
+    if os.environ.get("GENZONE_IG_FORCE")!="1" and not in_slot(now):
+        print("INSTAGRAM outside Rome slot window; no-op");return 0
+    # Pending marks from a crashed run block re-selection until a
+    # live profile check (Muse safety net) clears them: no duplicates.
+    pending={r["article_id"] for r in state.get("pending",[])}
     need, done = needed_today(state, now)
     print(f"INSTAGRAM done_today={done} need={need}")
     if need == 0:
         return 0
     posts = json.loads(urllib.request.urlopen(WP, timeout=60).read())
-    posted = {r["article_id"] for r in state["posts"]}
+    posted = {r["article_id"] for r in state["posts"]} | pending
     # today first, then recent
     today = now.date().isoformat()
     posts.sort(key=lambda p: (not str(p.get("date", "")).startswith(today),), reverse=False)
@@ -89,7 +98,10 @@ def main():
             break
         if not eligible(post, posted):
             continue
+        state.setdefault("pending",[]).append({"article_id":post["id"],"date":today})
+        json.dump(state, open(STATE,"w"), indent=1)
         media_id = publish(post, token, user_id)
+        state["pending"]=[r for r in state["pending"] if r["article_id"]!=post["id"]]
         state["posts"].append({"article_id": post["id"], "date": today,
                                 "instagram_media_id": media_id, "link": post.get("link")})
         posted.add(post["id"]); published += 1

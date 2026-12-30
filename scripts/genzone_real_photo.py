@@ -118,6 +118,12 @@ def person_queries(doc):
         found=re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}(?:\s+(?:[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{2,}|de|di|della|De|Di|Della|Da|Lo|La|Le)){1,3}\b",text or "")
         return [n for n in found if len(tokens(n))>=2 and not any(has_phrase(n,x) or has_phrase(x,n) for x in excluded)]
     title_names=names_in(doc["title"])
+    # 30/12: single stage names (Zucchero, Irama) are subjects too;
+    # without this the context tier covered Zucchero with Gabbani.
+    if not title_names:
+        for w in re.findall(r"\b[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{3,}\b",doc["title"]):
+            if w.casefold() not in CONTEXT_STOP and not has_phrase(w,"Gen Zone"):
+                title_names=[w];break
     body_names=[n for n in names_in(context(doc)) if n not in title_names]
     # Repeated body names are likelier cast than one-off mentions.
     body_text=context(doc)
@@ -162,7 +168,7 @@ def metadata_match(row,q,doc):
     # captioned Amendola from a cast-list mention; exact De Sica file
     # rejected for lacking a role word). Title/categories/depicts is
     # identity and needs no role; mention-only never passes.
-    if len(tokens(q))>=2 and q[:1].isupper():
+    if len(tokens(q))>=1 and q[:1].isupper() and q not in PROGRAMS.values():
         from genzone_image_gate import identity_evidence
         if not identity_evidence(row,q):return False
         # Homonym guard: stated profession conflicting with article roles.
@@ -332,7 +338,7 @@ def resolve_many(doc,want=1,inventory=None,reserved=(),audit=None,deadline=None,
     # is a named person or programme: widen exact search to cast/people/
     # programme (tier 1) or publish fewer internal photos instead.
     subject_is_person_or_program=bool(person_queries(doc)) or any(has_phrase(doc["title"],k) for k in PROGRAMS)
-    if len(found)<want and not deadline.expired(3) and not subject_is_person_or_program:
+    if role!="cover" and len(found)<want and not deadline.expired(3) and not subject_is_person_or_program:
         for term in context_terms(doc)[:6]:
             if len(found)>=want or deadline.expired(3):break
             try:rows=search_photos(term,used|tried,deadline=deadline,openverse=False)
