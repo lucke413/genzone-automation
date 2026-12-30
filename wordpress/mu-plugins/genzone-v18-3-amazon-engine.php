@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.9.1
+ * Version: 18.9.2
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -295,7 +295,7 @@ function gz183_safe_paragraph_parent($html,$offset) {
         $depth[$name]=max(0,($depth[$name]??0)+($is_close?-1:1));
     }
     foreach (array('blockquote','figure','figcaption','li','a','pre','code','table',
-                   'script','style','form','button','details','summary','footer','nav','aside') as $blocked) {
+                   'script','style','form','button') as $blocked) {
         if (($depth[$blocked]??0)>0) return false;
     }
     return true;
