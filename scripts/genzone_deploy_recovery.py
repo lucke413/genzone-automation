@@ -94,10 +94,9 @@ def main():
         raise RuntimeError("Existing unexpected Cron configuration; no overwrite")
     # A staged fine-grained GitHub credential is optional if the Worker already has one.
     # It is sent only to this Worker via Cloudflare's secret API, never printed.
-    staged=None
-    if not bindings:
-        staged=dedicated_token()
-        validate_github(staged,opener)
+    # Always rotate: existing binding may hold revoked/expired token (30/12 bug)
+    staged=dedicated_token()
+    validate_github(staged,opener)
     print("CLOUDFLARE_WORKER_ACCESS: confirmed",flush=True)
     metadata={"main_module":"worker.mjs","compatibility_date":"2025-01-01",
               "bindings":[],"keep_bindings":["secret_text"],"observability":{"enabled":True}}
@@ -109,8 +108,7 @@ def main():
           +source+f"\r\n--{boundary}--\r\n".encode())
     api("PUT","",body,"multipart/form-data; boundary="+boundary)
     print("CLOUDFLARE_WORKER_CODE: deployed",flush=True)
-    if not bindings:
-        api("PUT","/secrets",{"name":"GITHUB_TOKEN","type":"secret_text","text":staged})
+    api("PUT","/secrets",{"name":"GITHUB_TOKEN","type":"secret_text","text":staged})
     final=api("GET","/settings")
     present=any(b.get("name")=="GITHUB_TOKEN" and b.get("type")=="secret_text" for b in final.get("bindings",[]))
     if not present:
@@ -129,7 +127,7 @@ def main():
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary,"a",encoding="utf-8") as f:
-            f.write("### Cloudflare recovery\n- Worker code deployed\n- Public endpoint disabled\n- Cron verified: every 5 minutes\n- GitHub persistent secret: "+("present (validity unverified)" if present else "missing; no dispatch until configured")+"\n")
+            f.write("### Cloudflare recovery\n- Worker code deployed\n- Public endpoint disabled\n- Cron verified: every 5 minutes\n- GitHub persistent secret: "+("rotated and API-read verified" if present else "missing; no dispatch until configured")+"\n")
 
 def verify_dispatch():
     # One real social recovery, not a synthetic publish. Its existing pause,
