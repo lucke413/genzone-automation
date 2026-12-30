@@ -743,6 +743,11 @@
       "status": "sent",
       "updated": "2026-12-30T09:01:23.192020+00:00",
       "message_id": 125
+    },
+    "1066": {
+      "url": "https://genzone.altervista.org/genzone-5d70d32fff413f943d58/",
+      "status": "pending",
+      "updated": "2026-12-30T10:42:10.418066+00:00"
     }
   }
 }
