@@ -29,6 +29,9 @@ jobs:
         run: |
           git config user.name "genzone-bot"
           git config user.email "actions@github.com"
-          git add state/instagram-posted.json || true
-          git diff --cached --quiet || git commit -m "Instagram dedupe state"
-          git push || true
+          git add state/instagram-posted.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Instagram dedupe state"
+            git pull --rebase origin main
+            git push
+          fi
