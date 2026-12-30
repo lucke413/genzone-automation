@@ -76,22 +76,63 @@ DISCLOSURE = ("Questo articolo contiene un link affiliato Amazon: "
               "se acquisti tramite il link, Gen Zone può ricevere una commissione, "
               "senza costi aggiuntivi per te.")
 
-def amazon_search_url(exact_name, tag):
+def amazon_search_url(exact_name, tag, creator="", category=""):
     if not exact_name or not tag:
         return ""
-    return "https://www.amazon.it/s?k=" + quote_plus(exact_name.strip()) + "&tag=" + quote_plus(tag.strip())
+    query = " ".join(x.strip() for x in (creator, exact_name, category) if x and x.strip())
+    return "https://www.amazon.it/s?k=" + quote_plus(query) + "&tag=" + quote_plus(tag.strip())
+
+GENERIC_PRODUCT_NAMES = {
+    "stai ascoltando", "now playing", "play queue", "coda di riproduzione",
+    "approfondisci", "tema dell'articolo", "prodotto", "accessori",
+}
+CATEGORIES = {"cd","vinile","singolo","album","dvd","blu-ray","libro","romanzo",
+    "manga","fumetto","videogioco","gioco","film","serie tv","cofanetto"}
+
+def _norm(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", unescape(s or ""))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", s.casefold()).strip()
+
+def product_query(product):
+    return " ".join(str(product.get(k) or "").strip()
+                    for k in ("creator", "name", "category")).strip()
+
+def product_description(product):
+    desc = str(product.get("description") or "").strip()
+    if len(desc) >= 40:
+        return desc
+    return (f"{product.get('creator','')} — {product.get('name','')} "
+            f"({product.get('category','')}): è l'opera citata in questo articolo. "
+            "Su Amazon verifica edizione, formato e disponibilità prima dell'acquisto.")
 
 def product_eligible(product, title, body, source_texts=()):
-    """Subject/cited-in-sources only; tangential final paragraph rejected."""
-    if not isinstance(product, dict) or not product.get("name"):
+    """Strict 30/12: creator+exact title+category, cited in sources/body,
+    never a tangential phrase or a name only in the final paragraph."""
+    if not isinstance(product, dict):
         return False
-    name = product["name"].strip()
-    if len(name) < 3 or name.casefold() not in (body or "").casefold():
+    name = str(product.get("name") or "").strip()
+    creator = str(product.get("creator") or "").strip()
+    category = str(product.get("category") or "").strip()
+    if len(name) < 3 or len(creator) < 2 or _norm(category) not in {_norm(c) for c in CATEGORIES}:
         return False
+    if _norm(name) in GENERIC_PRODUCT_NAMES:
+        return False
+    body_n, name_n = _norm(body), _norm(name)
+    if name_n not in body_n:
+        return False
+    # Tangential: name appears only in last 15% / final paragraph.
+    paras = [ _norm(x) for x in re.split(r"\n\s*\n|<p\b[^>]*>", body or "") if _norm(x) ]
+    if len(paras)>1 and name_n in paras[-1] and all(name_n not in x for x in paras[:-1]):
+        if _norm(name) not in _norm(title):
+            return False
     relevance = str(product.get("relevance") or "").strip()
-    in_title = name.casefold() in (title or "").casefold()
-    in_sources = any(name.casefold() in (t or "").casefold() for t in source_texts)
-    return bool(in_title or in_sources or relevance in ("subject_work", "cited_in_source"))
+    in_title = name_n in _norm(title)
+    in_sources = any(name_n in _norm(t) and _norm(creator) in _norm(t) for t in source_texts)
+    evidence = str(product.get("source_evidence") or "").strip()
+    return bool(in_title or in_sources or
+                (relevance in ("subject_work", "cited_in_source") and len(evidence) >= 20))
 
 def inject_inline_link(body_html, product, tag, title="", source_texts=()):
     """First natural exact occurrence in a paragraph -> one inline link.
@@ -103,7 +144,7 @@ def inject_inline_link(body_html, product, tag, title="", source_texts=()):
         return body_html, False
     if "amazon." in (body_html or ""):
         return body_html, False
-    url = amazon_search_url(product["name"], tag)
+    url = amazon_search_url(product["name"], tag, product.get("creator",""), product.get("category",""))
     if not url:
         return body_html, False
     name = product["name"].strip()
@@ -132,6 +173,42 @@ def inject_inline_link(body_html, product, tag, title="", source_texts=()):
         return html, True
     return body_html, False
 
+def inject_mid_article_box(body_html, product, tag, title="", source_texts=()):
+    """Box after the paragraph citing the product (mid-article), described.
+    Returns (html, injected). No forced final reference paragraph."""
+    if not product_eligible(product, title, re.sub(r"<[^>]+>", " ", body_html or ""), source_texts):
+        return body_html, False
+    if "gz-amazon-box" in (body_html or ""):
+        return body_html, False
+    url = amazon_search_url(product["name"], tag, product.get("creator",""), product.get("category",""))
+    if not url:
+        return body_html, False
+    box = (
+      '<aside class="gz-amazon-box" data-gz-amazon="specific" '
+      'aria-label="Prodotto citato nell\'articolo su Amazon">'
+      '<span class="gz-amazon-kicker">IL PRODOTTO CITATO</span>'
+      f'<h2>{escape(product["creator"])} — {escape(product["name"])}</h2>'
+      f'<p>{escape(product_description(product))}</p>'
+      f'<p><a class="gz-amazon-box-link" href="{escape(url, quote=True)}" '
+      'rel="nofollow sponsored noopener noreferrer" target="_blank">'
+      f'Cerca {escape(product["name"])} di {escape(product["creator"])} '
+      f'({escape(product["category"])}) su Amazon \u2197</a> '
+      '<small>(link affiliato)</small></p>'
+      f'<p class="gz-amazon-disclosure"><small>{escape(DISCLOSURE)}</small></p></aside>')
+    parts = re.split(r"(<p\b[^>]*>.*?</p>)", body_html or "", flags=re.I | re.S)
+    paras = [i for i, x in enumerate(parts) if x.lower().startswith("<p")]
+    if not paras:
+        return body_html, False
+    name_n = _norm(product["name"])
+    target = None
+    for idx, i in enumerate(paras):
+        if name_n in _norm(re.sub(r"<[^>]+>", " ", parts[i])) and idx < len(paras) - 1:
+            target = i; break
+    if target is None:
+        target = paras[max(0, len(paras)//2 - 1)]
+    parts.insert(target + 1, box)
+    return "".join(parts), True
+
 # ---------- Post-publish audit ----------
 def audit_article(html, product=None, title="", source_texts=()):
     h = html or ""
@@ -153,10 +230,23 @@ def audit_article(html, product=None, title="", source_texts=()):
         problems.append("amazon_rel_sponsored_missing")
     if len(amazon) > 2:
         problems.append("amazon_too_many_links")
+    if box:
+        pos = re.search(r"gz-amazon-box|gz183-auto-affiliate", h)
+        if pos and len(h) and not (0.15 <= pos.start()/len(h) <= 0.85):
+            problems.append("amazon_box_not_mid_article")
+        if "IL PRODOTTO CITATO" not in h and "gz183-auto-affiliate" in h:
+            problems.append("amazon_box_generic_description")
+    if re.search(r"Crea la tua Moda|gz183-lookbook|lookbook-shopping", h, re.I):
+        problems.append("amazon_generic_sidebar_present")
+    if amazon and eligible:
+        q = product_query(product)
+        if not any(quote_plus(q).casefold() in a.casefold() or
+                   all(_norm(t) in _norm(a) for t in q.split()) for a in amazon):
+            problems.append("amazon_query_not_precise")
     return {"videos": videos, "amazon_links": len(amazon), "amazon_box": box,
             "amazon_inline": len(inline), "disclosure": disclosure,
             "product_eligible": eligible, "problems": problems,
-            "ok": not problems}
+            "shareable": not problems, "ok": not problems}
 
 CATEGORY_MAP = {
     "cinema-tv": "serie_tv", "reality-talent": "reality",
