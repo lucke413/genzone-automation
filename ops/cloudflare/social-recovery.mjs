@@ -20,7 +20,7 @@ export function dueChecks(now) {
   const local=formatter.formatToParts(now);
   const minute=Number(local.find(x=>x.type==="hour").value)*60+Number(local.find(x=>x.type==="minute").value);
   return plans.flatMap(plan=>{
-    const slot=plan.slots.find(s=>minute-s>=10 && minute-s<55);
+    const slot=plan.slots.find(s=>minute-s>=2 && minute-s<55);
     return slot===undefined?[]:[{...plan, since:new Date(Math.floor(now.getTime()/60000)*60000-(minute-slot)*60000)}];
   });
 }
