@@ -255,7 +255,8 @@ function gz183_link($spec,$css_class='gz183-buy-link') {
  * if the article does not identify the product in its body, use the end-of-article box.
  */
 function gz183_product_paragraph_pattern($spec) {
-    if(isset($spec['pattern'])&&is_string($spec['pattern']))return $spec['pattern'];
+    if(!empty($spec['pattern'])&&is_string($spec['pattern']))return $spec['pattern'];
+    if(!empty($spec['label']))return '/'.preg_quote($spec['label'],'/').'/iu';
     $patterns=array(
       'sacchetti rete lavaggio delicato'=>'~\\b(?:sacchett\\w*|lavaggio delicato)\\b~iu',
       'trousse per cosmetici'=>'~\btrousse\b~iu',
