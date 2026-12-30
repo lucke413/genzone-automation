@@ -42,16 +42,16 @@ test("active upstream blocks a duplicate downstream recovery",async()=>{
 test("editorial and publisher use existing policy inputs",async()=>{
   const env={GITHUB_TOKEN:"test-only"};
   for(const [stamp,file,inputs] of [
-    ["2026-12-03T05:45:00Z","genzone-gemini-editorial.yml",{limit:"10",mode:"daily",private_research:"false"}],
-    ["2026-12-03T08:15:00Z","genzone-publish-now.yml",{mode:"schedule"}]
+    ["2026-12-03T05:45:00Z","genzone-gemini-editorial.yml",{limit:"8",mode:"daily",recover_now:"true",private_research:"false"}],
+    ["2026-12-03T07:15:00Z","genzone-instagram.yml",undefined]
   ]){
     const writes=[];
     await recover(new Date(stamp),env,async(url,init)=>{
       if(init.method==="POST"){writes.push([url,JSON.parse(init.body)]);return {ok:true,status:204};}
       return response();
     });
-    assert.equal(writes.length,1);
-    assert.ok(writes[0][0].endsWith(file+"/dispatches"));
-    assert.deepEqual(writes[0][1].inputs,inputs);
+    const hit=writes.find(w=>w[0].endsWith(file+"/dispatches"));
+    assert.ok(hit,file+" dispatched");
+    assert.deepEqual(hit[1].inputs,inputs);
   }
 });

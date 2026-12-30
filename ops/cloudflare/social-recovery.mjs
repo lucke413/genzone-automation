@@ -4,17 +4,23 @@ const ROOT = "https://api.github.com/repos/lucke413/genzone-automation/actions/w
 const editorial = "genzone-gemini-editorial.yml";
 const publisher = "genzone-publish-now.yml";
 const social = "genzone-social-batch.yml";
+const watchdog = "genzone-editorial-watchdog.yml";
+const instagram = "genzone-instagram.yml";
+// 30/12 regime: editorial 06/12/18 Rome limit 8, watchdog +25m,
+// Instagram 08/13/19:30 Rome. Dispatch only if no run since slot.
 const plans = [
-  {file:editorial, slots:[377,737,1097], inputs:{limit:"10",mode:"daily",private_research:"false"}},
-  {file:publisher, slots:[522,683,762,1002,1163,1242,1302,1343], upstream:[editorial], inputs:{mode:"schedule"}},
-  {file:social, slots:[643,773,913,1073,1213,1313], upstream:[publisher]}
+  {file:editorial, slots:[360,720,1080], inputs:{limit:"8",mode:"daily",recover_now:"true",private_research:"false"}},
+  {file:watchdog, slots:[385,745,1105]},
+  {file:publisher, slots:[420,780,1140], upstream:[editorial], inputs:{mode:"schedule"}},
+  {file:instagram, slots:[480,780,1170]},
+  {file:social, slots:[643,913,1213], upstream:[publisher]}
 ];
 const formatter = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hourCycle:"h23",hour:"2-digit",minute:"2-digit"});
 export function dueChecks(now) {
   const local=formatter.formatToParts(now);
   const minute=Number(local.find(x=>x.type==="hour").value)*60+Number(local.find(x=>x.type==="minute").value);
   return plans.flatMap(plan=>{
-    const slot=plan.slots.find(s=>minute-s>=20 && minute-s<50);
+    const slot=plan.slots.find(s=>minute-s>=10 && minute-s<55);
     return slot===undefined?[]:[{...plan, since:new Date(Math.floor(now.getTime()/60000)*60000-(minute-slot)*60000)}];
   });
 }
