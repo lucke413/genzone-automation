@@ -207,7 +207,7 @@ function gz183_specific_spec($named,$title,$body) {
     if (count($distinctive)<2 && !(count($term_tokens)>=3 && $distinctive)) return null;
     if (!gz183_name_in_text($name,wp_strip_all_tags((string)$body))) return null;
     return array('label'=>$name,'query'=>$term,
-        'reason'=>'Il prodotto specifico citato nell’articolo; verifica modello e caratteristiche.',
+        'reason'=>!empty($named['description'])&&strlen((string)$named['description'])>=40?(string)$named['description']:'È l’opera citata in questo articolo: verifica edizione, formato e disponibilità su Amazon prima dell’acquisto.',
         'asin'=>'','pattern'=>'','evidence_pattern'=>'','specific'=>true);
 }
 function gz183_for_post($post) {
@@ -305,8 +305,8 @@ function gz183_article_affiliate_box($specs,$inline=false) {
     if ($links==='') return '';
     $class='gz183-auto-affiliate'.($inline?' gz183-inline-affiliate':'');
     $specific=false;foreach ($specs as $spec) if (!empty($spec['specific'])) $specific=true;
-    $title=$inline?'Il prodotto di cui parliamo':'Ti piace quello che hai letto?';
-    $intro=$inline?'Scopri una proposta pertinente su Amazon. Controlla sempre le caratteristiche.':
+    $title=$specific?'Il prodotto citato nell’articolo':'Ti piace quello che hai letto?';
+    $intro=$specific?'Box a metà articolo sul prodotto citato nel testo: link di ricerca preciso con creatore, titolo e categoria. Verifica edizione e formato.':
         'Ecco alcuni articoli pertinenti da cercare su Amazon. Verifica sempre caratteristiche, compatibilità e disponibilità.';
     return '<aside class="'.esc_attr($class).'" data-gz183-box="'.($specific?'specific':'contextual').'" aria-label="Suggerimenti d’acquisto Amazon">'.
         '<span class="gz183-kicker">GENZONE / TROVA IL PRODOTTO</span><h2>'.esc_html($title).'</h2>'.
@@ -360,19 +360,27 @@ function gz183_auto_box($content) {
     }
     usort($edits,static function($a,$b){return $b['offset']<=>$a['offset'];});
     foreach ($edits as $edit) $content=substr_replace($content,$edit['link'],$edit['offset'],$edit['length']);
-    // Some reviews name the product only in its card. Introduce it explicitly in prose.
-    $reference='';
-    if (!$edits) {
-        $spec=$specs[0];
-        $url=gz183_affiliate_url($spec['query'],$spec['asin']??'');
-        if ($url!=='') $reference='<p class="gz183-product-reference">Se vuoi approfondire il tema dell’articolo, puoi confrontare su Amazon <a class="gz183-context-link gz-amazon-inline" href="'.esc_url($url).'" rel="nofollow sponsored noopener noreferrer" target="_blank">'.esc_html($spec['label']).'</a> <small class="gz183-affiliate-note gz183-article-note">(link affiliato)</small>.</p>';
+    // 30/12 Luca: NO forced final reference paragraph (tangential bug,
+    // e.g. Spotify "Stai ascoltando"). Box mid-article, right after the
+    // paragraph that cites the exact product; fallback middle paragraph.
+    $box=gz183_article_affiliate_box($specs,false);
+    $box=str_replace('gz183-auto-affiliate','gz183-auto-affiliate gz-amazon-box',$box);
+    preg_match_all('~</p\s*>~i',$content,$ends,PREG_OFFSET_CAPTURE);
+    $positions=array_map(static function($m){return $m[1]+strlen($m[0]);},$ends[0]);
+    if ($positions) {
+        $label=(string)($specs[0]['label']??'');
+        $at=null;
+        foreach ($positions as $i=>$pos) {
+            $start=$i===0?0:$positions[$i-1];
+            $para=substr($content,$start,$pos-$start);
+            if ($label!=='' && gz183_name_in_text($label,wp_strip_all_tags($para))
+                && $i<count($positions)-1) { $at=$pos; break; }
+        }
+        if ($at===null) $at=$positions[max(0,intdiv(count($positions),2)-1)];
+        $content=substr_replace($content,$box,$at,0);
+    } else {
+        $content.=$box;
     }
-    // A single box before the Bridge poll insertion point (collapsed credits).
-    $box=$reference.gz183_article_affiliate_box($specs,false);
-    $at=strpos($content,'<details class="gzbr-photo-credits"');
-    if ($at===false) $at=strpos($content,'<section class="gzbr-photo-credits"');
-    if ($at!==false) $content=substr_replace($content,$box,$at,0);
-    else $content.=$box;
     return $content;
 }
 add_filter('the_content','gz183_auto_box',18);
