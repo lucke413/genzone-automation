@@ -87,7 +87,8 @@ GENERIC_PRODUCT_NAMES = {
     "approfondisci", "tema dell'articolo", "prodotto", "accessori",
 }
 CATEGORIES = {"cd","vinile","singolo","album","dvd","blu-ray","libro","romanzo",
-    "manga","fumetto","videogioco","gioco","film","serie tv","cofanetto"}
+    "manga","fumetto","videogioco","gioco","film","serie tv","cofanetto",
+    "scarpe","scarpe da basket","sneakers","abbigliamento","accessori moda"}
 
 def _norm(s):
     import unicodedata
@@ -99,13 +100,36 @@ def product_query(product):
     return " ".join(str(product.get(k) or "").strip()
                     for k in ("creator", "name", "category")).strip()
 
+def exact_match(product):
+    if product.get("exact_available") is False or product.get("search_match") is False:
+        return False
+    titles = product.get("search_titles") or []
+    if titles:
+        creator, name = _norm(product.get("creator")), _norm(product.get("name"))
+        return any(creator in _norm(t) and name in _norm(t) for t in titles)
+    return True
+
+def generic_query(product):
+    brand = str(product.get("brand") or product.get("creator") or "").strip()
+    category = str(product.get("generic_category") or "").strip()
+    if not category and _norm(product.get("category")) in {"scarpe", "scarpe da basket", "sneakers"}:
+        category = "scarpe"
+    return " ".join(x for x in (category, brand) if x).strip()
+
+def effective_query(product):
+    return product_query(product) if exact_match(product) else generic_query(product)
+
+def display_label(product):
+    return str(product.get("name") or "").strip() if exact_match(product) else generic_query(product)
+
 def product_description(product):
     desc = str(product.get("description") or "").strip()
     if len(desc) >= 40:
         return desc
+    if not exact_match(product):
+        return f"Scopri una selezione di {generic_query(product)} su Amazon e confronta modelli e disponibilità."
     return (f"{product.get('creator','')} — {product.get('name','')} "
-            f"({product.get('category','')}): è l'opera citata in questo articolo. "
-            "Su Amazon verifica edizione, formato e disponibilità prima dell'acquisto.")
+            f"({product.get('category','')}): verifica edizione, formato e disponibilità su Amazon prima dell'acquisto.")
 
 def product_eligible(product, title, body, source_texts=()):
     """Strict 30/12: creator+exact title+category, cited in sources/body,
@@ -144,10 +168,10 @@ def inject_inline_link(body_html, product, tag, title="", source_texts=()):
         return body_html, False
     if "amazon." in (body_html or ""):
         return body_html, False
-    url = amazon_search_url(product["name"], tag, product.get("creator",""), product.get("category",""))
+    url = amazon_search_url(effective_query(product), tag)
     if not url:
         return body_html, False
-    name = product["name"].strip()
+    name = product["name"].strip() if exact_match(product) else str(product.get("brand") or product.get("creator") or "").strip()
     pattern = re.compile(r"(?<![\w>])(" + re.escape(name) + r")(?![\w<])", re.I)
     parts = re.split(r"(<p\b[^>]*>.*?</p>)", body_html or "", flags=re.I | re.S)
     for i, part in enumerate(parts):
@@ -180,19 +204,18 @@ def inject_mid_article_box(body_html, product, tag, title="", source_texts=()):
         return body_html, False
     if "gz-amazon-box" in (body_html or ""):
         return body_html, False
-    url = amazon_search_url(product["name"], tag, product.get("creator",""), product.get("category",""))
+    url = amazon_search_url(effective_query(product), tag)
     if not url:
         return body_html, False
     box = (
       '<aside class="gz-amazon-box" data-gz-amazon="specific" '
-      'aria-label="Prodotto citato nell\'articolo su Amazon">'
-      '<span class="gz-amazon-kicker">IL PRODOTTO CITATO</span>'
-      f'<h2>{escape(product["creator"])} — {escape(product["name"])}</h2>'
+      'aria-label="Pubblicità">'
+      '<span class="gz-amazon-kicker">Pubblicità</span>'
+      f'<h2>{escape(display_label(product))}</h2>'
       f'<p>{escape(product_description(product))}</p>'
       f'<p><a class="gz-amazon-box-link" href="{escape(url, quote=True)}" '
       'rel="nofollow sponsored noopener noreferrer" target="_blank">'
-      f'Cerca {escape(product["name"])} di {escape(product["creator"])} '
-      f'({escape(product["category"])}) su Amazon \u2197</a> '
+      f'Cerca {escape(display_label(product))} su Amazon \u2197</a> '
       '<small>(link affiliato)</small></p>'
       f'<p class="gz-amazon-disclosure"><small>{escape(DISCLOSURE)}</small></p></aside>')
     parts = re.split(r"(<p\b[^>]*>.*?</p>)", body_html or "", flags=re.I | re.S)
@@ -234,12 +257,14 @@ def audit_article(html, product=None, title="", source_texts=()):
         pos = re.search(r"gz-amazon-box|gz183-auto-affiliate", h)
         if pos and len(h) and not (0.15 <= pos.start()/len(h) <= 0.85):
             problems.append("amazon_box_not_mid_article")
-        if "IL PRODOTTO CITATO" not in h and "gz183-auto-affiliate" in h:
-            problems.append("amazon_box_generic_description")
+        if "Pubblicità" not in h:
+            problems.append("amazon_box_missing_advertising_heading")
+        if re.search(r"box a metà articolo|IL PRODOTTO CITATO|prodotto citato", h, re.I):
+            problems.append("amazon_box_internal_text_visible")
     if re.search(r"Crea la tua Moda|gz183-lookbook|lookbook-shopping", h, re.I):
         problems.append("amazon_generic_sidebar_present")
     if amazon and eligible:
-        q = product_query(product)
+        q = effective_query(product)
         if not any(quote_plus(q).casefold() in a.casefold() or
                    all(_norm(t) in _norm(a) for t in q.split()) for a in amazon):
             problems.append("amazon_query_not_precise")
