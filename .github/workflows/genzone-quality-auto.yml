@@ -1,0 +1,21 @@
+name: GENZONE — Qualita automatica
+on:
+  schedule:
+    # ogni 20m finestre Roma 06/12/18 e slot social (CET/CEST)
+    - cron: '*/20 5-7,11-13,17-20 * * *'
+    - cron: '*/20 4-6,10-12,16-19 * * *'
+  workflow_dispatch:
+permissions: {contents: write, actions: write}
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Audit duplicati copertine social Amazon
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python scripts/genzone_quality_auto.py --live
