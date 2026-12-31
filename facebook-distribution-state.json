@@ -1358,6 +1358,12 @@
       "attempts": 1,
       "facebook_id": "1502157899640565_122118745731560058",
       "format": "link"
+    },
+    "1212": {
+      "url": "https://genzone.altervista.org/genzone-a6b4eb89b2f01759684e/",
+      "status": "pending",
+      "updated": "2026-12-31T15:44:51.069925+00:00",
+      "attempts": 1
     }
   },
   "last_scan": "2026-12-31T01:40:23.337407+01:00"
