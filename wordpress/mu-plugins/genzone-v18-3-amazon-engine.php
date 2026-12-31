@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.9.3
+ * Version: 18.9.4
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -196,9 +196,10 @@ function gz183_specific_spec($named,$title,$body) {
     $name_tokens=array_values(array_filter(explode(' ',trim(gz183_norm_text($name)))));
     $term_tokens=array_values(array_filter(explode(' ',trim(gz183_norm_text($term)))));
     if (!$name_tokens || count($term_tokens)<2) return null;
-    if (count($name_tokens)===1 && count($term_tokens)<3) return null;
+    $exact_pre=!(isset($named['exact_available'])&&$named['exact_available']===false)&&!(isset($named['search_match'])&&$named['search_match']===false);
+    if ($exact_pre && count($name_tokens)===1 && count($term_tokens)<3) return null;
     // Every cited-name token must survive in the term, in order.
-    if (strpos(' '.implode(' ',$term_tokens).' ',
+    if ($exact_pre && strpos(' '.implode(' ',$term_tokens).' ',
                ' '.implode(' ',$name_tokens).' ')===false) return null;
     $generic=array('amateur','live','tour','album','libro','romanzo','manga',
         'fumetto','gioco','videogioco','film','bestseller','nuovo','nuova',
