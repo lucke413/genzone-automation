@@ -800,8 +800,9 @@
     },
     "1154": {
       "url": "https://genzone.altervista.org/genzone-695dd114782bfcd25441/",
-      "status": "pending",
-      "updated": "2026-12-31T11:41:24.353663+00:00"
+      "status": "sent",
+      "updated": "2026-12-31T11:41:26.228525+00:00",
+      "message_id": 135
     }
   }
 }
