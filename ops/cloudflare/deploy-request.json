@@ -1,6 +1,6 @@
 {
   "request": "install-genzone-recovery",
   "date": "2026-12-31",
-  "attempt": 7,
+  "attempt": 8,
   "reason": "Trigger automatico slot+2 receipt retry alert, niente manuale"
 }
