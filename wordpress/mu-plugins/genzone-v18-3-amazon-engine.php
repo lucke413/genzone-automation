@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GENZONE V18.3 — Affiliazioni Amazon contestuali
  * Description: Collegamenti Amazon controllati e widget fashion con tracking affiliato configurato dal titolare.
- * Version: 18.9.2
+ * Version: 18.9.3
  */
 if (!defined('ABSPATH')) { exit; }
 if (!in_array(wp_parse_url(home_url('/'),PHP_URL_HOST),array('genzone.altervista.org','genzone-test.local'),true)) { return; }
@@ -206,8 +206,19 @@ function gz183_specific_spec($named,$title,$body) {
     $distinctive=array_diff($term_tokens,$generic);
     if (count($distinctive)<2 && !(count($term_tokens)>=3 && $distinctive)) return null;
     if (!gz183_name_in_text($name,wp_strip_all_tags((string)$body))) return null;
-    return array('label'=>$name,'query'=>$term,
-        'reason'=>!empty($named['description'])&&strlen((string)$named['description'])>=40?(string)$named['description']:'È l’opera citata in questo articolo: verifica edizione, formato e disponibilità su Amazon prima dell’acquisto.',
+    $exact=!(isset($named['exact_available'])&&$named['exact_available']===false)
+        && !(isset($named['search_match'])&&$named['search_match']===false);
+    $brand=trim((string)($named['brand']??$named['creator']??''));
+    $generic_category=trim((string)($named['generic_category']??''));
+    if($generic_category==='' && preg_match('~scarpe|sneakers~iu',(string)($named['category']??''))) $generic_category='scarpe';
+    if(!$exact && $brand!=='' && $generic_category!==''){
+        $generic=trim($generic_category.' '.$brand);
+        return array('label'=>$generic,'inline_label'=>$brand,'query'=>$generic,
+            'reason'=>'Scopri una selezione di '.$generic.' su Amazon e confronta modelli e disponibilità.',
+            'asin'=>'','pattern'=>'','evidence_pattern'=>'','specific'=>true,'generic'=>true);
+    }
+    return array('label'=>$name,'inline_label'=>$name,'query'=>$term,
+        'reason'=>!empty($named['description'])&&strlen((string)$named['description'])>=40?(string)$named['description']:'Verifica edizione, formato e disponibilità su Amazon prima dell’acquisto.',
         'asin'=>'','pattern'=>'','evidence_pattern'=>'','specific'=>true);
 }
 function gz183_for_post($post) {
@@ -256,6 +267,7 @@ function gz183_link($spec,$css_class='gz183-buy-link') {
  */
 function gz183_product_paragraph_pattern($spec) {
     if(!empty($spec['pattern'])&&is_string($spec['pattern']))return $spec['pattern'];
+    if(!empty($spec['inline_label']))return '/'.preg_quote($spec['inline_label'],'/').'/iu';
     if(!empty($spec['label']))return '/'.preg_quote($spec['label'],'/').'/iu';
     $patterns=array(
       'sacchetti rete lavaggio delicato'=>'~\\b(?:sacchett\\w*|lavaggio delicato)\\b~iu',
@@ -306,11 +318,10 @@ function gz183_article_affiliate_box($specs,$inline=false) {
     if ($links==='') return '';
     $class='gz183-auto-affiliate'.($inline?' gz183-inline-affiliate':'');
     $specific=false;foreach ($specs as $spec) if (!empty($spec['specific'])) $specific=true;
-    $title=$specific?'Il prodotto citato nell’articolo':'Ti piace quello che hai letto?';
-    $intro=$specific?'Box a metà articolo sul prodotto citato nel testo: link di ricerca preciso con creatore, titolo e categoria. Verifica edizione e formato.':
-        'Ecco alcuni articoli pertinenti da cercare su Amazon. Verifica sempre caratteristiche, compatibilità e disponibilità.';
-    return '<aside class="'.esc_attr($class).'" data-gz183-box="'.($specific?'specific':'contextual').'" aria-label="Suggerimenti d’acquisto Amazon">'.
-        '<span class="gz183-kicker">GENZONE / TROVA IL PRODOTTO</span><h2>'.esc_html($title).'</h2>'.
+    $title='Pubblicità';
+    $intro='Scopri una selezione su Amazon e confronta modelli e disponibilità.';
+    return '<aside class="'.esc_attr($class).'" data-gz183-box="'.($specific?'specific':'contextual').'" aria-label="Pubblicità">'.
+        '<span class="gz183-kicker">Pubblicità</span><h2>'.esc_html($title).'</h2>'.
         '<p>'.esc_html($intro).'</p><p class="gz183-disclosure">'.esc_html(gz183_disclosure()).'</p><div class="gz183-product-links">'.$links.'</div></aside>';
 }
 function gz183_auto_box($content) {
@@ -369,7 +380,7 @@ function gz183_auto_box($content) {
     preg_match_all('~</p\s*>~i',$content,$ends,PREG_OFFSET_CAPTURE);
     $positions=array_map(static function($m){return $m[1]+strlen($m[0]);},$ends[0]);
     if ($positions) {
-        $label=(string)($specs[0]['label']??'');
+        $label=(string)($specs[0]['inline_label']??$specs[0]['label']??'');
         $at=null;
         foreach ($positions as $i=>$pos) {
             $start=$i===0?0:$positions[$i-1];
