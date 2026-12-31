@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import {dueChecks,shouldAttempt,coversSlot,recover} from "../ops/cloudflare/social-recovery.mjs";
+import {dueChecks,shouldAttempt,coversSlot,recover} from "./social-recovery.mjs";
 // 06:02 Roma CET = 05:02 UTC
 let due=dueChecks(new Date("2026-12-31T05:02:00Z"));
 assert.ok(due.some(p=>p.file.includes("editorial")&&p.age===2));
